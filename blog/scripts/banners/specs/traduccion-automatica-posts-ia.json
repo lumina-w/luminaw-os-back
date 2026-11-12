@@ -1,0 +1,6 @@
+{
+  "slug": "traduccion-automatica-posts-ia",
+  "art": "../art/traduccion-automatica-posts-ia.svg",
+  "es": { "chip": "IA", "title": "Traducir cada post con IA" },
+  "en": { "chip": "AI", "title": "Translating every post with AI" }
+}

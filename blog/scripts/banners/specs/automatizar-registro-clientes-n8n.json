@@ -1,0 +1,12 @@
+{
+  "slug": "automatizar-registro-clientes-n8n",
+  "art": "../art/automatizar-registro-clientes-n8n.svg",
+  "es": {
+    "chip": "DESARROLLO",
+    "title": "Registro de clientes automático con n8n"
+  },
+  "en": {
+    "chip": "DEVELOPMENT",
+    "title": "Automatic client registration with n8n"
+  }
+}

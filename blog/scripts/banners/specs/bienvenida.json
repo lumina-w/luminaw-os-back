@@ -1,0 +1,12 @@
+{
+  "slug": "bienvenida",
+  "art": "../art/bienvenida.svg",
+  "es": {
+    "chip": "PRODUCTO",
+    "title": "Lo que aprendemos, por escrito"
+  },
+  "en": {
+    "chip": "PRODUCT",
+    "title": "What we learn, in writing"
+  }
+}

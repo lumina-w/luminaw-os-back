@@ -1,0 +1,12 @@
+{
+  "slug": "terracore",
+  "art": "../art/terracore.svg",
+  "es": {
+    "chip": "PRODUCTO",
+    "title": "TerraCore: ver lo que nadie medía"
+  },
+  "en": {
+    "chip": "PRODUCT",
+    "title": "TerraCore: seeing what went unmeasured"
+  }
+}

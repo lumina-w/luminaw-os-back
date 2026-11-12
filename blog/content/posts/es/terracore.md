@@ -11,7 +11,7 @@ No todas las operaciones fallan por falta de trabajo. Muchas fallan porque nadie
 
 En el sector agropecuario la información existe, pero está dispersa: registros en cuadernos, decisiones basadas en memoria, procesos que no se hablan entre sí. Cuando llega el momento de escalar, optimizar o mostrar resultados, aparece el mismo problema de siempre: no hay claridad.
 
-TerraCore es la respuesta a eso. Es una plataforma de gestión agroindustrial que reemplaza Excel, cuadernos y WhatsApp por un sistema centralizado, donde animales, cultivos, insumos, producción y salud animal viven conectados. Está pensada para empresas y fincas medianas del sector agropecuario colombiano, con foco en Urabá.
+[TerraCore](https://terracoreapp.co) es la respuesta a eso. Es una plataforma de gestión agroindustrial que reemplaza Excel, cuadernos y WhatsApp por un sistema centralizado, donde animales, cultivos, insumos, producción y salud animal viven conectados. Está pensada para empresas y fincas medianas del sector agropecuario colombiano, con foco en Urabá.
 
 <video controls autoplay muted loop playsinline src="/videos/terracore/terracore.mp4"></video>
 

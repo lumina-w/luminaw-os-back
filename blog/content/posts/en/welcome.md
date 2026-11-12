@@ -24,7 +24,7 @@ This blog is the space where we document what we build, what we break and what w
 
 ## Who we are
 
-We're Lúmina W, a software studio in Medellín. We build digital products end to end: research, design, development and what comes after launch. Two of our products, TerraCore (agribusiness management) and OKroot, are the real ground where we test the technical decisions we write about here. This blog talks about them at the product level, what they do and how they're built, not how they're sold or their internal roadmap.
+We're Lúmina W, a software studio in Medellín. We build digital products end to end: research, design, development and what comes after launch. Two of our products, [TerraCore](https://terracoreapp.co) (agribusiness management) and [OKroot](https://okroot.co), are the real ground where we test the technical decisions we write about here. This blog talks about them at the product level, what they do and how they're built, not how they're sold or their internal roadmap.
 
 That means you'll read about why an offline-first system resolves a sync conflict a certain way, or how a module was designed to feel like part of a system instead of an isolated screen, but you won't read about pricing, specific customers or roadmap. We draw that line on purpose: the technical and design side is public domain; the commercial side stays out of this space.
 

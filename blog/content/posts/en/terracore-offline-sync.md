@@ -14,7 +14,7 @@ Saving locally is the easy part. The hard part starts when two devices edit the 
 
 ## What works offline
 
-TerraCore is a web app that can be installed as a PWA. Animals, Crops, Supplies, Production, Animal health (the vaccines), Sites and the Dashboard work without a connection. The Finance figures are recalculated on the device and the screen says so.
+[TerraCore](https://terracoreapp.co) is a web app that can be installed as a PWA. Animals, Crops, Supplies, Production, Animal health (the vaccines), Sites and the Dashboard work without a connection. The Finance figures are recalculated on the device and the screen says so.
 
 Some things always need a network, by their nature: signing in, signing up, resetting a password and anything to do with paying. The first time the app is opened on a device also needs a connection.
 

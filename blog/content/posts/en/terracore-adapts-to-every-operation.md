@@ -10,7 +10,7 @@ translationOf: terracore-se-adapta-a-cada-operacion
 
 Two farms in the same town can operate very differently. One lives off cattle, another off crops, and a third mixes both. Each has its foreman, its administrator and people who record data every day.
 
-A system that treats them all the same ends up getting in everyone's way. That is why, at TerraCore, a good part of the product work is not about adding screens but about deciding what each person sees and what they can do.
+A system that treats them all the same ends up getting in everyone's way. That is why, at [TerraCore](https://terracoreapp.co), a good part of the product work is not about adding screens but about deciding what each person sees and what they can do.
 
 ## What an operation sees depends on what it does
 

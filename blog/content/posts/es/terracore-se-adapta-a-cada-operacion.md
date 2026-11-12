@@ -9,7 +9,7 @@ cover: "/images/posts/terracore-se-adapta-a-cada-operacion/cover-es.webp"
 
 Dos fincas del mismo municipio pueden operar de forma muy distinta. Una vive de la ganadería, otra de los cultivos, y una tercera mezcla las dos. Cada una tiene su mayordomo, su administradora y gente que registra datos todos los días.
 
-Un sistema que trata a todas igual termina estorbando a todas. Por eso, en TerraCore, buena parte del trabajo de producto no está en agregar pantallas, sino en decidir qué ve cada persona y qué puede hacer.
+Un sistema que trata a todas igual termina estorbando a todas. Por eso, en [TerraCore](https://terracoreapp.co), buena parte del trabajo de producto no está en agregar pantallas, sino en decidir qué ve cada persona y qué puede hacer.
 
 ## Qué ve una operación según lo que hace
 

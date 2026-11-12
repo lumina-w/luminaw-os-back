@@ -13,7 +13,7 @@ Guardar localmente es la parte fácil. Lo difícil empieza cuando dos dispositiv
 
 ## Qué funciona sin conexión
 
-TerraCore es una aplicación web instalable como PWA. Funcionan sin conexión Animales, Cultivos, Insumos, Producción, Salud animal (las vacunas), Sedes y el Panel. Las cifras de Finanzas se recalculan en el dispositivo y la pantalla lo avisa.
+[TerraCore](https://terracoreapp.co) es una aplicación web instalable como PWA. Funcionan sin conexión Animales, Cultivos, Insumos, Producción, Salud animal (las vacunas), Sedes y el Panel. Las cifras de Finanzas se recalculan en el dispositivo y la pantalla lo avisa.
 
 Hay cosas que siempre necesitan red, por su naturaleza: iniciar sesión, registrarse, restablecer la contraseña y todo lo que tenga que ver con pagar. La primera vez que se abre la app en un dispositivo también hace falta conexión.
 

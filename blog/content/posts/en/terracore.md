@@ -11,7 +11,7 @@ Not every operation fails from lack of work. Many fail because nobody can actual
 
 In agriculture the information exists, but it is scattered: records in notebooks, decisions based on memory, processes that do not talk to each other. When the time comes to scale, optimize or show results, the same old problem shows up: there is no clarity.
 
-TerraCore is the answer to that. It is an agribusiness management platform that replaces Excel, notebooks and WhatsApp with one centralized system, where animals, crops, supplies, production and animal health live connected. It is built for mid-sized farms and companies in the Colombian agricultural sector, with a focus on Urabá.
+[TerraCore](https://terracoreapp.co) is the answer to that. It is an agribusiness management platform that replaces Excel, notebooks and WhatsApp with one centralized system, where animals, crops, supplies, production and animal health live connected. It is built for mid-sized farms and companies in the Colombian agricultural sector, with a focus on Urabá.
 
 <video controls autoplay muted loop playsinline src="/videos/terracore/terracore.mp4"></video>
 

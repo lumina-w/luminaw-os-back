@@ -1,6 +1,0 @@
-{
-  "slug": "blog-en-dos-idiomas-rutas-y-slugs",
-  "art": "../art/blog-en-dos-idiomas-rutas-y-slugs.svg",
-  "es": { "chip": "DESARROLLO", "title": "Un blog en dos idiomas" },
-  "en": { "chip": "DEVELOPMENT", "title": "A blog in two languages" }
-}

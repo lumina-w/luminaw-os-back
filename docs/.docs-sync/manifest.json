@@ -1,0 +1,47 @@
+{
+  "blog-w": {
+    "branch": "dev",
+    "sha": "dd78b0987d624d100a80bc4be50980787141be11",
+    "previous_sha": "dd78b0987d624d100a80bc4be50980787141be11"
+  },
+  "luminaw-page": {
+    "branch": "dev",
+    "sha": "552aafe8c4bd2df8476f8615f280387f49a52d10",
+    "previous_sha": "552aafe8c4bd2df8476f8615f280387f49a52d10"
+  },
+  "terracore-back": {
+    "branch": "dev",
+    "sha": "d2016a91fe668f76fd1f7ac8cfe44a62e3b76308",
+    "previous_sha": "f31d7218449b9a30c440c8eef014a2b649100e36"
+  },
+  "terracore-front": {
+    "branch": "dev",
+    "sha": "145946f50432c27d7a9f05f2c4c7be4b90bdb471",
+    "previous_sha": "8fd17c7efe92a985fc6e87bbc81faecb072e0a5b"
+  },
+  "terracore-page": {
+    "branch": "dev",
+    "sha": "4c19347c8c16a22e40beb8a7f55d712f82d2b0b9",
+    "previous_sha": "4c19347c8c16a22e40beb8a7f55d712f82d2b0b9"
+  },
+  "okroot-back": {
+    "branch": "dev",
+    "sha": "e204f9722db943f76af434f119b53ca8a03e09d5",
+    "previous_sha": "e204f9722db943f76af434f119b53ca8a03e09d5"
+  },
+  "okroot-front": {
+    "branch": "dev",
+    "sha": "f919380ca24290b0a69b06c8146fbf2a6fe01c6b",
+    "previous_sha": "f919380ca24290b0a69b06c8146fbf2a6fe01c6b"
+  },
+  "okroot-page": {
+    "branch": "dev",
+    "sha": "e3524ada4fe50f1855136e5dc05b546c411e4a9f",
+    "previous_sha": "e3524ada4fe50f1855136e5dc05b546c411e4a9f"
+  },
+  "agents": {
+    "branch": "main",
+    "sha": "3a3aeac9521130390dcd4908b66e57088803d01d",
+    "previous_sha": "3a3aeac9521130390dcd4908b66e57088803d01d"
+  }
+}

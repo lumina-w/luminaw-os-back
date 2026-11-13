@@ -2,7 +2,7 @@
   "sources": {
     "blog-w": {
       "branch": "dev",
-      "sha": "dd78b0987d624d100a80bc4be50980787141be11"
+      "sha": "40ec42483a5a2d468e97afe1a3637586dd372082"
     },
     "luminaw-page": {
       "branch": "dev",
@@ -10,11 +10,11 @@
     },
     "terracore-back": {
       "branch": "dev",
-      "sha": "d2016a91fe668f76fd1f7ac8cfe44a62e3b76308"
+      "sha": "100251c97a0a8af501f5a63385dc4247fef46f8f"
     },
     "terracore-front": {
       "branch": "dev",
-      "sha": "145946f50432c27d7a9f05f2c4c7be4b90bdb471"
+      "sha": "400138430f29703afd04baaf8d6eef8b68229fb8"
     },
     "terracore-page": {
       "branch": "dev",

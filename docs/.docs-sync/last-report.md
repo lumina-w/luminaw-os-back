@@ -1,27 +1,28 @@
-# Reporte de sync incremental 2026-11-12
+# Reporte de sync (incremental, 2026-11-13)
 
 ## Docs
 | Doc | Resultado |
 |---|---|
-| status | Actualizado y renombrado a `status-2026-11-12.md` (actividad de terracore-back #281/#282 y terracore-front #249, 3 pendientes nuevos, 5 ítems resueltos) |
-| context, roadmap, product, git-flow, dev-agent | Sin cambios: los commits solo tocan código y docs de terracore, fuera de su alcance |
+| status | Actualizado y renombrado a `status-2026-11-13.md` |
+| context, roadmap, product, git-flow, dev-agent | Sin cambios (los commits son contenido de posts en blog-w y código de terracore-back y terracore-front; no tocan estos docs) |
+| changelog, checkpoint, business-model | No editados |
 
 ## Desincronizaciones
 | Doc | Qué decía | Qué dice el repo | Acción |
 |---|---|---|---|
-| status | Sin registro de estos cambios | Seguridad, billing Wompi y stock de lote en terracore | Actualizado |
+| status | Pendiente "reingresar 3 posts" de blog-w | `content/posts` tiene 10 posts por idioma y hay `prisma/import-posts.mjs` | Anotado como "no verificado" si ya se importaron |
+| status | Pendiente de stock de lote sin dosis | back#283 y front#250 agregan descuento de dosis por el servidor | Pendientes nuevos agregados |
 
 ## Inconsistencias en los repos (solo reporte)
-- `_changes.md` fecha ad21fe2 el 2026-11-12; `git log` dice 2026-11-11. Se usó la de git.
-- terracore-back: el flujo de cobro Wompi se construyó con HTTP simulado y no se ha probado contra Wompi (lo declara el propio commit). Requiere `WOMPI_INTEGRITY_SECRET`.
-- terracore-front: `docs/roadmap-2026-10-19.md` cambió en el rango; no se leyó su diff, así que los pendientes de status que lo citan siguen sin re-verificar.
+- terracore-front: para el admin de una cuenta cancelada, `BlockedScreen` impide llegar a "Exportar CSV" (decisión de producto abierta según su `CLAUDE.md`).
+- blog-w: #88 revierte "cuatro posts sobre el blog" que #85 había agregado, pero los diffs muestran que esos posts siguen en el rango (p. ej. `blog-w-design-system.md`); no se verificó cuáles quedaron.
 
-## Dudas para la usuaria
-- El roadmap solo cubre blog-w, luminaw-page y agents; no se añadieron ítems de terracore. ¿Quieres incluirlos?
-- No se verificó si #282 ya se promovió a stg/main.
+## Dudas
+- ¿Los posts de blog-w ya se importaron a la base de producción?
+- ¿Se promovió ya la pareja back/front del descuento de dosis?
 
 ## Generado por script
 
 - Modo: incremental
 - Docs asignados a Claude: context, status, roadmap, product, git-flow, dev-agent
-- Docs generados por script: changelog-2026-11-12.md
+- Docs generados por script: changelog-2026-11-13.md

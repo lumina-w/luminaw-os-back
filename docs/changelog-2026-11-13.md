@@ -1,7 +1,18 @@
 # Lúmina W - Changelog
 
-> Última actualización: 2026-11-12
+> Última actualización: 2026-11-13
 > Generado por el sync desde `git log` de la rama de cada repo fuente.
+
+## 2026-11-13
+
+| Repo | PR | Cambio |
+|---|---|---|
+| blog-w | #89 | feat(core): add posts on kairo, okroot, agents and offline-first |
+| blog-w | #88 | revert(core): remove four posts about the blog itself |
+| blog-w | #85 | feat(core): add four posts on ai, security, design and i18n |
+| blog-w | #84 | feat(core): add post automatizar-registro-clientes-n8n |
+| terracore-back | #283 | fix(core): close the medium priority findings of the code review |
+| terracore-front | #250 | fix(core): close the medium priority findings of the code review |
 
 ## 2026-11-12
 

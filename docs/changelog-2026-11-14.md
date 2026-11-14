@@ -1,7 +1,13 @@
 # Lúmina W - Changelog
 
-> Última actualización: 2026-11-13
+> Última actualización: 2026-11-14
 > Generado por el sync desde `git log` de la rama de cada repo fuente.
+
+## 2026-11-14
+
+| Repo | PR | Cambio |
+|---|---|---|
+| terracore-page | #151 | feat(ui): add a support page with the contact channels |
 
 ## 2026-11-13
 

@@ -2,7 +2,7 @@
   "blog-w": {
     "branch": "dev",
     "sha": "40ec42483a5a2d468e97afe1a3637586dd372082",
-    "previous_sha": "dd78b0987d624d100a80bc4be50980787141be11"
+    "previous_sha": "40ec42483a5a2d468e97afe1a3637586dd372082"
   },
   "luminaw-page": {
     "branch": "dev",
@@ -12,16 +12,16 @@
   "terracore-back": {
     "branch": "dev",
     "sha": "100251c97a0a8af501f5a63385dc4247fef46f8f",
-    "previous_sha": "d2016a91fe668f76fd1f7ac8cfe44a62e3b76308"
+    "previous_sha": "100251c97a0a8af501f5a63385dc4247fef46f8f"
   },
   "terracore-front": {
     "branch": "dev",
     "sha": "400138430f29703afd04baaf8d6eef8b68229fb8",
-    "previous_sha": "145946f50432c27d7a9f05f2c4c7be4b90bdb471"
+    "previous_sha": "400138430f29703afd04baaf8d6eef8b68229fb8"
   },
   "terracore-page": {
     "branch": "dev",
-    "sha": "4c19347c8c16a22e40beb8a7f55d712f82d2b0b9",
+    "sha": "b69799fd9c11c9b7f46c9a207ff825491659ec5b",
     "previous_sha": "4c19347c8c16a22e40beb8a7f55d712f82d2b0b9"
   },
   "okroot-back": {

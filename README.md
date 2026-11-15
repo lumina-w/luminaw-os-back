@@ -23,6 +23,24 @@ python manage.py runserver
 
 `DATABASE_URL` is required for PostgreSQL, for example `postgresql://luminaw_os:change-me@127.0.0.1:5432/luminaw_os`. Set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, and `DJANGO_ALLOWED_HOSTS` before deployment. The SQLite fallback exists only for isolated component development and automated tests.
 
+## Railway deployment
+
+Railway deploys the repository root from `main` through the committed `Dockerfile`. The image builds Tailwind CSS, collects static files, applies migrations at startup, and starts Django with Gunicorn.
+
+Create a Railway PostgreSQL service in the same environment, then configure these variables on the web service without committing their values:
+
+- `DATABASE_URL`: the private Railway PostgreSQL connection URL.
+- `DJANGO_SECRET_KEY`: a long random secret.
+- `DJANGO_DEBUG=false`
+- `DJANGO_ALLOWED_HOSTS`: the Railway public hostname and `os.luminaw.co`, comma-separated.
+- `DJANGO_CSRF_TRUSTED_ORIGINS=https://os.luminaw.co`
+- `DJANGO_TRUST_X_FORWARDED_PROTO=true`
+- `DJANGO_SECURE_SSL_REDIRECT=true`
+- `DJANGO_SECURE_HSTS_SECONDS=31536000` after HTTPS is verified.
+- `WEB_CONCURRENCY=2`
+
+After the first healthy deployment, open a Railway shell and run `python manage.py createsuperuser`. Add `os.luminaw.co` as the service custom domain, then create the CNAME and TXT records Railway provides in Cloudflare.
+
 Open `http://127.0.0.1:8000/login/`, sign in with the administrator account, then open:
 
 - Home: `/`

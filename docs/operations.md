@@ -2,13 +2,16 @@
 
 ## Deployment
 
-1. Provision a PostgreSQL database and a restricted application database user.
-2. Set `DATABASE_URL`, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, and the production `DJANGO_ALLOWED_HOSTS`.
-3. Install Python and Node dependencies, then run `npm run css:build`.
-4. Run `python manage.py migrate` exactly once for each release environment.
-5. Run `python manage.py collectstatic --noinput` when the static file host requires collected assets.
-6. Create the first administrator with `python manage.py createsuperuser` through a secure deployment session.
-7. Serve Django through a production WSGI server and terminate TLS at the hosting platform or reverse proxy.
+The production target is Railway. Railway builds the committed `Dockerfile` from `main`. The image builds Tailwind CSS and collects static files. The entrypoint applies migrations before starting Gunicorn.
+
+1. Create a Railway PostgreSQL service and a web service connected to `lumina-w/luminaw-os` on `main`.
+2. Set the web service `DATABASE_URL` to the private connection URL supplied by the PostgreSQL service.
+3. Set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_TRUST_X_FORWARDED_PROTO=true`, and `DJANGO_SECURE_SSL_REDIRECT=true`. After HTTPS is verified, set `DJANGO_SECURE_HSTS_SECONDS=31536000`.
+4. Deploy the selected `main` commit and confirm Railway reports the `/login/` health check as healthy.
+5. Create the first administrator through a secure Railway shell with `python manage.py createsuperuser`.
+6. Add `os.luminaw.co` as a Railway custom domain. In Cloudflare, create the CNAME and TXT records Railway provides, enable the proxy, and use SSL/TLS mode `Full`.
+
+To roll back, select a previously healthy Railway deployment and redeploy it. Database migrations are forward-only in this release. If a future migration is incompatible with older code, restore a verified PostgreSQL backup before redeploying the older commit.
 
 Do not use `load_demo_data` in production. Do not store credentials in Tool Links or in the database; the password manager is the credential system of record.
 

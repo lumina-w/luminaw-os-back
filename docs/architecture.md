@@ -1,0 +1,35 @@
+# Phase 0 architecture
+
+## Boundaries
+
+Lúmina W OS is a server-rendered private panel. Django owns authentication, authorization, validation, transactions, and persistence. Tailwind CSS supplies the existing Atomic Design system. There is no external synchronization, billing, AI, automation, team management, or department-level permission model in this phase.
+
+Every internal URL is protected with `login_required`. Django session authentication uses the built-in user model and CSRF protection. `/login/` is the only public application page. Django admin is also protected by the staff-user requirement.
+
+## Data model
+
+- `ProductAsset`: a product or web asset, with state, domain, and repository, administration, and documentation URLs.
+- `Service`: a service definition with description, scope, and state.
+- `Client`: a reusable organization or person record with principal contact details and notes.
+- `CommercialRelationship`: connects one client to exactly one product or one service. Database uniqueness prevents the same client-target relation from being stored twice. The product detail provides the manual association form, and a TerraCore relation can retain the original account URL.
+- `Opportunity`: a prospect or client, one product or service interest, stage, next action, and local follow-up date.
+- `ToolLink`: a directory entry with name, URL, purpose, and optional product or web asset.
+- `ProcessGuide` and `ProcessStep`: reusable process content with ordered steps, related links, and explicit confirmation markers.
+
+An opportunity has exactly one interest through a database check constraint. A commercial relationship has exactly one target through another check constraint. PostgreSQL unique constraints enforce one client-product and one client-service relationship.
+
+## Sales workflow
+
+1. Create an opportunity with a product or service, one of `New`, `In conversation`, `Proposal sent`, `Won`, or `Lost`, a next action, and a follow-up date.
+2. Home calculates today and overdue follow-ups from the panel server's `America/Bogota` local date and includes only open opportunities.
+3. Open the opportunity and select an existing client or enter the data for a new client.
+4. Mark it won. The client creation or selection, opportunity update, and commercial relationship creation execute in one database transaction.
+5. Repeating the winning request does not duplicate the relationship because `get_or_create` and the database unique constraint both protect it.
+
+## Data loading
+
+`python manage.py load_demo_data` is idempotent and creates fictional products, a TerraCore client relationship, open opportunities, tool links, and three guides. It is for local validation only.
+
+## Design implementation
+
+The `layouts/panel.html` shell is shared by the dashboard and all authenticated modules. The TerraCore detail and opportunity form remain the reference compositions, now backed by persistent records and Django form validation. Standard form pages use the same labels, error treatment, focus rings, buttons, and tokens from the component library.

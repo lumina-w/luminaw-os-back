@@ -1,0 +1,5 @@
+<label class="ui-label" for="{{ id }}">{{ label }}{% if required %}<span class="text-red-700"> *</span>{% endif %}</label>
+{% if type == 'textarea' %}<textarea id="{{ id }}" name="{{ name }}" class="ui-input {% if error %}ui-input-error{% endif %}" {% if required %}required{% endif %} aria-describedby="{{ id }}-help {{ id }}-error">{{ value|default:'' }}</textarea>
+{% elif type == 'select' %}<select id="{{ id }}" name="{{ name }}" class="ui-input" {% if required %}required{% endif %} aria-describedby="{{ id }}-help {{ id }}-error">{% for option in options %}<option {% if value == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select>
+{% else %}<input id="{{ id }}" name="{{ name }}" type="{{ type|default:'text' }}" value="{{ value|default:'' }}" class="ui-input {% if error %}ui-input-error{% endif %}" {% if required %}required{% endif %} aria-describedby="{{ id }}-help {{ id }}-error">{% endif %}
+{% if help %}<p id="{{ id }}-help" class="ui-help">{{ help }}</p>{% endif %}<p id="{{ id }}-error" class="ui-error" data-error-for="{{ name }}" {% if not error %}hidden{% endif %}>{{ error|default:'This field is required.' }}</p>

@@ -1,0 +1,1 @@
+<button type="{{ type|default:'button' }}" class="ui-button {% if variant == 'primary' %}ui-button-primary{% else %}ui-button-secondary{% endif %}" {% if disabled %}disabled{% endif %} {% if loading %}aria-busy="true"{% endif %}>{{ label }}</button>

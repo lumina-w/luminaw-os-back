@@ -1,0 +1,1 @@
+{% if role == 'title' %}<h2 class="text-xl font-bold text-ink">{{ content }}</h2>{% elif role == 'label' %}<span class="ui-label">{{ content }}</span>{% elif role == 'help' %}<p class="ui-help">{{ content }}</p>{% else %}<p class="text-sm text-slate-600">{{ content }}</p>{% endif %}

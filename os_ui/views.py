@@ -8,10 +8,10 @@ from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import ClientForm, CommercialRelationshipForm, OpportunityForm, ProcessGuideForm, ProductAssetForm, ServiceForm, ToolLinkForm, WinOpportunityForm
-from .models import Client, CommercialRelationship, Opportunity, ProcessGuide, ProductAsset, PublishState, Service, ToolLink
+from .forms import ClientForm, CommercialRelationshipForm, ExternalLinkForm, OpportunityForm, ProcessGuideForm, ProductForm, ServiceForm, ToolLinkForm, WinOpportunityForm
+from .models import Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, Product, PublishState, Service, ToolLink
 
-NAV_ITEMS = [("Home", "dashboard"), ("Products & web assets", "product-list"), ("Services", "service-list"), ("Clients", "client-list"), ("Sales", "opportunity-list"), ("Tools", "tool-list"), ("Processes", "guide-list"), ("Component catalog", "catalog")]
+NAV_ITEMS = [("Home", "dashboard"), ("Products", "product-list"), ("Services", "service-list"), ("Clients", "client-list"), ("Sales", "opportunity-list"), ("Tools", "tool-list"), ("Processes", "guide-list"), ("Component catalog", "catalog")]
 
 def page_context(title): return {"page_title": title, "nav_items": NAV_ITEMS}
 
@@ -28,11 +28,15 @@ def dashboard(request):
     today = date.today()
     open_opportunities = Opportunity.objects.exclude(stage__in=[Opportunity.Stage.WON, Opportunity.Stage.LOST])
     data = page_context("Home")
-    data.update({"active_products": ProductAsset.objects.filter(state=PublishState.ACTIVE).annotate(client_count=Count("commercial_relationships", distinct=True)), "active_services": Service.objects.filter(state=PublishState.ACTIVE).annotate(client_count=Count("commercial_relationships", distinct=True)), "today_followups": open_opportunities.filter(follow_up_date=today), "overdue_followups": open_opportunities.filter(follow_up_date__lt=today)})
+    data.update({"active_products": Product.objects.filter(state=PublishState.ACTIVE).annotate(client_count=Count("commercial_relationships", distinct=True)), "active_services": Service.objects.filter(state=PublishState.ACTIVE).annotate(client_count=Count("commercial_relationships", distinct=True)), "today_followups": open_opportunities.filter(follow_up_date=today), "overdue_followups": open_opportunities.filter(follow_up_date__lt=today)})
     return render(request, "pages/dashboard.html", data)
 
 @login_required
 def catalog(request): return render(request, "pages/catalog.html", page_context("Component catalog"))
+
+@login_required
+def profile(request):
+    return render(request, "pages/profile.html", page_context("Profile"))
 
 def save_form(request, form_class, template, title, success_url, instance=None):
     form = form_class(request.POST or None, instance=instance)
@@ -46,22 +50,22 @@ def save_form(request, form_class, template, title, success_url, instance=None):
 
 @login_required
 def product_list(request):
-    data = page_context("Products and web assets"); data["items"] = ProductAsset.objects.annotate(client_count=Count("commercial_relationships", distinct=True))
+    data = page_context("Products"); data["items"] = Product.objects.annotate(client_count=Count("commercial_relationships", distinct=True))
     return render(request, "pages/product-list.html", data)
 @login_required
-def product_create(request): return save_form(request, ProductAssetForm, "pages/model-form.html", "Add product or web asset", "product-list")
+def product_create(request): return save_form(request, ProductForm, "pages/model-form.html", "Add product", "product-list")
 @login_required
 def product_edit(request, pk):
-    item = get_object_or_404(ProductAsset, pk=pk); return save_form(request, ProductAssetForm, "pages/model-form.html", f"Edit {item.name}", lambda obj: f"/products/{obj.pk}/", instance=item)
+    item = get_object_or_404(Product, pk=pk); return save_form(request, ProductForm, "pages/model-form.html", f"Edit {item.name}", lambda obj: f"/products/{obj.pk}/", instance=item)
 @login_required
 def product_detail(request, pk):
-    product = get_object_or_404(ProductAsset, pk=pk)
-    data = page_context(f"{product.name} detail"); data.update({"product": product, "clients": product.commercial_relationships.select_related("client"), "is_terracore": product.name == "TerraCore", "relationship_form": CommercialRelationshipForm(product=product)})
+    product = get_object_or_404(Product, pk=pk)
+    data = page_context(f"{product.name} detail"); data.update({"product": product, "clients": product.commercial_relationships.select_related("client"), "external_links": product.external_links.all(), "is_terracore": product.name == "TerraCore", "relationship_form": CommercialRelationshipForm(product=product)})
     return render(request, "pages/terracore-detail.html", data)
 
 @login_required
 def product_add_client(request, pk):
-    product = get_object_or_404(ProductAsset, pk=pk)
+    product = get_object_or_404(Product, pk=pk)
     if request.method != "POST": return redirect("product-detail", pk=pk)
     form = CommercialRelationshipForm(request.POST, product=product)
     if form.is_valid():
@@ -70,12 +74,22 @@ def product_add_client(request, pk):
             relationship.terra_account_url = form.cleaned_data["terra_account_url"]
             relationship.save(update_fields=["terra_account_url"])
         messages.success(request, "Client relationship saved." if created else "The client relationship already exists."); return redirect("product-detail", pk=pk)
-    data = page_context(f"{product.name} detail"); data.update({"product": product, "clients": product.commercial_relationships.select_related("client"), "is_terracore": product.name == "TerraCore", "relationship_form": form})
+    data = page_context(f"{product.name} detail"); data.update({"product": product, "clients": product.commercial_relationships.select_related("client"), "external_links": product.external_links.all(), "is_terracore": product.name == "TerraCore", "relationship_form": form})
     return render(request, "pages/terracore-detail.html", data)
+
+@login_required
+def product_link_create(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    form = ExternalLinkForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        link = form.save(commit=False); link.product = product; link.save()
+        messages.success(request, "External link saved."); return redirect("product-detail", pk=pk)
+    data = page_context(f"Add link to {product.name}"); data.update({"form": form, "cancel_url": f"/products/{pk}/"})
+    return render(request, "pages/model-form.html", data)
 @login_required
 def terracore_detail(request):
-    product = ProductAsset.objects.filter(name="TerraCore").first()
-    if not product: raise Http404("TerraCore is not configured. Load demo data or create it first.")
+    product = Product.objects.filter(name="TerraCore").first()
+    if not product: raise Http404("TerraCore is not configured. Load portfolio data or create it first.")
     return redirect("product-detail", pk=product.pk)
 
 @login_required
@@ -86,10 +100,30 @@ def service_create(request): return save_form(request, ServiceForm, "pages/model
 @login_required
 def service_detail(request, pk):
     service = get_object_or_404(Service, pk=pk)
-    data = page_context(service.name); data.update({"service": service, "clients": service.commercial_relationships.select_related("client")}); return render(request, "pages/service-detail.html", data)
+    data = page_context(service.name); data.update({"service": service, "clients": service.commercial_relationships.select_related("client"), "external_links": service.external_links.all()}); return render(request, "pages/service-detail.html", data)
 @login_required
 def service_edit(request, pk):
     item = get_object_or_404(Service, pk=pk); return save_form(request, ServiceForm, "pages/model-form.html", f"Edit {item.name}", "service-list", instance=item)
+
+@login_required
+def service_link_create(request, pk):
+    service = get_object_or_404(Service, pk=pk)
+    form = ExternalLinkForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        link = form.save(commit=False); link.service = service; link.save()
+        messages.success(request, "External link saved."); return redirect("service-detail", pk=pk)
+    data = page_context(f"Add link to {service.name}"); data.update({"form": form, "cancel_url": f"/services/{pk}/"})
+    return render(request, "pages/model-form.html", data)
+
+@login_required
+def external_link_edit(request, pk):
+    link = get_object_or_404(ExternalLink, pk=pk)
+    form = ExternalLinkForm(request.POST or None, instance=link)
+    if request.method == "POST" and form.is_valid():
+        form.save(); messages.success(request, "External link saved.")
+        return redirect("product-detail" if link.product else "service-detail", pk=(link.product_id or link.service_id))
+    data = page_context(f"Edit {link.name}"); data.update({"form": form, "object": link, "cancel_url": f"/products/{link.product_id}/" if link.product_id else f"/services/{link.service_id}/"})
+    return render(request, "pages/model-form.html", data)
 
 @login_required
 def client_list(request):
@@ -123,7 +157,7 @@ def opportunity_win(request, pk):
 
 @login_required
 def tool_list(request):
-    data = page_context("Tools"); data["items"] = ToolLink.objects.select_related("product_asset"); return render(request, "pages/tool-list.html", data)
+    data = page_context("Tools"); data["items"] = ToolLink.objects.select_related("product"); return render(request, "pages/tool-list.html", data)
 @login_required
 def tool_create(request): return save_form(request, ToolLinkForm, "pages/model-form.html", "Add tool", "tool-list")
 @login_required

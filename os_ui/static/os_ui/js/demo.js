@@ -3,6 +3,34 @@ document.addEventListener("DOMContentLoaded", () => {
   const nav = document.querySelector("[data-sidebar]");
   if (toggle && nav) toggle.addEventListener("click", () => nav.classList.toggle("hidden"));
 
+  const collapse = document.querySelector("[data-sidebar-collapse]");
+  const labels = document.querySelectorAll("[data-sidebar-label]");
+  const mark = document.querySelector("[data-sidebar-mark]");
+  const setSidebarCollapsed = collapsed => {
+    if (!nav || !collapse) return;
+    nav.classList.toggle("md:w-64", !collapsed);
+    nav.classList.toggle("md:w-16", collapsed);
+    labels.forEach(label => label.classList.toggle("hidden", collapsed));
+    if (mark) mark.classList.toggle("hidden", !collapsed);
+    collapse.setAttribute("aria-expanded", String(!collapsed));
+    collapse.setAttribute("aria-label", collapsed ? "Expand navigation" : "Collapse navigation");
+    collapse.textContent = collapsed ? "›" : "‹";
+    localStorage.setItem("luminaw-sidebar-collapsed", String(collapsed));
+  };
+  if (collapse && nav) {
+    setSidebarCollapsed(localStorage.getItem("luminaw-sidebar-collapsed") === "true");
+    collapse.addEventListener("click", () => setSidebarCollapsed(collapse.getAttribute("aria-expanded") === "true"));
+  }
+
+  document.querySelectorAll("[data-password-toggle]").forEach(button => button.addEventListener("click", () => {
+    const input = document.getElementById(button.dataset.passwordTarget);
+    if (!input) return;
+    const visible = input.type === "text";
+    input.type = visible ? "password" : "text";
+    button.textContent = visible ? "Show password" : "Hide password";
+    button.setAttribute("aria-pressed", String(!visible));
+  }));
+
   document.querySelectorAll("[data-filter-input]").forEach(input => input.addEventListener("input", () => {
     const query = input.value.toLowerCase().trim();
     const rows = document.querySelectorAll("[data-filterable]");

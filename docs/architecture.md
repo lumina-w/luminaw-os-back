@@ -8,12 +8,13 @@ Every internal URL is protected with `login_required`. Django session authentica
 
 ## Data model
 
-- `ProductAsset`: a product or web asset, with state, domain, and repository, administration, and documentation URLs.
+- `Product`: a product with a type of web application, mobile application, landing page, API or backend, or AI chatbot; plus description and state.
 - `Service`: a service definition with description, scope, and state.
 - `Client`: a reusable organization or person record with principal contact details and notes.
 - `CommercialRelationship`: connects one client to exactly one product or one service. Database uniqueness prevents the same client-target relation from being stored twice. The product detail provides the manual association form, and a TerraCore relation can retain the original account URL.
 - `Opportunity`: a prospect or client, one product or service interest, stage, next action, and local follow-up date.
-- `ToolLink`: a directory entry with name, URL, purpose, and optional product or web asset.
+- `ToolLink`: a directory entry with name, URL, purpose, and optional product.
+- `ExternalLink`: a custom-named external URL attached to exactly one product or service. It can represent a public site, repository, documentation, administration panel, deployment, or provider dashboard.
 - `ProcessGuide` and `ProcessStep`: reusable process content with ordered steps, related links, and explicit confirmation markers.
 
 An opportunity has exactly one interest through a database check constraint. A commercial relationship has exactly one target through another check constraint. PostgreSQL unique constraints enforce one client-product and one client-service relationship.
@@ -28,8 +29,10 @@ An opportunity has exactly one interest through a database check constraint. A c
 
 ## Data loading
 
-`python manage.py load_demo_data` is idempotent and creates fictional products, a TerraCore client relationship, open opportunities, tool links, and three guides. It is for local validation only.
+`python manage.py load_portfolio_data` is idempotent and loads the published Lúmina W portfolio and service catalogue. It does not create clients, opportunities, tool links, or process guides.
 
 ## Design implementation
 
-The `layouts/panel.html` shell is shared by the dashboard and all authenticated modules. The TerraCore detail and opportunity form remain the reference compositions, now backed by persistent records and Django form validation. Standard form pages use the same labels, error treatment, focus rings, buttons, and tokens from the component library.
+The `layouts/panel.html` shell is shared by the dashboard and all authenticated modules. It exposes the signed-in profile and a keyboard-accessible desktop sidebar collapse control. The TerraCore detail and opportunity form remain the reference compositions, now backed by persistent records and Django form validation. Standard form pages use the same labels, error treatment, focus rings, buttons, and tokens from the component library.
+
+The panel uses the official public Lúmina W WebP logo from `https://www.luminaw.co/brand/logo.webp` in its interface and as the favicon. It is not duplicated in the repository, so brand updates on the public landing remain consistent in the panel.

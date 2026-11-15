@@ -24,22 +24,21 @@ class Client(models.Model):
         return self.name
 
 
-class ProductAsset(models.Model):
-    class Kind(models.TextChoices):
-        PRODUCT = "product", "Product"
-        WEB_ASSET = "web_asset", "Web asset"
+class Product(models.Model):
+    class ProductType(models.TextChoices):
+        WEB_APPLICATION = "web_application", "Web application"
+        MOBILE_APPLICATION = "mobile_application", "Mobile application"
+        LANDING_PAGE = "landing_page", "Landing page"
+        API_BACKEND = "api_backend", "API or backend"
+        AI_CHATBOT = "ai_chatbot", "AI chatbot"
 
     name = models.CharField(max_length=120, unique=True)
-    kind = models.CharField(max_length=16, choices=Kind.choices, default=Kind.PRODUCT)
+    product_type = models.CharField(max_length=24, choices=ProductType.choices, default=ProductType.WEB_APPLICATION)
     description = models.TextField()
     state = models.CharField(max_length=12, choices=PublishState.choices, default=PublishState.ACTIVE)
-    domain = models.URLField(blank=True)
-    repository_url = models.URLField(blank=True)
-    administration_url = models.URLField(blank=True)
-    documentation_url = models.URLField(blank=True)
 
     class Meta:
-        ordering = ["kind", "name"]
+        ordering = ["product_type", "name"]
 
     def __str__(self):
         return self.name
@@ -58,13 +57,35 @@ class Service(models.Model):
         return self.name
 
 
+class ExternalLink(models.Model):
+    name = models.CharField(max_length=120)
+    url = models.URLField()
+    description = models.TextField(blank=True)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="external_links", null=True, blank=True)
+    service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name="external_links", null=True, blank=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(Q(product__isnull=False, service__isnull=True) | Q(product__isnull=True, service__isnull=False)),
+                name="external_link_one_target",
+            ),
+            models.UniqueConstraint(fields=["product", "url"], name="unique_product_external_link"),
+            models.UniqueConstraint(fields=["service", "url"], name="unique_service_external_link"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
 class CommercialRelationship(models.Model):
     class Source(models.TextChoices):
         MANUAL = "manual", "Manual"
         OPPORTUNITY_WON = "opportunity_won", "Opportunity won"
 
     client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="commercial_relationships")
-    product = models.ForeignKey(ProductAsset, on_delete=models.CASCADE, related_name="commercial_relationships", null=True, blank=True)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="commercial_relationships", null=True, blank=True)
     service = models.ForeignKey(Service, on_delete=models.CASCADE, related_name="commercial_relationships", null=True, blank=True)
     terra_account_url = models.URLField(blank=True)
     source = models.CharField(max_length=20, choices=Source.choices, default=Source.MANUAL)
@@ -91,7 +112,7 @@ class Opportunity(models.Model):
 
     party_name = models.CharField(max_length=160)
     client = models.ForeignKey(Client, on_delete=models.SET_NULL, null=True, blank=True, related_name="opportunities")
-    product = models.ForeignKey(ProductAsset, on_delete=models.PROTECT, null=True, blank=True, related_name="opportunities")
+    product = models.ForeignKey(Product, on_delete=models.PROTECT, null=True, blank=True, related_name="opportunities")
     service = models.ForeignKey(Service, on_delete=models.PROTECT, null=True, blank=True, related_name="opportunities")
     stage = models.CharField(max_length=20, choices=Stage.choices, default=Stage.NEW)
     next_action = models.TextField()
@@ -119,7 +140,7 @@ class ToolLink(models.Model):
     name = models.CharField(max_length=120, unique=True)
     url = models.URLField()
     purpose = models.TextField()
-    product_asset = models.ForeignKey(ProductAsset, on_delete=models.SET_NULL, null=True, blank=True, related_name="tool_links")
+    product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True, related_name="tool_links")
 
     class Meta:
         ordering = ["name"]

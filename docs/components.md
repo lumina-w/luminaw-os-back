@@ -45,3 +45,7 @@ All components are Django partials. Callers pass explicit values through `{% inc
 | `layouts/panel.html` | Shared dashboard, listing, detail, and form shell. |
 | `registration/login.html` | Public session sign-in page. It is the only public application page. |
 | Dashboard/listing/detail/form | The panel shell supports persistent dashboard, listing, detail, and form compositions. The TerraCore detail and opportunity form are the reference screens. |
+
+## Brand asset
+
+The official Lúmina W logo is rendered from `https://www.luminaw.co/brand/logo.webp` in the sign-in page and authenticated panel, and the same WebP is declared as the favicon. Informative instances use `alt="Lúmina W"`; the duplicate mark next to the named sidebar home link is decorative and has empty alternative text.

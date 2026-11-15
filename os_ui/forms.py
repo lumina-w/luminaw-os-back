@@ -1,6 +1,6 @@
 from django import forms
 from django.db import transaction
-from .models import Client, CommercialRelationship, Opportunity, ProcessGuide, ProcessStep, ProductAsset, Service, ToolLink
+from .models import Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, ProcessStep, Product, Service, ToolLink
 
 
 class StyledModelForm(forms.ModelForm):
@@ -12,10 +12,10 @@ class StyledModelForm(forms.ModelForm):
                 field.widget.attrs["required"] = True
 
 
-class ProductAssetForm(StyledModelForm):
+class ProductForm(StyledModelForm):
     class Meta:
-        model = ProductAsset
-        fields = ["name", "kind", "description", "state", "domain", "repository_url", "administration_url", "documentation_url"]
+        model = Product
+        fields = ["name", "product_type", "description", "state"]
         widgets = {"description": forms.Textarea(attrs={"rows": 4})}
 
 
@@ -65,7 +65,7 @@ class OpportunityForm(StyledModelForm):
         super().__init__(*args, **kwargs)
         self.fields["client"].required = False
         self.fields["client"].queryset = Client.objects.all()
-        options = [("product:%s" % item.pk, item.name) for item in ProductAsset.objects.all()]
+        options = [("product:%s" % item.pk, item.name) for item in Product.objects.all()]
         options += [("service:%s" % item.pk, item.name) for item in Service.objects.all()]
         self.fields["interest_id"].choices = options
         if self.instance.pk:
@@ -79,12 +79,12 @@ class OpportunityForm(StyledModelForm):
         kind, _, pk = selected.partition(":")
         try:
             if kind == "product":
-                data["selected_product"] = ProductAsset.objects.get(pk=pk)
+                data["selected_product"] = Product.objects.get(pk=pk)
                 data["selected_service"] = None
             else:
                 data["selected_product"] = None
                 data["selected_service"] = Service.objects.get(pk=pk)
-        except (ProductAsset.DoesNotExist, Service.DoesNotExist):
+        except (Product.DoesNotExist, Service.DoesNotExist):
             self.add_error("interest_id", "Choose a valid product or service.")
         return data
 
@@ -128,8 +128,15 @@ class WinOpportunityForm(forms.Form):
 class ToolLinkForm(StyledModelForm):
     class Meta:
         model = ToolLink
-        fields = ["name", "url", "purpose", "product_asset"]
+        fields = ["name", "url", "purpose", "product"]
         widgets = {"purpose": forms.Textarea(attrs={"rows": 4})}
+
+
+class ExternalLinkForm(StyledModelForm):
+    class Meta:
+        model = ExternalLink
+        fields = ["name", "url", "description"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
 
 
 class ProcessGuideForm(StyledModelForm):

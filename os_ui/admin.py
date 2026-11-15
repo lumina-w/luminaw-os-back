@@ -1,4 +1,4 @@
 from django.contrib import admin
-from .models import Client, CommercialRelationship, Opportunity, ProcessGuide, ProcessStep, ProductAsset, Service, ToolLink
+from .models import Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, ProcessStep, Product, Service, ToolLink
 
-admin.site.register([Client, CommercialRelationship, Opportunity, ProcessGuide, ProcessStep, ProductAsset, Service, ToolLink])
+admin.site.register([Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, ProcessStep, Product, Service, ToolLink])

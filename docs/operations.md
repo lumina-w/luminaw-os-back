@@ -13,7 +13,7 @@ The production target is Railway. Railway builds the committed `Dockerfile` from
 
 To roll back, select a previously healthy Railway deployment and redeploy it. Database migrations are forward-only in this release. If a future migration is incompatible with older code, restore a verified PostgreSQL backup before redeploying the older commit.
 
-Do not use `load_demo_data` in production. Do not store credentials in Tool Links or in the database; the password manager is the credential system of record.
+Do not use `load_portfolio_data` in production. Do not store credentials in Tool Links or in the database; the password manager is the credential system of record.
 
 ## Backup
 

@@ -22,7 +22,7 @@
   "terracore-page": {
     "branch": "dev",
     "sha": "b69799fd9c11c9b7f46c9a207ff825491659ec5b",
-    "previous_sha": "4c19347c8c16a22e40beb8a7f55d712f82d2b0b9"
+    "previous_sha": "b69799fd9c11c9b7f46c9a207ff825491659ec5b"
   },
   "okroot-back": {
     "branch": "dev",

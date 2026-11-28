@@ -1,7 +1,216 @@
 # Lúmina W - Changelog
 
-> Última actualización: 2026-11-14
+> Última actualización: 2026-11-28
 > Generado por el sync desde `git log` de la rama de cada repo fuente.
+
+## 2026-11-28
+
+| Repo | PR | Cambio |
+|---|---|---|
+| terracore-back | #295 | feat(api): bring app features, security hardening and tests to dev |
+| terracore-back | - | feat(core): gate paid plans, add tool maintenance history and cost split |
+| terracore-back | - | feat(api): add health hours_worked, finance ledger updates and serializer fixes |
+| terracore-back | - | feat(api): refine account event visibility |
+| terracore-back | - | fix(api): resolve latent backend lint errors |
+| terracore-back | - | fix(api): restore health stock handling |
+| terracore-back | - | fix(api): align app improvements behavior |
+| terracore-back | - | fix(api): reconcile app improvements migrations |
+| terracore-back | - | feat(auth): record authorized login locations |
+| terracore-back | - | feat(api): complete local backend updates |
+| terracore-back | - | docs(docs): update the backend roadmap |
+| terracore-back | - | feat(api): filter the animals table server side |
+| terracore-back | - | fix(api): free soft-deleted codes, require trial end dates and gate finance tiers |
+| terracore-back | - | feat(api): give production batches a branch, an origin and stock exits |
+| terracore-back | - | feat(api): close crop cycles and record typed health events by place |
+| terracore-back | - | feat(api): add sales, expenses, payments and personnel to semilla finance |
+| terracore-back | - | feat(api): give crops a category, a name and a location |
+| terracore-back | - | style(api): drop the imports the unread author copy left unused |
+| terracore-back | - | fix(api): leave the author's copy of a notification unread until opened |
+| terracore-back | - | feat(api): add notes and a next dose time to vaccine records |
+| terracore-back | - | feat(api): notify admins when their verification is reviewed |
+| terracore-back | - | feat(api): add an optional identity and nit verification reviewed by staff |
+| terracore-back | - | feat(api): keep the exit note for any reason |
+| terracore-back | - | feat(api): add a safe profile photo upload, more id types and nit check |
+| terracore-back | - | feat(api): give an animal its health back when a death exit is reverted |
+| terracore-back | - | feat(api): register a death only through the exit with reason muerte |
+| terracore-back | - | feat(api): require a note when an animal leaves for another reason |
+| terracore-back | - | fix(security): allow the open-meteo hosts in the csp connect-src |
+| terracore-back | - | 1 actualizaciones de dependencias |
+| terracore-front | - | test(tests): raise the testing library async timeout to five seconds |
+| terracore-front | - | test(tests): give the offline excel import the workbook parse timeout |
+| terracore-front | - | feat(ui): move app install and version into the profile |
+| terracore-front | #260 | feat(ui): add app features and repair the test suite |
+| terracore-front | - | feat(ui): hide unavailable plans and align pro modules with semilla |
+| terracore-front | - | feat: align crops and production forms, CSV specs, IdField and UI updates |
+| terracore-front | - | fix(ui): complete pending app improvements |
+| terracore-front | - | style(ui): format frontend changes |
+| terracore-front | - | fix(ui): stabilize auth and module flows |
+| terracore-front | - | feat(ui): complete local module improvements |
+| terracore-front | - | fix(ui): restore salud export guards |
+| terracore-front | - | fix(ui): clear branch lint blockers |
+| terracore-front | - | fix(ui): restore valid syntax and formatting |
+| terracore-front | - | feat(ui): add finance charts and history |
+| terracore-front | - | feat(ui): link production import origins by name and show the discounted supply |
+| terracore-front | - | feat(ui): link finance records and filter module tables |
+| terracore-front | - | feat(ui): add dashboard charts and move modules onto shared components |
+| terracore-front | - | refactor(ui): route every account banner through one component |
+| terracore-front | - | revert(ui): keep this branch's trial guard until it adopts isExportBlocked |
+| terracore-front | - | refactor(ui): take dev's trial guard, which already fixes the failed charge |
+| terracore-front | - | feat(ui): share the list card, its filter bar and the history notice |
+| terracore-front | - | fix(ui): drop the unfinished list panel swept into the supplies import fix |
+| terracore-front | - | fix(auth): tell the user why the app signed them out |
+| terracore-front | - | fix(api): give up on a request the server never answers |
+| terracore-front | - | test(tests): type the sync indicator stand-in error as nullable |
+| terracore-front | - | fix(ui): show a failed sync and offer to retry it |
+| terracore-front | - | fix(ui): import supplies with their stock in one request |
+| terracore-front | - | fix(auth): show the real reason when a google login fails |
+| terracore-front | - | fix(ui): open the update-card modal for a failed charge |
+| terracore-front | - | feat(ui): use one shared empty state across every module |
+| terracore-front | - | feat(ui): give production batches a branch, an origin and stock exits |
+| terracore-front | - | feat(ui): add sales, expenses, payments and personnel to semilla finance |
+| terracore-front | - | docs(docs): document how a crop cycle closes |
+| terracore-front | - | feat(ui): close crop cycles with their reason, losses and closing date |
+| terracore-front | - | feat(ui): record typed health events with their place and product dose |
+| terracore-front | - | style(ui): replace generic button icons with the module's own |
+| terracore-front | - | feat(ui): add an expired vaccines card and fix the panel card links |
+| terracore-front | - | feat(ui): say what failed on the error screen and align the 404 actions |
+| terracore-front | - | feat(ui): keep unread notifications in step across the app |
+| terracore-front | - | feat(ui): move tools, losses and suppliers onto the shared table |
+| terracore-front | - | feat(ui): add the shared table engine and delete confirmation modal |
+| terracore-front | - | feat(ui): point the login support link at the landing support page |
+| terracore-front | - | style(ui): move the login card accent bar and glow to the bottom |
+| terracore-front | - | feat(ui): drop the login tabs and restyle the floating form card |
+| terracore-front | - | feat(ui): float the login form over an animated green backdrop |
+| terracore-front | - | feat(ui): bring back the photo mosaic on the left of the login |
+| terracore-front | - | feat(ui): put every action button on the shared button by role |
+| terracore-front | - | feat(ui): require the HER-NNN id in the tool form |
+| terracore-front | - | feat(ui): give crops a category, a name and a location |
+| terracore-front | - | feat(ui): show live import progress and one id rule in every import |
+| terracore-front | - | refactor(ui): use the shared column filters on every module page |
+| terracore-front | - | feat(ui): show profitability per sold animal in finance |
+| terracore-front | - | feat(ui): move every module's csv import to the shared modal |
+| terracore-front | - | feat(ui): share the create and edit modal of the module forms |
+| terracore-front | - | fix(tests): check the finance guide file without node modules |
+| terracore-front | - | feat(ui): add empty states, scope dropdown and product filter to produccion |
+| terracore-front | - | style(ui): align the text and icons of repeated buttons |
+| terracore-front | - | feat(ui): add the semilla finance guide and align history period filters |
+| terracore-front | - | feat(billing): show the days left in the trial card banner |
+| terracore-front | - | fix(ui): list the whole team in the user filter and route imports |
+| terracore-front | - | feat(ui): share the import rules, add templates to the shared import modal |
+| terracore-front | - | fix(billing): stop printing a dash for a trial with no end date |
+| terracore-front | - | fix(billing): load wompi acceptance documents without a cors preflight |
+| terracore-front | - | feat(billing): detail the plan, its dates and usage on suscripcion |
+| terracore-front | - | feat(ui): center the notifications modal and share the filter controls |
+| terracore-front | - | style(ui): format the module pages touched by the shared toolbar |
+| terracore-front | - | fix(ui): restore the module actions that d1fc603 reverted |
+| terracore-front | - | feat(ui): take vaccines from insumos and rework the salud summary and table |
+| terracore-front | - | feat(ui): share the module header actions and mobile filters |
+| terracore-front | - | fix(ui): label every save button guardar cambios |
+| terracore-front | - | refactor(ui): name the button variants by role and add tertiary |
+| terracore-front | - | feat(ui): soften transitions, add skeletons and shared action buttons |
+| terracore-front | - | style(ui): give each create button its module icon |
+| terracore-front | - | feat(ui): show the verification result in the notifications |
+| terracore-front | - | style(ui): put cancelar before dar de baja in the animal edit footer |
+| terracore-front | - | fix(ui): count the same herd in the dashboard kpi and the animal donut |
+| terracore-front | - | test(tests): type the verification test files as blob parts |
+| terracore-front | - | feat(ui): close every modal with a text button instead of a top-right x |
+| terracore-front | - | feat(ui): lock records of deactivated and deleted facilities |
+| terracore-front | - | feat(ui): let an admin send their id and rut for a manual verification |
+| terracore-front | - | feat(ui): color the animal type chips in the summary like the table icons |
+| terracore-front | - | feat(ui): keep the health bar visible when the animal summary collapses |
+| terracore-front | - | feat(ui): open and close the module summaries with a smooth transition |
+| terracore-front | - | feat(ui): explain what deleting a user removes and reorder the sidebar |
+| terracore-front | - | style(ui): pair email and phone in user cards and air the deactivate modal |
+| terracore-front | - | style(ui): use dropdowns for access filters and open the access modal softly |
+| terracore-front | - | feat(ui): one-column forms on phones and no X in the import modals |
+| terracore-front | - | feat(ui): keep the profile open after a photo change and show it in the menu |
+| terracore-front | - | feat(ui): edit facility type and state with dropdowns and manage access in a modal |
+| terracore-front | - | feat(ui): show the phone country as text only, without flags |
+| terracore-front | - | docs(docs): document photos, user cards, more id types and the nit rule |
+| terracore-front | - | feat(ui): give the animal detail the same actions as its row |
+| terracore-front | - | feat(ui): add profile photos, user cards and facility access in usuarios |
+| terracore-front | - | style(ui): show the exit result as a signed list and clean the notes hint |
+| terracore-front | - | feat(ui): add notes to every exit and lay the result in one row |
+| terracore-front | - | style(ui): drop every em-dash, stack range filters and inline the health |
+| terracore-front | - | feat(ui): restore health on revert and show the result of every exit |
+| terracore-front | - | feat(ui): show the investment lost when an animal dies |
+| terracore-front | - | feat(ui): show the animal type icon and register deaths only by exit |
+| terracore-front | - | feat(ui): ask why an animal left when the exit reason is otro |
+| terracore-front | - | feat(ui): widen a form field only when the field count is odd |
+| terracore-front | - | style(ui): keep the required and offline notes below the form fields |
+| terracore-front | - | style(ui): show the required and offline notes above the form fields |
+| terracore-front | - | feat(ui): lay out every form modal in two columns |
+| terracore-front | - | feat(ui): add dar de baja to edit, a sede filter and past-only birth range |
+| terracore-front | - | feat(ui): show sede, entry date and exit in the animal detail |
+| terracore-front | - | style(ui): open every detail modal as a centered card |
+| terracore-front | - | feat(ui): move clear filters next to import and new animal |
+| terracore-front | - | feat(ui): show the import column specs as cards on phones |
+| terracore-front | - | style(ui): space out the lines of the import modal description |
+| terracore-front | - | feat(ui): show the create button next to import on every width |
+| terracore-front | - | feat(ui): rework the animals form, filters and csv import |
+| terracore-front | - | style(ui): split example from description in the import spec table |
+| terracore-front | - | style(ui): draw the tour close as an orange text link |
+| terracore-front | - | style(ui): swap the styles of the tour close and previous buttons |
+| terracore-front | - | test(tests): raise the vitest timeout to 15 s for the multi-step forms |
+| terracore-front | - | feat(ui): show the panel date below the welcome message |
+| terracore-front | - | fix(ui): start the offline tour text on its own line below the badge |
+| terracore-front | - | fix(ui): show a single tour and let it be closed from its first step |
+| terracore-front | - | fix(ui): keep the tour buttons on a single line |
+| terracore-front | - | fix(ui): refresh the panel weather and date the forecast shown offline |
+| terracore-front | - | docs(docs): document the panel weather greeting and the tour rules |
+| terracore-front | - | feat(ui): welcome the user on the panel with the weather of the farm |
+| terracore-front | - | feat(ui): close the tour with a secondary button and fit it to the tenant |
+| terracore-front | - | fix(ui): center the empty-state charts inside their dashboard cards |
+| terracore-front | - | feat(ui): link every dashboard card to its module with a verb label |
+| terracore-page | #163 | feat(ui): refresh landing hero, mobile showcase and plans |
+| terracore-page | - | feat(ui): update landing showcase, motion scripts and e2e specs |
+| terracore-page | - | style(ui): use primary green for footer column titles |
+| terracore-page | - | feat(ui): refresh showcase, demo video, shell frame and page loader |
+| terracore-page | - | feat(ui): rebuild the landing sections with the app components |
+| terracore-page | - | docs(security): align legal and support pages with the waiting list |
+| terracore-page | - | feat(ui): remove the lead form and its supabase connection |
+| terracore-page | - | feat(ui): port the app's atoms and molecules to astro |
+| terracore-page | - | feat(ui): cap the landing at the app's 1600px and match the nav panel |
+| terracore-page | - | feat(ui): frame the landing as rounded panels like the app shell |
+| terracore-page | - | feat(ui): drop the phone and whatsapp links from the footer |
+| terracore-page | - | feat(ui): show the login link as an amber secondary button |
+| terracore-page | - | feat(ui): turn nav and footer links into tertiary buttons |
+| terracore-page | - | feat(ui): match the app button exactly and add the text action |
+| terracore-page | - | feat(ui): port the app button and use it for every landing cta |
+| terracore-page | - | feat(ui): replace app screenshots with captures of app improvements |
+| terracore-page | - | feat(ui): align landing and legal pages with app improvements |
+| terracore-page | - | 1 actualizaciones de dependencias |
+| okroot-back | - | feat(api): add avatar/birth_date profile updates, change password, scan details, and recipe roadmap |
+| okroot-back | - | fix(api): annotate free_monthly_scan_limit return type as int |
+| okroot-back | - | ci(deploy): deploy on push through a dedicated okroot vps runner |
+| okroot-back | - | feat(billing): retire mercadopago and keep stripe as the only provider |
+| okroot-back | - | chore(deploy): make mercadopago optional in production validation |
+| okroot-back | - | ci(deploy): build images on the terracore-vps runner |
+| okroot-back | - | ci(deploy): read deploy settings from per-branch repo variables |
+| okroot-back | - | ci(deploy): reuse the terracore-vps runner for front deploys |
+| okroot-back | - | ci(deploy): deploy front digests from a runner on the okroot vps |
+| okroot-back | - | ci(ci): run the remaining non-docker jobs on the vps runner |
+| okroot-back | - | docs(docs): update readme features and regenerate api schema |
+| okroot-back | - | feat(billing): renew stripe pro on paid invoices |
+| okroot-back | - | feat(auth): add account deletion with grace period |
+| okroot-back | - | feat(auth): add apple sign-in and native app support |
+| okroot-back | - | fix(api): switch the scanner to an available claude model |
+| okroot-back | - | 1 actualizaciones de dependencias |
+| okroot-front | - | feat(ui): polish profile, global brand loader, avoid-foods list, and error handling |
+| okroot-front | - | refactor(ui): organize shared/ui into atomic design and unify design tokens |
+| okroot-front | - | fix(shopping): align shopping list API with bought field and idempotency key |
+| okroot-front | - | ci(deploy): deploy on push through a dedicated okroot vps runner |
+| okroot-front | - | feat(billing): drop the mercadopago checkout and keep stripe only |
+| okroot-front | - | ci(deploy): build images on the terracore-vps runner |
+| okroot-front | - | ci(deploy): read front build vars from per-branch repo variables |
+| okroot-front | - | ci(deploy): read front build vars from the staging and production envs |
+| okroot-front | - | ci(ci): run the remaining non-docker jobs on the vps runner |
+| okroot-front | - | docs(docs): list native app gaps in readme |
+| okroot-front | - | feat(auth): add account deletion and mandatory password step |
+| okroot-front | - | feat(core): wrap the pwa as a native app with capacitor |
+| okroot-page | - | docs(recipes): document unified recipe source of truth |
+| okroot-page | - | fix(ui): cache-bust profile photo and favicons, add banner asset |
+| agents | - | fix(ci): pin platformdirs below 4.14.8 for pip-audit |
 
 ## 2026-11-14
 

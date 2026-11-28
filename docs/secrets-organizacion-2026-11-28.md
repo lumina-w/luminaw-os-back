@@ -2,7 +2,7 @@
 
 > Vive en `lumina-w/luminaw-docs` (aplica a toda la organización).
 
-> Última actualización: 2026-11-15. Niveles (organización o repositorio) verificados el 2026-09-18 con `gh secret list` y la visibilidad de los de organización tomada de la configuración el 2026-09-23. En este sync solo se verificó qué workflows los **referencian** (`grep secrets.` sobre la rama `dev` de cada repo y `main` de `agents`), no su nivel, su visibilidad actual ni su existencia.
+> Última actualización: 2026-11-28. Niveles (organización o repositorio) verificados el 2026-09-18 con `gh secret list` y la visibilidad de los de organización tomada de la configuración el 2026-09-23. En este sync solo se verificó qué workflows los **referencian** (`grep secrets.` sobre la rama `dev` de cada repo y `main` de `agents`), no su nivel, su visibilidad actual ni su existencia.
 
 Registro de los secrets de GitHub Actions que viven en la organización
 `lumina-w` y no en cada repo. Aquí solo van **nombres y ubicación**, nunca
@@ -78,7 +78,7 @@ la organización se hace desde la UI:
 
 ## Secrets que NO son de organización (referencia)
 
-Viven a nivel de repositorio (nivel verificado 2026-09-18 con `gh secret list` para los de terracore; referencias verificadas en `dev` el 2026-11-15).
+Viven a nivel de repositorio (nivel verificado 2026-09-18 con `gh secret list` para los de terracore; referencias verificadas en `dev` el 2026-11-28).
 
 | Repo | Secret | Uso |
 |---|---|---|
@@ -86,10 +86,15 @@ Viven a nivel de repositorio (nivel verificado 2026-09-18 con `gh secret list` p
 | terracore-back | `HOSTINGER_SSH_KEY_STG` | Deploy SSH a staging (`cd-staging.yml`) |
 | terracore-front | `TERRACORE_BACK_DISPATCH_TOKEN` | `repository_dispatch` hacia terracore-back tras publicar imagen (`cd-staging.yml`; en `cd-production.yml` como `DISPATCH_TOKEN` de `shared-cd-docker-publish.yml`) |
 | terracore-front | `VITE_API_URL`, `VITE_GOOGLE_OAUTH_CLIENT_ID`, `VITE_WOMPI_PUBLIC_KEY`, `VITE_WOMPI_BASE_URL` | Build args de la imagen en GHCR (`cd-staging.yml`, y en `cd-production.yml` como `BUILD_ARGS` de `shared-cd-docker-publish.yml`) |
-| okroot-back | `HOSTINGER_SSH_KEY` | Deploy SSH (`cd-production.yml`, `deploy-on-dispatch.yml`). Nivel no verificado: mismo nombre que el de terracore-back, que es de repositorio |
-| okroot-front | `OKROOT_BACK_DISPATCH_TOKEN` | `repository_dispatch` hacia okroot-back tras publicar imagen (`cd-production.yml`). Nivel no verificado |
+| okroot-back | Ninguno propio de despliegue | Desde el 2026-11-17/18 ya no referencia `HOSTINGER_SSH_KEY`: `cd-production.yml` y `deploy-on-dispatch.yml` despliegan en el propio VPS desde el runner `[self-hosted, okroot-vps]`, sin salto SSH. Si el secret `HOSTINGER_SSH_KEY` sigue existiendo en el repo: no verificado (candidato a retirar) |
+| okroot-front | `OKROOT_BACK_DISPATCH_TOKEN` | `repository_dispatch` hacia okroot-back tras publicar imagen (`cd-production.yml`); el job `verify` falla si `DEPLOY_ENABLED` es `true` y el secret está vacío. Nivel no verificado |
 
-`agents/shared-cd-docker-publish.yml` acepta los secrets opcionales `BUILD_ARGS` y `DISPATCH_TOKEN`; hoy solo lo llama `cd-production.yml` de terracore-front. okroot-back y okroot-front publican con jobs propios desde el 2026-09-29 (#50 y #51). blog-w y luminaw-page no referencian secrets propios en sus workflows: sus variables de aplicación viven en Vercel (ver `context`).
+`agents/shared-cd-docker-publish.yml` acepta los secrets opcionales `BUILD_ARGS` y `DISPATCH_TOKEN`; hoy solo lo llama `cd-production.yml` de terracore-front. okroot-back y okroot-front publican con jobs propios desde el 2026-09-29 (#50 y #51). 
+Variables de repositorio (no son secrets): okroot-back y okroot-front leen la configuración de despliegue de variables con sufijo `_PROD` o `_STG` según la rama (`main` o `stg`), en vez de entornos de GitHub, porque los entornos y los secrets de organización no llegan a repos privados en el plan Free (comentario en `cd-production.yml`). Nombres: okroot-back `DEPLOY_ENABLED_*`, `OKROOT_REPO_PATH_*`, `OKROOT_ENV_FILE_*`, `COMPOSE_PROJECT_NAME_*`; okroot-front `VITE_API_BASE_URL_*`, `VITE_GOOGLE_CLIENT_ID_*`, `DEPLOY_ENABLED_*`. Si están cargadas: no verificado.
+
+Referencias en `dev` el 2026-11-28 sin cambios de secrets en terracore-back, terracore-front, terracore-page, okroot-page, luminaw-page ni blog-w.
+
+blog-w y luminaw-page no referencian secrets propios en sus workflows: sus variables de aplicación viven en Vercel (ver `context`).
 
 ---
-*Sincronizado: 2026-11-15 | Commits revisados: agents 3a3aeac, blog-w 40ec424, luminaw-page 552aafe, terracore-back 100251c, terracore-front 4001384, terracore-page b69799f, okroot-back e204f97, okroot-front f919380, okroot-page e3524ad*
+*Sincronizado: 2026-11-28 | Commits revisados: agents 0ededba, blog-w 40ec424, luminaw-page 552aafe, terracore-back c117868, terracore-front 447d3fe, terracore-page 3091ba0, okroot-back a4d0070, okroot-front 28918c7, okroot-page 6e567d2*

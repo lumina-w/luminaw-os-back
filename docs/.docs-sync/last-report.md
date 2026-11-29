@@ -1,40 +1,47 @@
-# Reporte del sync incremental 2026-11-28
+# Reporte del sync: 2026-11-29 (auditoría completa)
+
+Sin commits nuevos en los 9 repos fuente desde el 2026-11-28. Se auditaron los 8 docs de la lista contra `dev` de los repos de código y `main` de `agents`.
 
 ## Docs
+
 | Doc | Resultado |
 |---|---|
-| status | Actualizado (`status-2026-11-28.md`): actividad de 7 repos, pendientes nuevos y cerrados, hallazgos, tag de agents |
-| git-flow | Actualizado: runner persistente `okroot-vps`, despliegue de okroot sin SSH, okroot-front ya en el runner `lumina-w`, `v4` = `v4.14.2` |
-| secrets-organizacion | Actualizado: okroot-back ya no referencia `HOSTINGER_SSH_KEY`; variables de repo `_PROD`/`_STG` |
-| dev-agent | Actualizado: tag `v4.14.2` y `runner-label` de okroot-front |
-| roadmap | Actualizado: fila de agents `v4.14.2` |
-| context | Solo enlaces y fecha (renombrado por los enlaces a git-flow); contenido igual |
-| product, design | Sin cambios (luminaw-page y blog-w no tuvieron commits) |
-| business-model | Protegido, no tocado |
+| `context` | Actualizado: `context-2026-11-29.md` |
+| `product` | Actualizado: `product-2026-11-29.md` |
+| `roadmap` | Actualizado: `roadmap-2026-11-29.md` |
+| `status` | Actualizado: `status-2026-11-29.md` |
+| `design` | Sin cambios (tokens, `box-shadow` y desincronizaciones verificados) |
+| `git-flow` | Sin cambios (callers, `md5sum` de los archivos compartidos, runners y tags verificados) |
+| `secrets-organizacion` | Sin cambios (referencias `secrets.*` verificadas en los 8 repos y en `agents`) |
+| `dev-agent` | Sin cambios (`claude.yml` de los 8, defaults de `dev-agent.yml` y tags verificados) |
 
-## Desincronizaciones
+## Desincronizaciones corregidas
+
 | Doc | Qué decía | Qué dice el repo | Acción |
 |---|---|---|---|
-| secrets-organizacion | okroot-back usa `HOSTINGER_SSH_KEY` | Sus workflows ya no la referencian (despliegue en el VPS, sin SSH) | Corregido; falta confirmar si el secret sigue en el repo |
-| git-flow, dev-agent | okroot-front sin `runner-label` | Sus `claude.yml` y `claude-code-review.yml` lo pasan | Corregido |
-| git-flow, dev-agent | `v4` = `v4.14.1` | `v4` = `v4.14.2` (`0ededba`) | Corregido |
-| status | Pendiente de `leads.sql` en terracore-page | terracore-page ya no tiene `api/` ni `supabase/` | Corregido |
-| status | Docstring de reintentos y `supply_id` en la importación de lotes pendientes | El roadmap del repo los da por resueltos | Movidos a resueltos (docstring no releído en código) |
+| `context` | Variables de correo de blog-w sin los nombres de remitente | `docs/ENVIRONMENT.md` lista también `BREVO_SENDER_NAME` y `BREVO_NEWSLETTER_SENDER_NAME` (usadas en `src/lib/senders.ts`) | Agregadas, como opcionales |
+| `product` | OKroot con la etiqueta "Preventa activa" | `es.ts`: "Preventa activa · Cupos limitados" en el navbar, la landing y `/productos`; TerraCore usa esa misma etiqueta solo en `/productos` | Etiquetas detalladas por producto |
+| `roadmap` | Fase 3 de blog-w con T1 2027 solo para el panel de analítica | `ROADMAP.md` marca T1 2027 en los cuatro ítems | Corregido |
+| `roadmap` | Faltaban 3 pendientes de desarrollo de blog-w | `ROADMAP.md`: riesgos de seguridad (`docs/SECURITY.md`), CSP según la decisión de PWA, aclarar videos propios en el backlog | Agregados |
+| `status` | Hallazgo del README de `agents` "no releído en este sync"; docstring de WhatsApp "no releída en `tasks.py`" | Releído: el README sigue diciendo `v4.7.0`; la docstring de `tasks.py` ya dice 1, 2, 4, 8 y 15 min | Hallazgo confirmado; docstring pasa a resuelto |
 
 ## Inconsistencias en los repos (solo reporte)
-- agents: el README sigue sin listar `v4.8.0` a `v4.14.2` (dato del sync anterior, no releído).
-- terracore-front: su roadmap (2026-11-15) aún dice que `Animal` no tiene sexo ni madre; terracore-back ya los tiene (`animals 0016`, `0018`).
-- okroot-page: pide `GET /api/recipes/public/` y okroot-back no tiene esa ruta en `apps/recipes/urls.py`.
-- okroot-back: `ops/deploy-front.sh` existe pero no estaba en la lista de archivos cambiados; no revisado su contenido.
+
+- `agents` `README.md`: "`v4` apunta a `v4.7.0`" (el tag apunta a `v4.14.2`, `0ededba`); además, "Until v4.7.0 the default was `squash`", cuando el cambio a `merge` entró en `v4.11.0` (nuevo, anotado en `status`).
+- `agents` `README.md`: la tabla "Who calls what" (2026-09-25) y la excepción de terracore-page a `@feat/self-hosted-runner-support` siguen desactualizadas.
+- luminaw-page: `DESIGN.md` (`--bg-soft`, `--bg-blur`, `--text-faint`, botón "filled blue", video de TerraCore) y `CLAUDE.md`/`README.md` (`--bg-page #fafafa`) no coinciden con `global.css`.
+- blog-w: `claude.yml` sin `npm test`; `DESIGN.md` dice "Cero sombras" y `globals.css` tiene sombras de elevación (líneas 831 y 1677).
+- `commit-lint.yml` y `pr-title.yml` de terracore-back difieren de los otros 7, aunque la sección compartida dice que son idénticos.
+- `supabase/leads.sql` de luminaw-page y okroot-page sigue sin reflejar `wavival` en `leads_product_check`.
+- `business-model` (protegido) sigue siendo un placeholder; nada en el código lo contradice.
 
 ## Dudas para la usuaria
-1. Si el secret `HOSTINGER_SSH_KEY` de okroot-back sigue en el repo, ¿se puede retirar?
-2. Si las variables de repo `_PROD`/`_STG` de okroot ya están cargadas (no verificable desde el código).
-3. Estado de promoción a `stg`/`main` del descuento de dosis y del stock del lote (no verificable aquí).
-4. No se verificó el contenido de los diffs de terracore-back y terracore-front más allá de los mensajes de commit, migraciones y roadmaps; el detalle de funciones queda en sus `docs/API.md`.
+
+- ¿Ya se creó `BRANCH_PROTECTION_TOKEN`? El README de `agents` sigue diciendo que no.
+- ¿Ya se lanzó el workflow `Release` de blog-w con la 1.0.0 y se aplicó `supabase/leads.sql` en Supabase de producción? No se puede verificar desde `dev`.
 
 ## Generado por script
 
-- Modo: incremental
+- Modo: full
 - Docs asignados a Claude: context, status, roadmap, product, design, git-flow, secrets-organizacion, dev-agent
-- Docs generados por script: changelog-2026-11-28.md
+- Docs generados por script: ninguno

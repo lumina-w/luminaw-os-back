@@ -48,3 +48,10 @@ jobs:
       runner-label: '["self-hosted", "build", "lumina-w"]'
     secrets:
       GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  ci:
+    needs: [build]
+    if: always()
+    uses: ./.github/workflows/product-ci.yml
+    with:
+      build-result: ${{ needs.build.result }}

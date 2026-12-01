@@ -1,0 +1,22 @@
+name: Product quality gate
+
+on:
+  workflow_call:
+    inputs:
+      build-result:
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  gate:
+    name: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all quality checks
+        env:
+          BUILD_RESULT: ${{ inputs.build-result }}
+        run: |
+          test "$BUILD_RESULT" = success

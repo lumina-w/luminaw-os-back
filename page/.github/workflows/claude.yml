@@ -1,0 +1,38 @@
+name: Claude Code
+
+# Thin caller. The dev agent lives once in lumina-w/agents (dev-agent.yml);
+# here only what is specific to this repo, taken from its CLAUDE.md and CI.
+# Modes: issue labeled dev-ft-ready / dev-ft-small, @claude on a PR.
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+
+jobs:
+  claude:
+    if: >-
+      (github.event_name == 'issues' && (github.event.label.name == 'dev-ft-ready' || github.event.label.name == 'dev-ft-small')) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '@claude'))
+    uses: lumina-w/agents/.github/workflows/dev-agent.yml@v4
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    secrets: inherit
+    with:
+      runner-label: '["self-hosted", "build", "lumina-w"]'
+      docs_repo: luminaw-docs
+      toolchain: npm
+      node_version_file: .nvmrc
+      install_command: npm ci
+      verify_commands: |
+        npm run format:check
+        npm run build
+      extra_allowed_tools: |
+        Bash(npm run format)
+      context_files: |
+        AGENTS.md
+        DESIGN.md

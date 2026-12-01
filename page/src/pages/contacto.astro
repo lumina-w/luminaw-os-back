@@ -1,0 +1,81 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { useTranslations } from '@/i18n/utils';
+
+const t = useTranslations(Astro.currentLocale).contact;
+---
+
+<Layout
+  title="Contacto | Lúmina W"
+  description="Contacta con Lúmina W: WhatsApp, correo electrónico o agenda una llamada de 30 minutos sin costo."
+>
+  <section class="section surface-dark contact-page">
+    <div class="animate-on-scroll container">
+      <header class="contact-page__hero">
+        <p class="contact-page__kicker">{t.eyebrow}</p>
+        <h1 class="contact-page__title">{t.heading}</h1>
+        <p class="contact-page__lead">{t.lead}</p>
+      </header>
+
+      <div class="contact-page__grid">
+        <article class="contact-page__card">
+          <div class="contact-page__icon">
+            <Icon name="mail" size={28} stroke={1.75} />
+          </div>
+          <h2 class="contact-page__card-title">{t.emailLabel}</h2>
+          <p class="contact-page__card-desc">{t.emailNote}</p>
+          <a class="contact-page__card-link" href="mailto:{t.emailValue}">
+            {t.emailValue}
+          </a>
+        </article>
+
+        <article class="contact-page__card">
+          <div class="contact-page__icon">
+            <Icon name="whatsapp" size={28} stroke={2} />
+          </div>
+          <h2 class="contact-page__card-title">{t.whatsappLabel}</h2>
+          <p class="contact-page__card-desc">{t.whatsappNote}</p>
+          <a
+            class="contact-page__card-link"
+            href="https://wa.me/573108283088"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t.whatsappValue}
+          </a>
+        </article>
+
+        <article class="contact-page__card">
+          <div class="contact-page__icon">
+            <Icon name="calendar" size={28} stroke={1.75} />
+          </div>
+          <h2 class="contact-page__card-title">Llamada 30 min</h2>
+          <p class="contact-page__card-desc">
+            Sin compromiso. Agenda en tu zona horaria; coordinamos desde COT
+            (UTC-5).
+          </p>
+          <a class="contact-page__card-link" href="#calendly">Agendar</a>
+        </article>
+      </div>
+
+      <section id="calendly" class="contact-page__calendly">
+        <h2 class="contact-page__calendly-title">
+          Agenda una llamada de descubrimiento
+        </h2>
+        <ol class="contact-page__steps">
+          <li>Eliges un horario que te sirva.</li>
+          <li>Hablamos 30 min de tu idea.</li>
+          <li>Te enviamos una propuesta clara.</li>
+        </ol>
+        <div class="calendly-wrapper">
+          <iframe
+            src="https://calendly.com/contact-luminaw/30min"
+            title="Calendly - Agenda tu llamada con Lúmina W"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </section>
+    </div>
+  </section>
+</Layout>

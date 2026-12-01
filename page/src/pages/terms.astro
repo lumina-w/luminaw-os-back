@@ -1,0 +1,768 @@
+---
+import Layout from '@/layouts/Layout.astro';
+
+const updated = '18 de mayo de 2026';
+const sections = [
+  'Definiciones',
+  'Objeto y Alcance',
+  'Procesos y Metodología',
+  'Precios y Facturación',
+  'Propiedad Intelectual',
+  'Confidencialidad y NDA',
+  'Responsabilidades y Garantías',
+  'Terminación',
+  'Datos Personales y Privacidad',
+  'Ley Aplicable y Resolución de Disputas',
+];
+---
+
+<Layout
+  title="Términos y Condiciones | Lúmina W"
+  description="Términos y Condiciones de Lúmina W S.A.S, servicios de software a medida, propiedad intelectual, confidencialidad y demás disposiciones."
+>
+  <article class="legal">
+    <header class="legal__head">
+      <p class="legal__kicker">Legal</p>
+      <h1>Términos y Condiciones</h1>
+      <div class="legal__meta">
+        <span><strong>Última actualización:</strong> {updated}</span>
+        <span><strong>Versión:</strong> 1.0</span>
+        <span><strong>Vigencia:</strong> Inmediata</span>
+      </div>
+    </header>
+
+    <p class="legal__intro">
+      Este documento regula la prestación de servicios profesionales de software
+      por parte de <strong>Lúmina W S.A.S</strong>,servicios de consultoría,
+      diseño, desarrollo a medida, y retainer post-launch de soporte y
+      evolución— a sus clientes. Léelo con detenimiento. Si tienes dudas,
+      escríbenos a
+      <a href="mailto:contact@luminaw.co">contact@luminaw.co</a> antes de firmar cualquier
+      orden de trabajo.
+    </p>
+
+    <div class="legal__body">
+      <nav class="legal__toc" aria-label="Tabla de contenidos">
+        <h2>Contenido</h2>
+        <ol>
+          {
+            sections.map((s, i) => (
+              <li>
+                <a href={`#sec-${String(i + 1).padStart(2, '0')}`}>{s}</a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <div class="legal__content">
+        <section id="sec-01" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">01</span>
+            <h2>Definiciones</h2>
+          </header>
+          <p>
+            Para efectos de estos Términos, los siguientes vocablos tendrán el
+            significado que se les asigna a continuación, sin perjuicio de otras
+            definiciones contenidas en órdenes de trabajo específicas.
+          </p>
+          <dl class="legal__defs">
+            <div class="legal__def">
+              <dt class="legal__def-term">Lúmina W / Prestador</dt>
+              <dd class="legal__def-desc">
+                <strong>Lúmina W S.A.S</strong>, sociedad colombiana operadora
+                del sitio web <em>luminaw.co</em>, dedicada a la prestación de
+                servicios profesionales de consultoría, diseño, desarrollo y
+                operación de software a la medida.
+              </dd>
+            </div>
+            <div class="legal__def">
+              <dt class="legal__def-term">Cliente</dt>
+              <dd class="legal__def-desc">
+                Persona natural o jurídica que contrata cualquier Servicio con
+                Lúmina W mediante una orden de trabajo, propuesta aceptada,
+                contrato marco o cotización firmada.
+              </dd>
+            </div>
+            <div class="legal__def">
+              <dt class="legal__def-term">Servicios</dt>
+              <dd class="legal__def-desc">
+                Conjunto de actividades profesionales prestadas por Lúmina W,
+                incluyendo,sin limitarse a— consultoría técnica, diseño de
+                producto, desarrollo de software a medida, integración de
+                sistemas, mantenimiento evolutivo y operación de plataformas.
+              </dd>
+            </div>
+            <div class="legal__def">
+              <dt class="legal__def-term">Datos del Cliente</dt>
+              <dd class="legal__def-desc">
+                Toda información, archivo, dataset, credencial, código existente
+                o contenido de cualquier naturaleza que el Cliente entregue a
+                Lúmina W, o que se genere en los sistemas del Cliente durante la
+                prestación del Servicio.
+              </dd>
+            </div>
+            <div class="legal__def">
+              <dt class="legal__def-term">Código Entregable</dt>
+              <dd class="legal__def-desc">
+                Artefactos de software identificados expresamente como
+                entregables en la orden de trabajo, una vez aprobados por el
+                Cliente y facturados conforme a estos Términos.
+              </dd>
+            </div>
+            <div class="legal__def">
+              <dt class="legal__def-term">Proyecto</dt>
+              <dd class="legal__def-desc">
+                Alcance específico de trabajo descrito en una orden o propuesta,
+                con sus entregables, plazos, equipo asignado y honorarios
+                asociados.
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section id="sec-02" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">02</span>
+            <h2>Objeto y Alcance</h2>
+          </header>
+          <p>
+            Lúmina W presta servicios profesionales de software a la medida y
+            opera productos digitales propios. <strong
+              >El presente documento regula únicamente los servicios
+              profesionales</strong
+            > contratados directamente por el Cliente; los productos SaaS de Lúmina
+            W (incluido
+            <em>TerraCore</em>) cuentan con sus propios términos de uso y
+            acuerdos de servicio.
+          </p>
+          <h3>Naturaleza de la relación</h3>
+          <p>
+            Lúmina W actúa como contratista independiente. Estos Términos no
+            crean relación laboral, agencia, mandato, sociedad ni representación
+            de ninguna naturaleza entre Lúmina W y el Cliente.
+          </p>
+          <h3>Modelo de prestación</h3>
+          <p>
+            Los Servicios se prestan bajo modalidad de servicios profesionales,
+            facturados por <strong>proyecto cerrado</strong> según lo pactado en la
+            orden de trabajo. <strong
+              >No se trata de un producto SaaS de Lúmina W;</strong
+            > el Cliente contrata capacidad técnica del equipo para construir su propio
+            software.
+          </p>
+          <p>
+            Cada Proyecto tiene un <strong
+              >alcance, plazo y entregable definido que termina en el Launch</strong
+            >. La operación, soporte o evolución post-launch no está incluida y
+            requiere una orden de trabajo independiente.
+          </p>
+          <h3>Entrega de código</h3>
+          <p>
+            Salvo pacto en contrario, Lúmina W entrega el Código Entregable en
+            forma funcional y desplegado en el entorno acordado.
+            <strong
+              >La transferencia de derechos sobre dicho código se rige por la
+              sección 05</strong
+            > y opera únicamente cuando el Cliente ha pagado íntegramente los honorarios
+            correspondientes.
+          </p>
+        </section>
+
+        <section id="sec-03" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">03</span>
+            <h2>Procesos y Metodología</h2>
+          </header>
+          <p>
+            Lúmina W estructura cada Proyecto en fases con un cierre definido.
+            El Cliente reconoce y acepta esta estructura como base de la
+            prestación.
+          </p>
+          <ol>
+            <li>
+              <strong>Discovery, 2 semanas.</strong> Fase inicial dedicada a entender
+              el problema, el equipo, los datos y las restricciones. Concluye con
+              una propuesta de alcance, cronograma y presupuesto cerrado.
+            </li>
+            <li>
+              <strong>Build, 4 a 8 semanas.</strong> Diseño y construcción del software
+              en sprints quincenales con demo al cierre de cada sprint. El Cliente
+              participa en aprobaciones de entregable y priorización del backlog dentro
+              del alcance pactado.
+            </li>
+            <li>
+              <strong>Launch.</strong> Despliegue a producción, pruebas finales de
+              aceptación, capacitación al equipo del Cliente y handover formal de
+              credenciales, documentación y arquitectura.
+              <strong>El Proyecto termina aquí.</strong>
+            </li>
+            <li>
+              <strong>Operate &amp; Retainer.</strong> Post-launch, el Cliente puede
+              contratar retainer mensual de soporte, mejoras y consultoría técnica
+              bajo modelo de horas mensuales fijas. Ver
+              <a href="#sec-04">Sección 04</a>.
+            </li>
+          </ol>
+          <h3>Cadencia y transparencia</h3>
+          <ul>
+            <li>Demos semanales o quincenales, con grabación o minuta.</li>
+            <li>
+              Tableros de proyecto (Linear, GitHub Projects u homólogos)
+              accesibles en lectura para los <em>stakeholders</em> designados por
+              el Cliente.
+            </li>
+            <li>
+              Canal compartido de comunicación (correo, Slack o equivalente)
+              durante toda la prestación.
+            </li>
+            <li>
+              Repositorio de código con visibilidad para el Cliente en los
+              términos pactados.
+            </li>
+          </ul>
+          <h3>Cambios de alcance</h3>
+          <p>
+            Los cambios de alcance,ya sea por requerimiento del Cliente o por
+            descubrimiento técnico— se documentan en una nota de cambio (change
+            order) que indica el impacto en tiempo, costo y entregables. Ninguna
+            modificación al alcance cerrado es facturable sin aprobación escrita
+            previa.
+          </p>
+        </section>
+
+        <section id="sec-04" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">04</span>
+            <h2>Precios y Facturación</h2>
+          </header>
+          <p>
+            Los precios son <strong>variables y dependientes del alcance</strong
+            >
+            de cada Proyecto. Lúmina W no publica tarifas fijas en el sitio: cada
+            propuesta se construye al cierre del Discovery con base en complejidad,
+            equipo asignado, plazos e integraciones.
+          </p>
+          <h3>Moneda y régimen tributario</h3>
+          <p>
+            Salvo pacto en contrario, los honorarios se cotizan en pesos
+            colombianos (COP) o dólares estadounidenses (USD), e incluyen los
+            impuestos aplicables conforme al régimen tributario vigente. Lúmina
+            W emite <strong>facturación electrónica</strong> con resolución vigente
+            ante la <em>DIAN</em>.
+          </p>
+          <h3>Esquema de pago</h3>
+          <ul>
+            <li>
+              <strong>Anticipo del 50% al kick-off.</strong> El Cliente paga la mitad
+              del valor total del Proyecto al iniciar formalmente la fase de Build,
+              una vez aceptada la propuesta del Discovery.
+            </li>
+            <li>
+              <strong>Balance del 50% al cierre y aprobación.</strong> El saldo restante
+              se factura al cierre del Launch, una vez el Cliente aprueba los entregables
+              finales y se completa el handover.
+            </li>
+            <li>
+              <strong>Plazo de pago: Net 15.</strong> Las facturas son pagaderas dentro
+              de los 15 días calendario siguientes a su emisión.
+            </li>
+          </ul>
+          <h3>Soporte post-launch</h3>
+          <p>
+            El pago del balance cierra el Proyecto. El soporte, mantenimiento y
+            evolución post-launch se prestan bajo el modelo de
+            <strong>Retainer mensual</strong> descrito a continuación, o mediante
+            una orden de trabajo separada con su propio alcance, plazo y honorarios.
+          </p>
+
+          <h3>4.5 · Modelo Retainer</h3>
+          <p>
+            El Cliente puede contratar retainer mensual para acceso continuo a
+            desarrollo, soporte técnico, corrección de bugs y evolución de la
+            plataforma.
+          </p>
+          <p><strong>Tarifa y alcance:</strong></p>
+          <ul>
+            <li>Retainer mensual: <strong>$3.000.000 COP</strong>.</li>
+            <li>
+              Incluye: <strong>12 horas/semana (48 horas/mes)</strong> de disponibilidad.
+            </li>
+            <li>
+              Plazo de respuesta: <strong>24 horas hábiles</strong> para solicitudes.
+            </li>
+            <li>Aplicable solo post-launch de un Proyecto.</li>
+          </ul>
+          <p><strong>Ciclo de horas:</strong></p>
+          <p>
+            Las 12 horas/semana se renuevan cada lunes. Las horas no utilizadas
+            en la semana <strong>no se acumulan</strong> al mes siguiente ni a períodos
+            posteriores.
+          </p>
+          <p><strong>Horas adicionales:</strong></p>
+          <p>
+            Si el Cliente requiere más allá de las 12 h/semana durante una
+            semana dada, Lúmina W puede aceptar trabajar horas adicionales
+            facturadas a razón de <strong>$100.000 COP por hora</strong>, con
+            carácter de <em>mejor esfuerzo</em> según disponibilidad. Estas horas
+            no forman parte del retainer y se facturan aparte en el período normal.
+          </p>
+          <p><strong>Renovación:</strong></p>
+          <p>
+            El retainer se renueva automáticamente al primer día de cada mes
+            calendario, salvo notificación de cancelación con
+            <strong>15 días de anticipación</strong>.
+          </p>
+          <p><strong>Sin garantías de disponibilidad 24/7:</strong></p>
+          <p>
+            El retainer <strong
+              >no incluye on-call nocturno, SLA de disponibilidad 24/7, ni
+              monitoreo continuo de infraestructura</strong
+            >. La disponibilidad es <em>mejor esfuerzo</em> en horario laboral colombiano:
+            <strong>lunes a viernes, 9 a.m. – 6 p.m. COT</strong>.
+          </p>
+
+          <h3>Mora y suspensión</h3>
+          <p>
+            Las facturas no pagadas dentro del plazo causan intereses moratorios
+            a la tasa máxima legal vigente en Colombia. Si el atraso supera
+            <strong>30 días calendario</strong>, Lúmina W podrá suspender la
+            prestación del Servicio previa notificación, sin que ello constituya
+            incumplimiento de su parte ni eximente del pago debido.
+          </p>
+          <h3>Revisión de tarifas</h3>
+          <p>
+            Lúmina W podrá revisar sus tarifas para nuevas propuestas en
+            cualquier momento. Los Proyectos ya cotizados conservan el precio
+            pactado en la orden de trabajo durante todo su alcance original.
+          </p>
+        </section>
+
+        <section id="sec-05" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">05</span>
+            <h2>Propiedad Intelectual</h2>
+          </header>
+          <p>
+            La asignación de derechos de propiedad intelectual sobre el software
+            construido es uno de los puntos críticos de la relación. La regla
+            general es la siguiente: <strong
+              >lo específico del Cliente es del Cliente; lo genérico y
+              reutilizable es de Lúmina W</strong
+            >.
+          </p>
+          <h3>Código Entregable específico</h3>
+          <p>
+            Una vez el Cliente haya pagado íntegramente los honorarios
+            correspondientes, <strong
+              >Lúmina W cede al Cliente todos los derechos patrimoniales de
+              autor</strong
+            > sobre el Código Entregable que sea específico de la solución del Cliente
+            (lógica de dominio, vistas y flujos propios del negocio, integraciones
+            únicas, documentación funcional). La cesión se entiende a título universal,
+            exclusivo y por el término máximo de protección legal aplicable.
+          </p>
+          <h3>Componentes reutilizables de Lúmina W</h3>
+          <p>
+            Lúmina W mantiene la propiedad de sus <strong
+              >componentes, librerías, plantillas, utilidades y herramientas
+              genéricas</strong
+            >
+            creadas antes o durante la prestación del Servicio, que no incorporen
+            información confidencial ni lógica específica del Cliente. Sobre estos
+            componentes, Lúmina W otorga al Cliente una <strong
+              >licencia de uso interno, perpetua, mundial, no exclusiva y no
+              transferible</strong
+            >, suficiente para operar el software entregado sin restricciones.
+          </p>
+          <div class="legal__example">
+            <span class="legal__example-label">Ejemplo</span>
+            <p>
+              Un módulo React que implementa el dashboard de tu hacienda con tus
+              reglas de inventario → propiedad del Cliente. Una librería de
+              <em>hooks</em> de autenticación construida por Lúmina W y reutilizada
+              en varios clientes → propiedad de Lúmina W, licenciada al Cliente para
+              uso interno indefinido.
+            </p>
+          </div>
+          <h3>Software libre y de terceros</h3>
+          <p>
+            El Código Entregable puede incorporar bibliotecas de
+            <strong>código abierto (open source)</strong> o componentes de terceros.
+            Cada uno conserva su licencia original (MIT, Apache 2.0, BSD, GPL, etc.).
+            El Cliente reconoce y acepta los términos upstream de dichas licencias;
+            Lúmina W documenta las dependencias relevantes en el repositorio entregado.
+          </p>
+          <h3>Activos del Cliente</h3>
+          <p>
+            Marcas, logotipos, contenido editorial, datasets y cualquier otro
+            activo entregado por el Cliente permanecen de su propiedad. Lúmina W
+            los usa <strong>exclusivamente para prestar el Servicio</strong> y no
+            adquiere derecho alguno sobre ellos.
+          </p>
+          <h3>Portfolio y referencias</h3>
+          <p>
+            Lúmina W solo podrá mencionar el Proyecto, mostrar capturas o
+            publicar case studies <strong
+              >previo consentimiento escrito del Cliente</strong
+            >. En ausencia de dicho consentimiento, los Proyectos se tratan como
+            confidenciales en este aspecto.
+          </p>
+        </section>
+
+        <section id="sec-06" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">06</span>
+            <h2>Confidencialidad y NDA</h2>
+          </header>
+          <p>
+            Las partes reconocen que durante la prestación intercambian
+            información sensible. Toda información no pública compartida durante
+            la relación se considera <strong>Información Confidencial</strong>.
+          </p>
+          <h3>Obligación y vigencia</h3>
+          <p>
+            Cada parte se obliga a (i) usar la Información Confidencial
+            únicamente para los fines del Proyecto, (ii) protegerla con el mismo
+            cuidado que emplea para su propia información sensible y nunca menor
+            que la diligencia razonable, y (iii) limitar el acceso a personas
+            con necesidad de conocer. Esta obligación se mantiene
+            <strong
+              >durante todo el Proyecto y por dos (2) años después de su
+              terminación</strong
+            >, salvo plazo mayor pactado en NDA específico.
+          </p>
+          <h3>Uso de datos para IA</h3>
+          <p>
+            Lúmina W <strong
+              >no utiliza Datos del Cliente para entrenar modelos propios de
+              inteligencia artificial</strong
+            > ni los envía a terceros proveedores de IA con fines de entrenamiento.
+            Las herramientas de IA usadas internamente operan bajo configuraciones
+            que excluyen el uso de entradas para entrenamiento del modelo, conforme
+            a las políticas contractuales vigentes con los respectivos proveedores.
+          </p>
+          <h3>Accesos a sistemas del Cliente</h3>
+          <ul>
+            <li>
+              El acceso a sistemas legacy, bases de datos o entornos del Cliente
+              se limita al equipo de Lúmina W estrictamente necesario.
+            </li>
+            <li>
+              <strong>No se comparten credenciales</strong> con subcontratistas ni
+              terceros sin autorización escrita previa del Cliente.
+            </li>
+            <li>
+              Las credenciales temporales se revocan al cierre del Proyecto o
+              inmediatamente ante terminación por cualquier causa.
+            </li>
+          </ul>
+          <h3>Reutilización de datos</h3>
+          <p>
+            Lúmina W <strong
+              >no reutiliza datos de producción del Cliente</strong
+            >
+            en otros proyectos, demos o presentaciones comerciales. Para demostraciones
+            se emplean datasets sintéticos o anonimizados generados específicamente.
+          </p>
+          <h3>Datos sensibles</h3>
+          <p>
+            El tratamiento de datos sensibles,incluyendo datos de salud,
+            biométricos, financieros, de menores de edad o categorías especiales
+            bajo la Ley 1581 de 2012— requiere la suscripción previa de un
+            <strong>Anexo de Seguridad y Tratamiento</strong> que detalle medidas
+            técnicas, organizativas y contractuales adicionales.
+          </p>
+          <h3>Excepciones</h3>
+          <p>
+            No se considera incumplimiento la divulgación de información que (i)
+            sea o devenga pública sin culpa del receptor, (ii) ya fuera conocida
+            por el receptor de fuente legítima, o (iii) deba revelarse en
+            cumplimiento de orden de autoridad competente, en cuyo caso el
+            receptor notificará a la otra parte cuando sea legalmente posible.
+          </p>
+        </section>
+
+        <section id="sec-07" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">07</span>
+            <h2>Responsabilidades y Garantías</h2>
+          </header>
+          <h3>Garantía de funcionamiento</h3>
+          <p>
+            Lúmina W garantiza que el Código Entregable funcionará
+            <strong
+              >sustancialmente conforme a la especificación funcional aprobada</strong
+            > durante un periodo de
+            <strong
+              >treinta (30) días calendario contados a partir de la entrega
+              formal</strong
+            >. Durante dicho periodo, los defectos atribuibles a Lúmina W se
+            corrigen sin costo adicional.
+          </p>
+          <h3>Exclusiones de la garantía</h3>
+          <p>
+            La garantía no cubre: (i) defectos derivados de modificaciones
+            hechas por el Cliente o por terceros no autorizados; (ii) fallas
+            causadas por cambios en servicios o APIs de terceros (Google, AWS,
+            Stripe, etc.); (iii) uso del software fuera de las condiciones
+            técnicas documentadas; (iv) integraciones con sistemas que no fueron
+            parte del alcance original.
+          </p>
+          <h3>Limitación de responsabilidad</h3>
+          <p>
+            Hasta el máximo permitido por la ley, la
+            <strong
+              >responsabilidad agregada de Lúmina W frente al Cliente por
+              cualquier reclamación derivada o relacionada con estos Términos
+              estará limitada al monto total efectivamente pagado por el Cliente
+              a Lúmina W durante los doce (12) meses inmediatamente anteriores</strong
+            >
+            al evento generador de la reclamación.
+          </p>
+          <h3>Exclusión de daños indirectos</h3>
+          <p>
+            Ninguna parte será responsable frente a la otra por
+            <strong
+              >lucro cesante, pérdida de oportunidad, daño reputacional, pérdida
+              de datos, daños indirectos, incidentales, especiales,
+              consecuenciales o punitivos</strong
+            >, aun cuando hubiera sido advertida de su posibilidad.
+          </p>
+          <h3>Responsabilidades del Cliente</h3>
+          <ul>
+            <li>
+              Ejecutar pruebas de aceptación y validación funcional de los
+              entregables antes de su despliegue a producción.
+            </li>
+            <li>
+              Mantener copias de seguridad propias de sus datos y
+              configuraciones.
+            </li>
+            <li>
+              Administrar los controles de acceso, roles y permisos dentro de
+              sus entornos productivos.
+            </li>
+            <li>
+              Proveer en tiempo la información, accesos, aprobaciones y
+              retroalimentación necesarias para el avance del Proyecto.
+            </li>
+          </ul>
+          <h3>Fuerza mayor</h3>
+          <p>
+            Ninguna parte será responsable por incumplimientos derivados de
+            causas de fuerza mayor o caso fortuito, incluyendo,sin limitarse a—
+            catástrofes naturales, conflictos armados, actos de autoridad,
+            interrupciones generalizadas de infraestructura de internet, o
+            caídas masivas de proveedores cloud.
+          </p>
+          <h3>SLA y disponibilidad</h3>
+          <p>
+            El Prestador se esfuerza por mantener los servicios operativos, pero
+            <strong>no garantiza disponibilidad 24/7</strong> ni tiempos específicos
+            de resolución salvo lo explícitamente pactado en el Retainer (ver <a
+              href="#sec-04">Sección 04</a
+            >).
+          </p>
+          <p>
+            <strong>Exclusiones.</strong> No se computan como indisponibilidad:
+          </p>
+          <ul>
+            <li>
+              (i) Ventanas de mantenimiento programado notificadas con
+              <strong>48 horas</strong>.
+            </li>
+            <li>(ii) Fallas atribuibles al Cliente o su conectividad.</li>
+            <li>(iii) Eventos de fuerza mayor.</li>
+            <li>
+              (iv) Caídas de servicios <em>third-party</em> (AWS, Stripe, APIs de
+              terceros).
+            </li>
+          </ul>
+        </section>
+
+        <section id="sec-08" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">08</span>
+            <h2>Terminación</h2>
+          </header>
+          <h3>Terminación al cierre de proyecto</h3>
+          <p>
+            Cualquiera de las partes podrá terminar la relación
+            <strong
+              >al cierre natural del Proyecto, sprint o ciclo de facturación,
+              sin penalidad</strong
+            >, mediante notificación escrita con al menos quince (15) días
+            calendario de anticipación.
+          </p>
+          <p>
+            Para <strong>Retainers mensuales</strong>, cualquiera de las partes
+            podrá cancelar mediante notificación escrita con
+            <strong
+              >quince (15) días calendario de anticipación al mes siguiente</strong
+            >. Se paga únicamente el período en curso hasta la fecha efectiva de
+            cancelación.
+          </p>
+          <h3>Terminación por incumplimiento</h3>
+          <p>
+            En caso de incumplimiento grave, la parte afectada notificará por
+            escrito a la incumplida, describiendo la conducta y otorgando
+            <strong>quince (15) días hábiles para remediar</strong>. Vencido el
+            plazo sin remediación, la parte afectada podrá dar por terminada la
+            relación de forma inmediata, sin perjuicio de las acciones legales
+            que correspondan.
+          </p>
+          <h3>Terminación inmediata</h3>
+          <p>
+            Procederá la terminación inmediata, sin necesidad de plazo de
+            remediación, en casos de insolvencia, liquidación, fraude, violación
+            material de las cláusulas de confidencialidad o de propiedad
+            intelectual.
+          </p>
+          <h3>Efectos de la terminación</h3>
+          <ul>
+            <li>
+              El Cliente pagará todos los Servicios efectivamente prestados y
+              los gastos comprometidos hasta la fecha de terminación.
+            </li>
+            <li>
+              Lúmina W entregará el Código Entregable pagado al Cliente, la
+              documentación operacional y traspasará credenciales, accesos y
+              repositorios.
+            </li>
+            <li>
+              Se llevará a cabo un <strong>handover escrito</strong> con resumen del
+              estado del Proyecto, pendientes y contactos relevantes.
+            </li>
+            <li>
+              Cada parte devolverá o destruirá, a elección de la otra, la
+              Información Confidencial recibida durante la relación.
+            </li>
+          </ul>
+          <p>
+            Las cláusulas que por su naturaleza deban sobrevivir a la
+            terminación ,incluyendo confidencialidad, propiedad intelectual,
+            limitación de responsabilidad y ley aplicable— continuarán vigentes.
+          </p>
+        </section>
+
+        <section id="sec-09" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">09</span>
+            <h2>Datos Personales y Privacidad</h2>
+          </header>
+          <p>
+            El tratamiento de datos personales se rige por la
+            <strong>Ley 1581 de 2012</strong> (Habeas Data), el
+            <strong>Decreto 1377 de 2013</strong>, sus normas reglamentarias y
+            modificatorias, y la
+            <a href="/privacy">Política de Privacidad</a> de Lúmina W.
+          </p>
+          <h3>Roles en proyectos de desarrollo</h3>
+          <p>
+            Cuando Lúmina W trate datos personales en sistemas del Cliente o por
+            cuenta del Cliente, las partes reconocen que:
+          </p>
+          <ul>
+            <li>
+              El <strong>Cliente actúa como Responsable del Tratamiento</strong
+              >, determinando las finalidades, bases jurídicas y categorías de
+              datos.
+            </li>
+            <li>
+              <strong>Lúmina W actúa como Encargado del Tratamiento</strong>,
+              procesando los datos únicamente conforme a las instrucciones
+              documentadas del Cliente y exclusivamente para prestar el
+              Servicio.
+            </li>
+          </ul>
+          <h3>Derechos del Titular</h3>
+          <p>
+            Los titulares de los datos podrán ejercer sus derechos de conocer,
+            actualizar, rectificar, suprimir y revocar la autorización a través
+            del canal designado por el Responsable. Cuando los datos sean
+            tratados en sistemas operados por Lúmina W como Encargado, Lúmina W
+            cooperará diligentemente con el Cliente para atender las solicitudes
+            en los plazos legales.
+          </p>
+          <h3>Datos propios de Lúmina W</h3>
+          <p>
+            Lúmina W también trata datos personales de prospectos, clientes y
+            contactos comerciales (formularios de contacto, correo, propuestas).
+            Para esos tratamientos, Lúmina W actúa como
+            <strong>Responsable</strong> y sus condiciones se detallan en la
+            <a href="/privacy">Política de Privacidad</a>.
+          </p>
+          <h3>Contacto para datos personales</h3>
+          <p>
+            Cualquier consulta o reclamación relativa al tratamiento de datos
+            personales se puede dirigir a
+            <a href="mailto:contact@luminaw.co">contact@luminaw.co</a>.
+          </p>
+        </section>
+
+        <section id="sec-10" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">10</span>
+            <h2>Ley Aplicable y Resolución de Disputas</h2>
+          </header>
+          <h3>Ley aplicable</h3>
+          <p>
+            Estos Términos, su interpretación, cumplimiento y cualquier
+            controversia derivada de su ejecución se regirán por las
+            <strong>leyes de la República de Colombia</strong>, incluyendo,sin
+            limitarse a— el Código de Comercio, el Código Civil, la Ley 1480 de
+            2011 (Estatuto del Consumidor) y la Ley 1581 de 2012 en lo
+            pertinente.
+          </p>
+          <h3>Resolución amistosa</h3>
+          <p>
+            Antes de acudir a la vía judicial, las partes se obligan a intentar
+            resolver de buena fe cualquier controversia mediante negociación
+            directa entre sus representantes con poder de decisión, por un plazo
+            no inferior a <strong>treinta (30) días calendario</strong> contados desde
+            la notificación escrita de la controversia.
+          </p>
+          <h3>Jurisdicción</h3>
+          <p>
+            Si transcurrido dicho plazo no se alcanzara un acuerdo, la
+            controversia será resuelta por los
+            <strong>jueces competentes de la República de Colombia</strong>,
+            renunciando expresamente las partes a cualquier otro fuero que
+            pudiera corresponderles.
+          </p>
+          <h3>Protección al consumidor</h3>
+          <p>
+            Sin perjuicio de lo anterior, si el Cliente califica como
+            <em>consumidor</em> en los términos de la Ley 1480 de 2011, podrá acudir
+            ante la
+            <strong>Superintendencia de Industria y Comercio (SIC)</strong> para el
+            ejercicio de sus derechos y la presentación de reclamaciones conforme
+            a la normativa vigente.
+          </p>
+          <h3>Independencia de cláusulas</h3>
+          <p>
+            Si alguna disposición de estos Términos resulta inválida o
+            inejecutable, las demás continuarán plenamente vigentes. La
+            disposición afectada se interpretará de manera tal que cumpla el
+            propósito original dentro de los límites legales.
+          </p>
+        </section>
+
+        <footer class="legal__foot">
+          <p><strong>Última actualización:</strong> {updated}</p>
+          <p>
+            <strong>Contacto:</strong>
+            <a href="mailto:contact@luminaw.co">contact@luminaw.co</a>
+            , Lúmina W S.A.S, Colombia.
+          </p>
+          <div class="legal__foot-links">
+            <a href="/privacy">Política de Privacidad</a>
+            <a href="/cookies">Política de Cookies</a>
+            <a href="/">Volver al inicio</a>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </article>
+</Layout>

@@ -1,0 +1,38 @@
+name: Docs quality gate
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Docs hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check whitespace and workflow YAML
+        run: |
+          git diff --check
+          python3 - <<'PY'
+          import pathlib, yaml
+          for path in sorted(pathlib.Path('.github/workflows').glob('*.yml')):
+              data = yaml.safe_load(path.read_text())
+              assert isinstance(data, dict) and 'jobs' in data, f'Invalid workflow YAML: {path}'
+          print('All workflow YAML files parsed cleanly.')
+          PY
+
+  gate:
+    name: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [verify]
+    if: always()
+    steps:
+      - name: Require all quality checks
+        env:
+          VERIFY_RESULT: ${{ needs.verify.result }}
+        run: |
+          test "$VERIFY_RESULT" = success

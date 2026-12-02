@@ -28,3 +28,6 @@ jobs:
       runner-label: '["self-hosted", "build", "lumina-w"]'
     secrets:
       GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  ci:
+    uses: ./.github/workflows/product-ci.yml

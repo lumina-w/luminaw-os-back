@@ -10,7 +10,7 @@ Every panel view declares a minimum role with `os_ui.roles.role_required`, which
 - `os-analyst`: also creates and edits clients, opportunities (including marking them won), client relationships, external links, tools and process guides.
 - `os-admin`: also creates and edits products and services, and sees `/integrations/`.
 
-Superusers count as `os-admin`. A signed-in user with none of these groups gets 403 on every page, so a new account has no access until an administrator adds it to a group in Django admin. Django session authentication uses the built-in user model and CSRF protection. `/login/` is the only public application page. Django admin also requires the staff flag.
+Superusers count as `os-admin`. A signed-in user with none of these groups gets 403 on every page, so a new account has no access until an administrator adds it to a group in Django admin. Django session authentication uses the built-in user model and CSRF protection. Pages hide the links, forms and navigation items the user's role cannot open. `/login/` is the only public application page. Django admin also requires the staff flag.
 
 `AuditEvent` is an append-only log, read-only in Django admin: every sign-in, failed sign-in and sign-out, every state-changing request (POST and other unsafe methods, with its response status) and every 403 refusal, each with the user and path. The same line goes to the application log.
 

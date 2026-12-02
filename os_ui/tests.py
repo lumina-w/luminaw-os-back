@@ -269,6 +269,30 @@ class RoleAndAuditTests(TestCase):
         self.assertEqual(self.client.post(reverse("client-create"), self.client_payload).status_code, 403)
         self.assertFalse(Client.objects.exists())
 
+    def test_pages_hide_controls_the_role_cannot_use(self):
+        Client.objects.create(name="Acme", contact_name="Ada")
+        self.as_role("os-viewer")
+        clients = self.client.get(reverse("client-list"))
+        self.assertNotContains(clients, reverse("client-create"))
+        self.assertNotContains(clients, "Edit Acme")
+        product = self.client.get(reverse("product-detail", args=[self.product.pk]))
+        for name in ("product-edit", "product-link-create", "product-add-client"):
+            self.assertNotContains(product, reverse(name, args=[self.product.pk]))
+        self.assertNotContains(product, reverse("integration-status"))
+
+        self.as_role("os-analyst")
+        clients = self.client.get(reverse("client-list"))
+        self.assertContains(clients, reverse("client-create"))
+        self.assertContains(clients, "Edit Acme")
+        product = self.client.get(reverse("product-detail", args=[self.product.pk]))
+        self.assertContains(product, reverse("product-add-client", args=[self.product.pk]))
+        self.assertNotContains(product, reverse("product-edit", args=[self.product.pk]))
+
+        self.as_role("os-admin")
+        product = self.client.get(reverse("product-detail", args=[self.product.pk]))
+        self.assertContains(product, reverse("product-edit", args=[self.product.pk]))
+        self.assertContains(product, reverse("integration-status"))
+
     def test_analyst_edits_commercial_records_but_not_the_catalogue(self):
         user = self.as_role("os-analyst")
         self.assertRedirects(self.client.post(reverse("client-create"), self.client_payload), reverse("client-list"))

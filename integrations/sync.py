@@ -36,6 +36,8 @@ MAX_FULL_PAGES = 2000
 WATERMARK_OVERLAP = timedelta(minutes=10)
 ACTIVITY_BACKFILL_DAYS = 90
 ACTIVITY_MAX_RANGE_DAYS = 92
+# Days the producer aggregated late or recomputed are asked for again within this window.
+ACTIVITY_REFRESH_DAYS = 7
 DRIFT_ALERT_RATIO = 0.005
 CIRCUIT_THRESHOLD = 5
 CIRCUIT_COOLDOWN = timedelta(minutes=30)
@@ -68,19 +70,14 @@ def tracked(source, kind):
         yield run
     except ProducerError as exc:
         _finish(run, SyncRun.Status.FAILED, exc.code, exc.detail)
-        _count_failure(source)
         logger.warning("integrations.failed source=%s kind=%s code=%s status=%s", source.slug, kind, exc.code, exc.status)
         raise
     except Exception:
         _finish(run, SyncRun.Status.FAILED, "internal_error")
-        _count_failure(source)
         logger.exception("integrations.failed source=%s kind=%s code=internal_error", source.slug, kind)
         raise
     else:
         _finish(run, SyncRun.Status.SUCCEEDED)
-        if source.consecutive_failures or source.circuit_open_until:
-            source.consecutive_failures, source.circuit_open_until = 0, None
-            source.save(update_fields=["consecutive_failures", "circuit_open_until"])
 
 
 def _finish(run, status, code="", detail=""):
@@ -88,7 +85,13 @@ def _finish(run, status, code="", detail=""):
     run.save()
 
 
-def _count_failure(source):
+def record_tick(source, succeeded):
+    """Circuit breaker over scheduler ticks: five failed ticks in a row pause the source."""
+    if succeeded:
+        if source.consecutive_failures or source.circuit_open_until:
+            source.consecutive_failures, source.circuit_open_until = 0, None
+            source.save(update_fields=["consecutive_failures", "circuit_open_until"])
+        return
     source.consecutive_failures += 1
     if source.consecutive_failures >= CIRCUIT_THRESHOLD:
         source.circuit_open_until = timezone.now() + CIRCUIT_COOLDOWN
@@ -96,7 +99,7 @@ def _count_failure(source):
     source.save(update_fields=["consecutive_failures", "circuit_open_until"])
 
 
-def _pages(client, path, scope, params, run, max_pages):
+def _pages(client, path, scope, params, run, max_pages, complete=False):
     cursor = None
     for _ in range(max_pages):
         body = client.get(path, scope, {**params, "limit": PAGE_LIMIT, "cursor": cursor})
@@ -106,6 +109,8 @@ def _pages(client, path, scope, params, run, max_pages):
         if not body["page"]["has_more"] or not cursor:
             return
     logger.warning("integrations.page_cap source=%s path=%s pages=%s", run.source.slug, path, max_pages)
+    if complete:
+        raise ProducerError("page_cap", detail=f"More than {max_pages} pages.")
 
 
 def refresh_meta(source, client):
@@ -130,6 +135,8 @@ def refresh_meta(source, client):
 def erase_account(source, external_id, at):
     """Keep pseudonymous facts only (architecture 5.4, IPI-SYNC-06). True when the replica changed."""
     account = ExternalAccount.objects.filter(source=source, external_id=external_id).first()
+    # Always wipe: account events may have arrived after an earlier erasure (replay, cursor rewind).
+    CommercialEvent.objects.filter(source=source, account_id=external_id, type__startswith="account.").exclude(type="account.erased").update(data={})
     if account is not None and account.erased:
         return False
     tombstone = {
@@ -147,7 +154,6 @@ def erase_account(source, external_id, at):
         account.deleted_at = account.deleted_at or at
         account.source_updated_at = max(account.source_updated_at, at)
         account.save()
-    CommercialEvent.objects.filter(source=source, account_id=external_id, type__startswith="account.").exclude(type="account.erased").update(data={})
     logger.info("integrations.erased source=%s", source.slug)
     return True
 
@@ -187,6 +193,9 @@ def upsert_account(source, data):
 
 def apply_event(source, item):
     """Store and apply one event. Returns 1 for a new event, 0 for a replay."""
+    data = item.get("data") or {}
+    if item["type"].startswith("account.") and ExternalAccount.objects.filter(source=source, external_id=item["account_id"], erased=True).exists():
+        data = {}
     event, created = CommercialEvent.objects.get_or_create(
         source=source,
         event_id=item["event_id"],
@@ -196,7 +205,7 @@ def apply_event(source, item):
             "occurred_at": instant(item["occurred_at"]),
             "account_id": item["account_id"],
             "subject_id": item.get("subject_id") or "",
-            "data": item.get("data") or {},
+            "data": data,
         },
     )
     if not created:
@@ -249,7 +258,7 @@ def reconcile_full(source, client):
     with tracked(source, SyncKind.FULL) as run:
         initial_load = not ExternalAccount.objects.filter(source=source).exists()
         seen = set()
-        for rows in _pages(client, "/accounts", SCOPE_ACCOUNTS, {"include_deleted": "true"}, run, MAX_FULL_PAGES):
+        for rows in _pages(client, "/accounts", SCOPE_ACCOUNTS, {"include_deleted": "true"}, run, MAX_FULL_PAGES, complete=True):
             with transaction.atomic():
                 for data in rows:
                     seen.add(data["id"])
@@ -276,7 +285,10 @@ def reconcile_full(source, client):
 def sync_activity(source, client):
     with tracked(source, SyncKind.ACTIVITY) as run:
         last_day = source_today(source) - timedelta(days=1)
-        start = source.activity_through + timedelta(days=1) if source.activity_through else last_day - timedelta(days=ACTIVITY_BACKFILL_DAYS - 1)
+        if source.activity_through:
+            start = min(source.activity_through + timedelta(days=1), last_day - timedelta(days=ACTIVITY_REFRESH_DAYS - 1))
+        else:
+            start = last_day - timedelta(days=ACTIVITY_BACKFILL_DAYS - 1)
         while start <= last_day:
             end = min(start + timedelta(days=ACTIVITY_MAX_RANGE_DAYS - 1), last_day)
             body = client.get("/activity/daily", SCOPE_ACTIVITY, {"from": start.isoformat(), "to": end.isoformat()})
@@ -298,7 +310,6 @@ def sync_activity(source, client):
                         },
                     )
                     run.records += 1
-                    # Days the producer has not aggregated yet are asked for again next time.
                     if source.activity_through is None or day > source.activity_through:
                         source.activity_through = day
                 source.save(update_fields=["activity_through"])

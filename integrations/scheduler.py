@@ -5,10 +5,10 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from .client import ProducerClient
+from .client import ProducerClient, ProducerError
 from .metrics import compute_metrics
 from .models import SyncKind, SyncRun
-from .sync import enabled_sources, reconcile_full, refresh_meta, sync_activity, sync_events, sync_incremental
+from .sync import enabled_sources, reconcile_full, record_tick, refresh_meta, sync_activity, sync_events, sync_incremental
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +77,7 @@ def run_due(now=None, client_factory=ProducerClient):
             logger.warning("integrations.skipped source=%s reason=circuit_open", source.slug)
         else:
             with client_factory(source) as client:
-                _run_source(source, client, now)
+                record_tick(source, _run_source(source, client, now))
         if is_stale(source, now):
             logger.error("integrations.stale source=%s", source.slug)
     pruned, _ = SyncRun.objects.filter(started_at__lt=now - SYNC_RUN_RETENTION).delete()
@@ -85,17 +85,24 @@ def run_due(now=None, client_factory=ProducerClient):
         logger.info("integrations.pruned sync_runs=%s", pruned)
 
 
+def _producer_down(exc):
+    return isinstance(exc, ProducerError) and (exc.status is None or exc.status >= 500 or exc.status == 429)
+
+
 def _run_source(source, client, now):
+    """Run the due jobs; True when none failed. An outage ends the tick, any other failure only its job."""
+    succeeded = True
     for kind, job in jobs(source):
         if source.meta_checked_at is None and kind != SyncKind.META:
-            return
+            return False
         if not is_due(source, kind, now):
             continue
         if SyncRun.objects.filter(source=source, kind=kind, status=SyncRun.Status.RUNNING).exists():
             continue
         try:
             job(client)
-        except Exception:
-            # Already recorded and logged by `tracked`. One failure ends this source's tick: the producer
-            # is unreachable, refusing us or out of contract, and the next jobs would fail the same way.
-            return
+        except Exception as exc:  # already recorded and logged by `tracked`
+            succeeded = False
+            if _producer_down(exc) or kind == SyncKind.META:
+                return False
+    return succeeded

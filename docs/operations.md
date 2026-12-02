@@ -33,7 +33,7 @@ The pulls run in a separate Railway cron service built from the same repository 
 3. Give the producer the public half: `python manage.py integrations_signing_key` (in a Railway shell) prints `{"<kid>": "<public key PEM>"}` for its `INTERNAL_COMMERCIAL_PUBLIC_KEYS`, with `INTERNAL_COMMERCIAL_AUDIENCE=<product>:<env>` and `INTERNAL_COMMERCIAL_ISSUER=lumina-os:<env>`.
 4. Create the cron service: start command `python manage.py sync_integrations due`, schedule `*/5 * * * *`. It runs the jobs that are due and exits.
 5. In Django admin, add a Product source: slug equal to the product's `/meta` name (for example `mikairo`), the HTTPS base URL ending in `/internal/commercial/v1`, and enable it. Run `python manage.py sync_integrations meta --source <slug>` once to confirm the handshake.
-6. Watch `/integrations/` and the cron logs. `integrations.stale` (no event pull for 30 minutes), `integrations.drift` (more than 0.5 percent of accounts corrected) and `integrations.circuit_open` (five failures in a row; the source pauses for 30 minutes) are the lines to alert on.
+6. Watch `/integrations/` and the cron logs. `integrations.stale` (no event pull for 30 minutes), `integrations.drift` (more than 0.5 percent of accounts corrected) and `integrations.circuit_open` (five failed ticks in a row; the source pauses for 30 minutes) are the lines to alert on.
 
 Recovery:
 

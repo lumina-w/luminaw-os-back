@@ -89,6 +89,17 @@ class EventTests(ProducerTestCase):
         self.pull()
         self.assertTrue(ExternalAccount.objects.get(external_id="a1").erased)
 
+    def test_events_arriving_after_an_erasure_keep_no_data(self):
+        self.producer.accounts.pop("a1")
+        self.producer.tombstones["a1"] = {**account("a1", stamp(4)), "erased": True, "status": "deleted", "deleted_at": stamp(4), "members_count": 0, "current_plan_code": None}
+        ExternalAccount.objects.create(source=self.source, external_id="a1", account_type="individual", status="active", source_created_at=timezone.now(), source_updated_at=timezone.now(), current_subscription_status="free")
+        with self.make_client() as client:
+            reconcile_full(self.source, client)
+        self.assertTrue(ExternalAccount.objects.get(external_id="a1").erased)
+        self.pull()
+        self.assertEqual(list(CommercialEvent.objects.filter(account_id="a1").values_list("data", flat=True)), [{}, {}])
+        self.assertNotEqual(CommercialEvent.objects.get(account_id="a2").data, {})
+
     def test_expired_cursor_rewinds_and_requests_reconciliation(self):
         self.pull()
         self.producer.save_account(account("a3", stamp(5)))
@@ -151,6 +162,17 @@ class SnapshotTests(ProducerTestCase):
         self.source.refresh_from_db()
         self.assertFalse(self.source.reconcile_requested)
 
+    def test_a_truncated_reconciliation_fails_and_stays_requested(self):
+        self.source.reconcile_requested = True
+        self.source.save()
+        with mock.patch("integrations.sync.PAGE_LIMIT", 1), mock.patch("integrations.sync.MAX_FULL_PAGES", 2):
+            with self.make_client() as client, self.assertRaises(ProducerError):
+                reconcile_full(self.source, client)
+        self.source.refresh_from_db()
+        self.assertTrue(self.source.reconcile_requested)
+        self.assertEqual(SyncRun.objects.get(kind=SyncKind.FULL).error_code, "page_cap")
+        self.assertFalse(any(r["path"].startswith("/accounts/") for r in self.producer.requests))
+
     def test_an_account_the_producer_no_longer_knows_is_erased(self):
         with self.make_client() as client:
             reconcile_full(self.source, client)
@@ -189,8 +211,21 @@ class ActivityAndMetricTests(ProducerTestCase):
             self.assertEqual(self.source.activity_through, before)
             self.producer.activity[self.yesterday.isoformat()] = self.row(self.yesterday, active=4)
             sync_activity(self.source, client)
-        self.assertEqual(self.producer.requests[-1]["params"], {"from": self.yesterday.isoformat(), "to": self.yesterday.isoformat()})
+        self.assertEqual(self.producer.requests[-1]["params"], {"from": (self.yesterday - timedelta(days=6)).isoformat(), "to": self.yesterday.isoformat()})
         self.assertEqual(ActivityDaily.objects.get(date=self.yesterday).active_users_1d, 4)
+
+    def test_a_gap_and_a_late_correction_inside_the_window_are_refetched(self):
+        for back in (1, 3):
+            day = self.yesterday - timedelta(days=back - 1)
+            self.producer.activity[day.isoformat()] = self.row(day)
+        with self.make_client() as client:
+            sync_activity(self.source, client)
+            gap = self.yesterday - timedelta(days=1)
+            self.producer.activity[gap.isoformat()] = self.row(gap, active=6)
+            self.producer.activity[self.yesterday.isoformat()] = self.row(self.yesterday, active=7)
+            sync_activity(self.source, client)
+        self.assertEqual(ActivityDaily.objects.get(date=gap).active_users_1d, 6)
+        self.assertEqual(ActivityDaily.objects.get(date=self.yesterday).active_users_1d, 7)
 
     def test_metrics_are_derived_from_the_replica(self):
         ExternalAccount.objects.create(source=self.source, external_id="a1", account_type="individual", status="active", source_created_at=timezone.now(), source_updated_at=timezone.now(), current_subscription_status="free")
@@ -254,6 +289,17 @@ class SchedulerTests(ProducerTestCase):
         self.source.refresh_from_db()
         self.assertEqual((self.source.consecutive_failures, self.source.circuit_open_until), (0, None))
         self.assertTrue(ExternalAccount.objects.filter(external_id="a2").exists())
+
+    def test_a_job_refused_by_the_producer_does_not_starve_the_others(self):
+        run_due(client_factory=self.factory)
+        later = timezone.now() + timedelta(hours=7)
+        original = self.producer.handle
+        self.producer.handle = lambda request: self.producer.problem(400, "range_too_large") if "/activity/" in request.url.path else original(request)
+        run_due(now=later, client_factory=self.factory)
+        latest = {kind: status for kind, status in SyncRun.objects.order_by("started_at", "pk").values_list("kind", "status")}
+        self.assertEqual((latest["activity"], latest["metrics"]), (SyncRun.Status.FAILED, SyncRun.Status.SUCCEEDED))
+        self.source.refresh_from_db()
+        self.assertEqual(self.source.consecutive_failures, 1)
 
     def test_abandoned_runs_are_closed_and_old_runs_pruned(self):
         stuck = SyncRun.objects.create(source=self.source, kind=SyncKind.EVENTS)

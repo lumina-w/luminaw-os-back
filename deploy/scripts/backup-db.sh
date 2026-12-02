@@ -9,7 +9,8 @@ case "$ENVIRONMENT" in stg|prod) ;; *) echo "environment must be stg or prod" >&
 DEPLOY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENV_FILE="$DEPLOY_DIR/.env.$ENVIRONMENT"
 ROOT="${LUMINAW_OS_BACKUP_ROOT:-/opt/backups/luminaw-os}/$ENVIRONMENT"
-CONTAINER="luminaw-os-$ENVIRONMENT-db-1"
+case "$ENVIRONMENT" in stg) LONG=staging ;; prod) LONG=production ;; esac
+CONTAINER="luminaw-os-$LONG-db-1"
 
 db="$(sed -n 's/^POSTGRES_DB=//p' "$ENV_FILE" | tail -n 1)"
 user="$(sed -n 's/^POSTGRES_USER=//p' "$ENV_FILE" | tail -n 1)"

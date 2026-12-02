@@ -1,37 +1,40 @@
-# Shared edge of the VPS: the only process on ports 80 and 443. It terminates
-# TLS for every hostname and proxies each one to its product over that
-# product's own Docker network, so products never share a network with each
-# other (docs/operations.md, "Edge").
+# Shared edge of the VPS ("propuesta v3" in /home/deploy/vps-coordination):
+# the only listener on 80 and 443. It terminates TLS for every product and
+# proxies each hostname to that product's own Docker network; products never
+# share a network. Versioned here, installed by root into /opt/shared-edge by
+# deploy/scripts/deploy-edge.sh, never run by a product runner or by CD.
 
-name: lumina-edge
+name: shared-edge
 
 services:
-  nginx:
-    image: nginx:1.31-alpine
-    container_name: lumina-edge-nginx
+  shared-edge:
+    image: nginx:1.31-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+    container_name: shared-edge
+    command: ["nginx", "-c", "/etc/nginx/edge/nginx.conf", "-g", "daemon off;"]
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./sites:/etc/nginx/sites:ro
+      # A directory, not single files: a single-file bind keeps the old inode
+      # after the file is replaced, so a reload would not see the change.
+      - ./nginx:/etc/nginx/edge:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
-      - ${EDGE_ACME_ROOT:-/opt/lumina-edge/acme}:/var/www/acme:ro
+      - ./acme:/var/www/certbot:ro
     restart: unless-stopped
     networks:
-      - luminaw-os-edge
       - terracore-edge
-      - mikairo-edge
       - okroot-edge
+      - mikairo-edge
+      - luminaw-os-edge
 
-# Created by deploy/scripts/deploy-edge.sh with fixed subnets, so each
-# product's proxy can trust X-Real-IP from exactly its edge subnet.
+# Created once by root with fixed subnets; external everywhere, so no
+# `compose down` ever removes one while another stack is attached.
 networks:
-  luminaw-os-edge:
-    external: true
   terracore-edge:
+    external: true
+  okroot-edge:
     external: true
   mikairo-edge:
     external: true
-  okroot-edge:
+  luminaw-os-edge:
     external: true

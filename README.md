@@ -25,7 +25,7 @@ Settings fail closed. `DJANGO_DEBUG` defaults to `false`, and with it off the ap
 
 ## Deployment
 
-Lúmina OS runs on the shared Hostinger VPS, one Docker Compose project per environment (`luminaw-os-prod` from `main`, `luminaw-os-stg` from `stg`): PostgreSQL 16, `web` (Gunicorn; the entrypoint applies migrations) and `sync` (product pulls every 5 minutes). CD (`.github/workflows/cd.yml`) builds and scans the image, pushes it to GHCR and deploys it by digest. This repo also owns the VPS edge (`deploy/edge`): the only nginx on ports 80 and 443, terminating TLS for `os.luminaw.co`, TerraCore and OKroot (and Mikairo once its domain is final). Setup, variables, cutover and recovery: `docs/operations.md`. Template of the per-environment variables: `deploy/env.example`.
+Lúmina OS runs on the shared Hostinger VPS, one Docker Compose project per environment (`luminaw-os-production` from `main`, `luminaw-os-staging` from `stg`): PostgreSQL 16, `web` (Gunicorn; the entrypoint applies migrations) and `sync` (product pulls every 5 minutes). CD (`.github/workflows/cd.yml`) builds and scans the image, pushes it to GHCR and deploys it by digest. This repo also versions the VPS shared edge (`deploy/edge`, installed by root into `/opt/shared-edge`): the only nginx on ports 80 and 443, terminating TLS for Lúmina OS, TerraCore, OKroot and Mikairo. Setup, variables, cutover and recovery: `docs/operations.md`. Template of the per-environment variables: `deploy/env.example`.
 
 Variables (in `deploy/.env.<env>` on the VPS, never committed):
 
@@ -45,7 +45,7 @@ Every account signs in with a password and a TOTP code from an authenticator app
 
 The container runs as the unprivileged `app` user (uid 10001). Every response carries a Content Security Policy that allows only the panel's own origin plus the logo from `https://www.luminaw.co`; adding a script, style or image from elsewhere needs a change to `CONTENT_SECURITY_POLICY` in `config/settings.py`.
 
-After the first healthy deployment, create the administrator on the VPS: `docker exec -it luminaw-os-prod-web-1 python manage.py createsuperuser`.
+After the first healthy deployment, create the administrator on the VPS: `docker exec -it luminaw-os-production-web-1 python manage.py createsuperuser`.
 
 Open `http://127.0.0.1:8000/login/`, sign in with the administrator account, then open:
 

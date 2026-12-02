@@ -1,9 +1,9 @@
 # Lúmina OS application stack, one Compose project per environment
 # (docs/operations.md). The shared edge (deploy/edge) owns ports 80 and 443 and
-# reaches `web` over the external network luminaw-os-edge; nothing here
-# publishes a host port.
+# reaches `web` over the external network luminaw-os-edge (172.30.40.0/24,
+# created once by root); nothing here publishes a host port.
 
-name: ${COMPOSE_PROJECT_NAME:?set COMPOSE_PROJECT_NAME (luminaw-os-prod or luminaw-os-stg)}
+name: ${COMPOSE_PROJECT_NAME:?set COMPOSE_PROJECT_NAME (luminaw-os-production or luminaw-os-staging)}
 
 x-app: &app
   image: ghcr.io/lumina-w/luminaw-os@${IMAGE_DIGEST:?set IMAGE_DIGEST}
@@ -49,7 +49,7 @@ services:
       default: {}
       edge:
         aliases:
-          - ${EDGE_ALIAS:?set EDGE_ALIAS (luminaw-os-prod-web or luminaw-os-stg-web)}
+          - ${EDGE_ALIAS:?set EDGE_ALIAS (luminaw-os-production-web or luminaw-os-staging-web)}
 
   # Product pulls: runs the due jobs every 5 minutes. A failed tick is logged
   # and the next one runs anyway; the circuit breaker lives in the app.

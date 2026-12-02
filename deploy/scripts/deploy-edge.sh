@@ -1,73 +1,104 @@
 #!/usr/bin/env bash
-# Deploy the shared edge (deploy/edge): create the per-product networks, check
-# every certificate a site names, validate the configuration in a throwaway
-# container, then start or reload lumina-edge-nginx.
-# Usage: deploy/scripts/deploy-edge.sh [--check | --networks]
-#   --check     validate only, change nothing.
-#   --networks  create the per-product networks and stop (products can join
-#               them before the edge takes ports 80 and 443).
+# Install and reload the shared edge (deploy/edge) into /opt/shared-edge.
+# Run by a person with sudo from a checkout of this repo, never by CD:
+#   sudo bash deploy/scripts/deploy-edge.sh [--check] [--skip-missing-tls] [--create-networks]
+#     --check             validate only: networks, certificates, nginx -t. Changes nothing.
+#     --skip-missing-tls  leave out a site's *.tls.conf when its certificate does not
+#                         exist yet (first step of a new hostname: port 80 serves the
+#                         ACME challenge, then issue the certificate and run again).
+#     --create-networks   create the edge networks that do not exist yet, with their
+#                         fixed subnets. Never touches a network that exists.
 set -euo pipefail
 
-EDGE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../edge" && pwd)"
-ACME_ROOT="${EDGE_ACME_ROOT:-/opt/lumina-edge/acme}"
-CHECK_ONLY=false
-NETWORKS_ONLY=false
-case "${1:-}" in
-  --check) CHECK_ONLY=true ;;
-  --networks) NETWORKS_ONLY=true ;;
-  "") ;;
-  *) echo "usage: deploy-edge.sh [--check | --networks]" >&2; exit 2 ;;
-esac
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../edge" && pwd)"
+DEST="${SHARED_EDGE_DIR:-/opt/shared-edge}"
+IMAGE="$(sed -n 's/^[[:space:]]*image:[[:space:]]*//p' "$SRC/compose.yml" | head -n 1)"
+CHECK=false SKIP_TLS=false CREATE_NETS=false
+for arg in "$@"; do
+  case "$arg" in
+    --check) CHECK=true ;;
+    --skip-missing-tls) SKIP_TLS=true ;;
+    --create-networks) CREATE_NETS=true ;;
+    *) echo "unknown option $arg" >&2; exit 2 ;;
+  esac
+done
+[ "$(id -u)" = 0 ] || { echo "run with sudo: the edge files belong to root" >&2; exit 1; }
 
-# Fixed subnets: each product's proxy trusts X-Real-IP from its own subnet only.
+# Each product trusts X-Real-IP only from its own subnet, so these never change
+# without the matching change in that product's proxy.
 declare -A SUBNETS=(
-  [luminaw-os-edge]=172.30.10.0/24
-  [terracore-edge]=172.30.11.0/24
-  [mikairo-edge]=172.30.12.0/24
-  [okroot-edge]=172.30.13.0/24
+  [terracore-edge]=172.30.10.0/24
+  [okroot-edge]=172.30.20.0/24
+  [mikairo-edge]=172.30.30.0/24
+  [luminaw-os-edge]=172.30.40.0/24
 )
-
+bad=0
 for net in "${!SUBNETS[@]}"; do
   want="${SUBNETS[$net]}"
   if have="$(docker network inspect "$net" --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2>/dev/null)"; then
     if [ "$have" != "$want" ]; then
-      echo "WARNING: network $net exists on $have, not $want. The product behind it must trust $have." >&2
+      echo "ERROR: $net is on $have, expected $want. Recreate it once its members are detached:" >&2
+      echo "  docker network rm $net && docker network create --subnet $want $net" >&2
+      bad=1
     fi
-  elif [ "$CHECK_ONLY" = true ]; then
-    echo "network $net is missing (would be created on $want)"
-  else
+  elif [ "$CREATE_NETS" = true ] && [ "$CHECK" = false ]; then
     docker network create --driver bridge --subnet "$want" "$net" >/dev/null
-    echo "created network $net on $want"
+    echo "created $net on $want"
+  else
+    echo "ERROR: network $net is missing (create it: --create-networks)" >&2
+    bad=1
   fi
 done
-[ "$NETWORKS_ONLY" = true ] && exit 0
+[ "$bad" = 0 ] || exit 1
+
+STAGE="$(mktemp -d)"
+trap 'rm -rf "$STAGE"' EXIT
+cp -r "$SRC/nginx" "$STAGE/nginx"
+cp "$SRC/compose.yml" "$STAGE/compose.yml"
 
 missing=0
-while read -r cert; do
-  if [ ! -s "$cert" ]; then
-    echo "ERROR: missing certificate $cert" >&2
+for tls in "$STAGE"/nginx/sites/*.tls.conf; do
+  absent=""
+  while read -r cert; do
+    [ -s "$cert" ] || absent="$absent $cert"
+  done < <(sed -n 's/^[[:space:]]*ssl_certificate\(_key\)\{0,1\}[[:space:]]\{1,\}\([^;]*\);.*/\2/p' "$tls")
+  [ -z "$absent" ] && continue
+  if [ "$SKIP_TLS" = true ]; then
+    echo "skipping $(basename "$tls"): missing$absent"
+    rm "$tls"
+  else
+    echo "ERROR: $(basename "$tls") needs$absent (issue it, or pass --skip-missing-tls)" >&2
     missing=1
   fi
-done < <(sed -n 's/^[[:space:]]*ssl_certificate\(_key\)\{0,1\}[[:space:]]\{1,\}\([^;]*\);.*/\2/p' "$EDGE_DIR"/sites/*.conf | sort -u)
-if [ "$missing" -ne 0 ]; then
-  echo "Issue the missing certificates first (docs/operations.md, \"Edge certificates\")." >&2
-  exit 1
-fi
+done
+[ "$missing" = 0 ] || exit 1
 
-# nginx -t resolves nothing at test time: every upstream is a variable.
 docker run --rm \
-  -v "$EDGE_DIR/nginx.conf:/etc/nginx/nginx.conf:ro" \
-  -v "$EDGE_DIR/sites:/etc/nginx/sites:ro" \
+  -v "$STAGE/nginx:/etc/nginx/edge:ro" \
   -v /etc/letsencrypt:/etc/letsencrypt:ro \
-  nginx:1.31-alpine nginx -t -q
-echo "edge configuration is valid"
+  "$IMAGE" nginx -t -q -c /etc/nginx/edge/nginx.conf
+echo "configuration valid: $(cd "$STAGE/nginx/sites" && echo *.conf)"
+[ "$CHECK" = true ] && exit 0
 
-[ "$CHECK_ONLY" = true ] && exit 0
+install -d -m 755 "$DEST" "$DEST/backups"
+install -d -o deploy -g deploy -m 755 "$DEST/acme"
+if [ -d "$DEST/nginx" ] || [ -f "$DEST/compose.yml" ]; then
+  backup="$DEST/backups/$(date -u +%Y%m%dT%H%M%SZ)"
+  mkdir -p "$backup"
+  cp -a "$DEST/nginx" "$DEST/compose.yml" "$backup/" 2>/dev/null || true
+  echo "previous config saved in $backup"
+fi
+rm -rf "$DEST/nginx.new"
+cp -r "$STAGE/nginx" "$DEST/nginx.new"
+chown -R root:deploy "$DEST/nginx.new"
+find "$DEST/nginx.new" -type d -exec chmod 750 {} +
+find "$DEST/nginx.new" -type f -exec chmod 640 {} +
+rm -rf "$DEST/nginx" && mv "$DEST/nginx.new" "$DEST/nginx"
+install -o root -g deploy -m 640 "$STAGE/compose.yml" "$DEST/compose.yml"
 
-install -d -m 755 "$ACME_ROOT"
-cd "$EDGE_DIR"
-# `up -d` recreates the container only when compose.yml changed; a change to
-# nginx.conf or a site needs the reload.
-docker compose up -d
-docker exec lumina-edge-nginx nginx -s reload
-echo "edge up and reloaded"
+# `up -d` recreates the container only when compose.yml changed; the reload
+# picks up nginx changes.
+docker compose -f "$DEST/compose.yml" up -d
+docker exec shared-edge nginx -t -q -c /etc/nginx/edge/nginx.conf
+docker exec shared-edge nginx -s reload -c /etc/nginx/edge/nginx.conf
+echo "shared-edge up and reloaded"

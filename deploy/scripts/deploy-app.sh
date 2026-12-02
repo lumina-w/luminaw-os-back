@@ -16,12 +16,13 @@ STATE_FILE="$DEPLOY_DIR/.deployed-digest.$ENVIRONMENT"
 [ -f "$ENV_FILE" ] || { echo "missing $ENV_FILE" >&2; exit 1; }
 [ "$(stat -c %a "$ENV_FILE")" = "600" ] || { echo "$ENV_FILE must be mode 600" >&2; exit 1; }
 
-export COMPOSE_PROJECT_NAME="luminaw-os-$ENVIRONMENT"
-export EDGE_ALIAS="luminaw-os-$ENVIRONMENT-web"
+case "$ENVIRONMENT" in stg) LONG=staging ;; prod) LONG=production ;; esac
+export COMPOSE_PROJECT_NAME="luminaw-os-$LONG"
+export EDGE_ALIAS="luminaw-os-$LONG-web"
 export LUMINAW_OS_ENV_FILE="$ENV_FILE"
 
 docker network inspect luminaw-os-edge >/dev/null 2>&1 \
-  || { echo "network luminaw-os-edge is missing: run deploy/scripts/deploy-edge.sh first" >&2; exit 1; }
+  || { echo "network luminaw-os-edge is missing: root creates it once with sudo bash deploy/scripts/deploy-edge.sh --create-networks" >&2; exit 1; }
 
 compose() {
   IMAGE_DIGEST="$1" docker compose --env-file "$ENV_FILE" -f "$DEPLOY_DIR/app/compose.yml" "${@:2}"
@@ -45,7 +46,7 @@ compose "$DIGEST" pull web
 compose "$DIGEST" up -d --remove-orphans
 if wait_healthy "$DIGEST"; then
   echo "$DIGEST" > "$STATE_FILE"
-  echo "luminaw-os-$ENVIRONMENT healthy on $DIGEST"
+  echo "$COMPOSE_PROJECT_NAME healthy on $DIGEST"
   exit 0
 fi
 

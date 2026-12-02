@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import path
+from integrations.views import integration_status
 from os_ui import views
 
 urlpatterns = [
@@ -13,4 +14,5 @@ urlpatterns = [
     path("opportunities/", views.opportunity_list, name="opportunity-list"), path("opportunities/new/", views.opportunity_create, name="opportunity-form"), path("opportunities/<int:pk>/", views.opportunity_detail, name="opportunity-detail"), path("opportunities/<int:pk>/edit/", views.opportunity_edit, name="opportunity-edit"), path("opportunities/<int:pk>/win/", views.opportunity_win, name="opportunity-win"),
     path("tools/", views.tool_list, name="tool-list"), path("tools/new/", views.tool_create, name="tool-create"), path("tools/<int:pk>/edit/", views.tool_edit, name="tool-edit"),
     path("processes/", views.guide_list, name="guide-list"), path("processes/new/", views.guide_create, name="guide-create"), path("processes/<int:pk>/", views.guide_detail, name="guide-detail"), path("processes/<int:pk>/edit/", views.guide_edit, name="guide-edit"),
+    path("integrations/", integration_status, name="integration-status"),
 ]

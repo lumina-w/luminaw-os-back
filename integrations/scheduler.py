@@ -1,0 +1,101 @@
+"""Decides which pull jobs are due. The Railway cron service runs `sync_integrations due` every 5 minutes."""
+
+import logging
+from datetime import timedelta
+
+from django.utils import timezone
+
+from .client import ProducerClient
+from .metrics import compute_metrics
+from .models import SyncKind, SyncRun
+from .sync import enabled_sources, reconcile_full, refresh_meta, sync_activity, sync_events, sync_incremental
+
+logger = logging.getLogger(__name__)
+
+INTERVALS = {
+    SyncKind.META: timedelta(hours=24),
+    SyncKind.EVENTS: timedelta(minutes=5),
+    SyncKind.INCREMENTAL: timedelta(hours=1),
+    SyncKind.FULL: timedelta(hours=24),
+    SyncKind.ACTIVITY: timedelta(hours=6),
+    SyncKind.METRICS: timedelta(hours=6),
+}
+# A failed job is retried on a later tick, but not more often than this.
+RETRY_FLOOR = timedelta(minutes=15)
+ABANDONED_AFTER = timedelta(minutes=30)
+STALE_AFTER = timedelta(minutes=30)
+SYNC_RUN_RETENTION = timedelta(days=180)
+# Allows a small scheduling lag so a 5-minute job is not skipped every other tick.
+TICK_SLACK = timedelta(seconds=30)
+
+
+def last_run(source, kind, status=None):
+    runs = SyncRun.objects.filter(source=source, kind=kind)
+    if status:
+        runs = runs.filter(status=status)
+    return runs.order_by("-started_at").first()
+
+
+def is_due(source, kind, now):
+    if kind == SyncKind.FULL and source.reconcile_requested:
+        return True
+    interval = INTERVALS[kind]
+    success = last_run(source, kind, SyncRun.Status.SUCCEEDED)
+    if success and now - success.started_at + TICK_SLACK < interval:
+        return False
+    attempt = last_run(source, kind)
+    return attempt is None or attempt.status == SyncRun.Status.SUCCEEDED or now - attempt.started_at + TICK_SLACK >= min(interval, RETRY_FLOOR)
+
+
+def is_stale(source, now):
+    """No successful event pull for 30 minutes (IPI-SYNC-07)."""
+    if not source.supports("events"):
+        return False
+    success = last_run(source, SyncKind.EVENTS, SyncRun.Status.SUCCEEDED)
+    return success is None or now - success.started_at > STALE_AFTER
+
+
+def jobs(source):
+    yield SyncKind.META, lambda client: refresh_meta(source, client)
+    if source.supports("events"):
+        yield SyncKind.EVENTS, lambda client: sync_events(source, client)
+    if source.supports("accounts"):
+        yield SyncKind.INCREMENTAL, lambda client: sync_incremental(source, client)
+        yield SyncKind.FULL, lambda client: reconcile_full(source, client)
+    if source.supports("activity"):
+        yield SyncKind.ACTIVITY, lambda client: sync_activity(source, client)
+    yield SyncKind.METRICS, lambda client: compute_metrics(source)
+
+
+def run_due(now=None, client_factory=ProducerClient):
+    now = now or timezone.now()
+    SyncRun.objects.filter(status=SyncRun.Status.RUNNING, started_at__lt=now - ABANDONED_AFTER).update(
+        status=SyncRun.Status.FAILED, error_code="abandoned", finished_at=now
+    )
+    for source in enabled_sources():
+        if source.circuit_open_until and source.circuit_open_until > now:
+            logger.warning("integrations.skipped source=%s reason=circuit_open", source.slug)
+        else:
+            with client_factory(source) as client:
+                _run_source(source, client, now)
+        if is_stale(source, now):
+            logger.error("integrations.stale source=%s", source.slug)
+    pruned, _ = SyncRun.objects.filter(started_at__lt=now - SYNC_RUN_RETENTION).delete()
+    if pruned:
+        logger.info("integrations.pruned sync_runs=%s", pruned)
+
+
+def _run_source(source, client, now):
+    for kind, job in jobs(source):
+        if source.meta_checked_at is None and kind != SyncKind.META:
+            return
+        if not is_due(source, kind, now):
+            continue
+        if SyncRun.objects.filter(source=source, kind=kind, status=SyncRun.Status.RUNNING).exists():
+            continue
+        try:
+            job(client)
+        except Exception:
+            # Already recorded and logged by `tracked`. One failure ends this source's tick: the producer
+            # is unreachable, refusing us or out of contract, and the next jobs would fail the same way.
+            return

@@ -6,11 +6,12 @@ Lúmina W OS: private Django panel (server-rendered templates, Tailwind CSS) for
 
 ```bash
 export DJANGO_DEBUG=true                            # settings fail closed; without it the app needs a secret key and DATABASE_URL
-python manage.py test os_ui -v 2                    # test suite (SQLite in-memory, no DATABASE_URL needed)
+python manage.py test -v 2                          # test suite of os_ui and integrations (SQLite in-memory, no DATABASE_URL needed)
 python manage.py check                              # system checks
 python manage.py makemigrations --check --dry-run   # no missing migrations
 npm run css:build                                   # Tailwind build into os_ui/static/os_ui/css/app.css
 python manage.py load_portfolio_data                # idempotent catalogue seed, never in production
+python manage.py sync_integrations due              # what the Railway cron service runs every 5 minutes; other jobs: meta, events, incremental, full, activity, metrics
 ```
 
 CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations commands, `check --deploy --fail-level WARNING` with production-like settings, `npm ci && npm run css:build`, and gitleaks on every PR commit. A test key or secret must never appear as a literal in any commit, not only the final tree.
@@ -18,8 +19,9 @@ CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations c
 ## Architecture
 
 - `config/`: settings (environment-driven, see `.env.example`), URLs, WSGI. One settings module for every environment.
-- `os_ui/`: the only app. `models.py` (catalogue, clients, opportunities, relationships, links, guides, `AuditEvent`), `forms.py` (validation and the transactional win flow), `views.py` (function views), `management/commands/` (`load_portfolio_data`, `reset_mfa`).
+- `os_ui/`: the panel app. `models.py` (catalogue, clients, opportunities, relationships, links, guides, `AuditEvent`), `forms.py` (validation and the transactional win flow), `views.py` (function views), `management/commands/` (`load_portfolio_data`, `reset_mfa`).
 - Access: every panel view takes `@role_required(Role.X)` from `os_ui/roles.py` (viewer, analyst, admin); a test fails if a URL lacks it. Sign-in is password plus TOTP (`RequireMFAMiddleware`, django-otp), throttled by django-axes. `os_ui/audit.py` records sign-ins, writes and refusals.
+- `integrations/`: replica of product commercial data pulled from each product's `/internal/commercial/v1` (contract vendored in `contract/internal-commercial/v1`, checksum-tested). `signer.py` (one Ed25519 JWT assertion per request), `client.py` (httpx, retries, no redirects), `sync.py` (meta, events, incremental, full reconciliation, activity, erasure), `metrics.py`, `scheduler.py` (what is due, circuit breaker, staleness), `views.py` (`/integrations/`, admin role, reads the replica only). Pages never call a producer. Tests use `integrations/tests/fakes.py`, a fake producer that verifies every assertion and whose answers are checked against the contract.
 - `os_ui/templates/`: Atomic Design (`atoms`, `molecules`, `organisms`, `layouts`, `pages`). Add a component at the lowest valid level, document it in `docs/components.md` and use the semantic tokens in `docs/design-tokens.md`, never raw colours.
 - `docs/`: `architecture.md`, `operations.md` (deploy, backup, restore), `components.md`, `design-tokens.md`, `roadmap.md`. Keep them true when the code changes.
 
@@ -27,7 +29,8 @@ CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations c
 
 - Everything in the repo is in English. UI copy is English too.
 - No em-dash (U+2014) anywhere.
-- Every change ships with its test in `os_ui/tests.py` (Django `TestCase`).
+- Every change ships with its test (Django `TestCase`): `os_ui/tests.py` or `integrations/tests/`.
+- Never log or store a token, the signing key or a producer payload outside the replica tables.
 - No credentials in the database or in Tool Links; the password manager is the system of record.
 
 <!-- shared-git-flow:start -->

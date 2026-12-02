@@ -23,7 +23,7 @@ from .security import qr_code_svg, safe_next_url
 
 logger = logging.getLogger(__name__)
 
-NAV_ITEMS = [("Home", "dashboard"), ("Products", "product-list"), ("Services", "service-list"), ("Clients", "client-list"), ("Sales", "opportunity-list"), ("Tools", "tool-list"), ("Processes", "guide-list"), ("Component catalog", "catalog")]
+NAV_ITEMS = [("Home", "dashboard"), ("Products", "product-list"), ("Services", "service-list"), ("Clients", "client-list"), ("Sales", "opportunity-list"), ("Tools", "tool-list"), ("Processes", "guide-list"), ("Integrations", "integration-status"), ("Component catalog", "catalog")]
 
 def page_context(title): return {"page_title": title, "nav_items": NAV_ITEMS}
 

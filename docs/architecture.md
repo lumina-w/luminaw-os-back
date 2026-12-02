@@ -2,13 +2,13 @@
 
 ## Boundaries
 
-Lúmina W OS is a server-rendered private panel. Django owns authentication, authorization, validation, transactions, and persistence. Tailwind CSS supplies the existing Atomic Design system. There is no external synchronization, billing, AI, automation, team management, or department-level permission model in this phase.
+Lúmina W OS is a server-rendered private panel. Django owns authentication, authorization, validation, transactions, and persistence. Tailwind CSS supplies the existing Atomic Design system. The `integrations` app pulls commercial data from product backends (see Product integrations below). There is no billing, AI, automation, team management, or department-level permission model.
 
 Every panel view declares a minimum role with `os_ui.roles.role_required`, which also requires a session; a test fails if a new URL forgets it. Roles come from Django groups and are ordered, each including the ones below it:
 
 - `os-viewer`: reads every page.
 - `os-analyst`: also creates and edits clients, opportunities (including marking them won), client relationships, external links, tools and process guides.
-- `os-admin`: also creates and edits products and services.
+- `os-admin`: also creates and edits products and services, and sees `/integrations/`.
 
 Superusers count as `os-admin`. A signed-in user with none of these groups gets 403 on every page, so a new account has no access until an administrator adds it to a group in Django admin. Django session authentication uses the built-in user model and CSRF protection. `/login/` is the only public application page. Django admin also requires the staff flag.
 
@@ -40,6 +40,17 @@ An opportunity has exactly one interest through a database check constraint. A c
 ## Data loading
 
 `python manage.py load_portfolio_data` is idempotent and loads the published Lúmina W portfolio and service catalogue. It does not create clients, opportunities, tool links, or process guides.
+
+## Product integrations
+
+Lúmina OS is the only consumer of each product's internal commercial API (`/internal/commercial/v1`, contract 1.0.1 vendored in `contract/internal-commercial/v1`, standard LW-STD-IPI 1.0.1). It only pulls; products never call it.
+
+- **Authentication.** Every request carries a fresh EdDSA (Ed25519) JWT signed with `INTEGRATIONS_SIGNING_KEY`: `kid` header, `iss=lumina-os:<env>`, `aud=<product>:<env>`, the one scope the endpoint needs, `exp` 60 s after `iat`, a single-use `jti`. Retries sign a new one. The Cloudflare Access service token goes in `CF-Access-Client-Id` and `CF-Access-Client-Secret`. Redirects are not followed. Neither tokens nor the key reach logs or `SyncRun`.
+- **Sources.** `ProductSource` (created in Django admin) holds the base URL and whether it is enabled; `/meta` fills in environment, contract version, capabilities and reporting timezone, and a product, environment or contract-major mismatch fails the pull.
+- **Jobs** (`integrations/sync.py`), each recorded as a `SyncRun`: event pull every 5 minutes (applied once per `(source, event_id)`, cursor stored with its batch; a 410 `cursor_expired` rewinds the cursor and requests a full reconciliation), incremental account snapshot hourly (watermark minus 10 minutes), full reconciliation daily (corrects and counts drift; drift above 0.5 percent logs `integrations.drift`), daily activity every 6 hours (backfills 90 days, asks again for days the producer has not aggregated), metrics every 6 hours.
+- **Replica.** `ExternalAccount` (never overwritten by an older snapshot), `CommercialEvent` (immutable archive), `ActivityDaily`, `MetricSnapshot` (value plus definition version, so a formula change never rewrites history). An `account.erased` event, an erased tombstone or a 404 on reconciliation turns the account into a tombstone and empties the data of its account events.
+- **Failure handling.** Retries with backoff and jitter on network errors, 408, 429 and 5xx, honouring `Retry-After`; other 4xx fail at once. Five failed jobs in a row pause the source for 30 minutes. No successful event pull for 30 minutes logs `integrations.stale`. Runs stuck for 30 minutes are closed as `abandoned`; runs older than 180 days are deleted.
+- **Scope of this release.** Accounts, events and activity (the Mikairo pilot). Plans, subscriptions, payments, FX and revenue metrics come with the first product that sells (TerraCore).
 
 ## Design implementation
 

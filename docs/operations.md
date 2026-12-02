@@ -24,6 +24,24 @@ Recovery commands run from a Railway shell:
 
 Do not use `load_portfolio_data` in production. Do not store credentials in Tool Links or in the database; the password manager is the credential system of record.
 
+## Product integrations
+
+The pulls run in a separate Railway cron service built from the same repository and `Dockerfile`, so it ships with the web service.
+
+1. Generate the signing key on a trusted machine: `python manage.py integrations_signing_key --generate` prints an Ed25519 private key. Store it as `INTEGRATIONS_SIGNING_KEY` with a new `INTEGRATIONS_SIGNING_KEY_ID` (for example `lumina-os-prod-2026-12`), then delete the output. Each environment has its own key.
+2. Set `INTEGRATIONS_ENVIRONMENT` (`stg` or `prod`), the two signing variables and the Cloudflare Access service token (`INTEGRATIONS_CF_ACCESS_CLIENT_ID`, `INTEGRATIONS_CF_ACCESS_CLIENT_SECRET`) on both the web service and the cron service, plus the cron service's own `DATABASE_URL`, `DJANGO_SECRET_KEY` and `DJANGO_DEBUG=false`.
+3. Give the producer the public half: `python manage.py integrations_signing_key` (in a Railway shell) prints `{"<kid>": "<public key PEM>"}` for its `INTERNAL_COMMERCIAL_PUBLIC_KEYS`, with `INTERNAL_COMMERCIAL_AUDIENCE=<product>:<env>` and `INTERNAL_COMMERCIAL_ISSUER=lumina-os:<env>`.
+4. Create the cron service: start command `python manage.py sync_integrations due`, schedule `*/5 * * * *`. It runs the jobs that are due and exits.
+5. In Django admin, add a Product source: slug equal to the product's `/meta` name (for example `mikairo`), the HTTPS base URL ending in `/internal/commercial/v1`, and enable it. Run `python manage.py sync_integrations meta --source <slug>` once to confirm the handshake.
+6. Watch `/integrations/` and the cron logs. `integrations.stale` (no event pull for 30 minutes), `integrations.drift` (more than 0.5 percent of accounts corrected) and `integrations.circuit_open` (five failures in a row; the source pauses for 30 minutes) are the lines to alert on.
+
+Recovery:
+
+- Replay events after a suspected gap: `python manage.py sync_integrations events --source <slug> --from-start`. Events are applied once, so a replay is safe.
+- Force a reconciliation now: `python manage.py sync_integrations full --source <slug>`.
+- Rotate the key: add the new public key to the producer next to the old one, switch `INTEGRATIONS_SIGNING_KEY` and `INTEGRATIONS_SIGNING_KEY_ID` on both services, then remove the old public key from the producer.
+- Roll back: disable the cron service or the source. The replica tables stay; no product is affected.
+
 ## Backup
 
 Run the backup from an environment with PostgreSQL client tools and an authenticated `DATABASE_URL`.

@@ -13,7 +13,7 @@ Lúmina OS runs on the shared Hostinger VPS (the same machine as TerraCore, Mika
 | Hostname | `os.luminaw.co` | `os-stg.luminaw.co` (one level under `luminaw.co`, so Cloudflare's Universal SSL covers it) |
 | Edge alias of `web` | `luminaw-os-production-web` | `luminaw-os-staging-web` |
 
-Services: `db` (PostgreSQL 16, volume `luminaw-os-<staging|production>_postgres_data`), `web` (Gunicorn on 8000; the entrypoint applies migrations; WhiteNoise serves static files) and `sync` (`sync_integrations due` every 5 minutes, see "Product integrations"). Nothing publishes a host port: the edge reaches `web` over the `luminaw-os-edge` network. The VPS never builds the image.
+Services: `db` (PostgreSQL 16, volume `luminaw-os-<staging|production>_postgres_data`), `web` (Gunicorn on 8000; the entrypoint applies migrations; WhiteNoise serves static files) and, in production only, `sync` (`sync_integrations due` every 5 minutes, see "Product integrations"; `deploy/app/compose.production.yml`). Nothing publishes a host port: the edge reaches `web` over the `luminaw-os-edge` network. The VPS never builds the image.
 
 CD (`.github/workflows/cd.yml`), on push to `stg` or `main`: builds the image, scans it with Trivy (critical, fixed vulnerabilities fail the run), pushes it to GHCR, then over SSH checks out the built commit in the environment's checkout and runs `deploy/scripts/deploy-app.sh <env> <digest>`. That script pulls the image by digest, brings the stack up, waits for the `web` health check (`/login/` with the first allowed host) and, if it fails, redeploys the previous digest (`deploy/.deployed-digest.<env>`).
 
@@ -25,12 +25,12 @@ Repository settings (private repo on the Free plan: no GitHub environments, so r
 First setup of an environment (as `deploy`, staging first):
 
 1. `git clone git@github.com:lumina-w/luminaw-os.git /opt/luminaw-os/staging && cd /opt/luminaw-os/staging && git checkout stg`.
-2. `cp deploy/env.example deploy/.env.stg && chmod 600 deploy/.env.stg`, then fill it (`DJANGO_ALLOWED_HOSTS=os-stg.luminaw.co`, `INTEGRATIONS_ENVIRONMENT=stg`).
+2. `cp deploy/env.example deploy/.env.stg && chmod 600 deploy/.env.stg`, then fill it (`DJANGO_ALLOWED_HOSTS=os-stg.luminaw.co`; staging has no integrations, so leave the `INTEGRATIONS_*` variables empty).
 3. Log in to GHCR once with a read-only token: `docker login ghcr.io -u <user>`.
-4. The network `luminaw-os-edge` must exist (root, once: `sudo bash deploy/scripts/deploy-edge.sh --create-networks`).
+4. The network `luminaw-os-edge` must exist, and for production also `luminaw-os-mikairo` (root, once: `sudo bash deploy/scripts/deploy-edge.sh --create-networks`).
 5. `bash deploy/scripts/deploy-app.sh stg sha256:<digest from the CD summary>`.
 6. Create the first administrator and sign in at once (the first sign-in enrols the authenticator app; until then anyone holding that password could enrol theirs): `docker exec -it luminaw-os-staging-web-1 python manage.py createsuperuser`.
-7. `bash deploy/scripts/install-cron.sh` (daily backups of both environments), then set `DEPLOY_ENABLED_STG=true`.
+7. `bash deploy/scripts/install-cron.sh` (daily backups and the audit purge of both environments), then set `DEPLOY_ENABLED_STG=true`.
 
 Rollback: `bash deploy/scripts/deploy-app.sh <env> <older digest>` (every digest is in the CD run summaries). Migrations are forward-only: if the newer release added one that the older code cannot run with, restore a verified backup first.
 
@@ -49,7 +49,8 @@ Rollback: `bash deploy/scripts/deploy-app.sh <env> <older digest>` (every digest
 - Each product joins only its own network and trusts `X-Real-IP` only from that subnet. The edge always overwrites `X-Real-IP`, `X-Forwarded-For` and `X-Forwarded-Proto: https`; `CF-Connecting-IP` is accepted only from Cloudflare's ranges and only on the hostnames Cloudflare proxies (`snippets/cloudflare-real-ip.conf`).
 - Upstreams resolve per request: the edge starts and keeps serving the rest while one product is down (that hostname answers `502`). Port 80 serves ACME for every hostname (`snippets/acme.conf`, webroot `/opt/shared-edge/acme`), redirects known hostnames to HTTPS and answers `444` to the rest; 443 rejects the handshake of any undeclared hostname.
 - Each site is two files: `sites/<product>.conf` (port 80, rate-limit zones) and `sites/<product>.tls.conf` (443). A new hostname goes live in two steps: `sudo bash deploy/scripts/deploy-edge.sh --skip-missing-tls` (port 80 only), `sudo certbot certonly --webroot -w /opt/shared-edge/acme -d <hostname> --deploy-hook 'docker exec shared-edge nginx -s reload -c /etc/nginx/edge/nginx.conf'`, then `sudo bash deploy/scripts/deploy-edge.sh`.
-- `deploy-edge.sh` (sudo, from a checkout): checks the four networks exist on their subnets (`--create-networks` creates missing ones, never touches existing ones), refuses a `*.tls.conf` whose certificate is missing, validates with `nginx -t` in a throwaway container, backs up `/opt/shared-edge` to `backups/<time>`, installs the files root-owned and runs `up -d` plus a reload. `--check` changes nothing.
+- `/internal/` answers `404` on every product hostname (`snippets/deny-internal.conf`): the internal product API is reached only over the private networks of "Product integrations".
+- `deploy-edge.sh` (sudo, from a checkout): checks the edge networks and the private product networks exist on their subnets (`--create-networks` creates missing ones, never touches existing ones), refuses a `*.tls.conf` whose certificate is missing, validates with `nginx -t` in a throwaway container, backs up `/opt/shared-edge` to `backups/<time>`, installs the files root-owned and runs `up -d` plus a reload. `--check` changes nothing.
 
 ### Edge certificates
 
@@ -72,25 +73,35 @@ Do not use `load_portfolio_data` in production. Do not store credentials in Tool
 
 ## Product integrations
 
-The pulls run in the `sync` service of the same Compose project and image, so they ship with the web service: it runs `python manage.py sync_integrations due` every 5 minutes; a failed tick is logged and the next one runs anyway.
+Production only (LW-STD-IPI 1.1.0, ADR-013): staging has no integrations and no `sync` service. The pulls run in the `sync` service of the production Compose project (`deploy/app/compose.production.yml`, same image), which runs `python manage.py sync_integrations due` every 5 minutes; a failed tick is logged and the next one runs anyway.
 
-1. Generate the signing key on a trusted machine: `python manage.py integrations_signing_key --generate` prints an Ed25519 private key. Store it as `INTEGRATIONS_SIGNING_KEY` with a new `INTEGRATIONS_SIGNING_KEY_ID` (for example `lumina-os-prod-2026-12`), then delete the output. Each environment has its own key.
-2. Set `INTEGRATIONS_ENVIRONMENT` (`stg` or `prod`), the two signing variables and the Cloudflare Access service token (`INTEGRATIONS_CF_ACCESS_CLIENT_ID`, `INTEGRATIONS_CF_ACCESS_CLIENT_SECRET`) in `deploy/.env.<env>`; `web` and `sync` read the same file.
-3. Give the producer the public half: `python manage.py integrations_signing_key` (`docker exec luminaw-os-<staging|production>-web-1 python manage.py integrations_signing_key`) prints `{"<kid>": "<public key PEM>"}` for its `INTERNAL_COMMERCIAL_PUBLIC_KEYS`, with `INTERNAL_COMMERCIAL_AUDIENCE=<product>:<env>` and `INTERNAL_COMMERCIAL_ISSUER=lumina-os:<env>`.
-4. Redeploy the environment (`deploy-app.sh`) so `web` and `sync` pick up the variables.
-5. In Django admin, add a Product source: slug equal to the product's `/meta` name (for example `mikairo`), the HTTPS base URL ending in `/internal/commercial/v1`, and enable it. Run `python manage.py sync_integrations meta --source <slug>` once to confirm the handshake.
-6. Watch `/integrations/` and the sync logs (`docker logs -f luminaw-os-<staging|production>-sync-1`). `integrations.stale` (no event pull for 30 minutes), `integrations.drift` (more than 0.5 percent of accounts corrected) and `integrations.circuit_open` (five failed ticks in a row; the source pauses for 30 minutes) are the lines to alert on.
+The call never leaves the VPS. Each product has a private network, `luminaw-os-<product>`, joined only by production `web` and `sync` and by that product's production proxy, which allows `/internal/` only from the subnet; the edge answers `404` to `/internal/` on every public hostname. No Cloudflare Access.
+
+| Product | Network (fixed subnet) | Base URL |
+|---|---|---|
+| Mikairo | `luminaw-os-mikairo` (172.30.50.0/24) | `http://mikairo-production-nginx:8081/internal/commercial/v1` (port 8081: Mikairo's private server, `INTERNAL_NETWORK` in mikairo-back) |
+| TerraCore (later) | `luminaw-os-terracore` (172.30.60.0/24) | to add to `compose.production.yml` when it integrates |
+| OKRoot (later) | `luminaw-os-okroot` (172.30.70.0/24) | to add to `compose.production.yml` when it integrates |
+
+1. Generate the signing key on a trusted machine: `python manage.py integrations_signing_key --generate` prints an Ed25519 private key. Store it as `INTEGRATIONS_SIGNING_KEY` with a new `INTEGRATIONS_SIGNING_KEY_ID` (for example `lumina-os-prod-2026-12`), then delete the output. Only production has one.
+2. Set `INTEGRATIONS_ENVIRONMENT=prod` and the two signing variables in `deploy/.env.prod`; `web` and `sync` read the same file. Leave `INTEGRATIONS_CF_ACCESS_CLIENT_ID` and `INTEGRATIONS_CF_ACCESS_CLIENT_SECRET` empty: they exist only for a producer that leaves the VPS (ADR-005).
+3. Give the producer the public half: `python manage.py integrations_signing_key` (`docker exec luminaw-os-production-web-1 python manage.py integrations_signing_key`) prints `{"<kid>": "<public key PEM>"}` for its `INTERNAL_COMMERCIAL_PUBLIC_KEYS`, with `INTERNAL_COMMERCIAL_AUDIENCE=<product>:prod` and `INTERNAL_COMMERCIAL_ISSUER=lumina-os:prod`.
+4. Redeploy production (`deploy-app.sh prod <digest>`) so `web` and `sync` pick up the variables.
+5. In Django admin, add a Product source: slug equal to the product's `/meta` name (for example `mikairo`), the base URL from the table above (HTTPS, or plain HTTP only to a private network alias), and enable it. Run `python manage.py sync_integrations meta --source <slug>` once to confirm the handshake.
+6. Watch `/integrations/` and the sync logs (`docker logs -f luminaw-os-production-sync-1`). `integrations.stale` (no event pull for 30 minutes), `integrations.drift` (more than 0.5 percent of accounts corrected) and `integrations.circuit_open` (five failed ticks in a row; the source pauses for 30 minutes) are the lines to alert on.
 
 Recovery:
 
 - Replay events after a suspected gap: `python manage.py sync_integrations events --source <slug> --from-start`. Events are applied once, so a replay is safe.
 - Force a reconciliation now: `python manage.py sync_integrations full --source <slug>`.
 - Rotate the key: add the new public key to the producer next to the old one, switch `INTEGRATIONS_SIGNING_KEY` and `INTEGRATIONS_SIGNING_KEY_ID` in `deploy/.env.<env>` and redeploy, then remove the old public key from the producer.
-- Roll back: stop the sync service (`docker stop luminaw-os-<staging|production>-sync-1`) or disable the source. The replica tables stay; no product is affected.
+- Roll back: stop the sync service (`docker stop luminaw-os-production-sync-1`) or disable the source. The replica tables stay; no product is affected.
 
 ## Backup
 
 `deploy/scripts/backup-db.sh <env>` runs from cron at 03:15 (prod) and 03:25 (stg) UTC: `pg_dump --format=custom` from the environment's `db` container into `/opt/backups/luminaw-os/<env>/daily/` (kept 14 days), plus a Sunday copy in `weekly/` (kept 8 weeks). Files are mode 600 and the log is `~deploy/luminaw-os-cron.log`. Run it by hand the same way.
+
+Audit retention: `purge_audit_events` deletes audit events older than 365 days (the floor of LW-STD-IPI IPI-LOS-09; it refuses a shorter period), from cron at 03:45 (prod) and 03:50 (stg) UTC inside each `web` container.
 
 Not done yet: an encrypted copy outside the VPS. Until it exists, losing the VPS loses the backups too. A backup is not verified until it has been restored into an isolated database.
 

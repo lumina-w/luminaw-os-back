@@ -1,0 +1,35 @@
+# Production only (LW-STD-IPI ADR-013): the internal product API runs only
+# between production environments. deploy-app.sh adds this file for prod.
+# Each luminaw-os-<product> network is private to Lúmina OS and that product's
+# production proxy, with a fixed subnet created once by root
+# (deploy-edge.sh --create-networks). Add a product here when it integrates.
+
+services:
+  web:
+    networks:
+      mikairo: {}
+
+  # Product pulls: runs the due jobs every 5 minutes. A failed tick is logged
+  # and the next one runs anyway; the circuit breaker lives in the app.
+  sync:
+    image: ghcr.io/lumina-w/luminaw-os@${IMAGE_DIGEST:?set IMAGE_DIGEST}
+    init: true
+    env_file: ${LUMINAW_OS_ENV_FILE:?set LUMINAW_OS_ENV_FILE}
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      default: {}
+      mikairo: {}
+    command:
+      - sh
+      - -c
+      - "while :; do python manage.py sync_integrations due || echo 'sync_integrations due failed' >&2; sleep 300; done"
+
+networks:
+  mikairo:
+    external: true
+    name: luminaw-os-mikairo

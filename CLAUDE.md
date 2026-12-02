@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Lúmina W OS: private Django panel (server-rendered templates, Tailwind CSS) for Lúmina W products, services, clients, sales, tools and process guides. Deployed on Railway from `main` through the `Dockerfile`. It is the destination of the Lumina OS commercial integration (product data pulled from TerraCore, OKRoot and Mikairo internal APIs), so treat it as a system that will hold consolidated commercial data.
+Lúmina W OS: private Django panel (server-rendered templates, Tailwind CSS) for Lúmina W products, services, clients, sales, tools and process guides. Deployed on the shared Hostinger VPS: CD (`cd.yml`) builds the `Dockerfile` image on push to `stg`/`main`, pushes it to GHCR and deploys it by digest with `deploy/`; this repo also owns the VPS edge (`deploy/edge`, ports 80 and 443) in front of TerraCore, Mikairo and OKroot. It is the destination of the Lumina OS commercial integration (product data pulled from TerraCore, OKRoot and Mikairo internal APIs), so treat it as a system that will hold consolidated commercial data.
 
 ## Commands
 
@@ -11,7 +11,7 @@ python manage.py check                              # system checks
 python manage.py makemigrations --check --dry-run   # no missing migrations
 npm run css:build                                   # Tailwind build into os_ui/static/os_ui/css/app.css
 python manage.py load_portfolio_data                # idempotent catalogue seed, never in production
-python manage.py sync_integrations due              # what the Railway cron service runs every 5 minutes; other jobs: meta, events, incremental, full, activity, metrics
+python manage.py sync_integrations due              # what the `sync` service of deploy/app/compose.yml runs every 5 minutes; other jobs: meta, events, incremental, full, activity, metrics
 ```
 
 CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations commands, `check --deploy --fail-level WARNING` with production-like settings, `npm ci && npm run css:build`, and gitleaks on every PR commit. A test key or secret must never appear as a literal in any commit, not only the final tree.
@@ -23,7 +23,7 @@ CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations c
 - Access: every panel view takes `@role_required(Role.X)` from `os_ui/roles.py` (viewer, analyst, admin); a test fails if a URL lacks it. Templates show a link, form or nav item only when `{{ 'url-name'|allowed:user }}` holds (`os_ui/templatetags/roles.py`, a template builtin), so a role never sees a control that would answer 403. Sign-in is password plus TOTP (`RequireMFAMiddleware`, django-otp), throttled by django-axes. `os_ui/audit.py` records sign-ins, writes and refusals.
 - `integrations/`: replica of product commercial data pulled from each product's `/internal/commercial/v1` (contract vendored in `contract/internal-commercial/v1`, checksum-tested). `signer.py` (one Ed25519 JWT assertion per request), `client.py` (httpx, retries, no redirects), `sync.py` (meta, events, incremental, full reconciliation, activity, erasure), `metrics.py`, `scheduler.py` (what is due, circuit breaker, staleness), `views.py` (`/integrations/`, admin role, reads the replica only). Pages never call a producer. Tests use `integrations/tests/fakes.py`, a fake producer that verifies every assertion and whose answers are checked against the contract.
 - `os_ui/templates/`: Atomic Design (`atoms`, `molecules`, `organisms`, `layouts`, `pages`). Add a component at the lowest valid level, document it in `docs/components.md` and use the semantic tokens in `docs/design-tokens.md`, never raw colours.
-- `docs/`: `architecture.md`, `operations.md` (deploy, backup, restore), `components.md`, `design-tokens.md`, `roadmap.md`. Keep them true when the code changes.
+- `docs/`: `architecture.md`, `operations.md` (VPS deploy, edge, backup, restore), `components.md`, `design-tokens.md`, `roadmap.md`. Keep them true when the code changes.
 
 ## Conventions
 

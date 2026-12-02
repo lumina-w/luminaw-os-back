@@ -23,29 +23,29 @@ python manage.py runserver
 
 Settings fail closed. `DJANGO_DEBUG` defaults to `false`, and with it off the app refuses to start without `DJANGO_SECRET_KEY` and `DATABASE_URL`. Local development sets `DJANGO_DEBUG=true` (as `.env.example` does), which enables a development secret key and the SQLite fallback for isolated component work and tests. `DATABASE_URL` query parameters such as `?sslmode=require` are passed to PostgreSQL. Passwords need at least 12 characters and must not be common or numeric only.
 
-## Railway deployment
+## Deployment
 
-Railway deploys the repository root from `main` through the committed `Dockerfile`. The image builds Tailwind CSS, collects static files, applies migrations at startup, and starts Django with Gunicorn.
+Lúmina OS runs on the shared Hostinger VPS, one Docker Compose project per environment (`luminaw-os-prod` from `main`, `luminaw-os-stg` from `stg`): PostgreSQL 16, `web` (Gunicorn; the entrypoint applies migrations) and `sync` (product pulls every 5 minutes). CD (`.github/workflows/cd.yml`) builds and scans the image, pushes it to GHCR and deploys it by digest. This repo also owns the VPS edge (`deploy/edge`): the only nginx on ports 80 and 443, terminating TLS for `os.luminaw.co`, TerraCore and OKroot (and Mikairo once its domain is final). Setup, variables, cutover and recovery: `docs/operations.md`. Template of the per-environment variables: `deploy/env.example`.
 
-Create a Railway PostgreSQL service in the same environment, then configure these variables on the web service without committing their values:
+Variables (in `deploy/.env.<env>` on the VPS, never committed):
 
-- `DATABASE_URL`: the private Railway PostgreSQL connection URL.
+- `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`: the environment's database; Compose builds `DATABASE_URL` from them.
 - `DJANGO_SECRET_KEY`: a long random secret.
 - `DJANGO_DEBUG=false`
-- `DJANGO_ALLOWED_HOSTS`: the Railway public hostname and `os.luminaw.co`, comma-separated.
+- `DJANGO_ALLOWED_HOSTS`: `os.luminaw.co` (or `os-stg.luminaw.co`).
 - `DJANGO_CSRF_TRUSTED_ORIGINS=https://os.luminaw.co`
 - `DJANGO_TRUST_X_FORWARDED_PROTO=true`
 - `DJANGO_SECURE_SSL_REDIRECT=true`
 - `DJANGO_SECURE_HSTS_SECONDS=31536000` after HTTPS is verified.
 - `WEB_CONCURRENCY=2`
-- Product integrations: `INTEGRATIONS_ENVIRONMENT` (`dev`, `stg` or `prod`; default `dev`), `INTEGRATIONS_SIGNING_KEY` (Ed25519 private key, PEM), `INTEGRATIONS_SIGNING_KEY_ID`, `INTEGRATIONS_CF_ACCESS_CLIENT_ID` and `INTEGRATIONS_CF_ACCESS_CLIENT_SECRET` (Cloudflare Access service token). Set them on the web service and the cron service; see `docs/operations.md`.
+- Product integrations: `INTEGRATIONS_ENVIRONMENT` (`dev`, `stg` or `prod`; default `dev`), `INTEGRATIONS_SIGNING_KEY` (Ed25519 private key, PEM), `INTEGRATIONS_SIGNING_KEY_ID`, `INTEGRATIONS_CF_ACCESS_CLIENT_ID` and `INTEGRATIONS_CF_ACCESS_CLIENT_SECRET` (Cloudflare Access service token); see `docs/operations.md`.
 - Optional: `DJANGO_SESSION_COOKIE_AGE` (seconds, default 28800), `DJANGO_LOG_LEVEL` (default `INFO`), `DJANGO_CONN_MAX_AGE` (seconds, default 60), `DJANGO_LOGIN_FAILURE_LIMIT` (default 5), `DJANGO_LOGIN_COOLOFF_MINUTES` (default 15).
 
 Every account signs in with a password and a TOTP code from an authenticator app; the first sign-in enrols the app. Access is by role (`os-viewer`, `os-analyst`, `os-admin` groups, described in `docs/architecture.md`); an account without a group sees nothing. Recovery steps (lost phone, locked username) are in `docs/operations.md`.
 
 The container runs as the unprivileged `app` user (uid 10001). Every response carries a Content Security Policy that allows only the panel's own origin plus the logo from `https://www.luminaw.co`; adding a script, style or image from elsewhere needs a change to `CONTENT_SECURITY_POLICY` in `config/settings.py`.
 
-After the first healthy deployment, open a Railway shell and run `python manage.py createsuperuser`. Add `os.luminaw.co` as the service custom domain, then create the CNAME and TXT records Railway provides in Cloudflare.
+After the first healthy deployment, create the administrator on the VPS: `docker exec -it luminaw-os-prod-web-1 python manage.py createsuperuser`.
 
 Open `http://127.0.0.1:8000/login/`, sign in with the administrator account, then open:
 

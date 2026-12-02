@@ -1,0 +1,40 @@
+# Mikairo, not enabled: its public domain is not final. To enable it, copy this
+# file to mikairo.conf, replace the two hostnames with APP_DOMAIN and
+# STAGING_APP_DOMAIN, issue their certificates and redeploy the edge.
+# Mikairo runs with PROXY_MODE=behind-edge, EDGE_NETWORK=mikairo-edge,
+# EDGE_SUBNET=172.30.12.0/24 and EDGE_ALIAS as below (mikairo-back
+# docs/deployment.md, "Behind a shared edge proxy"). Its proxy serves HTTP on
+# port 80 only and keeps the /internal/ rules, so the edge passes the
+# Cloudflare Access header through untouched.
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name app.mikairo.example;
+
+    ssl_certificate /etc/letsencrypt/live/app.mikairo.example/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/app.mikairo.example/privkey.pem;
+
+    set $mikairo_upstream http://mikairo-prod-proxy:80;
+
+    location / {
+        proxy_pass $mikairo_upstream;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name stg.mikairo.example;
+
+    ssl_certificate /etc/letsencrypt/live/stg.mikairo.example/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/stg.mikairo.example/privkey.pem;
+
+    set $mikairo_stg_upstream http://mikairo-stg-proxy:80;
+
+    location / {
+        proxy_pass $mikairo_stg_upstream;
+    }
+}

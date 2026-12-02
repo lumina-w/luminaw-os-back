@@ -68,7 +68,7 @@ LOGOUT_REDIRECT_URL = "login"
 # Every account must pass a TOTP second factor before it reaches any page (os_ui.middleware.RequireMFAMiddleware).
 OTP_TOTP_ISSUER = "Lumina W OS"
 
-# Login throttling. The lockout key is the username alone: behind Cloudflare and Railway the client IP is
+# Login throttling. The lockout key is the username alone: behind Cloudflare and the edge proxy the client IP is
 # either the proxy's or a spoofable header, so an IP-based key would lock everyone out or nobody.
 AXES_FAILURE_LIMIT = env_int("DJANGO_LOGIN_FAILURE_LIMIT", 5)
 AXES_COOLOFF_TIME = timedelta(minutes=env_int("DJANGO_LOGIN_COOLOFF_MINUTES", 15))

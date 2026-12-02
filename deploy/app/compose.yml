@@ -1,7 +1,9 @@
 # Lúmina OS application stack, one Compose project per environment
 # (docs/operations.md). The shared edge (deploy/edge) owns ports 80 and 443 and
 # reaches `web` over the external network luminaw-os-edge (172.30.40.0/24,
-# created once by root); nothing here publishes a host port.
+# created once by root); nothing here publishes a host port. Production adds
+# compose.production.yml: the integration sync and the private product networks
+# (LW-STD-IPI ADR-013). Staging has no integrations.
 
 name: ${COMPOSE_PROJECT_NAME:?set COMPOSE_PROJECT_NAME (luminaw-os-production or luminaw-os-staging)}
 
@@ -50,18 +52,6 @@ services:
       edge:
         aliases:
           - ${EDGE_ALIAS:?set EDGE_ALIAS (luminaw-os-production-web or luminaw-os-staging-web)}
-
-  # Product pulls: runs the due jobs every 5 minutes. A failed tick is logged
-  # and the next one runs anyway; the circuit breaker lives in the app.
-  sync:
-    <<: *app
-    depends_on:
-      web:
-        condition: service_healthy
-    command:
-      - sh
-      - -c
-      - "while :; do python manage.py sync_integrations due || echo 'sync_integrations due failed' >&2; sleep 300; done"
 
 volumes:
   postgres_data:

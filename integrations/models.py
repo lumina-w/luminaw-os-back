@@ -12,8 +12,16 @@ from django.db import models
 
 
 def validate_https(url):
-    if urlsplit(url).scheme != "https":
-        raise ValidationError("Producer base URLs must use HTTPS.")
+    """HTTPS, or plain HTTP to a single-label host: a Docker alias on the private
+    luminaw-os-<product> network, which never leaves the VPS (LW-STD-IPI ADR-013).
+    The name stays for migration 0001, which references it."""
+    parts = urlsplit(url)
+    if parts.scheme == "https":
+        return
+    host = parts.hostname or ""
+    if parts.scheme == "http" and host and "." not in host and host != "localhost":
+        return
+    raise ValidationError("Producer base URLs must use HTTPS, or HTTP to a private network alias such as mikairo-production-nginx.")
 
 
 class SyncKind(models.TextChoices):

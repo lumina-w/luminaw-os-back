@@ -21,11 +21,21 @@ export COMPOSE_PROJECT_NAME="luminaw-os-$LONG"
 export EDGE_ALIAS="luminaw-os-$LONG-web"
 export LUMINAW_OS_ENV_FILE="$ENV_FILE"
 
-docker network inspect luminaw-os-edge >/dev/null 2>&1 \
-  || { echo "network luminaw-os-edge is missing: root creates it once with sudo bash deploy/scripts/deploy-edge.sh --create-networks" >&2; exit 1; }
+# Production adds the integration sync and the private product networks
+# (LW-STD-IPI ADR-013); staging has no integrations.
+FILES=(-f "$DEPLOY_DIR/app/compose.yml")
+NETWORKS=(luminaw-os-edge)
+if [ "$ENVIRONMENT" = prod ]; then
+  FILES+=(-f "$DEPLOY_DIR/app/compose.production.yml")
+  NETWORKS+=(luminaw-os-mikairo)
+fi
+for net in "${NETWORKS[@]}"; do
+  docker network inspect "$net" >/dev/null 2>&1 \
+    || { echo "network $net is missing: root creates it once with sudo bash deploy/scripts/deploy-edge.sh --create-networks" >&2; exit 1; }
+done
 
 compose() {
-  IMAGE_DIGEST="$1" docker compose --env-file "$ENV_FILE" -f "$DEPLOY_DIR/app/compose.yml" "${@:2}"
+  IMAGE_DIGEST="$1" docker compose --env-file "$ENV_FILE" "${FILES[@]}" "${@:2}"
 }
 
 wait_healthy() {

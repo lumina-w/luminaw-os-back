@@ -110,3 +110,14 @@ class SourceValidationTests(TestCase):
         source = ProductSource(slug="okroot", name="OKRoot", base_url="http://okroot.test/internal/commercial/v1")
         with self.assertRaises(ValidationError):
             source.full_clean()
+
+    def test_plain_http_only_to_a_private_network_alias(self):
+        from django.core.exceptions import ValidationError
+
+        from integrations.models import validate_https
+
+        validate_https("https://app.mikairo.co/internal/commercial/v1")
+        validate_https("http://mikairo-production-nginx:8081/internal/commercial/v1")
+        for url in ("http://localhost/internal/commercial/v1", "http://10.0.0.5/internal/commercial/v1", "ftp://mikairo-production-nginx/x"):
+            with self.subTest(url=url), self.assertRaises(ValidationError):
+                validate_https(url)

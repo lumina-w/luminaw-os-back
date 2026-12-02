@@ -11,7 +11,7 @@ Design: pulled transactional outbox plus reconciliation, as fixed by the Lúmina
 
 ### Next
 
-- Mikairo pilot in staging: Lúmina OS staging on the VPS behind the edge (`docs/operations.md`), Cloudflare Access application and service token, seven days with zero unexplained drift before production.
+- Mikairo pilot in production only (LW-STD-IPI ADR-013): network `luminaw-os-mikairo`, Mikairo's production proxy joined to it with `/internal/` allowed only from that subnet, then seven days with zero unexplained drift before the next product.
 - TerraCore, then OKRoot: plans, subscriptions and payments (models, sync jobs, revenue metrics, FX in COP with the daily TRM).
 - Dashboards of the derived indicators.
 

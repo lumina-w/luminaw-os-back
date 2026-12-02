@@ -324,6 +324,23 @@ class RoleAndAuditTests(TestCase):
         self.assertFalse(model_admin.has_change_permission(None))
         self.assertFalse(model_admin.has_delete_permission(None))
 
+    def test_purge_keeps_a_year_of_audit_events(self):
+        from datetime import timedelta
+
+        from django.core.management.base import CommandError
+        from django.utils import timezone
+
+        old = AuditEvent.objects.create(username="old", action=AuditEvent.Action.LOGIN)
+        recent = AuditEvent.objects.create(username="recent", action=AuditEvent.Action.LOGIN)
+        AuditEvent.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=366))
+        AuditEvent.objects.filter(pk=recent.pk).update(created_at=timezone.now() - timedelta(days=364))
+
+        call_command("purge_audit_events", stdout=StringIO())
+
+        self.assertEqual(list(AuditEvent.objects.values_list("username", flat=True)), ["recent"])
+        with self.assertRaises(CommandError):
+            call_command("purge_audit_events", "--days", "30", stdout=StringIO())
+
 
 class PortfolioSeedTests(TestCase):
     def test_seed_includes_every_integrated_product_and_is_idempotent(self):

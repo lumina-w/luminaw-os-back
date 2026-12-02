@@ -25,7 +25,7 @@ Settings fail closed. `DJANGO_DEBUG` defaults to `false`, and with it off the ap
 
 ## Deployment
 
-Lúmina OS runs on the shared Hostinger VPS, one Docker Compose project per environment (`luminaw-os-production` from `main`, `luminaw-os-staging` from `stg`): PostgreSQL 16, `web` (Gunicorn; the entrypoint applies migrations) and `sync` (product pulls every 5 minutes). CD (`.github/workflows/cd.yml`) builds and scans the image, pushes it to GHCR and deploys it by digest. This repo also versions the VPS shared edge (`deploy/edge`, installed by root into `/opt/shared-edge`): the only nginx on ports 80 and 443, terminating TLS for Lúmina OS, TerraCore, OKroot and Mikairo. Setup, variables, cutover and recovery: `docs/operations.md`. Template of the per-environment variables: `deploy/env.example`.
+Lúmina OS runs on the shared Hostinger VPS, one Docker Compose project per environment (`luminaw-os-production` from `main`, `luminaw-os-staging` from `stg`): PostgreSQL 16, `web` (Gunicorn; the entrypoint applies migrations) and, in production only, `sync` (product pulls every 5 minutes over a private network per product). CD (`.github/workflows/cd.yml`) builds and scans the image, pushes it to GHCR and deploys it by digest. This repo also versions the VPS shared edge (`deploy/edge`, installed by root into `/opt/shared-edge`): the only nginx on ports 80 and 443, terminating TLS for Lúmina OS, TerraCore, OKroot and Mikairo. Setup, variables, cutover and recovery: `docs/operations.md`. Template of the per-environment variables: `deploy/env.example`.
 
 Variables (in `deploy/.env.<env>` on the VPS, never committed):
 
@@ -38,7 +38,7 @@ Variables (in `deploy/.env.<env>` on the VPS, never committed):
 - `DJANGO_SECURE_SSL_REDIRECT=true`
 - `DJANGO_SECURE_HSTS_SECONDS=31536000` after HTTPS is verified.
 - `WEB_CONCURRENCY=2`
-- Product integrations: `INTEGRATIONS_ENVIRONMENT` (`dev`, `stg` or `prod`; default `dev`), `INTEGRATIONS_SIGNING_KEY` (Ed25519 private key, PEM), `INTEGRATIONS_SIGNING_KEY_ID`, `INTEGRATIONS_CF_ACCESS_CLIENT_ID` and `INTEGRATIONS_CF_ACCESS_CLIENT_SECRET` (Cloudflare Access service token); see `docs/operations.md`.
+- Product integrations: `INTEGRATIONS_ENVIRONMENT` (`dev`, `stg` or `prod`; default `dev`), `INTEGRATIONS_SIGNING_KEY` (Ed25519 private key, PEM), `INTEGRATIONS_SIGNING_KEY_ID`, `INTEGRATIONS_CF_ACCESS_CLIENT_ID` and `INTEGRATIONS_CF_ACCESS_CLIENT_SECRET` (Cloudflare Access service token, empty on the VPS); production only, see `docs/operations.md`.
 - Optional: `DJANGO_SESSION_COOKIE_AGE` (seconds, default 28800), `DJANGO_LOG_LEVEL` (default `INFO`), `DJANGO_CONN_MAX_AGE` (seconds, default 60), `DJANGO_LOGIN_FAILURE_LIMIT` (default 5), `DJANGO_LOGIN_COOLOFF_MINUTES` (default 15).
 
 Every account signs in with a password and a TOTP code from an authenticator app; the first sign-in enrols the app. Access is by role (`os-viewer`, `os-analyst`, `os-admin` groups, described in `docs/architecture.md`); an account without a group sees nothing. Recovery steps (lost phone, locked username) are in `docs/operations.md`.

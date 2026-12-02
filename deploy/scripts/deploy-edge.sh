@@ -6,8 +6,9 @@
 #     --skip-missing-tls  leave out a site's *.tls.conf when its certificate does not
 #                         exist yet (first step of a new hostname: port 80 serves the
 #                         ACME challenge, then issue the certificate and run again).
-#     --create-networks   create the edge networks that do not exist yet, with their
-#                         fixed subnets. Never touches a network that exists.
+#     --create-networks   create the edge and private product networks that do not
+#                         exist yet, with their fixed subnets. Never touches a
+#                         network that exists.
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../edge" && pwd)"
@@ -31,6 +32,11 @@ declare -A SUBNETS=(
   [okroot-edge]=172.30.20.0/24
   [mikairo-edge]=172.30.30.0/24
   [luminaw-os-edge]=172.30.40.0/24
+  # Private networks between Lúmina OS production and one product's production
+  # proxy (LW-STD-IPI ADR-013). The edge never joins them.
+  [luminaw-os-mikairo]=172.30.50.0/24
+  [luminaw-os-terracore]=172.30.60.0/24
+  [luminaw-os-okroot]=172.30.70.0/24
 )
 bad=0
 for net in "${!SUBNETS[@]}"; do

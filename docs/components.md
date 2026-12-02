@@ -12,7 +12,7 @@ All components are Django partials. Callers pass explicit values through `{% inc
 | `atoms/field.html` | Label plus text, email, URL, date, select, or textarea input. `id`, `name`, `label`, `type`, `value`, `required`, `help`, `error`, `options`. | Default, focus, disabled, error, required. | `{% include "atoms/field.html" with id="email" name="email" label="Email" type="email" %}`. Label association and help/error IDs are automatic. |
 | Checkbox | Boolean consent or selection with native input. | Unchecked, checked, focus, disabled. | Native checkbox with adjacent visible text. Use a unique label for each checkbox. |
 | `atoms/text.html` | Title, body, label, or help text. `role`, `content`. | `title`, `body`, `label`, `help`. | `{% include "atoms/text.html" with role="help" content="Supporting guidance." %}`. Use one `h1` per page and never use visual styling to replace semantic heading order. |
-| `atoms/status-badge.html` | Concise state label. `label`, `tone`. | `success`, `info`, `neutral`. | `{% include "atoms/status-badge.html" with label="Active" tone="success" %}`. State is written in text, not expressed through color alone. |
+| `atoms/status-badge.html` | Concise state label. `label`, `tone`. | `success`, `info`, `error`, `neutral`. | `{% include "atoms/status-badge.html" with label="Active" tone="success" %}`. State is written in text, not expressed through color alone. |
 
 ## Molecules
 

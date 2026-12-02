@@ -1,0 +1,39 @@
+{% extends "layouts/panel.html" %}
+{% block content %}
+{% include "molecules/page-header.html" with eyebrow="Operations" title="Integrations" description="Product data pulled into Lúmina OS. This page reads the local copy only; the cron service does the pulling." %}
+{% for item in sources %}
+<section class="ui-card mb-6" data-source="{{ item.source.slug }}">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-lg font-bold text-ink">{{ item.source.name }}</h2>
+      <p class="text-sm text-slate-600">{{ item.source.base_url }}{% if item.source.contract_version %} · contract {{ item.source.contract_version }}{% endif %}{% if item.source.environment %} · {{ item.source.environment }}{% endif %}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {% if not item.source.enabled %}{% include "atoms/status-badge.html" with label="Disabled" tone="neutral" %}
+      {% elif item.circuit_open %}{% include "atoms/status-badge.html" with label="Paused after failures" tone="error" %}
+      {% elif item.stale %}{% include "atoms/status-badge.html" with label="Stale: no event pull in 30 minutes" tone="error" %}
+      {% else %}{% include "atoms/status-badge.html" with label="Healthy" tone="success" %}{% endif %}
+      {% if item.source.reconcile_requested %}{% include "atoms/status-badge.html" with label="Reconciliation requested" tone="info" %}{% endif %}
+    </div>
+  </div>
+  <dl class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {% for label, run in item.last_success %}<div><dt class="ui-label">Last {{ label|lower }}</dt><dd class="mt-1 text-sm text-slate-700">{% if run %}{{ run.started_at }} ({{ run.records }} records){% else %}Never{% endif %}</dd></div>{% endfor %}
+    <div><dt class="ui-label">Drift in last reconciliation</dt><dd class="mt-1 text-sm text-slate-700">{{ item.drift|default_if_none:"No reconciliation yet" }}</dd></div>
+    <div><dt class="ui-label">Event cursor</dt><dd class="mt-1 text-sm text-slate-700">{{ item.source.event_cursor|default:"Start" }}</dd></div>
+    <div><dt class="ui-label">Capabilities</dt><dd class="mt-1 text-sm text-slate-700">{{ item.source.capabilities|join:", "|default:"Unknown until the first metadata pull" }}</dd></div>
+  </dl>
+  {% if item.last_failure %}<p class="mt-4 text-sm text-slate-600">Last failure: {{ item.last_failure.kind }} at {{ item.last_failure.started_at }}, code <code>{{ item.last_failure.error_code }}</code>{% if item.last_failure.detail %} ({{ item.last_failure.detail }}){% endif %}.</p>{% endif %}
+  {% if item.metrics %}
+  <h3 class="mt-6 text-sm font-bold text-ink">Latest indicators</h3>
+  <ul class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{% for metric in item.metrics %}<li class="text-sm text-slate-700">{{ metric.metric }}: <strong>{{ metric.value.normalize }}</strong> <span class="text-slate-600">({{ metric.date }})</span></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% empty %}
+<section class="ui-card"><p class="py-8 text-center text-slate-600">No sources yet. Add one in Django admin under Product sources.</p></section>
+{% endfor %}
+<section class="ui-card">
+  <h2 class="mb-4 text-lg font-bold text-ink">Recent sync runs</h2>
+  <div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="border-b border-slate-200 text-xs uppercase text-slate-600"><tr><th class="px-4 py-3">Started</th><th class="px-4 py-3">Source</th><th class="px-4 py-3">Job</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Records</th><th class="px-4 py-3">Error</th></tr></thead>
+  <tbody>{% for run in runs %}<tr class="border-b border-slate-100"><td class="px-4 py-3">{{ run.started_at }}</td><td class="px-4 py-3">{{ run.source.slug }}</td><td class="px-4 py-3">{{ run.get_kind_display }}</td><td class="px-4 py-3">{{ run.get_status_display }}</td><td class="px-4 py-3">{{ run.records }}</td><td class="px-4 py-3">{{ run.error_code|default:"" }}</td></tr>{% empty %}<tr><td colspan="6" class="px-4 py-8 text-center text-slate-600">No runs yet.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endblock %}

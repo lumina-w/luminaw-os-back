@@ -1,30 +1,22 @@
 # Roadmap
 
-## Planned: product data synchronization
+## Product data synchronization
 
-Replace manual client maintenance for connected products with secure, near-real-time synchronization.
+Design: pulled transactional outbox plus reconciliation, as fixed by the Lúmina W integration standard (LW-STD-IPI 1.0.1) and its contract. Lúmina OS pulls; products never call it and Lúmina OS never connects to a product database.
 
-### Scope
+### Done
 
-- Provide a read-only integration API for each product that exposes only the client data required by Lúmina W OS.
-- Use a dedicated service identity per product with minimum read scopes and short-lived credentials.
-- Receive signed `client.created`, `client.updated`, and `client.deleted` webhooks.
-- Verify the webhook signature, timestamp, and event identifier before processing it.
-- Upsert clients using the immutable pair of product and external client identifier.
-- Retain a processed-event record so retries cannot create duplicate clients or commercial relationships.
-- Run scheduled reconciliation from the source API to recover missed webhook deliveries.
-- Store credentials only in deployment environment variables and record synchronization outcomes for audit and recovery.
+- `integrations` app: signed pulls, event outbox, incremental and full reconciliation, daily activity, erasure propagation, metrics with a definition version, status page for admins, cron entrypoint (`sync_integrations due`).
+- Mikairo serves the contract for accounts, events and activity.
+
+### Next
+
+- Mikairo pilot in staging: Railway cron service, Cloudflare Access application and service token, seven days with zero unexplained drift before production.
+- TerraCore, then OKRoot: plans, subscriptions and payments (models, sync jobs, revenue metrics, FX in COP with the daily TRM).
+- Dashboards of the derived indicators.
 
 ### Constraints
 
 - Product databases remain their own source of truth.
-- Lúmina W OS must not connect directly to product databases.
-- External links and repository files must not contain integration credentials.
-- Synchronization must transmit and retain only data required by the panel.
-
-### Completion criteria
-
-- A client created, updated, or deleted in a connected product is reflected in Lúmina W OS without manual entry.
-- Replayed webhook deliveries are safe and do not duplicate records.
-- A reconciliation run restores consistency after a simulated missed delivery.
-- Authentication, authorization, webhook validation, audit logs, and failure handling are covered by automated tests.
+- Credentials live only in deployment environment variables, never in links, the database or the repository.
+- Lúmina OS keeps only the data the contract allows; personal data is limited to B2B billing contacts, and only once approved.

@@ -21,7 +21,7 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
-    "django_otp", "django_otp.plugins.otp_totp", "axes", "os_ui",
+    "django_otp", "django_otp.plugins.otp_totp", "axes", "os_ui", "integrations",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
@@ -107,6 +107,17 @@ CONTENT_SECURITY_POLICY = "; ".join([
     "frame-ancestors 'none'",
 ])
 
+# Product integrations (LW-STD-IPI 1.0.1). Lúmina OS signs one short-lived Ed25519 assertion per request;
+# producers hold only the public key. Issuer and audiences carry the environment so stg never reaches prod.
+INTEGRATIONS_ENVIRONMENT = os.environ.get("INTEGRATIONS_ENVIRONMENT", "dev").strip()
+if INTEGRATIONS_ENVIRONMENT not in {"dev", "stg", "prod"}:
+    raise ImproperlyConfigured("INTEGRATIONS_ENVIRONMENT must be dev, stg or prod.")
+INTEGRATIONS_SIGNING_KEY = os.environ.get("INTEGRATIONS_SIGNING_KEY", "").strip()
+INTEGRATIONS_SIGNING_KEY_ID = os.environ.get("INTEGRATIONS_SIGNING_KEY_ID", "").strip()
+# Cloudflare Access service token sent to every producer hostname; empty means no edge header (local only).
+INTEGRATIONS_CF_ACCESS_CLIENT_ID = os.environ.get("INTEGRATIONS_CF_ACCESS_CLIENT_ID", "").strip()
+INTEGRATIONS_CF_ACCESS_CLIENT_SECRET = os.environ.get("INTEGRATIONS_CF_ACCESS_CLIENT_SECRET", "").strip()
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -116,5 +127,7 @@ LOGGING = {
     "loggers": {
         "django.security": {"handlers": ["console"], "level": "WARNING", "propagate": False},
         "django.request": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+        # httpx logs every producer request at INFO; sync runs already record each pull.
+        "httpx": {"handlers": ["console"], "level": "WARNING", "propagate": False},
     },
 }

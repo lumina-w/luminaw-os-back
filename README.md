@@ -38,6 +38,7 @@ Create a Railway PostgreSQL service in the same environment, then configure thes
 - `DJANGO_SECURE_SSL_REDIRECT=true`
 - `DJANGO_SECURE_HSTS_SECONDS=31536000` after HTTPS is verified.
 - `WEB_CONCURRENCY=2`
+- Product integrations: `INTEGRATIONS_ENVIRONMENT` (`dev`, `stg` or `prod`; default `dev`), `INTEGRATIONS_SIGNING_KEY` (Ed25519 private key, PEM), `INTEGRATIONS_SIGNING_KEY_ID`, `INTEGRATIONS_CF_ACCESS_CLIENT_ID` and `INTEGRATIONS_CF_ACCESS_CLIENT_SECRET` (Cloudflare Access service token). Set them on the web service and the cron service; see `docs/operations.md`.
 - Optional: `DJANGO_SESSION_COOKIE_AGE` (seconds, default 28800), `DJANGO_LOG_LEVEL` (default `INFO`), `DJANGO_CONN_MAX_AGE` (seconds, default 60), `DJANGO_LOGIN_FAILURE_LIMIT` (default 5), `DJANGO_LOGIN_COOLOFF_MINUTES` (default 15).
 
 Every account signs in with a password and a TOTP code from an authenticator app; the first sign-in enrols the app. Access is by role (`os-viewer`, `os-analyst`, `os-admin` groups, described in `docs/architecture.md`); an account without a group sees nothing. Recovery steps (lost phone, locked username) are in `docs/operations.md`.
@@ -52,6 +53,7 @@ Open `http://127.0.0.1:8000/login/`, sign in with the administrator account, the
 - TerraCore detail: `/terracore/`
 - Opportunity form: `/opportunities/new/`
 - Component catalog: `/catalog/`
+- Integrations status (admin role): `/integrations/`
 
 Use `npm run css:watch` in another terminal while editing templates.
 
@@ -69,6 +71,8 @@ os_ui/
   templates/layouts/            Shared authenticated panel shell
   templates/pages/              Module pages and reference screens
   static/os_ui/css/             Tailwind source and generated stylesheet
+integrations/                   Product data replica, signed pulls, sync jobs and their status page
+contract/internal-commercial/   Vendored internal commercial API contract (OpenAPI, checksum)
 docs/                           Design system, architecture, and operations guides
 ```
 
@@ -80,12 +84,12 @@ Products and services accept custom-named external links. Use them for public si
 
 ```bash
 export DJANGO_DEBUG=true
-python manage.py test os_ui -v 2
+python manage.py test -v 2
 python manage.py check
 npm run css:build
 ```
 
-The test flow signs in, creates a TerraCore opportunity, verifies its same-day visibility on Home, marks it won twice, confirms one commercial relationship and product client entry, checks the administration link, reads a guide, and confirms protected read and write routes redirect without a session.
+The test flow signs in, creates a TerraCore opportunity, verifies its same-day visibility on Home, marks it won twice, confirms one commercial relationship and product client entry, checks the administration link, reads a guide, and confirms protected read and write routes redirect without a session. The integrations tests pull from a fake producer that verifies each signed assertion and answers in contract shapes: replay, cursor expiry, erasure, reconciliation drift, outage and catch-up.
 
 ## Documentation
 
@@ -93,4 +97,4 @@ The test flow signs in, creates a TerraCore opportunity, verifies its same-day v
 - `docs/components.md`: Atomic Design component contracts and accessibility.
 - `docs/architecture.md`: application architecture, data model, access control, and workflows.
 - `docs/operations.md`: deployment, PostgreSQL backup, and restore procedures.
-- `docs/roadmap.md`: planned product data synchronization and completion criteria.
+- `docs/roadmap.md`: product data synchronization status and what remains.

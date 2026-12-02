@@ -2,8 +2,8 @@
 
 `v1/openapi.yaml` is a byte-identical copy of
 `contracts/internal-commercial/v1/openapi.yaml` in `lumina-w/dev-standards`
-at tag `v0.7.2` (contract 1.0.1, Internal Product Integration Standard
-1.0.1). Lúmina OS is the only consumer of this contract; every product serves
+at tag `v0.7.3` (contract 1.0.2, Internal Product Integration Standard
+1.0.2). Lúmina OS is the only consumer of this contract; every product serves
 it under `/internal/commercial/v1`.
 
 Never edit it here: change it in `dev-standards`, release a tag, then copy

@@ -43,7 +43,7 @@ An opportunity has exactly one interest through a database check constraint. A c
 
 ## Product integrations
 
-Lúmina OS is the only consumer of each product's internal commercial API (`/internal/commercial/v1`, contract 1.0.1 vendored in `contract/internal-commercial/v1`, standard LW-STD-IPI 1.0.1). It only pulls; products never call it.
+Lúmina OS is the only consumer of each product's internal commercial API (`/internal/commercial/v1`, contract 1.0.2 vendored in `contract/internal-commercial/v1`, standard LW-STD-IPI 1.0.2). It only pulls; products never call it.
 
 - **Authentication.** Every request carries a fresh EdDSA (Ed25519) JWT signed with `INTEGRATIONS_SIGNING_KEY`: `kid` header, `iss=lumina-os:<env>`, `aud=<product>:<env>`, the one scope the endpoint needs, `exp` 60 s after `iat`, a single-use `jti`. Retries sign a new one. The Cloudflare Access service token goes in `CF-Access-Client-Id` and `CF-Access-Client-Secret`. Redirects are not followed. Neither tokens nor the key reach logs or `SyncRun`.
 - **Sources.** `ProductSource` (created in Django admin) holds the base URL and whether it is enabled; `/meta` fills in environment, contract version, capabilities and reporting timezone, and a product, environment or contract-major mismatch fails the pull.

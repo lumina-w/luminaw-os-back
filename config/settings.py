@@ -107,7 +107,7 @@ CONTENT_SECURITY_POLICY = "; ".join([
     "frame-ancestors 'none'",
 ])
 
-# Product integrations (LW-STD-IPI 1.0.1). Lúmina OS signs one short-lived Ed25519 assertion per request;
+# Product integrations (LW-STD-IPI 1.0.2). Lúmina OS signs one short-lived Ed25519 assertion per request;
 # producers hold only the public key. Issuer and audiences carry the environment so stg never reaches prod.
 INTEGRATIONS_ENVIRONMENT = os.environ.get("INTEGRATIONS_ENVIRONMENT", "dev").strip()
 if INTEGRATIONS_ENVIRONMENT not in {"dev", "stg", "prod"}:

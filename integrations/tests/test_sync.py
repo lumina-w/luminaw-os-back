@@ -19,7 +19,7 @@ class MetaTests(ProducerTestCase):
         with self.make_client() as client:
             refresh_meta(self.source, client)
         self.source.refresh_from_db()
-        self.assertEqual((self.source.environment, self.source.contract_version), ("stg", "1.0.1"))
+        self.assertEqual((self.source.environment, self.source.contract_version), ("stg", "1.0.2"))
         self.assertEqual(self.source.capabilities, ["accounts", "events", "activity"])
         self.assertIsNotNone(self.source.meta_checked_at)
 

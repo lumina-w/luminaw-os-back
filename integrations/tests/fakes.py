@@ -48,7 +48,7 @@ class FakeProducer:
         self.responses = []
         self.seen_jti = set()
         self.meta = {
-            "product": slug, "environment": environment, "contract_version": "1.0.1", "standard_version": "1.0.1",
+            "product": slug, "environment": environment, "contract_version": "1.0.2", "standard_version": "1.0.2",
             "capabilities": ["accounts", "events", "activity"], "reporting_timezone": "America/Bogota",
             "event_retention_days": 90, "server_time": stamp(30),
         }
@@ -154,6 +154,6 @@ class ProducerTestCase(TestCase):
 
     def with_meta(self):
         self.source.capabilities = ["accounts", "events", "activity"]
-        self.source.environment, self.source.contract_version = "stg", "1.0.1"
+        self.source.environment, self.source.contract_version = "stg", "1.0.2"
         self.source.reporting_timezone = "America/Bogota"
         self.source.save()

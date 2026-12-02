@@ -2,7 +2,7 @@
 
 Products are the source of truth for accounts and activity; these tables are
 Lúmina OS's replica, refreshed only by `integrations.sync`. Dashboards read
-them and never call a product (LW-STD-IPI 1.0.1, IPI-SYNC-05).
+them and never call a product (LW-STD-IPI 1.0.2, IPI-SYNC-05).
 """
 
 from urllib.parse import urlsplit

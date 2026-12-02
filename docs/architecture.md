@@ -10,7 +10,7 @@ Every panel view declares a minimum role with `os_ui.roles.role_required`, which
 - `os-analyst`: also creates and edits clients, opportunities (including marking them won), client relationships, external links, tools and process guides.
 - `os-admin`: also creates and edits products and services, and sees `/integrations/`.
 
-Superusers count as `os-admin`. A signed-in user with none of these groups gets 403 on every page, so a new account has no access until an administrator adds it to a group in Django admin. Django session authentication uses the built-in user model and CSRF protection. `/login/` is the only public application page. Django admin also requires the staff flag.
+Superusers count as `os-admin`. A signed-in user with none of these groups gets 403 on every page, so a new account has no access until an administrator adds it to a group in Django admin. Django session authentication uses the built-in user model and CSRF protection. Pages hide the links, forms and navigation items the user's role cannot open. `/login/` is the only public application page. Django admin also requires the staff flag.
 
 `AuditEvent` is an append-only log, read-only in Django admin: every sign-in, failed sign-in and sign-out, every state-changing request (POST and other unsafe methods, with its response status) and every 403 refusal, each with the user and path. The same line goes to the application log.
 
@@ -43,7 +43,7 @@ An opportunity has exactly one interest through a database check constraint. A c
 
 ## Product integrations
 
-Lúmina OS is the only consumer of each product's internal commercial API (`/internal/commercial/v1`, contract 1.0.1 vendored in `contract/internal-commercial/v1`, standard LW-STD-IPI 1.0.1). It only pulls; products never call it.
+Lúmina OS is the only consumer of each product's internal commercial API (`/internal/commercial/v1`, contract 1.0.2 vendored in `contract/internal-commercial/v1`, standard LW-STD-IPI 1.0.2). It only pulls; products never call it.
 
 - **Authentication.** Every request carries a fresh EdDSA (Ed25519) JWT signed with `INTEGRATIONS_SIGNING_KEY`: `kid` header, `iss=lumina-os:<env>`, `aud=<product>:<env>`, the one scope the endpoint needs, `exp` 60 s after `iat`, a single-use `jti`. Retries sign a new one. The Cloudflare Access service token goes in `CF-Access-Client-Id` and `CF-Access-Client-Secret`. Redirects are not followed. Neither tokens nor the key reach logs or `SyncRun`.
 - **Sources.** `ProductSource` (created in Django admin) holds the base URL and whether it is enabled; `/meta` fills in environment, contract version, capabilities and reporting timezone, and a product, environment or contract-major mismatch fails the pull.

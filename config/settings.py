@@ -34,7 +34,7 @@ MIDDLEWARE = [
 ]
 AUTHENTICATION_BACKENDS = ["axes.backends.AxesStandaloneBackend", "django.contrib.auth.backends.ModelBackend"]
 ROOT_URLCONF = "config.urls"
-TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [], "APP_DIRS": True, "OPTIONS": {"context_processors": ["django.template.context_processors.request", "django.contrib.auth.context_processors.auth", "django.contrib.messages.context_processors.messages"]}}]
+TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [], "APP_DIRS": True, "OPTIONS": {"builtins": ["os_ui.templatetags.roles"], "context_processors": ["django.template.context_processors.request", "django.contrib.auth.context_processors.auth", "django.contrib.messages.context_processors.messages"]}}]
 WSGI_APPLICATION = "config.wsgi.application"
 
 database_url = os.environ.get("DATABASE_URL", "").strip()
@@ -107,7 +107,7 @@ CONTENT_SECURITY_POLICY = "; ".join([
     "frame-ancestors 'none'",
 ])
 
-# Product integrations (LW-STD-IPI 1.0.1). Lúmina OS signs one short-lived Ed25519 assertion per request;
+# Product integrations (LW-STD-IPI 1.0.2). Lúmina OS signs one short-lived Ed25519 assertion per request;
 # producers hold only the public key. Issuer and audiences carry the environment so stg never reaches prod.
 INTEGRATIONS_ENVIRONMENT = os.environ.get("INTEGRATIONS_ENVIRONMENT", "dev").strip()
 if INTEGRATIONS_ENVIRONMENT not in {"dev", "stg", "prod"}:

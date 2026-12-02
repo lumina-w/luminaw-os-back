@@ -2,7 +2,7 @@
 
 ## Product data synchronization
 
-Design: pulled transactional outbox plus reconciliation, as fixed by the Lúmina W integration standard (LW-STD-IPI 1.0.1) and its contract. Lúmina OS pulls; products never call it and Lúmina OS never connects to a product database.
+Design: pulled transactional outbox plus reconciliation, as fixed by the Lúmina W integration standard (LW-STD-IPI 1.0.2) and its contract. Lúmina OS pulls; products never call it and Lúmina OS never connects to a product database.
 
 ### Done
 

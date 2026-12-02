@@ -1,4 +1,4 @@
-"""Decides which pull jobs are due. The Railway cron service runs `sync_integrations due` every 5 minutes."""
+"""Decides which pull jobs are due. The `sync` service of deploy/app/compose.yml runs `sync_integrations due` every 5 minutes."""
 
 import logging
 from datetime import timedelta

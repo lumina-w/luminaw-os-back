@@ -1,0 +1,115 @@
+name: CD
+
+# Push to stg or main: build, scan and push the image to GHCR, then deploy it
+# by digest on the VPS over SSH (docs/operations.md). The edge (deploy/edge) is
+# never deployed from here: it serves every product, so a person runs
+# deploy/scripts/deploy-edge.sh.
+
+on:
+  push:
+    branches: [stg, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: Build, scan and push image to GHCR
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ github.sha }}
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ github.sha }}
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+
+      - name: Push image
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ github.sha }}
+
+      - name: Report the digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::the push returned no sha256 digest"; exit 1; }
+          {
+            echo "### Image pushed"
+            echo "- \`ghcr.io/${{ github.repository }}@$DIGEST\`"
+            echo "- Rollback: \`deploy/scripts/deploy-app.sh <env> <older digest>\` on the VPS"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy to the VPS
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Repository variables and secrets (private repo on the Free plan: no
+    # environments). The suffix comes from the branch as a literal, so a
+    # missing _PROD value stays empty instead of falling back to staging.
+    env:
+      ENVIRONMENT: ${{ github.ref_name == 'main' && 'prod' || 'stg' }}
+      ENABLED: ${{ github.ref_name == 'main' && vars.DEPLOY_ENABLED_PROD || vars.DEPLOY_ENABLED_STG }}
+      REPO_PATH: ${{ github.ref_name == 'main' && vars.LUMINAW_OS_REPO_PATH_PROD || vars.LUMINAW_OS_REPO_PATH_STG }}
+      VPS_HOST: ${{ vars.VPS_HOST }}
+      VPS_USER: ${{ vars.VPS_USER }}
+      DIGEST: ${{ needs.image.outputs.digest }}
+      DEPLOY_SHA: ${{ github.sha }}
+    steps:
+      - name: Skip until the VPS is ready
+        if: env.ENABLED != 'true'
+        run: echo "::notice::DEPLOY_ENABLED_${ENVIRONMENT^^} is not true; image pushed, nothing deployed."
+
+      - name: Deploy over SSH
+        if: env.ENABLED == 'true'
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          for v in REPO_PATH VPS_HOST VPS_USER SSH_KEY KNOWN_HOSTS; do
+            [ -n "${!v}" ] || { echo "::error::$v is not set"; exit 1; }
+          done
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # The checkout goes to the commit the image was built from, and the
+          # script deploys that image by digest.
+          ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes "$VPS_USER@$VPS_HOST" \
+            "set -e; cd '$REPO_PATH' && git fetch -q origin && git checkout -q --detach '$DEPLOY_SHA' && bash deploy/scripts/deploy-app.sh '$ENVIRONMENT' '$DIGEST'"

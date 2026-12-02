@@ -38,7 +38,9 @@ Variables (in `deploy/.env.<env>` on the VPS, never committed):
 - `DJANGO_SECURE_SSL_REDIRECT=true`
 - `DJANGO_SECURE_HSTS_SECONDS=31536000` after HTTPS is verified.
 - `WEB_CONCURRENCY=2`
-- Product integrations: `INTEGRATIONS_ENVIRONMENT` (`dev`, `stg` or `prod`; default `dev`), `INTEGRATIONS_SIGNING_KEY` (Ed25519 private key, PEM), `INTEGRATIONS_SIGNING_KEY_ID`, `INTEGRATIONS_CF_ACCESS_CLIENT_ID` and `INTEGRATIONS_CF_ACCESS_CLIENT_SECRET` (Cloudflare Access service token, empty on the VPS); production only, see `docs/operations.md`.
+- Product integrations: `INTEGRATIONS_ENVIRONMENT` (`dev`, `stg` or `prod`; default `dev`), `INTEGRATIONS_SIGNING_KEY` (Ed25519 private key, PEM), `INTEGRATIONS_SIGNING_KEY_ID`, `INTEGRATIONS_ALLOWED_HOSTS` (hosts a producer base URL may use; empty allows none), `INTEGRATIONS_ALERT_EMAILS`; production only, see `docs/operations.md`.
+- Email (alerts): `EMAIL_HOST` (Brevo SMTP relay in production; empty prints to the console), `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`.
+- Backups (`deploy/.env.<env>` only): `BACKUP_GPG_RECIPIENT_FILE`, `BACKUP_RCLONE_REMOTE`, `BACKUP_RCLONE_CONFIG`.
 - Optional: `DJANGO_SESSION_COOKIE_AGE` (seconds, default 28800), `DJANGO_LOG_LEVEL` (default `INFO`), `DJANGO_CONN_MAX_AGE` (seconds, default 60), `DJANGO_LOGIN_FAILURE_LIMIT` (default 5), `DJANGO_LOGIN_COOLOFF_MINUTES` (default 15).
 
 Every account signs in with a password and a TOTP code from an authenticator app; the first sign-in enrols the app. Access is by role (`os-viewer`, `os-analyst`, `os-admin` groups, described in `docs/architecture.md`); an account without a group sees nothing. Recovery steps (lost phone, locked username) are in `docs/operations.md`.

@@ -1,4 +1,5 @@
 import json
+import uuid
 from io import StringIO
 from unittest import mock
 
@@ -13,7 +14,7 @@ from integrations.models import SyncRun
 from integrations.signer import AssertionSigner
 from integrations.sync import sync_events
 
-from .fakes import CF_SECRET, ProducerTestCase
+from .fakes import ProducerTestCase
 
 
 class SignerTests(ProducerTestCase):
@@ -53,12 +54,13 @@ class SignerTests(ProducerTestCase):
 
 
 class ClientTests(ProducerTestCase):
-    def test_sends_edge_token_and_least_privilege_scope(self):
+    def test_sends_least_privilege_scope_and_a_request_id_without_edge_headers(self):
         with self.make_client() as client:
             client.get("/meta", "commercial.meta:read")
         request = self.producer.requests[0]
         self.assertEqual(request["scope"], "commercial.meta:read")
-        self.assertEqual((request["headers"]["cf-access-client-id"], request["headers"]["cf-access-client-secret"]), ("test-access-id", CF_SECRET))
+        self.assertEqual(uuid.UUID(request["headers"]["x-request-id"]).version, 4)
+        self.assertFalse(any(name.startswith("cf-access") for name in request["headers"]))
 
     def test_retries_server_errors_with_backoff_and_a_new_assertion_each_time(self):
         self.producer.fail_next(2, status=503)
@@ -113,7 +115,6 @@ class ClientTests(ProducerTestCase):
         self.assertTrue(tokens)
         for token in tokens:
             self.assertNotIn(token, recorded)
-        self.assertNotIn(CF_SECRET, recorded)
 
     def test_non_json_success_is_refused(self):
         client = ProducerClient(self.source, signer=self.signer, transport=httpx.MockTransport(lambda r: httpx.Response(200, text="<html>")), sleep=self.sleeps.append)

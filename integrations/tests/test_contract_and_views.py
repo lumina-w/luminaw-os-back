@@ -5,7 +5,7 @@ from unittest import mock
 
 import yaml
 from django.conf import settings
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from integrations.models import SyncKind, SyncRun
@@ -111,6 +111,7 @@ class SourceValidationTests(TestCase):
         with self.assertRaises(ValidationError):
             source.full_clean()
 
+    @override_settings(INTEGRATIONS_ALLOWED_HOSTS=["app.mikairo.co", "mikairo-production-nginx"])
     def test_plain_http_only_to_a_private_network_alias(self):
         from django.core.exceptions import ValidationError
 

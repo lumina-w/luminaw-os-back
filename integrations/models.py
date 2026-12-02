@@ -2,26 +2,43 @@
 
 Products are the source of truth for accounts and activity; these tables are
 Lúmina OS's replica, refreshed only by `integrations.sync`. Dashboards read
-them and never call a product (LW-STD-IPI 1.0.2, IPI-SYNC-05).
+them and never call a product (LW-STD-IPI 1.2.0, IPI-SYNC-05).
 """
 
 from urllib.parse import urlsplit
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
 
-def validate_https(url):
-    """HTTPS, or plain HTTP to a single-label host: a Docker alias on the private
-    luminaw-os-<product> network, which never leaves the VPS (LW-STD-IPI ADR-013).
-    The name stays for migration 0001, which references it."""
+def destination_problem(url):
+    """Why a producer base URL is refused, or None. Shared by the model validator and the client.
+
+    HTTPS, or plain HTTP to a single-label host (a Docker alias on the private
+    luminaw-os-<product> network, which never leaves the VPS, LW-STD-IPI ADR-013).
+    Either way the host must be in INTEGRATIONS_ALLOWED_HOSTS, so an admin cannot
+    point a source at another container or an arbitrary address (SSRF).
+    """
     parts = urlsplit(url)
-    if parts.scheme == "https":
-        return
-    host = parts.hostname or ""
-    if parts.scheme == "http" and host and "." not in host and host != "localhost":
-        return
-    raise ValidationError("Producer base URLs must use HTTPS, or HTTP to a private network alias such as mikairo-production-nginx.")
+    host = (parts.hostname or "").lower()
+    if parts.username is not None or parts.password is not None:
+        return "Producer base URLs must not carry credentials."
+    if parts.scheme == "http":
+        if not host or "." in host or ":" in host or host == "localhost":
+            return "Plain HTTP is allowed only to a private network alias such as mikairo-production-nginx."
+    elif parts.scheme != "https":
+        return "Producer base URLs must use HTTPS, or HTTP to a private network alias."
+    if host not in settings.INTEGRATIONS_ALLOWED_HOSTS:
+        return f"Host {host or '(none)'} is not in INTEGRATIONS_ALLOWED_HOSTS."
+    return None
+
+
+def validate_https(url):
+    """Model validator; the name stays for migration 0001, which references it."""
+    problem = destination_problem(url)
+    if problem:
+        raise ValidationError(problem)
 
 
 class SyncKind(models.TextChoices):
@@ -173,3 +190,26 @@ class MetricSnapshot(models.Model):
 
     def __str__(self):
         return f"{self.source.slug} {self.metric} {self.date}"
+
+
+class AlertNotice(models.Model):
+    """Last time an alert of one kind was emailed for one source; throttles repeats to one per hour."""
+
+    class Kind(models.TextChoices):
+        STALE = "stale", "No successful event pull for 30 minutes"
+        DRIFT = "drift", "Daily drift above 0.5 percent"
+        RECONCILE_FAILED = "reconcile_failed", "Full reconciliation failed"
+        CIRCUIT_OPEN = "circuit_open", "Circuit open"
+        AUTH_FAILED = "auth_failed", "Producer refused authentication"
+        DESTINATION = "destination", "Base URL not allowed"
+
+    source = models.ForeignKey(ProductSource, on_delete=models.CASCADE, related_name="alerts")
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    last_sent_at = models.DateTimeField()
+    message = models.CharField(max_length=300)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["source", "kind"], name="unique_alert_per_source_kind")]
+
+    def __str__(self):
+        return f"{self.source} {self.kind} {self.last_sent_at:%Y-%m-%d %H:%M}"

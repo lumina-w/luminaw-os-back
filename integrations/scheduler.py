@@ -5,9 +5,14 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from os_ui.audit import record as audit
+from os_ui.models import AuditEvent
+
+from .alerts import alert
 from .client import ProducerClient, ProducerError
 from .metrics import compute_metrics
-from .models import SyncKind, SyncRun
+from .models import AlertNotice, SyncKind, SyncRun, destination_problem
+from .signer import AssertionSigner
 from .sync import enabled_sources, reconcile_full, record_tick, refresh_meta, sync_activity, sync_events, sync_incremental
 
 logger = logging.getLogger(__name__)
@@ -72,17 +77,33 @@ def run_due(now=None, client_factory=ProducerClient):
     SyncRun.objects.filter(status=SyncRun.Status.RUNNING, started_at__lt=now - ABANDONED_AFTER).update(
         status=SyncRun.Status.FAILED, error_code="abandoned", finished_at=now
     )
-    for source in enabled_sources():
-        if source.circuit_open_until and source.circuit_open_until > now:
+    sources = list(enabled_sources())
+    if sources:
+        note_signing_key()
+    for source in sources:
+        problem = destination_problem(source.base_url)
+        if problem:
+            alert(source, AlertNotice.Kind.DESTINATION, problem, now)
+            record_tick(source, False)
+        elif source.circuit_open_until and source.circuit_open_until > now:
             logger.warning("integrations.skipped source=%s reason=circuit_open", source.slug)
         else:
             with client_factory(source) as client:
                 record_tick(source, _run_source(source, client, now))
-        if is_stale(source, now):
-            logger.error("integrations.stale source=%s", source.slug)
+        if source.enabled and is_stale(source, now):
+            alert(source, AlertNotice.Kind.STALE, "No successful event pull for 30 minutes.", now)
     pruned, _ = SyncRun.objects.filter(started_at__lt=now - SYNC_RUN_RETENTION).delete()
     if pruned:
         logger.info("integrations.pruned sync_runs=%s", pruned)
+
+
+def note_signing_key():
+    """Audit the first tick that signs with a new `kid`, so every rotation leaves a record (brief 9.2)."""
+    key_id = AssertionSigner.from_settings().key_id
+    path = f"integrations:kid:{key_id}"
+    last = AuditEvent.objects.filter(action=AuditEvent.Action.INTEGRATION_KEY).order_by("-created_at").first()
+    if last is None or last.path != path:
+        audit(AuditEvent.Action.INTEGRATION_KEY, username="system", path=path)
 
 
 def _producer_down(exc):

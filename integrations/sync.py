@@ -24,8 +24,12 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
+from os_ui.audit import record as audit
+from os_ui.models import AuditEvent
+
+from .alerts import alert
 from .client import ProducerError
-from .models import ActivityDaily, CommercialEvent, ExternalAccount, ProductSource, SyncKind, SyncRun
+from .models import AlertNotice, ActivityDaily, CommercialEvent, ExternalAccount, ProductSource, SyncKind, SyncRun
 
 logger = logging.getLogger(__name__)
 
@@ -69,8 +73,13 @@ def tracked(source, kind):
     try:
         yield run
     except ProducerError as exc:
-        _finish(run, SyncRun.Status.FAILED, exc.code, exc.detail)
-        logger.warning("integrations.failed source=%s kind=%s code=%s status=%s", source.slug, kind, exc.code, exc.status)
+        detail = f"{exc.detail} request_id={exc.request_id}".strip() if exc.request_id else exc.detail
+        _finish(run, SyncRun.Status.FAILED, exc.code, detail)
+        logger.warning("integrations.failed source=%s kind=%s code=%s status=%s request_id=%s", source.slug, kind, exc.code, exc.status, exc.request_id)
+        if exc.is_auth_failure:
+            stop_source(source, exc)
+        elif kind == SyncKind.FULL:
+            alert(source, AlertNotice.Kind.RECONCILE_FAILED, f"code={exc.code} status={exc.status}")
         raise
     except Exception:
         _finish(run, SyncRun.Status.FAILED, "internal_error")
@@ -78,6 +87,15 @@ def tracked(source, kind):
         raise
     else:
         _finish(run, SyncRun.Status.SUCCEEDED)
+
+
+def stop_source(source, exc):
+    """IPI-ERR-03: a 401 or 403 is a configuration fault. Disable the source until an admin re-enables it."""
+    if source.enabled:
+        source.enabled = False
+        source.save(update_fields=["enabled"])
+    audit(AuditEvent.Action.INTEGRATION_AUTH, username="system", status_code=exc.status, path=f"integrations:{source.slug}:{exc.code}")
+    alert(source, AlertNotice.Kind.AUTH_FAILED, f"code={exc.code} status={exc.status} request_id={exc.request_id}. Source disabled.")
 
 
 def _finish(run, status, code="", detail=""):
@@ -95,7 +113,7 @@ def record_tick(source, succeeded):
     source.consecutive_failures += 1
     if source.consecutive_failures >= CIRCUIT_THRESHOLD:
         source.circuit_open_until = timezone.now() + CIRCUIT_COOLDOWN
-        logger.error("integrations.circuit_open source=%s failures=%s", source.slug, source.consecutive_failures)
+        alert(source, AlertNotice.Kind.CIRCUIT_OPEN, f"failures={source.consecutive_failures}; paused until {source.circuit_open_until:%Y-%m-%d %H:%M} UTC.")
     source.save(update_fields=["consecutive_failures", "circuit_open_until"])
 
 
@@ -279,7 +297,7 @@ def reconcile_full(source, client):
         source.reconcile_requested = False
         source.save(update_fields=["reconcile_requested"])
         if run.drift_count > max(len(seen), 1) * DRIFT_ALERT_RATIO:
-            logger.error("integrations.drift source=%s drift=%s accounts=%s", source.slug, run.drift_count, len(seen))
+            alert(source, AlertNotice.Kind.DRIFT, f"drift={run.drift_count} accounts={len(seen)}")
 
 
 def sync_activity(source, client):

@@ -107,16 +107,28 @@ CONTENT_SECURITY_POLICY = "; ".join([
     "frame-ancestors 'none'",
 ])
 
-# Product integrations (LW-STD-IPI 1.0.2). Lúmina OS signs one short-lived Ed25519 assertion per request;
+# Product integrations (LW-STD-IPI 1.2.0). Lúmina OS signs one short-lived Ed25519 assertion per request;
 # producers hold only the public key. Issuer and audiences carry the environment so stg never reaches prod.
 INTEGRATIONS_ENVIRONMENT = os.environ.get("INTEGRATIONS_ENVIRONMENT", "dev").strip()
 if INTEGRATIONS_ENVIRONMENT not in {"dev", "stg", "prod"}:
     raise ImproperlyConfigured("INTEGRATIONS_ENVIRONMENT must be dev, stg or prod.")
 INTEGRATIONS_SIGNING_KEY = os.environ.get("INTEGRATIONS_SIGNING_KEY", "").strip()
 INTEGRATIONS_SIGNING_KEY_ID = os.environ.get("INTEGRATIONS_SIGNING_KEY_ID", "").strip()
-# Cloudflare Access service token sent to every producer hostname; empty means no edge header (local only).
-INTEGRATIONS_CF_ACCESS_CLIENT_ID = os.environ.get("INTEGRATIONS_CF_ACCESS_CLIENT_ID", "").strip()
-INTEGRATIONS_CF_ACCESS_CLIENT_SECRET = os.environ.get("INTEGRATIONS_CF_ACCESS_CLIENT_SECRET", "").strip()
+# The only hosts a producer base URL may point to (SSRF guard). Empty allows none, so no source can be pulled.
+INTEGRATIONS_ALLOWED_HOSTS = [h.strip().lower() for h in os.environ.get("INTEGRATIONS_ALLOWED_HOSTS", "").split(",") if h.strip()]
+# Integration alerts (IPI-OBS-04). Empty: alerts are only logged.
+INTEGRATIONS_ALERT_EMAILS = [a.strip() for a in os.environ.get("INTEGRATIONS_ALERT_EMAILS", "").split(",") if a.strip()]
+
+# Outgoing email: the Brevo SMTP relay in production, with a key used by Lúmina OS only. Console when unset.
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "").strip()
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST else "django.core.mail.backends.console.EmailBackend"
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "").strip()
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "").strip()
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Lúmina OS <no-reply@luminaw.co>").strip()
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 LOGGING = {
     "version": 1,

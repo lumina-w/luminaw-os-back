@@ -8,18 +8,21 @@ from io import StringIO
 from axes.models import AccessAttempt
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.management import call_command
 from django.test import TestCase
-from django.urls import reverse
+from django.urls import URLPattern, get_resolver, reverse
 from django_otp import DEVICE_ID_SESSION_KEY
 from django_otp.oath import TOTP
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from config.environment import database_from_url
 
-from .models import Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, ProcessStep, Product
+from .admin import AuditEventAdmin
+from .models import AuditEvent, Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, ProcessStep, Product
+from .roles import Role
 
 
 def current_token(device):
@@ -34,6 +37,13 @@ def reset_throttle(device):
     device.throttle_reset()
 
 
+def make_user(username, group=None, password="safe-password", **extra):
+    user = get_user_model().objects.create_user(username=username, password=password, **extra)
+    if group:
+        user.groups.add(Group.objects.get(name=group))
+    return user
+
+
 def sign_in_verified(client, user):
     """Sign in as a user who already passed the second factor."""
     device = TOTPDevice.objects.filter(user=user, confirmed=True).first() or TOTPDevice.objects.create(user=user, name="Test app", confirmed=True)
@@ -46,7 +56,7 @@ def sign_in_verified(client, user):
 
 class PhaseZeroFlowTests(TestCase):
     def setUp(self):
-        self.user = get_user_model().objects.create_user(username="owner", password="safe-password")
+        self.user = make_user("owner", "os-admin")
         self.terracore = Product.objects.create(name="TerraCore", product_type="web_application", description="Test product", state="active")
         ExternalLink.objects.create(product=self.terracore, name="Administration", url="https://admin.example.test")
 
@@ -148,7 +158,7 @@ class LoginProtectionTests(TestCase):
     password = "safe-password"
 
     def setUp(self):
-        self.user = get_user_model().objects.create_user(username="analyst", password=self.password)
+        self.user = make_user("analyst", "os-analyst", password=self.password)
 
     def sign_in(self, password=None, next_url=None):
         data = {"username": "analyst", "password": password or self.password}
@@ -225,3 +235,67 @@ class LoginProtectionTests(TestCase):
         call_command("reset_mfa", "analyst", stdout=output)
         self.assertIn("Removed 1 authenticator device(s)", output.getvalue())
         self.assertFalse(TOTPDevice.objects.filter(user=self.user).exists())
+
+
+class RoleAndAuditTests(TestCase):
+    client_payload = {"name": "Acme", "contact_name": "Ada", "email": "ada@acme.example.test", "phone": "", "notes": ""}
+
+    def setUp(self):
+        self.product = Product.objects.create(name="Mikairo", product_type="web_application", description="Test product", state="active")
+
+    def as_role(self, group):
+        user = make_user(f"user-{group or 'none'}", group)
+        sign_in_verified(self.client, user)
+        return user
+
+    def test_every_panel_view_declares_a_role(self):
+        open_views = {"login", "logout", "mfa-setup", "mfa-verify"}
+        missing = [
+            pattern.name for pattern in get_resolver().url_patterns
+            if isinstance(pattern, URLPattern) and pattern.name not in open_views and not isinstance(getattr(pattern.callback, "required_role", None), Role)
+        ]
+        self.assertEqual(missing, [])
+
+    def test_user_without_a_role_is_refused_and_the_refusal_is_recorded(self):
+        user = self.as_role(None)
+        self.assertEqual(self.client.get(reverse("dashboard")).status_code, 403)
+        event = AuditEvent.objects.get(action=AuditEvent.Action.DENIED)
+        self.assertEqual((event.user, event.path, event.status_code), (user, reverse("dashboard"), 403))
+
+    def test_viewer_reads_but_cannot_write(self):
+        self.as_role("os-viewer")
+        self.assertEqual(self.client.get(reverse("client-list")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("product-detail", args=[self.product.pk])).status_code, 200)
+        self.assertEqual(self.client.post(reverse("client-create"), self.client_payload).status_code, 403)
+        self.assertFalse(Client.objects.exists())
+
+    def test_analyst_edits_commercial_records_but_not_the_catalogue(self):
+        user = self.as_role("os-analyst")
+        self.assertRedirects(self.client.post(reverse("client-create"), self.client_payload), reverse("client-list"))
+        self.assertTrue(Client.objects.filter(name="Acme").exists())
+        self.assertEqual(self.client.get(reverse("product-create")).status_code, 403)
+        self.assertEqual(self.client.post(reverse("product-edit", args=[self.product.pk]), {"name": "Renamed"}).status_code, 403)
+        write = AuditEvent.objects.get(action=AuditEvent.Action.WRITE)
+        self.assertEqual((write.user, write.method, write.path, write.status_code), (user, "POST", reverse("client-create"), 302))
+
+    def test_admin_group_and_superusers_edit_the_catalogue(self):
+        self.as_role("os-admin")
+        self.assertEqual(self.client.get(reverse("product-create")).status_code, 200)
+        superuser = get_user_model().objects.create_superuser(username="root", password="safe-password")
+        sign_in_verified(self.client, superuser)
+        self.assertEqual(self.client.get(reverse("service-create")).status_code, 200)
+        self.assertContains(self.client.get(reverse("profile")), "Admin")
+
+    def test_sign_in_events_are_recorded_without_counting_the_login_post_as_a_write(self):
+        make_user("ana", "os-viewer")
+        self.client.post(reverse("login"), {"username": "ana", "password": "wrong-password"})
+        self.client.post(reverse("login"), {"username": "ana", "password": "safe-password"})
+        self.client.post(reverse("logout"))
+        actions = list(AuditEvent.objects.order_by("created_at", "pk").values_list("action", "username"))
+        self.assertEqual(actions, [("login_failed", "ana"), ("login", "ana"), ("logout", "ana")])
+
+    def test_audit_events_are_read_only_in_admin(self):
+        model_admin = AuditEventAdmin(AuditEvent, None)
+        self.assertFalse(model_admin.has_add_permission(None))
+        self.assertFalse(model_admin.has_change_permission(None))
+        self.assertFalse(model_admin.has_delete_permission(None))

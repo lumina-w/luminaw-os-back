@@ -13,9 +13,11 @@ The production target is Railway. Railway builds the committed `Dockerfile` from
 
 To roll back, select a previously healthy Railway deployment and redeploy it. Database migrations are forward-only in this release. If a future migration is incompatible with older code, restore a verified PostgreSQL backup before redeploying the older commit.
 
-## Access recovery
+## Access
 
-Run these from a Railway shell.
+A new account needs a role: in Django admin, open the user and add exactly one of the groups `os-viewer`, `os-analyst` or `os-admin`. Superusers already have every permission. Who did what is in Django admin under Audit events.
+
+Recovery commands run from a Railway shell:
 
 - Lost or replaced phone: `python manage.py reset_mfa <username>` removes the user's authenticator devices; their next sign-in enrols a new one. Confirm the person's identity out of band first.
 - Locked username after too many wrong passwords: wait for the cool-off, or run `python manage.py axes_reset_username <username>`. `python manage.py axes_list_attempts` shows recent failures.

@@ -4,7 +4,15 @@
 
 Lúmina W OS is a server-rendered private panel. Django owns authentication, authorization, validation, transactions, and persistence. Tailwind CSS supplies the existing Atomic Design system. There is no external synchronization, billing, AI, automation, team management, or department-level permission model in this phase.
 
-Every internal URL is protected with `login_required`. Django session authentication uses the built-in user model and CSRF protection. `/login/` is the only public application page. Django admin is also protected by the staff-user requirement.
+Every panel view declares a minimum role with `os_ui.roles.role_required`, which also requires a session; a test fails if a new URL forgets it. Roles come from Django groups and are ordered, each including the ones below it:
+
+- `os-viewer`: reads every page.
+- `os-analyst`: also creates and edits clients, opportunities (including marking them won), client relationships, external links, tools and process guides.
+- `os-admin`: also creates and edits products and services.
+
+Superusers count as `os-admin`. A signed-in user with none of these groups gets 403 on every page, so a new account has no access until an administrator adds it to a group in Django admin. Django session authentication uses the built-in user model and CSRF protection. `/login/` is the only public application page. Django admin also requires the staff flag.
+
+`AuditEvent` is an append-only log, read-only in Django admin: every sign-in, failed sign-in and sign-out, every state-changing request (POST and other unsafe methods, with its response status) and every 403 refusal, each with the user and path. The same line goes to the application log.
 
 Sign-in has two steps. After the password, `RequireMFAMiddleware` sends the user to `/login/verify/` for a TOTP code (django-otp), or to `/login/setup/` to enrol an authenticator app if they have none yet; no other page, Django admin included, opens until the code is accepted. Wrong codes are throttled per device by django-otp. Wrong passwords are throttled per username by django-axes: after `DJANGO_LOGIN_FAILURE_LIMIT` failures (default 5) the username is locked for `DJANGO_LOGIN_COOLOFF_MINUTES` (default 15) and every attempt answers 429. The key is the username alone because the client IP behind Cloudflare and Railway is either the proxy's or a spoofable header. The `next` parameter is followed only when it points to this host.
 

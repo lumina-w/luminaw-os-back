@@ -1,11 +1,11 @@
 {% extends "layouts/panel.html" %}
 {% block content %}
-{% include "molecules/page-header.html" with eyebrow="Account" title="Profile" description="Your signed-in administrator account." %}
+{% include "molecules/page-header.html" with eyebrow="Account" title="Profile" description="Your signed-in account." %}
 <section class="ui-card max-w-2xl">
   <dl class="grid gap-5 sm:grid-cols-2">
     <div><dt class="ui-label">Username</dt><dd class="mt-1 text-sm text-slate-700">{{ request.user.username }}</dd></div>
     <div><dt class="ui-label">Email</dt><dd class="mt-1 text-sm text-slate-700">{{ request.user.email|default:"Not set" }}</dd></div>
-    <div><dt class="ui-label">Access</dt><dd class="mt-1 text-sm text-slate-700">{% if request.user.is_superuser %}Administrator{% else %}Panel user{% endif %}</dd></div>
+    <div><dt class="ui-label">Role</dt><dd class="mt-1 text-sm text-slate-700" data-role>{{ role|capfirst }}</dd></div>
     <div><dt class="ui-label">Last sign-in</dt><dd class="mt-1 text-sm text-slate-700">{{ request.user.last_login|default:"Not available" }}</dd></div>
   </dl>
 </section>

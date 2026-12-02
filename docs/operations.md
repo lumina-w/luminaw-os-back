@@ -8,10 +8,17 @@ The production target is Railway. Railway builds the committed `Dockerfile` from
 2. Set the web service `DATABASE_URL` to the private connection URL supplied by the PostgreSQL service.
 3. Set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_TRUST_X_FORWARDED_PROTO=true`, and `DJANGO_SECURE_SSL_REDIRECT=true`. After HTTPS is verified, set `DJANGO_SECURE_HSTS_SECONDS=31536000`.
 4. Deploy the selected `main` commit and confirm Railway reports the `/login/` health check as healthy.
-5. Create the first administrator through a secure Railway shell with `python manage.py createsuperuser`.
+5. Create the first administrator through a secure Railway shell with `python manage.py createsuperuser`, then sign in at once: the first sign-in enrols the authenticator app, and until then anyone holding that password could enrol theirs.
 6. Add `os.luminaw.co` as a Railway custom domain. In Cloudflare, create the CNAME and TXT records Railway provides, enable the proxy, and use SSL/TLS mode `Full`.
 
 To roll back, select a previously healthy Railway deployment and redeploy it. Database migrations are forward-only in this release. If a future migration is incompatible with older code, restore a verified PostgreSQL backup before redeploying the older commit.
+
+## Access recovery
+
+Run these from a Railway shell.
+
+- Lost or replaced phone: `python manage.py reset_mfa <username>` removes the user's authenticator devices; their next sign-in enrols a new one. Confirm the person's identity out of band first.
+- Locked username after too many wrong passwords: wait for the cool-off, or run `python manage.py axes_reset_username <username>`. `python manage.py axes_list_attempts` shows recent failures.
 
 Do not use `load_portfolio_data` in production. Do not store credentials in Tool Links or in the database; the password manager is the credential system of record.
 

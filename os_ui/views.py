@@ -1,4 +1,7 @@
+import logging
+from base64 import b32encode
 from datetime import date
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth import login
@@ -7,21 +10,57 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.safestring import mark_safe
+from django_otp import login as otp_login
+from django_otp import match_token, user_has_device
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
-from .forms import ClientForm, CommercialRelationshipForm, ExternalLinkForm, OpportunityForm, ProcessGuideForm, ProductForm, ServiceForm, ToolLinkForm, WinOpportunityForm
+from .forms import ClientForm, CommercialRelationshipForm, ExternalLinkForm, OpportunityForm, ProcessGuideForm, ProductForm, ServiceForm, TokenForm, ToolLinkForm, WinOpportunityForm
 from .models import Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, Product, PublishState, Service, ToolLink
+from .security import qr_code_svg, safe_next_url
+
+logger = logging.getLogger(__name__)
 
 NAV_ITEMS = [("Home", "dashboard"), ("Products", "product-list"), ("Services", "service-list"), ("Clients", "client-list"), ("Sales", "opportunity-list"), ("Tools", "tool-list"), ("Processes", "guide-list"), ("Component catalog", "catalog")]
 
 def page_context(title): return {"page_title": title, "nav_items": NAV_ITEMS}
 
 def login_view(request):
-    if request.user.is_authenticated: return redirect("dashboard")
+    if request.user.is_authenticated: return redirect(safe_next_url(request))
     form = AuthenticationForm(request, data=request.POST or None)
     if request.method == "POST" and form.is_valid():
         login(request, form.get_user())
-        return redirect(request.POST.get("next") or "dashboard")
-    return render(request, "registration/login.html", {"form": form, "page_title": "Sign in"})
+        return redirect(safe_next_url(request))
+    return render(request, "registration/login.html", {"form": form, "page_title": "Sign in", "next": safe_next_url(request, fallback="")})
+
+@login_required
+def mfa_setup(request):
+    if user_has_device(request.user, confirmed=True): return redirect(f"{reverse('mfa-verify')}?{urlencode({'next': safe_next_url(request)})}")
+    device = TOTPDevice.objects.filter(user=request.user, confirmed=False).first() or TOTPDevice.objects.create(user=request.user, name="Authenticator app", confirmed=False)
+    form = TokenForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        if device.verify_token(form.cleaned_data["token"]):
+            device.confirmed = True; device.save(update_fields=["confirmed"])
+            otp_login(request, device)
+            logger.info("mfa.enrolled user=%s", request.user.pk)
+            return redirect(safe_next_url(request))
+        form.add_error("token", "That code is not valid. Check the time on your phone and try the newest code.")
+    secret = b32encode(device.bin_key).decode()
+    return render(request, "registration/mfa-setup.html", {"form": form, "page_title": "Set up two-step verification", "qr_code": mark_safe(qr_code_svg(device.config_url)), "secret": secret, "next": safe_next_url(request, fallback="")})
+
+@login_required
+def mfa_verify(request):
+    if request.user.is_verified(): return redirect(safe_next_url(request))
+    form = TokenForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        device = match_token(request.user, form.cleaned_data["token"])
+        if device:
+            otp_login(request, device)
+            return redirect(safe_next_url(request))
+        logger.warning("mfa.failed user=%s", request.user.pk)
+        form.add_error("token", "That code is not valid. Wait for a new code and try again.")
+    return render(request, "registration/mfa-verify.html", {"form": form, "page_title": "Two-step verification", "next": safe_next_url(request, fallback="")})
 
 @login_required
 def dashboard(request):

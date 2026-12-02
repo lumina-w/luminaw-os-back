@@ -6,6 +6,8 @@ Lúmina W OS is a server-rendered private panel. Django owns authentication, aut
 
 Every internal URL is protected with `login_required`. Django session authentication uses the built-in user model and CSRF protection. `/login/` is the only public application page. Django admin is also protected by the staff-user requirement.
 
+Sign-in has two steps. After the password, `RequireMFAMiddleware` sends the user to `/login/verify/` for a TOTP code (django-otp), or to `/login/setup/` to enrol an authenticator app if they have none yet; no other page, Django admin included, opens until the code is accepted. Wrong codes are throttled per device by django-otp. Wrong passwords are throttled per username by django-axes: after `DJANGO_LOGIN_FAILURE_LIMIT` failures (default 5) the username is locked for `DJANGO_LOGIN_COOLOFF_MINUTES` (default 15) and every attempt answers 429. The key is the username alone because the client IP behind Cloudflare and Railway is either the proxy's or a spoofable header. The `next` parameter is followed only when it points to this host.
+
 ## Data model
 
 - `Product`: a product with a type of web application, mobile application, landing page, API or backend, or AI chatbot; plus description and state.

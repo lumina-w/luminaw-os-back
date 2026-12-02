@@ -111,6 +111,12 @@ class SourceValidationTests(TestCase):
         with self.assertRaises(ValidationError):
             source.full_clean()
 
+    @override_settings(INTEGRATIONS_ALLOWED_HOSTS=["mikairo-production-nginx"])
+    def test_a_source_on_the_private_network_alias_passes_full_clean(self):
+        from integrations.models import ProductSource
+
+        ProductSource(slug="mikairo", name="Mikairo", base_url="http://mikairo-production-nginx:8081/internal/commercial/v1").full_clean()
+
     @override_settings(INTEGRATIONS_ALLOWED_HOSTS=["app.mikairo.co", "mikairo-production-nginx"])
     def test_plain_http_only_to_a_private_network_alias(self):
         from django.core.exceptions import ValidationError

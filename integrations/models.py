@@ -56,7 +56,9 @@ class ProductSource(models.Model):
     slug = models.SlugField(max_length=32, unique=True, help_text="The product name the producer reports in /meta, for example mikairo.")
     name = models.CharField(max_length=120)
     product = models.ForeignKey("os_ui.Product", on_delete=models.SET_NULL, null=True, blank=True, related_name="integration_sources")
-    base_url = models.URLField(validators=[validate_https], help_text="Up to and including /internal/commercial/v1, without a trailing slash.")
+    # CharField, not URLField: Django's URLValidator refuses single-label hosts such as
+    # mikairo-production-nginx, the private network alias production uses (ADR-013).
+    base_url = models.CharField(max_length=200, validators=[validate_https], help_text="Up to and including /internal/commercial/v1, without a trailing slash.")
     enabled = models.BooleanField(default=False, help_text="Only enabled sources are pulled by the scheduler.")
     environment = models.CharField(max_length=8, blank=True, editable=False)
     contract_version = models.CharField(max_length=20, blank=True, editable=False)

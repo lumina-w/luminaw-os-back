@@ -84,26 +84,49 @@ The call never leaves the VPS. Each product has a private network, `luminaw-os-<
 | OKRoot (later) | `luminaw-os-okroot` (172.30.70.0/24) | to add to `compose.production.yml` when it integrates |
 
 1. Generate the signing key on a trusted machine: `python manage.py integrations_signing_key --generate` prints an Ed25519 private key. Store it as `INTEGRATIONS_SIGNING_KEY` with a new `INTEGRATIONS_SIGNING_KEY_ID` (for example `lumina-os-prod-2026-12`), then delete the output. Only production has one.
-2. Set `INTEGRATIONS_ENVIRONMENT=prod` and the two signing variables in `deploy/.env.prod`; `web` and `sync` read the same file. Leave `INTEGRATIONS_CF_ACCESS_CLIENT_ID` and `INTEGRATIONS_CF_ACCESS_CLIENT_SECRET` empty: they exist only for a producer that leaves the VPS (ADR-005).
+2. Set `INTEGRATIONS_ENVIRONMENT=prod`, the two signing variables and `INTEGRATIONS_ALLOWED_HOSTS` (the network aliases of the table above, for example `mikairo-production-nginx`) in `deploy/.env.prod`; `web` and `sync` read the same file. A base URL whose host is not listed is refused when saved and before any request.
 3. Give the producer the public half: `python manage.py integrations_signing_key` (`docker exec luminaw-os-production-web-1 python manage.py integrations_signing_key`) prints `{"<kid>": "<public key PEM>"}` for its `INTERNAL_COMMERCIAL_PUBLIC_KEYS`, with `INTERNAL_COMMERCIAL_AUDIENCE=<product>:prod` and `INTERNAL_COMMERCIAL_ISSUER=lumina-os:prod`.
 4. Redeploy production (`deploy-app.sh prod <digest>`) so `web` and `sync` pick up the variables.
 5. In Django admin, add a Product source: slug equal to the product's `/meta` name (for example `mikairo`), the base URL from the table above (HTTPS, or plain HTTP only to a private network alias), and enable it. Run `python manage.py sync_integrations meta --source <slug>` once to confirm the handshake.
-6. Watch `/integrations/` and the sync logs (`docker logs -f luminaw-os-production-sync-1`). `integrations.stale` (no event pull for 30 minutes), `integrations.drift` (more than 0.5 percent of accounts corrected) and `integrations.circuit_open` (five failed ticks in a row; the source pauses for 30 minutes) are the lines to alert on.
+6. Watch `/integrations/` and the sync logs (`docker logs -f luminaw-os-production-sync-1`). Every alert is logged as `integrations.alert` with its kind and emailed (see "Alerts"). Each request is logged as `integrations.request` with its `request_id`, which the producer keeps in its access log: quote it when tracing a failure on both sides.
+
+### Alerts
+
+Alerts go to `INTEGRATIONS_ALERT_EMAILS` through the Brevo SMTP relay (`EMAIL_HOST=smtp-relay.brevo.com`, port 587, TLS). Create an SMTP key in Brevo used by Lúmina OS only, so it can be revoked without touching the products, and set it as `EMAIL_HOST_PASSWORD` with the Brevo login as `EMAIL_HOST_USER`. The sender domain of `DEFAULT_FROM_EMAIL` must be verified in Brevo (SPF and DKIM). Without `EMAIL_HOST`, mail prints to the console; without recipients, alerts are only logged.
+
+| Kind | Meaning | Action |
+|---|---|---|
+| `stale` | No successful event pull for 30 minutes | Check the producer and `/integrations/` |
+| `drift` | Daily reconciliation corrected more than 0.5 percent of accounts | Compare the run with the producer; look for missed events |
+| `reconcile_failed` | Full reconciliation failed | Read the run's error code and request id |
+| `circuit_open` | Five failed ticks; the source pauses for 30 minutes | Check producer health |
+| `auth_failed` | The producer answered `401` or `403`; the source is disabled | Fix keys, audience or scopes, then re-enable the source in admin |
+| `destination` | The base URL host is not in `INTEGRATIONS_ALLOWED_HOSTS` | Fix the base URL or the allowlist |
 
 Recovery:
 
 - Replay events after a suspected gap: `python manage.py sync_integrations events --source <slug> --from-start`. Events are applied once, so a replay is safe.
 - Force a reconciliation now: `python manage.py sync_integrations full --source <slug>`.
-- Rotate the key: add the new public key to the producer next to the old one, switch `INTEGRATIONS_SIGNING_KEY` and `INTEGRATIONS_SIGNING_KEY_ID` in `deploy/.env.<env>` and redeploy, then remove the old public key from the producer.
+- Rotate the key (every 90 days, IPI-LOS-06): add the new public key to the producer next to the old one, switch `INTEGRATIONS_SIGNING_KEY` and `INTEGRATIONS_SIGNING_KEY_ID` in `deploy/.env.<env>` and redeploy, then remove the old public key from the producer. The first tick with the new key writes an `integration_key` audit event.
+- Revoke a compromised key: follow LW-STD-IPI section 15.3 (new key first, then remove the old `kid` from every producer and restart it, then review the producer's access log for that `kid`).
+- Re-enable a source disabled by `auth_failed`: fix the cause, then tick "enabled" in admin and run `python manage.py sync_integrations meta --source <slug>`.
 - Roll back: stop the sync service (`docker stop luminaw-os-production-sync-1`) or disable the source. The replica tables stay; no product is affected.
 
 ## Backup
 
-`deploy/scripts/backup-db.sh <env>` runs from cron at 03:15 (prod) and 03:25 (stg) UTC: `pg_dump --format=custom` from the environment's `db` container into `/opt/backups/luminaw-os/<env>/daily/` (kept 14 days), plus a Sunday copy in `weekly/` (kept 8 weeks). Files are mode 600 and the log is `~deploy/luminaw-os-cron.log`. Run it by hand the same way.
+`deploy/scripts/backup-db.sh <env>` runs from cron at 03:15 (prod) and 03:25 (stg) UTC (LW-STD-IPI IPI-LOS-11, IPI-LOS-12): `pg_dump --format=custom` from the environment's `db` container, encrypted with `gpg` to the public key in `BACKUP_GPG_RECIPIENT_FILE` while it streams (no plaintext copy touches the disk), into `/opt/backups/luminaw-os/<env>/daily/` (kept 14 days) plus a Sunday copy in `weekly/` (kept 8 weeks), then copied with `rclone` to Cloudflare R2 (`BACKUP_RCLONE_REMOTE`, `daily/` and `weekly/`). Files are mode 600 and the log is `~deploy/luminaw-os-cron.log`. The script refuses to run without the public key and fails (after the local copy) without the remote, so cron logs the gap. `deploy/tests/backup-db.test.sh` covers it in CI.
+
+One-time setup (owner, outside the repo):
+
+1. On a trusted machine, not the VPS: `gpg --quick-gen-key "Lúmina OS backups" default default never`, then `gpg --armor --export "Lúmina OS backups" > luminaw-os-backup-public.asc`. Keep the private key in two places off the VPS; without it no backup can be restored.
+2. Copy only the public key to the VPS (`/home/deploy/luminaw-os-backup-public.asc`, mode 644) and set `BACKUP_GPG_RECIPIENT_FILE` in `deploy/.env.prod` and `deploy/.env.stg`.
+3. In Cloudflare, create an R2 bucket (for example `luminaw-os-backups`) and an API token with Object Read and Write on that bucket only. Add lifecycle rules: delete `prod/daily/` and `stg/daily/` objects after 15 days, `*/weekly/` after 57 days.
+4. `sudo apt install rclone`; as `deploy`, `rclone config` an S3 remote `r2` (provider Cloudflare, the token's access key and secret, endpoint `https://<account id>.r2.cloudflarestorage.com`); the config file stays mode 600. Set `BACKUP_RCLONE_REMOTE=r2:luminaw-os-backups/<env>` and `BACKUP_RCLONE_CONFIG`.
+5. Run `bash deploy/scripts/backup-db.sh prod` once and check the object in R2.
 
 Audit retention: `purge_audit_events` deletes audit events older than 365 days (the floor of LW-STD-IPI IPI-LOS-09; it refuses a shorter period), from cron at 03:45 (prod) and 03:50 (stg) UTC inside each `web` container.
 
-Not done yet: an encrypted copy outside the VPS. Until it exists, losing the VPS loses the backups too. A backup is not verified until it has been restored into an isolated database.
+A backup is not verified until it has been restored into an isolated database: do it after any change to this procedure and at least every 6 months (IPI-LOS-12).
 
 ## Restore
 
@@ -113,7 +136,10 @@ Not done yet: an encrypted copy outside the VPS. Until it exists, losing the VPS
 
 ```bash
 docker exec luminaw-os-<staging|production>-db-1 createdb -U luminaw_os luminaw_os_restore
-docker exec -i luminaw-os-<staging|production>-db-1 pg_restore -U luminaw_os --no-owner --dbname=luminaw_os_restore < /opt/backups/luminaw-os/<env>/daily/<file>.dump
+# Decrypt on the machine that holds the private key, then copy the dump to the VPS (or fetch it from R2 with rclone first).
+gpg --decrypt luminaw-os-<env>-<time>.dump.gpg > restore.dump
+docker exec -i luminaw-os-<staging|production>-db-1 pg_restore -U luminaw_os --no-owner --dbname=luminaw_os_restore < restore.dump
+shred -u restore.dump
 ```
 
 4. Point an isolated application environment to the restored database.

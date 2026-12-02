@@ -10,14 +10,14 @@ logger = logging.getLogger(__name__)
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS", "TRACE"}
 
 
-def record(action, request=None, user=None, username="", status_code=None):
+def record(action, request=None, user=None, username="", status_code=None, path=""):
     user = user if user is not None and user.is_authenticated else None
     event = AuditEvent.objects.create(
         action=action,
         user=user,
         username=(user.get_username() if user else username)[:150],
         method=(getattr(request, "method", None) or "")[:8],
-        path=(getattr(request, "path", None) or "")[:512],
+        path=(getattr(request, "path", None) or path)[:512],
         status_code=status_code,
     )
     logger.info("audit action=%s user=%s method=%s path=%s status=%s", event.action, event.username, event.method, event.path, event.status_code)

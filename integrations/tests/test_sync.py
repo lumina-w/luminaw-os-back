@@ -156,7 +156,7 @@ class SnapshotTests(ProducerTestCase):
                 reconcile_full(self.source, client)
         run = SyncRun.objects.filter(kind=SyncKind.FULL).first()
         self.assertEqual(run.drift_count, 2)
-        self.assertIn("integrations.drift", logs.output[0])
+        self.assertIn("integrations.alert source=mikairo kind=drift", logs.output[0])
         self.assertTrue(ExternalAccount.objects.get(external_id="a3").erased)
         self.assertEqual(ExternalAccount.objects.get(external_id="a2").status, "suspended")
         self.source.refresh_from_db()
@@ -284,7 +284,7 @@ class SchedulerTests(ProducerTestCase):
         self.assertEqual(len(self.producer.requests), calls)
         with self.assertLogs("integrations", level="ERROR") as logs:
             run_due(now=later + timedelta(minutes=10), client_factory=self.factory)
-        self.assertTrue(any("integrations.stale source=mikairo" in line for line in logs.output))
+        self.assertTrue(any("integrations.alert source=mikairo kind=stale" in line for line in logs.output))
         run_due(now=self.source.circuit_open_until + timedelta(minutes=1), client_factory=self.factory)
         self.source.refresh_from_db()
         self.assertEqual((self.source.consecutive_failures, self.source.circuit_open_until), (0, None))

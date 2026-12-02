@@ -1,4 +1,4 @@
-"""Signed JWT client assertions for producers (LW-STD-IPI 1.0.2, IPI-SEC-01 to 03).
+"""Signed JWT client assertions for producers (LW-STD-IPI 1.2.0, IPI-SEC-01 to 03).
 
 One assertion per HTTP request, never reused: `jti` is single use at the
 producer, so a retry signs a new one. The private key comes only from the

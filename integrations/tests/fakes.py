@@ -1,7 +1,6 @@
 """An in-memory producer that answers like Mikairo's internal API and checks every assertion."""
 
 import json
-import secrets
 import uuid
 from datetime import datetime, timezone as dt_timezone
 
@@ -15,7 +14,6 @@ from integrations.signer import AssertionSigner, generate_private_key_pem
 
 PREFIX = "/internal/commercial/v1"
 SIGNING_KEY = generate_private_key_pem()
-CF_SECRET = secrets.token_urlsafe(24)
 
 
 def stamp(day, hour=12, minute=0):
@@ -140,7 +138,7 @@ class FakeProducer:
 
 @override_settings(
     INTEGRATIONS_ENVIRONMENT="stg", INTEGRATIONS_SIGNING_KEY=SIGNING_KEY, INTEGRATIONS_SIGNING_KEY_ID="lumina-os-test",
-    INTEGRATIONS_CF_ACCESS_CLIENT_ID="test-access-id", INTEGRATIONS_CF_ACCESS_CLIENT_SECRET=CF_SECRET,
+    INTEGRATIONS_ALLOWED_HOSTS=["mikairo.test"], INTEGRATIONS_ALERT_EMAILS=[],
 )
 class ProducerTestCase(TestCase):
     def setUp(self):

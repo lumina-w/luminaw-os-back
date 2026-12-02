@@ -23,6 +23,10 @@ jobs:
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py test -v 2
+      - name: Deploy scripts (syntax and encrypted backup)
+        run: |
+          for f in deploy/scripts/*.sh deploy/tests/*.sh; do bash -n "$f"; done
+          bash deploy/tests/backup-db.test.sh
       - name: Deployment checks with production settings
         env:
           DJANGO_DEBUG: "false"

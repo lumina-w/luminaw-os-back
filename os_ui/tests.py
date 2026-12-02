@@ -299,3 +299,14 @@ class RoleAndAuditTests(TestCase):
         self.assertFalse(model_admin.has_add_permission(None))
         self.assertFalse(model_admin.has_change_permission(None))
         self.assertFalse(model_admin.has_delete_permission(None))
+
+
+class PortfolioSeedTests(TestCase):
+    def test_seed_includes_every_integrated_product_and_is_idempotent(self):
+        call_command("load_portfolio_data", stdout=StringIO())
+        call_command("load_portfolio_data", stdout=StringIO())
+        for name in ("TerraCore", "OKroot", "Mikairo"):
+            self.assertEqual(Product.objects.filter(name=name).count(), 1, name)
+        mikairo = Product.objects.get(name="Mikairo")
+        self.assertEqual(mikairo.state, "active")
+        self.assertFalse(mikairo.external_links.exists())

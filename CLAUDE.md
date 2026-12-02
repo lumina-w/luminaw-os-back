@@ -18,7 +18,8 @@ CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations c
 ## Architecture
 
 - `config/`: settings (environment-driven, see `.env.example`), URLs, WSGI. One settings module for every environment.
-- `os_ui/`: the only app. `models.py` (catalogue, clients, opportunities, relationships, links, guides), `forms.py` (validation and the transactional win flow), `views.py` (function views, all behind `login_required` except `/login/`), `management/commands/load_portfolio_data.py`.
+- `os_ui/`: the only app. `models.py` (catalogue, clients, opportunities, relationships, links, guides, `AuditEvent`), `forms.py` (validation and the transactional win flow), `views.py` (function views), `management/commands/` (`load_portfolio_data`, `reset_mfa`).
+- Access: every panel view takes `@role_required(Role.X)` from `os_ui/roles.py` (viewer, analyst, admin); a test fails if a URL lacks it. Sign-in is password plus TOTP (`RequireMFAMiddleware`, django-otp), throttled by django-axes. `os_ui/audit.py` records sign-ins, writes and refusals.
 - `os_ui/templates/`: Atomic Design (`atoms`, `molecules`, `organisms`, `layouts`, `pages`). Add a component at the lowest valid level, document it in `docs/components.md` and use the semantic tokens in `docs/design-tokens.md`, never raw colours.
 - `docs/`: `architecture.md`, `operations.md` (deploy, backup, restore), `components.md`, `design-tokens.md`, `roadmap.md`. Keep them true when the code changes.
 

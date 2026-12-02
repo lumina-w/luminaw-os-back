@@ -21,7 +21,7 @@ npm run css:build
 python manage.py runserver
 ```
 
-`DATABASE_URL` is required for PostgreSQL, for example `postgresql://luminaw_os:change-me@127.0.0.1:5432/luminaw_os`. Set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, and `DJANGO_ALLOWED_HOSTS` before deployment. The SQLite fallback exists only for isolated component development and automated tests.
+Settings fail closed. `DJANGO_DEBUG` defaults to `false`, and with it off the app refuses to start without `DJANGO_SECRET_KEY` and `DATABASE_URL`. Local development sets `DJANGO_DEBUG=true` (as `.env.example` does), which enables a development secret key and the SQLite fallback for isolated component work and tests. `DATABASE_URL` query parameters such as `?sslmode=require` are passed to PostgreSQL. Passwords need at least 12 characters and must not be common or numeric only.
 
 ## Railway deployment
 
@@ -38,6 +38,9 @@ Create a Railway PostgreSQL service in the same environment, then configure thes
 - `DJANGO_SECURE_SSL_REDIRECT=true`
 - `DJANGO_SECURE_HSTS_SECONDS=31536000` after HTTPS is verified.
 - `WEB_CONCURRENCY=2`
+- Optional: `DJANGO_SESSION_COOKIE_AGE` (seconds, default 28800), `DJANGO_LOG_LEVEL` (default `INFO`), `DJANGO_CONN_MAX_AGE` (seconds, default 60).
+
+The container runs as the unprivileged `app` user (uid 10001). Every response carries a Content Security Policy that allows only the panel's own origin plus the logo from `https://www.luminaw.co`; adding a script, style or image from elsewhere needs a change to `CONTENT_SECURITY_POLICY` in `config/settings.py`.
 
 After the first healthy deployment, open a Railway shell and run `python manage.py createsuperuser`. Add `os.luminaw.co` as the service custom domain, then create the CNAME and TXT records Railway provides in Cloudflare.
 
@@ -74,6 +77,7 @@ Products and services accept custom-named external links. Use them for public si
 ## Verification
 
 ```bash
+export DJANGO_DEBUG=true
 python manage.py test os_ui -v 2
 python manage.py check
 npm run css:build

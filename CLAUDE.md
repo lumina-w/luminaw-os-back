@@ -5,6 +5,7 @@ Lúmina W OS: private Django panel (server-rendered templates, Tailwind CSS) for
 ## Commands
 
 ```bash
+export DJANGO_DEBUG=true                            # settings fail closed; without it the app needs a secret key and DATABASE_URL
 python manage.py test os_ui -v 2                    # test suite (SQLite in-memory, no DATABASE_URL needed)
 python manage.py check                              # system checks
 python manage.py makemigrations --check --dry-run   # no missing migrations
@@ -12,7 +13,7 @@ npm run css:build                                   # Tailwind build into os_ui/
 python manage.py load_portfolio_data                # idempotent catalogue seed, never in production
 ```
 
-CI (`ci.yml` calling `product-ci.yml`) runs exactly the first three plus `npm ci && npm run css:build`, and gitleaks on every PR commit. A test key or secret must never appear as a literal in any commit, not only the final tree.
+CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations commands, `check --deploy --fail-level WARNING` with production-like settings, `npm ci && npm run css:build`, and gitleaks on every PR commit. A test key or secret must never appear as a literal in any commit, not only the final tree.
 
 ## Architecture
 

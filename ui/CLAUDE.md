@@ -27,5 +27,7 @@ Stories render every atom on a light and a dark surface (`data-surface`); keep t
 - Brand files stay out of the JS bundle (Vite library mode would inline them as base64);
   they ship as files under `dist/brands/`.
 - Atomic layers: `atoms` -> `molecules` -> `organisms` -> `templates`; no business logic,
-  routers, i18n or browser globals during render.
+  routers, i18n or browser globals during render. An atom is one element (a button with its
+  icon still counts); a molecule joins atoms into one small unit (logo lockup, figure with
+  caption, stat); a section that arranges molecules (navbar, footer, hero) is an organism.
 - Before a push, run the full chain from `README.md` (Develop) and list results in the test plan.

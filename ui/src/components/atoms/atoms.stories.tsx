@@ -1,17 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ReactNode } from 'react';
+import { Modes, Usage } from '../story-kit';
 import { Avatar } from './avatar';
 import { ChoiceChip } from './choice-chip';
-import { Code, CodeBlock } from './code';
-import { Figure } from './figure';
-import { Logo } from './logo';
+import { Code } from './code';
 import { List, Marker } from './marker';
-import { Meta as MetaLine } from './meta';
 import { NavLink } from './nav-link';
-import { Notice } from './notice';
 import { Price } from './price';
-import { Quote } from './quote';
-import { Stat } from './stat';
 import { Tag } from './tag';
 import { LanguageToggle, ThemeToggle, type Theme } from './toggles';
 import { Badge, StatusBadge } from './badge';
@@ -33,7 +28,6 @@ import { Heading, Text, textStyles, textTones } from './text';
 import { TextLink } from './text-link';
 import tokens from '../../tokens/tokens.json';
 import wavivalIcon from '../../assets/brands/wavival/icon-192.png';
-import luminaWIcon from '../../assets/brands/lumina-w/icon-192.png';
 
 const meta = {
   title: 'Atoms',
@@ -43,41 +37,6 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-/*
- * Every story renders the atom on a light and on a dark surface side by side, because the
- * products mix both in one page (dark nav, footer and CTA bands). Labels name the state on
- * display; hover and focus are live.
- */
-function Modes({ children }: { children: ReactNode }) {
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      {(['light', 'dark'] as const).map((surface) => (
-        <section
-          aria-label={`${surface} surface`}
-          className="grid content-start gap-6 border border-border bg-canvas p-6 text-fg"
-          data-surface={surface}
-          key={surface}
-        >
-          <p className="text-label-sm uppercase text-fg-muted">{surface} surface</p>
-          {children}
-        </section>
-      ))}
-    </div>
-  );
-}
-
-function Usage({ title, use, children }: { title: string; use: string; children: ReactNode }) {
-  return (
-    <div className="grid gap-3">
-      <div>
-        <p className="text-label-md uppercase text-fg">{title}</p>
-        <p className="text-caption text-fg-muted">{use}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-4">{children}</div>
-    </div>
-  );
-}
 
 const buttonUsage = [
   {
@@ -530,17 +489,9 @@ function ThemeToggleDemo() {
   return <ThemeToggle onThemeChange={setTheme} theme={theme} />;
 }
 
-export const Navigation: Story = {
+export const LinksAndToggles: Story = {
   render: () => (
     <Modes>
-      <Usage
-        title="logo"
-        use="Header and footer lockup. Blog W and Lúmina W OS add their product after the divider."
-      >
-        <Logo brand="wavival" src={wavivalIcon} />
-        <Logo brand="lumina-w" src={luminaWIcon} />
-        <Logo brand="lumina-w" product="Blog" size="sm" src={luminaWIcon} />
-      </Usage>
       <Usage
         title="nav link: bar"
         use="Site header links. The underline grows on hover; the blue bar marks the current page."
@@ -628,18 +579,9 @@ export const Tags: Story = {
   ),
 };
 
-export const Content: Story = {
+export const MarkersAndCode: Story = {
   render: () => (
     <Modes>
-      <Usage title="meta" use="Date, reading time and author of a post or card.">
-        <MetaLine
-          items={[
-            { id: 'date', children: 'May 4, 2026' },
-            { id: 'time', children: '6 min read', icon: 'clock' },
-            { id: 'author', children: 'Ana Torres' },
-          ]}
-        />
-      </Usage>
       <Usage
         title="marker"
         use="Decorative shapes: meta separator (diamond), unread or legend dot, dash."
@@ -667,85 +609,18 @@ export const Content: Story = {
           <li>Side notes</li>
         </List>
       </Usage>
-      <Usage title="code" use="Commands, file names and values in prose; blocks for snippets.">
+      <Usage title="inline code" use="Commands, file names and values inside prose.">
         <Text as="p" variant="body-sm">
           Run <Code>pnpm build</Code> before publishing.
         </Text>
-        <CodeBlock label="bash">{'pnpm install\npnpm run build'}</CodeBlock>
-      </Usage>
-      <Usage title="quote: block" use="A quotation inside an article.">
-        <Quote attribution="Dieter Rams">Less, but better.</Quote>
-      </Usage>
-      <Usage title="quote: pull" use="A line lifted from the article to stand out.">
-        <Quote attribution="From the case study" variant="pull">
-          We cut onboarding from <em>two weeks</em> to two days.
-        </Quote>
-      </Usage>
-      <Usage title="quote: statement" use="Manifesto line or a client testimonial.">
-        <Quote attribution="Lúmina W" variant="statement">
-          Software that works for the people who use it.
-        </Quote>
-      </Usage>
-      <Usage
-        title="figure"
-        use="Images with an optional caption; blue bar for portraits and featured shots."
-      >
-        <div className="w-40">
-          <Figure accentBar alt="wavival mark" caption="Fig. 01" ratio="4/5" src={wavivalIcon} />
-        </div>
-        <div className="w-56">
-          <Figure alt="Lúmina W mark" caption="Social card ratio" ratio="og" src={luminaWIcon} />
-        </div>
       </Usage>
     </Modes>
   ),
 };
 
-export const Notices: Story = {
+export const PricesAndNumerals: Story = {
   render: () => (
     <Modes>
-      {(
-        [
-          ['info', 'Draft', 'Editorial callouts and neutral information.'],
-          ['success', 'Message sent', 'The outcome of a completed form.'],
-          ['warning', 'Payment pending', 'Something needs attention soon.'],
-          ['danger', 'Payment declined', 'An error; announced when it appears.'],
-          ['neutral', 'Legal note', 'Legal examples and side notes.'],
-        ] as const
-      ).map(([tone, title, use]) => (
-        <Usage key={tone} title={`notice: ${tone}`} use={use}>
-          <Notice className="w-full" title={title} tone={tone}>
-            We will reply within one business day.
-          </Notice>
-        </Usage>
-      ))}
-    </Modes>
-  ),
-};
-
-export const Data: Story = {
-  render: () => (
-    <Modes>
-      <Usage title="stat" use="A figure that matters: landing results, dashboard KPIs.">
-        <Stat label="Projects delivered" note="Since 2021" size="lg" value="48" />
-        <Stat
-          label="Monthly revenue"
-          trend={{ direction: 'up', children: '12% more than May' }}
-          value="$8.2M"
-        />
-        <Stat
-          label="Churn"
-          size="sm"
-          trend={{ direction: 'down', children: '3% less', positive: true }}
-          value="2%"
-        />
-        <Stat
-          label="Response time"
-          size="sm"
-          trend={{ direction: 'up', children: '40 ms slower', positive: false }}
-          value="320 ms"
-        />
-      </Usage>
       <Usage title="price" use="Amounts always carry the currency code; COP without decimals.">
         <Text as="span" variant="heading-sm">
           <Price amount={1500000} currency="COP" period="/ month" />

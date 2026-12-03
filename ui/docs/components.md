@@ -1,7 +1,7 @@
 # Components
 
-When to use each atom. Storybook (`pnpm run storybook`) shows every atom on a light and a dark
-surface side by side, with the same guidance.
+When to use each atom and molecule. Storybook (`pnpm run storybook`) shows every component on a
+light and a dark surface side by side, with the same guidance.
 
 ## Rules for every component
 
@@ -143,10 +143,8 @@ A person: author, commenter, signed-in user. Always round. Sizes `sm` 28px, `md`
 - `SkipLink`: first element of every page, hidden until it gets keyboard focus.
 - `VisuallyHidden`: text for screen readers only.
 
-## Navigation
+## Links and toggles
 
-- `Logo`: mark plus wordmark for headers and footers. Pass the mark URL
-  (`@lumina-w/w-ui/brands/<brand>/icon-192.png`); `product` adds "Blog" or "OS" after a divider.
 - `NavLink`: `bar` for site headers (uppercase, an underline grows on hover, a brand blue bar
   marks `current`); `pill` for app navigation (the current page gets a blue tint).
   `external` opens a new tab with the icon first.
@@ -162,16 +160,46 @@ A person: author, commenter, signed-in user. Always round. Sizes `sm` 28px, `md`
 - `ChoiceChip`: a form option drawn as a chip (budget, service). Radio by default,
   `type="checkbox"` for several; brand blue when chosen. Group it in a fieldset with a legend.
 
-## Content
+## Markers, lists and code
 
-- `Meta`: date, reading time and author in mono uppercase, separated by diamonds.
 - `Marker`: decorative diamond, dot or dash in `accent`, `muted` or a status tone.
 - `List`: features and plan contents with a `dash`, `diamond` or `check` marker in brand blue.
-- `Code` (inline) and `CodeBlock` (dark in both themes, scrollable with the keyboard).
-- `Quote`: `block` inside articles, `pull` to lift a line, `statement` for manifesto lines and
-  testimonials. `<em>` turns blue.
-- `Figure`: image with caption; ratios `1/1`, `4/5`, `16/9`, `og` (1200 x 630); `accentBar`
-  for portraits and featured shots.
+- `Code`: inline code in prose.
+
+## Price and numeral
+
+- `Price`: amount always with its currency code; COP without decimals, USD with up to two.
+  `formatPrice()` gives the string alone.
+- `Numeral`: large faint number behind a section, drawn by CSS and skipped by screen readers.
+
+# Molecules
+
+A molecule joins atoms into one small unit with a single job. A section that arranges several
+molecules (navbar, footer, hero, pricing table) is an organism, not a molecule. Molecules live
+in `src/components/molecules/` and in Storybook under Molecules.
+
+## Logo
+
+Mark plus wordmark for headers and footers. Pass the mark URL
+(`@lumina-w/w-ui/brands/<brand>/icon-192.png`); `product` adds "Blog" or "OS" after a divider.
+
+## Meta
+
+Date, reading time and author in mono uppercase, separated by diamond markers.
+
+## Quote
+
+`block` inside articles, `pull` to lift a line, `statement` for manifesto lines and
+testimonials, each with an optional attribution. `<em>` turns blue.
+
+## Figure
+
+Image with caption; ratios `1/1`, `4/5`, `16/9`, `og` (1200 x 630); `accentBar` for portraits
+and featured shots.
+
+## Code block
+
+Snippet with a language or file label, dark in both themes, scrollable with the keyboard.
 
 ## Notice
 
@@ -179,12 +207,10 @@ Inline message in the page flow, with a 4px left bar and a tinted background: `i
 (callouts), `success` (form sent), `warning` (pending), `danger` (errors, announced), `neutral`
 (legal notes). The title names a state.
 
-## Data
+## Stat
 
-- `Stat`: value, label, optional note and trend. Sizes `lg` (landing headline), `md` (result
-  grids), `sm` (dashboard KPIs). The trend is green when it is good news, red otherwise.
-- `Price`: amount always with its currency code; COP without decimals, USD with up to two.
-  `formatPrice()` gives the string alone.
-- `Numeral`: large faint number behind a section, drawn by CSS and skipped by screen readers.
+Value, label, optional note and trend. Sizes `lg` (landing headline), `md` (result grids),
+`sm` (dashboard KPIs). The trend is green when it is good news, red otherwise.
 
-Left for molecules: segmented filter, page loader, toast, code block with copy button.
+Still to build: field (label, control, helper and error), dropdown menu, segmented filter,
+toast, code block with a copy button, page loader.

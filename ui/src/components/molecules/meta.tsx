@@ -1,8 +1,8 @@
 import { Fragment, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 import type { IconName } from '../../icons/icon-data';
-import { Icon } from './icon';
-import { Marker } from './marker';
+import { Icon } from '../atoms/icon';
+import { Marker } from '../atoms/marker';
 
 export interface MetaItem {
   /** Stable key for the item. */

@@ -26,3 +26,9 @@ pnpm build
 - Code, commits, PRs, and docs in English. UI supports English and Spanish (`src/i18n/translations.ts`).
 - Use `@lumina-w/w-ui` semantic tokens (`bg-canvas`, `bg-surface`, `text-fg`, `border-border`, `bg-action`) rather than raw hex colors.
 - Never push directly to `dev`, `stg`, or `main`; open PRs against `dev`.
+
+<!-- shared-git-flow:start -->
+
+@.claude/shared-git-flow.md
+
+<!-- shared-git-flow:end -->

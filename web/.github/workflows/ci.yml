@@ -1,0 +1,33 @@
+name: CI
+
+# Thin caller. Logic in lumina-w/agents (shared-gitleaks.yml) and local
+# product-ci.yml exposing ci / gate.
+on:
+  pull_request:
+    branches: [main, stg, dev]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    uses: lumina-w/agents/.github/workflows/shared-gitleaks.yml@v4
+    # gitleaks-action lists the PR's commits to scan only the diff, which
+    # needs pull-requests: read. GITLEAKS_LICENSE has to exist in both the
+    # Actions and the Dependabot secret stores (see shared-gitleaks.yml).
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      runner-label: ubuntu-latest
+    secrets:
+      GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  ci:
+    uses: ./.github/workflows/product-ci.yml
+    secrets: inherit

@@ -22,9 +22,9 @@ Vite proxies `/api/*` to `VITE_API_TARGET` so session cookies and CSRF stay same
 
 ## Scripts
 
-- `pnpm dev` — start Vite dev server on `http://localhost:5173`
-- `pnpm build` — typecheck and production bundle to `dist/`
-- `pnpm typecheck` — TypeScript check
-- `pnpm lint` — ESLint (`--max-warnings=0`)
-- `pnpm format:check` — Prettier check
-- `pnpm test` — Vitest unit tests
+- `pnpm dev`: start Vite dev server on `http://localhost:5173`
+- `pnpm build`: typecheck and production bundle to `dist/`
+- `pnpm typecheck`: TypeScript check
+- `pnpm lint`: ESLint (`--max-warnings=0`)
+- `pnpm format:check`: Prettier check
+- `pnpm test`: Vitest unit tests

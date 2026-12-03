@@ -28,13 +28,13 @@ const contrast = (a: string, b: string) => {
   return (hi! + 0.05) / (lo! + 0.05);
 };
 
-const colorsFor = (mode: Mode, brand?: keyof typeof tokens.brand) => {
-  const base = { ...tokens.color[mode], ...tokens.brand.wavival[mode] } as Record<string, string>;
-  const overrides = brand ? (tokens.brand[brand][mode] as Record<string, string>) : {};
-  return Object.fromEntries(
-    Object.entries({ ...base, ...overrides }).map(([key, value]) => [key, resolveColor(value)]),
+const colorsFor = (mode: Mode) =>
+  Object.fromEntries(
+    Object.entries(tokens.color[mode] as Record<string, string>).map(([key, value]) => [
+      key,
+      resolveColor(value),
+    ]),
   );
-};
 
 describe('generated files', () => {
   it('are in sync with their sources', () => {
@@ -69,22 +69,19 @@ describe('WCAG 2.2 AA contrast', () => {
     ['text-accent', 'bg-canvas'],
     ['text-on-action', 'action-primary'],
     ['text-on-action', 'action-primary-hover'],
-    ['text-brand', 'bg-canvas'],
     ['status-danger', 'bg-canvas'],
     ['status-success', 'bg-canvas'],
     ['status-warning', 'bg-canvas'],
   ];
 
-  for (const brand of [undefined, 'lumina-w'] as const) {
-    for (const mode of ['light', 'dark'] as const) {
-      it(`text pairs reach 4.5:1 (${brand ?? 'wavival'}, ${mode})`, () => {
-        const colors = colorsFor(mode, brand);
-        for (const [fg, bg] of textPairs) {
-          const ratio = contrast(colors[fg]!, colors[bg]!);
-          expect(ratio, `${fg} on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
-        }
-      });
-    }
+  for (const mode of ['light', 'dark'] as const) {
+    it(`text pairs reach 4.5:1 (${mode})`, () => {
+      const colors = colorsFor(mode);
+      for (const [fg, bg] of textPairs) {
+        const ratio = contrast(colors[fg]!, colors[bg]!);
+        expect(ratio, `${fg} on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
+      }
+    });
   }
 
   it('focus ring reaches 3:1 against the canvas', () => {

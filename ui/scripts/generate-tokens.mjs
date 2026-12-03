@@ -6,8 +6,6 @@ const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const tokens = JSON.parse(readFileSync(resolve(packageRoot, 'src/tokens/tokens.json'), 'utf8'));
 
 const PREFIX = 'w';
-const DEFAULT_BRAND = 'wavival';
-const DARK_SCOPE = ':is(.dark, [data-theme="dark"])';
 
 const cssVar = (...parts) => `--${PREFIX}-${parts.join('-')}`;
 
@@ -26,8 +24,6 @@ const declarations = (entries, indent = '  ') =>
 
 const colorEntries = (colors) =>
   Object.entries(colors).map(([key, value]) => [cssVar('color', key), value]);
-
-const brandColors = (brand, mode) => tokens.brand[brand]?.[mode] ?? {};
 
 const staticEntries = [];
 for (const [key, value] of Object.entries(tokens.palette))
@@ -66,8 +62,8 @@ for (const [key, value] of Object.entries(tokens.motion.duration))
 for (const [key, value] of Object.entries(tokens.motion.easing))
   staticEntries.push([cssVar('easing', key), value]);
 
-const lightColors = { ...tokens.color.light, ...brandColors(DEFAULT_BRAND, 'light') };
-const darkColors = { ...tokens.color.dark, ...brandColors(DEFAULT_BRAND, 'dark') };
+const lightColors = tokens.color.light;
+const darkColors = tokens.color.dark;
 
 const lines = [
   '/* Generated from src/tokens/tokens.json by scripts/generate-tokens.mjs. Do not edit by hand. */',
@@ -92,28 +88,6 @@ const lines = [
   '  }',
   '}',
 ];
-
-for (const brand of Object.keys(tokens.brand)) {
-  const selector = `[data-brand="${brand}"]`;
-  lines.push(
-    '',
-    `${selector} {`,
-    ...declarations(colorEntries(brandColors(brand, 'light'))),
-    '}',
-    '',
-    `${DARK_SCOPE}${selector},`,
-    `${DARK_SCOPE} ${selector} {`,
-    ...declarations(colorEntries(brandColors(brand, 'dark'))),
-    '}',
-    '',
-    '@media (prefers-color-scheme: dark) {',
-    `  [data-theme="system"]${selector},`,
-    `  [data-theme="system"] ${selector} {`,
-    ...declarations(colorEntries(brandColors(brand, 'dark')), '    '),
-    '  }',
-    '}',
-  );
-}
 
 lines.push(
   '',

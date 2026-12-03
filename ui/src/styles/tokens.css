@@ -10,10 +10,6 @@
   --w-palette-blue-500: #407bff;
   --w-palette-blue-700: #1565c0;
   --w-palette-blue-800: #0f4c91;
-  --w-palette-amber-100: #fdeccb;
-  --w-palette-amber-500: #f5a623;
-  --w-palette-amber-600: #d9881a;
-  --w-palette-amber-800: #8a5a06;
   --w-palette-slate-50: #f0f4ff;
   --w-palette-slate-100: #e8eaf6;
   --w-palette-slate-200: #e2e8f0;
@@ -228,8 +224,6 @@
   --w-color-status-info: var(--w-palette-blue-700);
   --w-color-selection: rgb(64 123 255 / 0.24);
   --w-color-scrim: rgb(15 17 23 / 0.6);
-  --w-color-text-brand: var(--w-palette-blue-700);
-  --w-color-brand-subtle: var(--w-palette-blue-100);
 }
 
 .dark,
@@ -261,8 +255,6 @@
   --w-color-status-info: var(--w-palette-blue-400);
   --w-color-selection: rgb(64 123 255 / 0.32);
   --w-color-scrim: rgb(0 0 0 / 0.7);
-  --w-color-text-brand: var(--w-palette-blue-500);
-  --w-color-brand-subtle: rgb(64 123 255 / 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -294,55 +286,6 @@
     --w-color-status-info: var(--w-palette-blue-400);
     --w-color-selection: rgb(64 123 255 / 0.32);
     --w-color-scrim: rgb(0 0 0 / 0.7);
-    --w-color-text-brand: var(--w-palette-blue-500);
-    --w-color-brand-subtle: rgb(64 123 255 / 0.16);
-  }
-}
-
-[data-brand="lumina-w"] {
-  --w-color-action-primary: var(--w-palette-amber-500);
-  --w-color-action-primary-hover: var(--w-palette-amber-600);
-  --w-color-text-on-action: var(--w-palette-slate-900);
-  --w-color-text-brand: var(--w-palette-amber-800);
-  --w-color-brand-subtle: var(--w-palette-amber-100);
-}
-
-:is(.dark, [data-theme="dark"])[data-brand="lumina-w"],
-:is(.dark, [data-theme="dark"]) [data-brand="lumina-w"] {
-  --w-color-action-primary: var(--w-palette-amber-500);
-  --w-color-action-primary-hover: var(--w-palette-amber-600);
-  --w-color-text-on-action: var(--w-palette-slate-900);
-  --w-color-text-brand: var(--w-palette-amber-500);
-  --w-color-brand-subtle: rgb(245 166 35 / 0.14);
-}
-
-@media (prefers-color-scheme: dark) {
-  [data-theme="system"][data-brand="lumina-w"],
-  [data-theme="system"] [data-brand="lumina-w"] {
-    --w-color-action-primary: var(--w-palette-amber-500);
-    --w-color-action-primary-hover: var(--w-palette-amber-600);
-    --w-color-text-on-action: var(--w-palette-slate-900);
-    --w-color-text-brand: var(--w-palette-amber-500);
-    --w-color-brand-subtle: rgb(245 166 35 / 0.14);
-  }
-}
-
-[data-brand="wavival"] {
-  --w-color-text-brand: var(--w-palette-blue-700);
-  --w-color-brand-subtle: var(--w-palette-blue-100);
-}
-
-:is(.dark, [data-theme="dark"])[data-brand="wavival"],
-:is(.dark, [data-theme="dark"]) [data-brand="wavival"] {
-  --w-color-text-brand: var(--w-palette-blue-500);
-  --w-color-brand-subtle: rgb(64 123 255 / 0.16);
-}
-
-@media (prefers-color-scheme: dark) {
-  [data-theme="system"][data-brand="wavival"],
-  [data-theme="system"] [data-brand="wavival"] {
-    --w-color-text-brand: var(--w-palette-blue-500);
-    --w-color-brand-subtle: rgb(64 123 255 / 0.16);
   }
 }
 

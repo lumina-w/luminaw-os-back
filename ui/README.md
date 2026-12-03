@@ -38,12 +38,10 @@ pnpm add @lumina-w/w-ui
 @source '../node_modules/@lumina-w/w-ui/dist';
 ```
 
-Theme and brand are attributes on `<html>` (or any subtree):
-
-- Theme: no attribute is light; `.dark` or `data-theme="dark"` is dark; `data-theme="system"`
-  follows `prefers-color-scheme`.
-- Brand: no attribute is wavival; `data-brand="lumina-w"` switches the primary action to amber.
-  Blog W and Lúmina W OS use `lumina-w`.
+Theme is set on `<html>` (or any subtree): no attribute is light; `.dark` or
+`data-theme="dark"` is dark; `data-theme="system"` follows `prefers-color-scheme`. All products
+share one palette. Brands only differ in their files: wavival.dev uses `wavival`; the Lúmina W
+page, Blog W and Lúmina W OS use `lumina-w`.
 
 Brand files are not bundled into JavaScript. Import them through your bundler
 (`import logo from '@lumina-w/w-ui/brands/lumina-w/logo.webp'`) or copy them to `public/` or
@@ -56,7 +54,7 @@ Node 24 and pnpm 11.10.0 (`corepack enable`).
 ```sh
 pnpm install
 pnpm run tokens:build     # regenerate tokens.css and icon data after editing sources
-pnpm run storybook        # http://localhost:6006, theme and brand in the toolbar
+pnpm run storybook        # http://localhost:6006, light/dark in the toolbar
 pnpm run format:check && pnpm run lint && pnpm run typecheck
 pnpm run test:coverage    # unit, SSR, generated-file sync and WCAG contrast checks
 pnpm run build && pnpm run build-storybook && pnpm run test:a11y

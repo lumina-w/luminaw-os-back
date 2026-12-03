@@ -9,7 +9,7 @@ Status: first proposal, pending owner approval. Source of truth: `src/tokens/tok
 | -------------- | ---------------- | --------------- | --------------- | --------------- | --------------------------------------------------------------------------------- |
 | Display font   | Raleway          | Cabinet Grotesk | Cabinet Grotesk | Inter           | **Raleway** (600 to 800)                                                          |
 | Body font      | Poppins          | Switzer         | Switzer         | Inter           | **Poppins** (400, 500, 600)                                                       |
-| Primary action | `#1565c0` blue   | `#f5a623` amber | `#407bff`       | `#f5a623` amber | Blue by default, amber with `data-brand="lumina-w"`                               |
+| Primary action | `#1565c0` blue   | `#f5a623` amber | `#407bff`       | `#f5a623` amber | Blue `#1565c0` for every product (Lúmina W amber retired)                         |
 | Signal blue    | `#407bff`        | `#407bff`       | `#407bff`       | `#407bff`       | `--w-color-accent` (fills, bars, large text only)                                 |
 | Radii          | 0 / 2px          | 0 / 2 / 4px     | 0 / 2 / 4px     | 6 / 10 / 14px   | **0 surfaces, 2px controls**, 4px and full available                              |
 | Shadows        | none             | none            | none            | restrained      | None, plus `overlay` for dialogs and menus                                        |
@@ -18,7 +18,7 @@ Status: first proposal, pending owner approval. Source of truth: `src/tokens/tok
 
 wavival.dev is the reference because it is the newest system (Design System v4) with documented
 WCAG ratios. Values from the other three products only enter where wavival.dev has no answer
-(amber brand action, `caption` 14px, `heading-sm`/`heading-xs`, `mono`, `overlay` shadow).
+(`caption` 14px, `heading-sm`/`heading-xs`, `mono`, `overlay` shadow).
 
 ## Naming
 
@@ -33,32 +33,30 @@ Every token is a CSS custom property with the `--w-` prefix:
 
 ## Color roles
 
-| Token                                | Light                                   | Dark                                    | Replaces (wavival.dev / Lúmina W)           |
-| ------------------------------------ | --------------------------------------- | --------------------------------------- | ------------------------------------------- |
-| `bg-canvas`                          | `#f0f4ff`                               | `#0f1117`                               | `--bg` / `--bg-page`                        |
-| `bg-surface`                         | `#ffffff`                               | `#1a1f2e`                               | `--surface` / `--bg-card`                   |
-| `bg-subtle`                          | blue 6%                                 | blue 8%                                 | `--tint` / `--bg-soft`                      |
-| `bg-header`                          | canvas 85%                              | canvas 85%                              | `--nav` / `--nav-blur`                      |
-| `bg-inverse`                         | `#1b1f28`                               | `#e8eaf6`                               | `--brand-dark`                              |
-| `border-default`                     | `#e2e8f0`                               | `#2d3748`                               | `--line` / `--border-base`                  |
-| `border-strong`                      | `#cbd5e1`                               | `#4a5568`                               | `--line-2`                                  |
-| `border-emphasis`                    | `#1a1a2e`                               | `#e8eaf6`                               | `--text` rules / `--border-strong`          |
-| `text-primary`                       | `#1a1a2e`                               | `#e8eaf6`                               | `--text` / `--text-primary`                 |
-| `text-secondary`                     | `#4b5563`                               | `#9ca3af`                               | `--muted` / `--text-muted`, `--text-faint`  |
-| `text-inverse`                       | `#e8eaf6`                               | `#1a1a2e`                               | `--text-on-dark`                            |
-| `text-link`, `text-link-hover`       | `#1565c0`, `#0f4c91`                    | `#5b8cff`, `#82a8ff`                    | `--link`, `--link-h` / `--accent-link`      |
-| `text-accent`                        | `#1565c0`                               | `#407bff`                               | `--blue-text`                               |
-| `accent`, `accent-subtle`            | `#407bff`, `#dee9ff`                    | `#407bff`, blue 16%                     | `--blue` / `--brand-blue`, `--brand-light`  |
-| `action-primary`, `-hover`           | `#1565c0`, `#0f4c91`                    | same                                    | `--btn`, `--btn-h`                          |
-| `text-on-action`                     | `#ffffff`                               | `#ffffff`                               | `--on-btn`                                  |
-| `text-brand`, `brand-subtle`         | per brand                               | per brand                               | `--brand-accent-ink`, `--brand-accent-soft` |
-| `focus-ring`                         | `#1565c0`                               | `#5b8cff`                               | `--link` outline                            |
-| `status-success/warning/danger/info` | `#15803d` `#c2410c` `#b91c1c` `#1565c0` | `#4ade80` `#fb923c` `#fca5a5` `#5b8cff` | `--ok`, `--warn`, `--danger`                |
-| `selection`, `scrim`                 | blue 24%, ink 60%                       | blue 32%, black 70%                     | new                                         |
+| Token                                | Light                                   | Dark                                    | Replaces (wavival.dev / Lúmina W)          |
+| ------------------------------------ | --------------------------------------- | --------------------------------------- | ------------------------------------------ |
+| `bg-canvas`                          | `#f0f4ff`                               | `#0f1117`                               | `--bg` / `--bg-page`                       |
+| `bg-surface`                         | `#ffffff`                               | `#1a1f2e`                               | `--surface` / `--bg-card`                  |
+| `bg-subtle`                          | blue 6%                                 | blue 8%                                 | `--tint` / `--bg-soft`                     |
+| `bg-header`                          | canvas 85%                              | canvas 85%                              | `--nav` / `--nav-blur`                     |
+| `bg-inverse`                         | `#1b1f28`                               | `#e8eaf6`                               | `--brand-dark`                             |
+| `border-default`                     | `#e2e8f0`                               | `#2d3748`                               | `--line` / `--border-base`                 |
+| `border-strong`                      | `#cbd5e1`                               | `#4a5568`                               | `--line-2`                                 |
+| `border-emphasis`                    | `#1a1a2e`                               | `#e8eaf6`                               | `--text` rules / `--border-strong`         |
+| `text-primary`                       | `#1a1a2e`                               | `#e8eaf6`                               | `--text` / `--text-primary`                |
+| `text-secondary`                     | `#4b5563`                               | `#9ca3af`                               | `--muted` / `--text-muted`, `--text-faint` |
+| `text-inverse`                       | `#e8eaf6`                               | `#1a1a2e`                               | `--text-on-dark`                           |
+| `text-link`, `text-link-hover`       | `#1565c0`, `#0f4c91`                    | `#5b8cff`, `#82a8ff`                    | `--link`, `--link-h` / `--accent-link`     |
+| `text-accent`                        | `#1565c0`                               | `#407bff`                               | `--blue-text`                              |
+| `accent`, `accent-subtle`            | `#407bff`, `#dee9ff`                    | `#407bff`, blue 16%                     | `--blue` / `--brand-blue`, `--brand-light` |
+| `action-primary`, `-hover`           | `#1565c0`, `#0f4c91`                    | same                                    | `--btn`, `--btn-h`                         |
+| `text-on-action`                     | `#ffffff`                               | `#ffffff`                               | `--on-btn`                                 |
+| `focus-ring`                         | `#1565c0`                               | `#5b8cff`                               | `--link` outline                           |
+| `status-success/warning/danger/info` | `#15803d` `#c2410c` `#b91c1c` `#1565c0` | `#4ade80` `#fb923c` `#fca5a5` `#5b8cff` | `--ok`, `--warn`, `--danger`               |
+| `selection`, `scrim`                 | blue 24%, ink 60%                       | blue 32%, black 70%                     | new                                        |
 
-`data-brand="lumina-w"` overrides `action-primary` (`#f5a623`), `action-primary-hover`
-(`#d9881a`), `text-on-action` (`#1b1f28`, 8.14:1), `text-brand` and `brand-subtle`.
-Every text pair is checked at 4.5:1 or more in both themes and both brands by
+One palette serves every product; there is no per-brand color layer. Every text pair is checked
+at 4.5:1 or more in both themes by
 `tests/tokens.test.ts`.
 
 ## Typography
@@ -128,7 +126,8 @@ Not included: Lúmina W isometric illustrations (mixed PNG/WebP/SVG, marketing o
 
 - **wavival.dev**: values are unchanged; rename tokens (`--bg` to `--w-color-bg-canvas`, and so on
   per the table above). Tailwind aliases change (`bg-bg` to `bg-canvas`, `text-ink` to `text-fg`).
-- **Lúmina W page and Blog W**: fonts change to Raleway/Poppins, `--color-page` `#faf9f6`/`#fafafa`
+- **Lúmina W page and Blog W**: fonts change to Raleway/Poppins, the amber accent `#f5a623` is
+  retired in favor of the blue action, `--color-page` `#faf9f6`/`#fafafa`
   becomes `#f0f4ff`, `--accent-link` `#1e90ff` (3.1:1, fails AA) becomes `#1565c0`.
-- **Lúmina W OS**: Django + Tailwind, no React. Uses `tokens.css`, `theme.css`, `fonts.css` and
+- **Lúmina W OS**: Django + Tailwind, no React. The amber `action` buttons become blue. Uses `tokens.css`, `theme.css`, `fonts.css` and
   the raw icons. Radii shrink from 6/10/14px to 0/2px; Inter becomes Raleway/Poppins.

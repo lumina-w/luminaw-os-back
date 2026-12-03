@@ -8,16 +8,9 @@ const preview: Preview = {
     layout: 'padded',
     a11y: { test: 'error' },
   },
-  globalTypes: {
-    brand: {
-      description: 'Brand override (data-brand)',
-      toolbar: { icon: 'paintbrush', items: ['wavival', 'lumina-w'], dynamicTitle: true },
-    },
-  },
-  initialGlobals: { brand: 'wavival' },
   decorators: [
-    (Story, context) => (
-      <div className="bg-canvas p-4 text-fg" data-brand={context.globals.brand as string}>
+    (Story) => (
+      <div className="bg-canvas p-4 text-fg">
         <Story />
       </div>
     ),

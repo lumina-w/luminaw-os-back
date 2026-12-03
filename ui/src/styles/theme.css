@@ -1,7 +1,7 @@
 /*
  * Tailwind v4 mapping of the w-ui tokens. `inline` keeps every utility pointing at the
- * runtime custom property, so theme (.dark / data-theme) and brand (data-brand) switches
- * apply without rebuilding. Requires ./tokens.css to be loaded first.
+ * runtime custom property, so theme switches (.dark / data-theme) apply without
+ * rebuilding. Requires ./tokens.css to be loaded first.
  */
 @custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *));
 
@@ -25,8 +25,6 @@
   --color-action: var(--w-color-action-primary);
   --color-action-hover: var(--w-color-action-primary-hover);
   --color-on-action: var(--w-color-text-on-action);
-  --color-brand-text: var(--w-color-text-brand);
-  --color-brand-subtle: var(--w-color-brand-subtle);
   --color-focus: var(--w-color-focus-ring);
   --color-success: var(--w-color-status-success);
   --color-warning: var(--w-color-status-warning);

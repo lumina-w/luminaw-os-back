@@ -16,6 +16,8 @@ from django_otp import login as otp_login
 from django_otp import match_token, user_has_device
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from integrations.selectors import product_commercial_snapshot
+
 from .forms import ClientForm, CommercialRelationshipForm, ExternalLinkForm, OpportunityForm, ProcessGuideForm, ProductForm, ServiceForm, TokenForm, ToolLinkForm, WinOpportunityForm
 from .models import Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, Product, PublishState, Service, ToolLink
 from .roles import Role, role_of, role_required
@@ -23,9 +25,24 @@ from .security import qr_code_svg, safe_next_url
 
 logger = logging.getLogger(__name__)
 
-NAV_ITEMS = [("Home", "dashboard"), ("Products", "product-list"), ("Services", "service-list"), ("Clients", "client-list"), ("Sales", "opportunity-list"), ("Tools", "tool-list"), ("Processes", "guide-list"), ("Integrations", "integration-status"), ("Component catalog", "catalog")]
+NAV_GROUPS = [
+    ("Overview", [("Home", "dashboard")]),
+    ("Portfolio", [("Products", "product-list"), ("Services", "service-list"), ("Public catalog", "public-catalog")]),
+    ("Commercial", [("Clients", "client-list"), ("Sales", "opportunity-list")]),
+    ("Operations", [("Integrations", "integration-status"), ("Processes", "guide-list"), ("Tools", "tool-list")]),
+]
+NAV_SYSTEM = [("Component catalog", "catalog")]
+NAV_ITEMS = [item for _, group in NAV_GROUPS for item in group] + NAV_SYSTEM
 
-def page_context(title): return {"page_title": title, "nav_items": NAV_ITEMS}
+PRODUCT_TABS = [
+    ("overview", "Overview"),
+    ("metrics", "Live metrics"),
+    ("clients", "Clients"),
+    ("links", "Links and docs"),
+    ("public", "Public landing"),
+]
+
+def page_context(title): return {"page_title": title, "nav_items": NAV_ITEMS, "nav_groups": NAV_GROUPS, "nav_system": NAV_SYSTEM}
 
 def login_view(request):
     if request.user.is_authenticated: return redirect(safe_next_url(request))
@@ -75,6 +92,17 @@ def dashboard(request):
 def catalog(request): return render(request, "pages/catalog.html", page_context("Component catalog"))
 
 @role_required(Role.VIEWER)
+def public_catalog(request):
+    data = page_context("Public catalog")
+    data.update({
+        "published_products": Product.objects.filter(state=PublishState.ACTIVE, is_public=True),
+        "internal_products": Product.objects.exclude(state=PublishState.ACTIVE, is_public=True),
+        "published_services": Service.objects.filter(state=PublishState.ACTIVE, is_public=True),
+        "internal_services": Service.objects.exclude(state=PublishState.ACTIVE, is_public=True),
+    })
+    return render(request, "pages/public-catalog.html", data)
+
+@role_required(Role.VIEWER)
 def profile(request):
     data = page_context("Profile"); data["role"] = role_of(request.user).name.lower()
     return render(request, "pages/profile.html", data)
@@ -101,7 +129,21 @@ def product_edit(request, pk):
 @role_required(Role.VIEWER)
 def product_detail(request, pk):
     product = get_object_or_404(Product, pk=pk)
-    data = page_context(f"{product.name} detail"); data.update({"product": product, "clients": product.commercial_relationships.select_related("client"), "external_links": product.external_links.all(), "is_terracore": product.name == "TerraCore", "relationship_form": CommercialRelationshipForm(product=product)})
+    valid_tabs = {key for key, _ in PRODUCT_TABS}
+    active_tab = request.GET.get("tab", "overview")
+    if active_tab not in valid_tabs:
+        active_tab = "overview"
+    data = page_context(f"{product.name} detail")
+    data.update({
+        "product": product,
+        "clients": product.commercial_relationships.select_related("client"),
+        "external_links": product.external_links.all(),
+        "is_terracore": product.name == "TerraCore",
+        "relationship_form": CommercialRelationshipForm(product=product),
+        "snapshot": product_commercial_snapshot(product),
+        "product_tabs": PRODUCT_TABS,
+        "active_tab": active_tab,
+    })
     return render(request, "pages/terracore-detail.html", data)
 
 @role_required(Role.ANALYST)
@@ -115,7 +157,17 @@ def product_add_client(request, pk):
             relationship.terra_account_url = form.cleaned_data["terra_account_url"]
             relationship.save(update_fields=["terra_account_url"])
         messages.success(request, "Client relationship saved." if created else "The client relationship already exists."); return redirect("product-detail", pk=pk)
-    data = page_context(f"{product.name} detail"); data.update({"product": product, "clients": product.commercial_relationships.select_related("client"), "external_links": product.external_links.all(), "is_terracore": product.name == "TerraCore", "relationship_form": form})
+    data = page_context(f"{product.name} detail")
+    data.update({
+        "product": product,
+        "clients": product.commercial_relationships.select_related("client"),
+        "external_links": product.external_links.all(),
+        "is_terracore": product.name == "TerraCore",
+        "relationship_form": form,
+        "snapshot": product_commercial_snapshot(product),
+        "product_tabs": PRODUCT_TABS,
+        "active_tab": "clients",
+    })
     return render(request, "pages/terracore-detail.html", data)
 
 @role_required(Role.ANALYST)

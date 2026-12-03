@@ -39,6 +39,7 @@ Variables (in `deploy/.env.<env>` on the VPS, never committed):
 - `DJANGO_SECURE_HSTS_SECONDS=31536000` after HTTPS is verified.
 - `WEB_CONCURRENCY=2`
 - Product integrations: `INTEGRATIONS_ENVIRONMENT` (`dev`, `stg` or `prod`; default `dev`), `INTEGRATIONS_SIGNING_KEY` (Ed25519 private key, PEM), `INTEGRATIONS_SIGNING_KEY_ID`, `INTEGRATIONS_ALLOWED_HOSTS` (hosts a producer base URL may use; empty allows none), `INTEGRATIONS_ALERT_EMAILS`; production only, see `docs/operations.md`.
+- Public catalog API: `PUBLIC_CATALOG_TOKEN` (optional bearer token for `/api/public/v1/`; empty serves published catalog records read-only).
 - Email (alerts): `EMAIL_HOST` (Brevo SMTP relay in production; empty prints to the console), `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`.
 - Backups (`deploy/.env.<env>` only): `BACKUP_GPG_RECIPIENT_FILE`, `BACKUP_RCLONE_REMOTE`, `BACKUP_RCLONE_CONFIG`.
 - Optional: `DJANGO_SESSION_COOKIE_AGE` (seconds, default 28800), `DJANGO_LOG_LEVEL` (default `INFO`), `DJANGO_CONN_MAX_AGE` (seconds, default 60), `DJANGO_LOGIN_FAILURE_LIMIT` (default 5), `DJANGO_LOGIN_COOLOFF_MINUTES` (default 15).
@@ -74,6 +75,7 @@ os_ui/
   templates/pages/              Module pages and reference screens
   static/os_ui/css/             Tailwind source and generated stylesheet
 integrations/                   Product data replica, signed pulls, sync jobs and their status page
+public_api/                     Read-only public catalog API (/api/public/v1/) for luminaw-page
 contract/internal-commercial/   Vendored internal commercial API contract (OpenAPI, checksum)
 docs/                           Design system, architecture, and operations guides; ipi-program/ holds the product-integration program records; products/terracore/ holds TerraCore internal and commercial product documentation
 ```

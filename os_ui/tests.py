@@ -250,11 +250,30 @@ class RoleAndAuditTests(TestCase):
 
     def test_every_panel_view_declares_a_role(self):
         open_views = {"login", "logout", "mfa-setup", "mfa-verify"}
-        missing = [
-            pattern.name for pattern in get_resolver().url_patterns
-            if isinstance(pattern, URLPattern) and pattern.name not in open_views and not isinstance(getattr(pattern.callback, "required_role", None), Role)
-        ]
+        missing = []
+        for pattern in get_resolver().url_patterns:
+            if not isinstance(pattern, URLPattern) or pattern.name in open_views:
+                continue
+            if getattr(pattern.callback, "is_public_api", False):
+                self.assertTrue(str(pattern.pattern).startswith("api/public/v1/"), f"Unexpected public API route: {pattern.pattern}")
+                continue
+            if not isinstance(getattr(pattern.callback, "required_role", None), Role):
+                missing.append(pattern.name)
         self.assertEqual(missing, [])
+
+    def test_grouped_sidebar_tabbed_product_detail_and_public_catalog(self):
+        self.as_role("os-viewer")
+        self.product.is_public = True
+        self.product.save()
+        dashboard = self.client.get(reverse("dashboard"))
+        for heading in ("Overview", "Portfolio", "Commercial", "Operations", "System"):
+            self.assertContains(dashboard, heading)
+        for tab in ("overview", "metrics", "clients", "links", "public"):
+            resp = self.client.get(f"{reverse('product-detail', args=[self.product.pk])}?tab={tab}")
+            self.assertEqual(resp.status_code, 200)
+        catalog = self.client.get(reverse("public-catalog"))
+        self.assertEqual(catalog.status_code, 200)
+        self.assertContains(catalog, self.product.name)
 
     def test_user_without_a_role_is_refused_and_the_refusal_is_recorded(self):
         user = self.as_role(None)

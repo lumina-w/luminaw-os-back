@@ -2,6 +2,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
+from django.utils.text import slugify
 
 
 class PublishState(models.TextChoices):
@@ -33,13 +34,40 @@ class Product(models.Model):
         API_BACKEND = "api_backend", "API or backend"
         AI_CHATBOT = "ai_chatbot", "AI chatbot"
 
+    class CommercialStatus(models.TextChoices):
+        LIVE = "live", "Live"
+        PRESALE = "presale", "Presale / Waitlist"
+        BETA = "beta", "Beta"
+        INTERNAL = "internal", "Internal only"
+
     name = models.CharField(max_length=120, unique=True)
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
     product_type = models.CharField(max_length=24, choices=ProductType.choices, default=ProductType.WEB_APPLICATION)
     description = models.TextField()
     state = models.CharField(max_length=12, choices=PublishState.choices, default=PublishState.ACTIVE)
+    commercial_status = models.CharField(max_length=16, choices=CommercialStatus.choices, default=CommercialStatus.INTERNAL)
+    is_public = models.BooleanField(default=False, help_text="Expose this product in the public catalog API when active.")
+    display_order = models.PositiveSmallIntegerField(default=100)
+    public_tagline_es = models.CharField(max_length=240, blank=True)
+    public_tagline_en = models.CharField(max_length=240, blank=True)
+    public_description_es = models.TextField(blank=True)
+    public_description_en = models.TextField(blank=True)
+    public_status_label_es = models.CharField(max_length=120, blank=True)
+    public_status_label_en = models.CharField(max_length=120, blank=True)
+    public_features_es = models.TextField(blank=True, help_text="One feature per line.")
+    public_features_en = models.TextField(blank=True, help_text="One feature per line.")
+    public_cta_label_es = models.CharField(max_length=80, blank=True)
+    public_cta_label_en = models.CharField(max_length=80, blank=True)
+    public_url = models.URLField(blank=True)
+    docs_url = models.URLField(blank=True)
 
     class Meta:
-        ordering = ["product_type", "name"]
+        ordering = ["display_order", "product_type", "name"]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
@@ -47,12 +75,31 @@ class Product(models.Model):
 
 class Service(models.Model):
     name = models.CharField(max_length=120, unique=True)
+    slug = models.SlugField(max_length=120, unique=True, blank=True)
     description = models.TextField()
     scope = models.TextField()
     state = models.CharField(max_length=12, choices=PublishState.choices, default=PublishState.ACTIVE)
+    is_public = models.BooleanField(default=False, help_text="Expose this service in the public catalog API when active.")
+    display_order = models.PositiveSmallIntegerField(default=100)
+    public_tag_es = models.CharField(max_length=80, blank=True)
+    public_tag_en = models.CharField(max_length=80, blank=True)
+    public_title_es = models.CharField(max_length=160, blank=True)
+    public_title_en = models.CharField(max_length=160, blank=True)
+    public_description_es = models.TextField(blank=True)
+    public_description_en = models.TextField(blank=True)
+    public_features_es = models.TextField(blank=True, help_text="One feature per line.")
+    public_features_en = models.TextField(blank=True, help_text="One feature per line.")
+    public_cta_label_es = models.CharField(max_length=80, blank=True)
+    public_cta_label_en = models.CharField(max_length=80, blank=True)
+    public_cta_href = models.CharField(max_length=240, blank=True)
 
     class Meta:
-        ordering = ["name"]
+        ordering = ["display_order", "name"]
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name

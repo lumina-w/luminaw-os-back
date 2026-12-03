@@ -33,6 +33,6 @@ class RequireMFAMiddleware:
         return self.get_response(request)
 
     def _is_open(self, path):
-        if path.startswith(f"/{settings.STATIC_URL.lstrip('/')}"):
+        if path.startswith(f"/{settings.STATIC_URL.lstrip('/')}") or path.startswith("/api/public/v1/"):
             return True
         return path in {reverse(name) for name in self.OPEN_ROUTES}

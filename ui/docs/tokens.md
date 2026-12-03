@@ -61,37 +61,39 @@ at 4.5:1 or more in both themes by
 
 ## Typography
 
-| Style                             | Size                      | Line height       | Tracking | Weight | wavival.dev origin        |
-| --------------------------------- | ------------------------- | ----------------- | -------- | ------ | ------------------------- |
-| `display-2xl`                     | clamp(56px, 10vw, 160px)  | 0.9               | -0.05em  | 800    | `.display-about`          |
-| `display-xl`                      | clamp(52px, 9vw, 148px)   | 0.92              | -0.045em | 800    | `.display-case`           |
-| `display-lg`                      | clamp(44px, 7vw, 108px)   | 0.95              | -0.04em  | 800    | `.display-page`           |
-| `display-md`                      | clamp(40px, 6.4vw, 100px) | 0.95              | -0.04em  | 800    | `.display-cta`            |
-| `display-sm`                      | clamp(36px, 5.2vw, 80px)  | 0.98              | -0.04em  | 800    | `.display-xl`             |
-| `heading-xl`                      | clamp(36px, 5vw, 72px)    | 1                 | -0.035em | 800    | `.h2-section`             |
-| `heading-lg`                      | clamp(32px, 4vw, 56px)    | 1                 | -0.03em  | 800    | `.h2-sub`                 |
-| `heading-md`                      | clamp(28px, 3.4vw, 48px)  | 1.05              | -0.03em  | 800    | `CaseSection` h2          |
-| `heading-sm`                      | clamp(20px, 1.8vw, 24px)  | 1.2               | -0.01em  | 700    | Blog W h3                 |
-| `heading-xs`                      | 17px                      | 1.3               | 0        | 700    | Blog W h4                 |
-| `lead`                            | clamp(22px, 2.2vw, 30px)  | 1.25              | -0.01em  | 700    | `.lead`                   |
-| `body-lg` / `body-md` / `body-sm` | 18 / 16 / 15px            | 1.7 / 1.75 / 1.75 | 0        | 400    | `.body-*`                 |
-| `caption`                         | 14px                      | 1.5               | 0        | 400    | Blog W small, OS controls |
-| `label-md` / `label-sm`           | 12 / 11px                 | 1                 | 0.16em   | 700    | `.eyebrow`, `.label-sm`   |
-| `button`                          | 13px                      | 1                 | 0.1em    | 700    | `.btn`                    |
-| `code`                            | 14px                      | 1.6               | 0        | 400    | new, system mono          |
+| Style                             | Size                      | Line height       | Tracking | Weight | wavival.dev origin             |
+| --------------------------------- | ------------------------- | ----------------- | -------- | ------ | ------------------------------ |
+| `display-2xl`                     | clamp(56px, 10vw, 160px)  | 0.9               | -0.05em  | 800    | `.display-about`               |
+| `display-xl`                      | clamp(52px, 9vw, 148px)   | 0.92              | -0.045em | 800    | `.display-case`                |
+| `display-lg`                      | clamp(44px, 7vw, 108px)   | 0.95              | -0.04em  | 800    | `.display-page`                |
+| `display-md`                      | clamp(40px, 6.4vw, 100px) | 0.95              | -0.04em  | 800    | `.display-cta`                 |
+| `display-sm`                      | clamp(36px, 5.2vw, 80px)  | 0.98              | -0.04em  | 800    | `.display-xl`                  |
+| `heading-xl`                      | clamp(36px, 5vw, 72px)    | 1                 | -0.035em | 800    | `.h2-section`                  |
+| `heading-lg`                      | clamp(32px, 4vw, 56px)    | 1                 | -0.03em  | 800    | `.h2-sub`                      |
+| `heading-md`                      | clamp(28px, 3.4vw, 48px)  | 1.05              | -0.03em  | 800    | `CaseSection` h2               |
+| `heading-sm`                      | clamp(20px, 1.8vw, 24px)  | 1.2               | -0.01em  | 700    | Blog W h3                      |
+| `heading-xs`                      | 17px                      | 1.3               | 0        | 700    | Blog W h4                      |
+| `lead`                            | clamp(22px, 2.2vw, 30px)  | 1.25              | -0.01em  | 700    | `.lead`                        |
+| `body-lg` / `body-md` / `body-sm` | 18 / 16 / 15px            | 1.7 / 1.75 / 1.75 | 0        | 400    | `.body-*`                      |
+| `caption`                         | 14px                      | 1.5               | 0        | 400    | Blog W small, OS controls      |
+| `label-md` / `label-sm`           | 12 / 11px                 | 1                 | 0.16em   | 700    | `.eyebrow`, `.label-sm`        |
+| `button`                          | 13px                      | 1                 | 0.1em    | 700    | `.btn`                         |
+| `button-sm`                       | 12px                      | 1                 | 0.12em   | 700    | `.btn-compact`, `.action-link` |
+| `code`                            | 14px                      | 1.6               | 0        | 400    | new, system mono               |
 
 The wavival.dev page-specific sizes `display-index`, `display-uses` and `display-hero` are not
 in the shared scale; they sit within 4px of `display-xl` or `heading-lg` and map to those.
 
 ## Space, layout and sizes
 
-- `space`: `0`, `px` 1px, `0-5` 2px, then 4px steps `1` to `6` (4 to 24px), `8` 32, `10` 40,
+- `space`: `0`, `px` 1px, `0-5` 2px, then 4px steps `1` to `6` (4 to 24px) with the
+  half steps `2-5` 10px, `3-5` 14px, `4-5` 18px and `5-5` 22px used by controls, `8` 32, `10` 40,
   `12` 48, `16` 64, `20` 80, `24` 96, `32` 128. Same keys as the Tailwind scale.
 - `layout`: `container` 1280px, `gutter` clamp(20px, 4vw, 48px), `section`
   clamp(80px, 10vw, 144px), `section-compact` clamp(56px, 7vw, 96px), `header-height` 64px,
   `scroll-padding` 88px.
 - `size`: `touch-target` 44px, `control-sm` 40px (OS density), `control-md` 44px,
-  `control-lg` 50px, `icon-sm/md/lg` 16/20/24px, `fab` 56px.
+  `control-lg` 50px, `icon-sm/md/lg` 16/20/24px, `icon-compact` 18px (compact buttons), `fab` 56px.
 
 ## Shape, depth, motion
 
@@ -99,7 +101,7 @@ in the shared scale; they sit within 4px of `display-xl` or `heading-lg` and map
 - `border`: `width-thin` 1px, `width-thick` 2px (active nav bar, focus), `width-bar` 4px.
 - `shadow`: `none`, `featured` (inset 3px accent bar), `overlay` (dialogs, menus).
 - `blur-header` 14px, `opacity-disabled` 0.45, `focus-ring-width` 2px, `focus-ring-offset` 2px.
-- `duration`: `fast` 160ms, `base` 200ms, `moderate` 240ms, `slow` 300ms, `page` 600ms; all
+- `duration`: `fast` 160ms, `base` 200ms, `moderate` 240ms, `slow` 300ms, `page` 600ms, `spin` 700ms (one spinner turn); all
   drop to 0.01ms under `prefers-reduced-motion`.
 - `easing`: `standard`, `enter`, `exit`.
 - `breakpoint`: `sm` 640, `md` 768, `nav` 900, `lg` 1024, `xl` 1280, `2xl` 1536px.

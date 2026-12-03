@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 
 const stories = [
   'atoms--buttons',
+  'atoms--icon-buttons',
+  'atoms--spinners',
   'atoms--icons',
   'foundations-tokens--colors',
   'foundations-tokens--typography',

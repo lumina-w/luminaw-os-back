@@ -156,23 +156,38 @@ export function Button(props: ButtonProps) {
 
 export type IconButtonSize = 'md' | 'lg';
 
-export type IconButtonProps = Element & {
+type IconButtonContentProps = {
   /** Accessible name, rendered as visually hidden text. */
   label: string;
   icon: IconName;
   size?: IconButtonSize;
-  /** Toggle state (`aria-pressed`): theme switch, like, save. */
-  pressed?: boolean;
-  /**
-   * Name while pressed, stating the state ("Saved" for "Save"). When set, the name carries the
-   * state and `aria-pressed` is left out, so screen readers do not announce it twice.
-   */
-  pressedLabel?: string;
   /** Visible counter next to the icon (likes, comments); read after the label. */
   count?: number;
   loading?: boolean;
   className?: string;
 };
+
+type IconButtonToggleProps =
+  | {
+      /** Toggle state (`aria-pressed`): theme switch, like, save. */
+      pressed?: boolean;
+      pressedLabel?: never;
+    }
+  | {
+      /** Toggle state; required when the accessible name changes in the pressed state. */
+      pressed: boolean;
+      /**
+       * Name while pressed, stating the state ("Saved" for "Save"). When set, the name carries
+       * the state and `aria-pressed` is left out, so screen readers do not announce it twice.
+       */
+      pressedLabel: string;
+    };
+
+type IconButtonControlProps =
+  | (NativeButton & DisabledState & IconButtonToggleProps)
+  | (NativeLink & DisabledState & { pressed?: never; pressedLabel?: never });
+
+export type IconButtonProps = IconButtonContentProps & IconButtonControlProps;
 
 export function IconButton(props: IconButtonProps) {
   const {

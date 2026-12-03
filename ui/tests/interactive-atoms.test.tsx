@@ -12,7 +12,7 @@ import {
   Tooltip,
   internalNavigation,
   pageLoaderTiming,
-} from '../src';
+} from '@/.';
 
 describe('Switch', () => {
   it('is a switch named by its setting', async () => {

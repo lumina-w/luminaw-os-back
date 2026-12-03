@@ -21,7 +21,7 @@ import {
   TextLink,
   ThemeToggle,
   formatPrice,
-} from '../src';
+} from '@/.';
 
 describe('LanguageToggle', () => {
   it('renders a link whose name contains the visible code', () => {

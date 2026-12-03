@@ -19,7 +19,7 @@ import {
   Row,
   SectionHeader,
   SocialLinks,
-} from '../src';
+} from '@/.';
 
 describe('section pieces', () => {
   it('preserves content semantics and independent actions', () => {

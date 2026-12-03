@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import tokens from './tokens.json';
-import { colorUsage, fontUsage, paletteUsage } from './usage';
+import tokens from '@/tokens/tokens.json';
+import { colorUsage, fontUsage, paletteUsage } from '@/tokens/usage';
 
 const meta = { title: 'Foundations/Tokens' } satisfies Meta;
 export default meta;

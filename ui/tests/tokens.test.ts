@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import tokens from '../src/tokens/tokens.json';
+import tokens from '@/tokens/tokens.json';
 
 const root = resolve(__dirname, '..');
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
@@ -118,8 +118,8 @@ describe('WCAG 2.2 AA contrast', () => {
 describe('usage descriptions', () => {
   it('describe every color, palette entry, text style and brand file', async () => {
     const { brandFileUsage, colorUsage, fontUsage, paletteUsage } =
-      await import('../src/tokens/usage');
-    const { brandFiles } = await import('../src/brands');
+      await import('@/tokens/usage');
+    const { brandFiles } = await import('@/brands');
     expect(Object.keys(colorUsage).sort()).toEqual(Object.keys(tokens.color.light).sort());
     expect(Object.keys(paletteUsage).sort()).toEqual(Object.keys(tokens.palette).sort());
     expect(Object.keys(fontUsage).sort()).toEqual(Object.keys(tokens.font.style).sort());

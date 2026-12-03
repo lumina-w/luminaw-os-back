@@ -1,2 +1,2 @@
-import './styles/index.css';
-export * from './index';
+import '@/styles/index.css';
+export * from '@/index';

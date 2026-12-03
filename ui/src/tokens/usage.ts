@@ -1,4 +1,4 @@
-import type { BrandFile } from '../brands';
+import type { BrandFile } from '@/brands';
 
 /**
  * Where each token belongs. Storybook shows these next to every swatch and specimen, and a

@@ -39,7 +39,7 @@ import {
   brands,
   buttonClassName,
   iconNames,
-} from '../src';
+} from '@/.';
 
 describe('Button', () => {
   it('renders a primary large button with its icon by default', () => {

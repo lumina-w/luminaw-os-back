@@ -13,7 +13,7 @@ import {
   Toast,
   ToastRegion,
   useToasts,
-} from '../src';
+} from '@/.';
 
 afterEach(() => vi.useRealTimers());
 

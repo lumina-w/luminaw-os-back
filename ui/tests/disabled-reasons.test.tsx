@@ -16,7 +16,7 @@ import {
   Tabs,
   Textarea,
   Tooltip,
-} from '../src';
+} from '@/.';
 
 describe('disabled controls with a reason', () => {
   it('keeps a disabled button focusable, blocks its click and describes why', async () => {

@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { brandFileUsage } from './tokens/usage';
-import luminaWAppleTouch from './assets/brands/lumina-w/apple-touch-icon.png';
-import luminaWFavicon from './assets/brands/lumina-w/favicon.ico';
-import luminaWIcon512 from './assets/brands/lumina-w/icon-512.png';
-import luminaWMaskable from './assets/brands/lumina-w/icon-maskable-512.png';
-import luminaWLogo from './assets/brands/lumina-w/logo.webp';
-import wavivalAppleTouch from './assets/brands/wavival/apple-touch-icon.png';
-import wavivalFavicon from './assets/brands/wavival/favicon.ico';
-import wavivalIcon512 from './assets/brands/wavival/icon-512.png';
-import wavivalMaskable from './assets/brands/wavival/icon-maskable-512.png';
-import wavivalLogo from './assets/brands/wavival/logo.webp';
+import { brandFileUsage } from '@/tokens/usage';
+import luminaWAppleTouch from '@/assets/brands/lumina-w/apple-touch-icon.png';
+import luminaWFavicon from '@/assets/brands/lumina-w/favicon.ico';
+import luminaWIcon512 from '@/assets/brands/lumina-w/icon-512.png';
+import luminaWMaskable from '@/assets/brands/lumina-w/icon-maskable-512.png';
+import luminaWLogo from '@/assets/brands/lumina-w/logo.webp';
+import wavivalAppleTouch from '@/assets/brands/wavival/apple-touch-icon.png';
+import wavivalFavicon from '@/assets/brands/wavival/favicon.ico';
+import wavivalIcon512 from '@/assets/brands/wavival/icon-512.png';
+import wavivalMaskable from '@/assets/brands/wavival/icon-maskable-512.png';
+import wavivalLogo from '@/assets/brands/wavival/logo.webp';
 
 const meta = { title: 'Foundations/Brands' } satisfies Meta;
 export default meta;

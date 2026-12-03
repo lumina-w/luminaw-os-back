@@ -91,6 +91,8 @@ export function Tabs({ items, value, defaultValue, onValueChange, label, classNa
           id={`${id}-panel-${index}`}
           key={item.value}
           role="tabpanel"
+          // The APG tabs pattern makes the panel focusable so Tab reaches text-only panels.
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
         >
           {item.content}

@@ -1,8 +1,9 @@
 import {
   cloneElement,
+  useEffect,
   useId,
+  useRef,
   useState,
-  type KeyboardEvent,
   type ReactElement,
   type ReactNode,
 } from 'react';
@@ -40,18 +41,26 @@ export function Tooltip({
   const [dismissed, setDismissed] = useState(false);
   const describes = kind === 'description';
 
-  function onKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Escape') setDismissed(true);
-  }
+  const root = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const node = root.current!;
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDismissed(true);
+    };
+    const reset = () => setDismissed(false);
+    document.addEventListener('keydown', dismiss);
+    node.addEventListener('mouseleave', reset);
+    node.addEventListener('focusout', reset);
+    return () => {
+      document.removeEventListener('keydown', dismiss);
+      node.removeEventListener('mouseleave', reset);
+      node.removeEventListener('focusout', reset);
+    };
+  }, []);
 
   return (
-    <span
-      className={cn('w-tooltip', className)}
-      data-dismissed={dismissed || undefined}
-      onBlur={() => setDismissed(false)}
-      onKeyDown={onKeyDown}
-      onMouseLeave={() => setDismissed(false)}
-    >
+    <span className={cn('w-tooltip', className)} data-dismissed={dismissed || undefined} ref={root}>
       {describes ? cloneElement(children, { 'aria-describedby': id }) : children}
       <span
         aria-hidden={describes ? undefined : true}

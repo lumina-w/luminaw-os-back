@@ -69,12 +69,12 @@ describe('Skeleton', () => {
     const { container } = render(
       <>
         <Skeleton lines={3} width="50%" />
-        <Skeleton height="4rem" shape="block" />
+        <Skeleton height="64px" shape="block" />
         <Skeleton shape="circle" width="40px" />
       </>,
     );
     expect(container.querySelectorAll('.w-skeleton--text')).toHaveLength(3);
-    expect(container.querySelector('.w-skeleton--block')).toHaveStyle({ height: '4rem' });
+    expect(container.querySelector('.w-skeleton--block')).toHaveStyle({ height: '64px' });
     expect(container.querySelector('.w-skeleton--circle')).toHaveStyle({
       width: '40px',
       height: '40px',
@@ -103,7 +103,7 @@ describe('Tooltip', () => {
     await userEvent.keyboard('{Escape}');
     await userEvent.keyboard('a');
     expect(wrapper).toHaveAttribute('data-dismissed');
-    fireEvent.blur(button);
+    fireEvent.focusOut(button);
     expect(wrapper).not.toHaveAttribute('data-dismissed');
   });
 

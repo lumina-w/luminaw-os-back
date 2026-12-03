@@ -174,6 +174,31 @@ A person: author, commenter, signed-in user. Always round. Sizes `sm` 28px, `md`
   `formatPrice()` gives the string alone.
 - `Numeral`: large faint number behind a section, drawn by CSS and skipped by screen readers.
 
+## Switch and slider
+
+- `Switch`: a setting that applies at once (notifications, autosave). The label names the
+  setting; the control reports on or off (`role="switch"`), turns brand blue when on and its
+  thumb slides. Inside a form that is sent later, use `Checkbox`.
+- `Slider`: a value on a range when the position matters more than the exact number (budget,
+  team size, filter by amount). The filled part is brand blue; `formatValue` sets the spoken
+  and shown text ("$2.0M"), `showValue` prints it after the track. Name it with a `Label` or
+  `aria-label`.
+
+## Tooltip
+
+A short hint on hover and keyboard focus that fades in and out, stays while the pointer is on
+it and closes with Escape. `kind="label"` names an icon-only button for sighted users (the
+button already carries the same name, so the bubble is hidden from screen readers);
+`description` (default) adds a hint to a control that has a visible name. Never put links or
+actions inside; use a dropdown menu for those.
+
+## Skeleton
+
+Shape of content still loading: `text` (lines, the last one shorter), `block` (cards, images)
+and `circle` (avatars). It breathes slowly and stays still with reduced motion. Hidden from
+screen readers: the loading region sets `aria-busy`. Use `Spinner` for one action and
+`PageLoader` between pages.
+
 # Molecules
 
 A molecule joins atoms into one small unit with a single job. A section that arranges several
@@ -214,5 +239,37 @@ Inline message in the page flow, with a 4px left bar and a tinted background: `i
 Value, label, optional note and trend. Sizes `lg` (landing headline), `md` (result grids),
 `sm` (dashboard KPIs). The trend is green when it is good news, red otherwise.
 
+## Breadcrumbs
+
+Path from the home page to the current one, above the page title (blog posts, OS settings), in
+mono uppercase with slashes. Every step is a link except the last, the current page
+(`aria-current="page"`). Translate the landmark name with `label`.
+
+## Tabs
+
+Panels of one view (settings sections, code and preview). The brand blue bar slides under the
+selected tab and the panel fades in. Arrows, Home and End move and select, skipping disabled
+tabs; Tab goes into the panel. Name the set with `label`. For navigation between pages use
+`NavLink`.
+
+## Page loader
+
+Full-screen cover on the first load and between pages. The mark breathes; on `brand` a blue bar
+fills under it. It shows at once and fades out when `active` turns false; a status message
+("Loading page") is announced while it is on.
+
+| Product       | Tone     | Replaces                                                             |
+| ------------- | -------- | -------------------------------------------------------------------- |
+| Lúmina W page | `brand`  | `Loader.astro` and `scripts/loader.ts` (first load)                  |
+| Blog W        | `brand`  | `.loader` in `NavigationTransitions.tsx` (between pages)             |
+| Lúmina W OS   | `brand`  | the centered "Loading" text while the session is checked (`App.tsx`) |
+| wavival.dev   | `canvas` | `#navigation-loader` in `Layout.astro` (between pages)               |
+
+Drive `active` the same way everywhere: `internalNavigation(event)` tells whether a click
+leaves for another page of the site (it skips modified clicks, new tabs, downloads, other
+sites and anchors on the same page), and `pageLoaderTiming` holds the shared timings: show
+after 150 ms so fast navigations never flash, keep it at least 400 ms, hide it after 6 s if the
+route never changes.
+
 Still to build: field (label, control, helper and error), dropdown menu, segmented filter,
-toast, code block with a copy button, page loader.
+toast, code block with a copy button.

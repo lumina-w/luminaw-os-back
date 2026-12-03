@@ -44,7 +44,9 @@ describe('LanguageToggle', () => {
 describe('ThemeToggle', () => {
   it('reports the dark theme as pressed and asks for the other theme', async () => {
     const onThemeChange = vi.fn();
-    const { rerender } = render(<ThemeToggle onThemeChange={onThemeChange} theme="light" />);
+    const { rerender } = render(
+      <ThemeToggle label="Dark theme" onThemeChange={onThemeChange} theme="light" />,
+    );
     const button = screen.getByRole('button', { name: 'Dark theme' });
     expect(button).toHaveAttribute('aria-pressed', 'false');
     await userEvent.click(button);

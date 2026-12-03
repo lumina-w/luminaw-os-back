@@ -21,7 +21,6 @@ import { Icon, iconNames } from './icon';
 import { Index, Numeral } from './index-number';
 import { Kbd } from './kbd';
 import { ProgressBar } from './progress-bar';
-import { SkipLink } from './skip-link';
 import { Skeleton } from './skeleton';
 import { Slider } from './slider';
 import { Switch } from './switch';
@@ -34,7 +33,8 @@ import tokens from '../../tokens/tokens.json';
 import wavivalIcon from '../../assets/brands/wavival/icon-192.png';
 
 const meta = {
-  title: 'Atoms',
+  title: 'Atoms/Overview',
+  tags: ['!dev'],
   component: Button,
   args: { children: 'Default', icon: 'arrow-right' },
 } satisfies Meta<typeof Button>;
@@ -71,7 +71,12 @@ export const Buttons: Story = {
           <Button icon="arrow-right" size="compact" variant={variant}>
             Compact
           </Button>
-          <Button disabled icon="arrow-right" variant={variant}>
+          <Button
+            disabled
+            disabledReason="Complete the form first"
+            icon="arrow-right"
+            variant={variant}
+          >
             Disabled
           </Button>
           <Button icon="paper-plane-tilt" loading loadingLabel="Sending" variant={variant}>
@@ -84,7 +89,7 @@ export const Buttons: Story = {
         use="Underlined blue text that closes a block or a list: view all, read more. Never carries an icon."
       >
         <Button variant="tertiary">Default</Button>
-        <Button disabled variant="tertiary">
+        <Button disabled disabledReason="No more posts to load" variant="tertiary">
           Disabled
         </Button>
         <Button loading loadingLabel="Loading" variant="tertiary">
@@ -104,7 +109,12 @@ export const IconButtons: Story = {
       >
         <IconButton icon="moon" label="Dark mode" />
         <IconButton icon="moon" label="Dark mode" size="lg" />
-        <IconButton disabled icon="moon" label="Unavailable" />
+        <IconButton
+          disabled
+          disabledReason="Theme is set by your system"
+          icon="moon"
+          label="Unavailable"
+        />
         <IconButton icon="moon" label="Loading" loading />
       </Usage>
       <Usage
@@ -125,9 +135,9 @@ export const FloatingButtons: Story = {
     <Modes>
       <Usage
         title="floating button"
-        use="One persistent shortcut to a channel (WhatsApp, chat), fixed bottom right. Never for page actions."
+        use="Persistent link to a destination; the parent positions it. Choose its target for each use."
       >
-        <FloatingButton href="#whatsapp" icon="logo-whatsapp" label="WhatsApp" />
+        <FloatingButton href="#whatsapp" icon="logo-whatsapp" label="WhatsApp" target="_self" />
       </Usage>
     </Modes>
   ),
@@ -188,7 +198,6 @@ export const Labels: Story = {
       </Usage>
       <Usage title="index" use="Two-digit position in a numbered list or process.">
         <Index value={1} />
-        <Index tone="link" value={2} />
         <Index tone="muted" value={3} />
       </Usage>
     </Modes>
@@ -207,7 +216,7 @@ export const Chips: Story = {
         <FilterChip count={8} selected>
           Selected
         </FilterChip>
-        <FilterChip disabled selected={false}>
+        <FilterChip disabled disabledReason="No posts in this tag yet" selected={false}>
           Disabled
         </FilterChip>
       </Usage>
@@ -231,7 +240,7 @@ export const Badges: Story = {
         <StatusBadge tone="info">In review</StatusBadge>
         <StatusBadge tone="warning">Coming soon</StatusBadge>
         <StatusBadge tone="danger">Rejected</StatusBadge>
-        <StatusBadge>Draft</StatusBadge>
+        <StatusBadge tone="neutral">Draft</StatusBadge>
       </Usage>
       <Usage title="status dot" use="Compact state next to a name, in lists and menus.">
         <StatusDot tone="success">Available</StatusDot>
@@ -240,7 +249,7 @@ export const Badges: Story = {
           Paused
         </StatusDot>
         <StatusDot tone="danger">Offline</StatusDot>
-        <StatusDot>Archived</StatusDot>
+        <StatusDot tone="neutral">Archived</StatusDot>
       </Usage>
     </Modes>
   ),
@@ -333,7 +342,12 @@ const budgets = [
   { value: 's', label: 'Under USD 1,000' },
   { value: 'm', label: 'USD 1,000 to 5,000' },
   { value: 'l', label: 'USD 5,000 to 20,000' },
-  { value: 'x', label: 'Over USD 20,000', disabled: true },
+  {
+    value: 'x',
+    label: 'Over USD 20,000',
+    disabled: true,
+    disabledReason: 'Not offered in your region',
+  },
 ];
 
 function FieldBox({ children }: { children: ReactNode }) {
@@ -372,11 +386,12 @@ export const FormControls: Story = {
         </FieldBox>
         <FieldBox>
           <Label htmlFor="name-disabled">Disabled</Label>
-          <Input defaultValue="Disabled" disabled id="name-disabled" />
-        </FieldBox>
-        <FieldBox>
-          <Label htmlFor="name-readonly">Read only</Label>
-          <Input defaultValue="Read only" id="name-readonly" readOnly />
+          <Input
+            defaultValue="Disabled"
+            disabled
+            disabledReason="Set by your account"
+            id="name-disabled"
+          />
         </FieldBox>
       </Usage>
       <Usage title="textarea" use="Long answers: project details, comments.">
@@ -391,11 +406,21 @@ export const FormControls: Story = {
       >
         <FieldBox>
           <Label htmlFor="budget-empty">Not selected</Label>
-          <Select id="budget-empty" options={budgets} placeholder="Choose a budget" />
+          <Select
+            emptyText="No budgets available"
+            id="budget-empty"
+            options={budgets}
+            placeholder="Choose a budget"
+          />
         </FieldBox>
         <FieldBox>
           <Label htmlFor="budget-chosen">Selected</Label>
-          <Select defaultValue="m" id="budget-chosen" options={budgets} />
+          <Select
+            defaultValue="m"
+            emptyText="No budgets available"
+            id="budget-chosen"
+            options={budgets}
+          />
         </FieldBox>
         <FieldBox>
           <Label htmlFor="budget-invalid" required>
@@ -403,6 +428,7 @@ export const FormControls: Story = {
           </Label>
           <Select
             aria-describedby="budget-invalid-error"
+            emptyText="No budgets available"
             id="budget-invalid"
             invalid
             options={budgets}
@@ -412,7 +438,14 @@ export const FormControls: Story = {
         </FieldBox>
         <FieldBox>
           <Label htmlFor="budget-disabled">Disabled</Label>
-          <Select defaultValue="s" disabled id="budget-disabled" options={budgets} />
+          <Select
+            defaultValue="s"
+            disabled
+            disabledReason="Budget is locked once the quote is sent"
+            emptyText="No budgets available"
+            id="budget-disabled"
+            options={budgets}
+          />
         </FieldBox>
       </Usage>
       <Usage
@@ -422,7 +455,9 @@ export const FormControls: Story = {
         <Checkbox>Not checked</Checkbox>
         <Checkbox defaultChecked>Checked</Checkbox>
         <Checkbox invalid>Invalid</Checkbox>
-        <Checkbox disabled>Disabled</Checkbox>
+        <Checkbox disabled disabledReason="Required by the terms">
+          Disabled
+        </Checkbox>
       </Usage>
       <Usage
         title="radio"
@@ -434,7 +469,7 @@ export const FormControls: Story = {
           <Radio defaultChecked name="stage">
             Selected
           </Radio>
-          <Radio disabled name="stage">
+          <Radio disabled disabledReason="Not open yet" name="stage">
             Disabled
           </Radio>
         </fieldset>
@@ -479,16 +514,18 @@ export const Utilities: Story = {
         title="skip link: focused look"
         use="First element of every page. Hidden until a keyboard user presses Tab, then it appears at the top left and jumps to the main content."
       >
-        <SkipLink preview target="skip-demo">
+        <Button className="w-skip-link--preview" href="#skip-demo" icon="arrow-down" variant="skip">
           Skip to content
-        </SkipLink>
+        </Button>
       </Usage>
       <Usage
         title="skip link: live"
         use="Click inside this panel and press Tab: it appears in the corner of the box below."
       >
         <div className="relative h-16 w-full border border-dashed border-border">
-          <SkipLink target="skip-demo">Skip to content</SkipLink>
+          <Button href="#skip-demo" icon="arrow-down" variant="skip">
+            Skip to content
+          </Button>
           <span id="skip-demo" />
         </div>
       </Usage>
@@ -498,7 +535,7 @@ export const Utilities: Story = {
 
 function ThemeToggleDemo() {
   const [theme, setTheme] = useState<Theme>('light');
-  return <ThemeToggle onThemeChange={setTheme} theme={theme} />;
+  return <ThemeToggle label="Dark theme" onThemeChange={setTheme} theme={theme} />;
 }
 
 export const LinksAndToggles: Story = {
@@ -582,7 +619,12 @@ export const Tags: Story = {
           <ChoiceChip name="budget-chip" value="l">
             Over 5M
           </ChoiceChip>
-          <ChoiceChip disabled name="budget-chip" value="x">
+          <ChoiceChip
+            disabled
+            disabledReason="Not offered in your region"
+            name="budget-chip"
+            value="x"
+          >
             Unavailable
           </ChoiceChip>
         </fieldset>
@@ -638,7 +680,7 @@ export const PricesAndNumerals: Story = {
           <Price amount={1500000} currency="COP" period="/ month" />
         </Text>
         <Text as="span" variant="heading-sm">
-          <Price amount={390} currency="USD" />
+          <Price amount={390} currency="USD" period="/ month" />
         </Text>
       </Usage>
       <Usage title="numeral" use="Large faint number behind a section or card. Decorative only.">
@@ -663,10 +705,12 @@ export const Switches: Story = {
         <div className="grid gap-1">
           <Switch defaultChecked>Email notifications</Switch>
           <Switch>Autosave drafts</Switch>
-          <Switch defaultChecked disabled>
+          <Switch defaultChecked disabled disabledReason="Required while beta is on">
             Two-step sign in
           </Switch>
-          <Switch disabled>Beta features</Switch>
+          <Switch disabled disabledReason="Coming soon">
+            Beta features
+          </Switch>
         </div>
       </Usage>
     </Modes>
@@ -691,7 +735,12 @@ export const Sliders: Story = {
             showValue
             step={500000}
           />
-          <Slider aria-label="Volume" defaultValue={30} disabled />
+          <Slider
+            aria-label="Volume"
+            defaultValue={30}
+            disabled
+            disabledReason="Muted by the system"
+          />
         </div>
       </Usage>
     </Modes>
@@ -751,7 +800,7 @@ export const Icons: Story = {
     <ul className="grid grid-cols-4 gap-4 text-link sm:grid-cols-7">
       {iconNames.map((name) => (
         <li className="flex flex-col items-center gap-2 text-caption text-fg-muted" key={name}>
-          <Icon className="text-link" name={name} size="lg" />
+          <Icon name={name} size="lg" />
           {name}
         </li>
       ))}

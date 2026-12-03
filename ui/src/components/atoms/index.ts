@@ -15,7 +15,7 @@ export type { DividerProps, DividerVariant } from './divider';
 export { Eyebrow } from './eyebrow';
 export type { EyebrowProps, EyebrowTone } from './eyebrow';
 export { FloatingButton } from './floating-button';
-export type { FloatingButtonProps } from './floating-button';
+export type { FloatingButtonProps, FloatingButtonVariant } from './floating-button';
 export { Icon, iconNames } from './icon';
 export type { IconProps, IconSize } from './icon';
 export { Index, Numeral } from './index-number';
@@ -44,8 +44,7 @@ export type {
 export { Kbd } from './kbd';
 export { ProgressBar } from './progress-bar';
 export type { ProgressBarProps } from './progress-bar';
-export { SkipLink, VisuallyHidden } from './skip-link';
-export type { SkipLinkProps } from './skip-link';
+export { VisuallyHidden } from './visually-hidden';
 export { ChoiceChip } from './choice-chip';
 export type { ChoiceChipProps } from './choice-chip';
 export { Code } from './code';

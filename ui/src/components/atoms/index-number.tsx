@@ -1,6 +1,6 @@
 import { cn } from '../../lib/cn';
 
-export type IndexTone = 'accent' | 'link' | 'muted';
+export type IndexTone = 'accent' | 'muted';
 
 export interface IndexProps {
   /** Position in a list; rendered with two digits (`01`). */

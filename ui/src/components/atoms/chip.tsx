@@ -1,5 +1,7 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { useId, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
+import { describedBy, type DisabledState } from '../../lib/disabled';
+import { DisabledReason } from './tooltip';
 
 export interface ChipProps {
   children: ReactNode;
@@ -23,35 +25,54 @@ export function Chip({ children, count, className }: ChipProps) {
   );
 }
 
-export interface FilterChipProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>, ChipProps {
-  /** Filter on or off, exposed as `aria-pressed`. */
-  selected: boolean;
-}
+export type FilterChipProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'children' | 'disabled'
+> &
+  ChipProps &
+  DisabledState & {
+    /** Filter on or off, exposed as `aria-pressed`. */
+    selected: boolean;
+  };
 
-/** Toggle chip for filters (Blog W tags, list views). */
+const blockClick = (event: MouseEvent) => event.preventDefault();
+
+/**
+ * Toggle chip for filters (Blog W tags, list views). Disabled uses `aria-disabled`, so it stays
+ * focusable and shows `disabledReason` on hover and focus.
+ */
 export function FilterChip({
   children,
   count,
   selected,
   className,
   type = 'button',
+  disabled,
+  disabledReason,
+  onClick,
   ...props
 }: FilterChipProps) {
+  const id = useId();
+  const hint = disabled && disabledReason ? id : undefined;
   return (
-    <button
-      aria-pressed={selected}
-      className={cn('w-chip', 'w-chip--filter', className)}
-      type={type}
-      {...props}
-    >
-      {children}
-      {count !== undefined && (
-        <>
-          {' '}
-          <span className="w-chip__count">{count}</span>
-        </>
-      )}
-    </button>
+    <DisabledReason id={hint} reason={disabledReason}>
+      <button
+        aria-pressed={selected}
+        className={cn('w-chip', 'w-chip--filter', className)}
+        type={type}
+        {...props}
+        aria-describedby={describedBy(props['aria-describedby'], hint)}
+        aria-disabled={disabled || undefined}
+        onClick={disabled ? blockClick : onClick}
+      >
+        {children}
+        {count !== undefined && (
+          <>
+            {' '}
+            <span className="w-chip__count">{count}</span>
+          </>
+        )}
+      </button>
+    </DisabledReason>
   );
 }

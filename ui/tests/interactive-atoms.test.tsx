@@ -141,7 +141,13 @@ describe('Breadcrumbs', () => {
 
 describe('Tabs', () => {
   const items = [
-    { value: 'off', label: 'Off', content: 'Nothing', disabled: true },
+    {
+      value: 'off',
+      label: 'Off',
+      content: 'Nothing',
+      disabled: true,
+      disabledReason: 'Owners only',
+    },
     { value: 'a', label: 'Profile', icon: 'user' as const, content: 'Profile panel' },
     { value: 'b', label: 'Security', content: 'Security panel' },
     { value: 'c', label: 'Billing', content: 'Billing panel' },

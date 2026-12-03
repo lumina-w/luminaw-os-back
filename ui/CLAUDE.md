@@ -19,8 +19,11 @@ Stories render every atom on a light and a dark surface (`data-surface`); keep t
 - Icons keep their exact Phosphor name, `logo-<brand>` for third-party marks; rules in
   `docs/icons.md`.
 - Buttons: every tier carries an icon, always before the label (`icon` prop, typed as
-  required), except `tertiary`, which never has one. Usage per atom in `docs/components.md`. Labels in stories and state props (`loadingLabel`, `pressedLabel`)
+  required), except `tertiary`, which never has one, including while loading: animate its
+  underline from left to right instead. Usage per atom in `docs/components.md`. Labels in stories and state props (`loadingLabel`, `pressedLabel`)
   name the state on display ("Sending", "Saved"), not the action.
+- Disabled controls and disabled options require a meaningful `disabledReason`. Show the reason
+  in a tooltip, or inline for options inside clipped lists.
 - Selects, checkboxes, radios and menus are always styled by w-ui (never browser defaults)
   and fade and slide when they open and close. Selected or important elements use the brand
   blue (action color).

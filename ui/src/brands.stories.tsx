@@ -50,7 +50,16 @@ export const Assets: Story = {
           <ul className="flex flex-wrap items-end gap-6">
             {set.files.map(([file, src, width]) => (
               <li className="flex w-48 flex-col items-center gap-2 text-caption" key={file}>
-                <img alt={`${set.name} ${file}`} src={src} width={width} />
+                <div
+                  className="flex items-center justify-center overflow-hidden rounded-full bg-surface"
+                  style={{ width, height: width }}
+                >
+                  <img
+                    alt={`${set.name} ${file}`}
+                    className="h-full w-full object-contain"
+                    src={src}
+                  />
+                </div>
                 <span className="font-mono text-fg">{file}</span>
                 <span className="text-center text-fg-muted">{brandFileUsage[file]}</span>
               </li>

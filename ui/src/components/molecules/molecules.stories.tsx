@@ -20,13 +20,15 @@ import { Select } from '../atoms/select';
 import { DropdownMenu } from './dropdown-menu';
 import { Field } from './field';
 import { SegmentedFilter } from './segmented-filter';
+import { SearchField } from './search-field';
+import { Accordion, Disclosure } from './disclosure';
 import { Toast, ToastRegion, useToasts } from './toast';
 
 /*
  * Molecules combine atoms into one small unit with a single job (a mark with its wordmark, a
  * figure with its caption). Bigger sections such as the navbar or the footer are organisms.
  */
-const meta = { title: 'Molecules' } satisfies Meta;
+const meta = { title: 'Molecules/Overview' } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -218,7 +220,13 @@ export const TabSets: Story = {
               icon: 'bell',
               content: <Text variant="body-sm">Email and push alerts.</Text>,
             },
-            { value: 'billing', label: 'Billing', content: null, disabled: true },
+            {
+              value: 'billing',
+              label: 'Billing',
+              content: null,
+              disabled: true,
+              disabledReason: 'Only owners can see billing',
+            },
           ]}
           label="Account settings"
         />
@@ -276,6 +284,7 @@ export const Fields: Story = {
           <Field label="Service" optionalText="Optional">
             {(control) => (
               <Select
+                emptyText="No services available"
                 options={[
                   { value: 'web', label: 'Website' },
                   { value: 'saas', label: 'SaaS' },
@@ -304,7 +313,12 @@ export const DropdownMenus: Story = {
           items={[
             { label: 'Edit', icon: 'pencil-simple' },
             { label: 'Copy link', icon: 'link' },
-            { label: 'Share', icon: 'share-network', disabled: true },
+            {
+              label: 'Share',
+              icon: 'share-network',
+              disabled: true,
+              disabledReason: 'Publish the post to share it',
+            },
             { label: 'Delete', icon: 'x', danger: true },
           ]}
           label="Post"
@@ -389,6 +403,83 @@ export const Toasts: Story = {
       </Usage>
       <Usage title="toast: live" use="Press the button: the toast appears in the corner.">
         <ToastDemo />
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const SearchFields: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="search field"
+        use="Search input with a magnifying glass, optional shortcut hint while empty, and a clear button that empties the field and returns focus. Use standalone with an accessible label or inside a Field."
+      >
+        <div className="grid w-full gap-4">
+          <SearchField aria-label="Search posts" placeholder="Search posts" shortcut="/" />
+          <SearchField
+            aria-label="Search projects"
+            defaultValue="design system"
+            placeholder="Search projects"
+          />
+          <Field error="Enter at least two characters" label="Filter records">
+            {(control) => (
+              <SearchField {...control} defaultValue="a" placeholder="Filter records" />
+            )}
+          </Field>
+          <SearchField
+            aria-label="Search archived"
+            disabled
+            disabledReason="Indexing in progress"
+            placeholder="Search archived"
+          />
+        </div>
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const Disclosures: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="disclosure"
+        use="Single collapsible section for technical details, part breakdowns or optional notes. Optional meta sits before the caret."
+      >
+        <Disclosure defaultOpen meta="3 files" summary="Token build output">
+          Generates CSS custom properties, typography helpers and typed icon data from the token
+          source.
+        </Disclosure>
+      </Usage>
+      <Usage
+        title="accordion: faq"
+        use="Stacked disclosures with hairline dividers. Single-open mode closes siblings automatically; plus rotates 45deg when open."
+      >
+        <Accordion
+          defaultValue="q1"
+          headingLevel={3}
+          indicator="plus"
+          items={[
+            {
+              id: 'q1',
+              summary: 'How long does a typical build take?',
+              content:
+                'Most marketing sites ship in two to four weeks; product interfaces are scoped by milestone.',
+            },
+            {
+              id: 'q2',
+              summary: 'Do we keep ownership of the repository?',
+              content:
+                'Yes. Everything lives in your organization repository from day one with full commit history.',
+            },
+            {
+              id: 'q3',
+              summary: 'Can we start with an audit first?',
+              content:
+                'We run a focused architecture and accessibility audit before committing to a full rebuild.',
+            },
+          ]}
+        />
       </Usage>
     </Modes>
   ),

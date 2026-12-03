@@ -24,6 +24,7 @@ Every tier carries an icon, always before the label, except `tertiary`, which ne
 | `secondary` | An alternative next to a primary, or a main action that should not compete with the content | Destructive confirmations without a dialog |
 | `ghost`     | Low-emphasis actions inside toolbars, cards and menus: edit, filter, cancel                 | The main call to action                    |
 | `tertiary`  | Underlined blue text that closes a block or a list: view all, read more                     | Icons; actions inside forms                |
+| `skip`      | Keyboard shortcut to the main content, revealed on focus                                    | General page actions                       |
 
 | Size      | Height | Use it for                            |
 | --------- | ------ | ------------------------------------- |
@@ -31,8 +32,9 @@ Every tier carries an icon, always before the label, except `tertiary`, which ne
 | `md`      | 44px   | Cards, dialogs and dense sections     |
 | `compact` | 44px   | Bars and tables, where width is tight |
 
-States: hover, focus (ring), `disabled`, `loading` (spinner in place of the icon, `aria-busy`,
-`loadingLabel` with the state in progress). With `href` the button renders a link; external
+States: hover, focus (ring), `disabled`, `loading` (`aria-busy`, `loadingLabel` with the state
+in progress). Loading replaces the icon with a spinner; tertiary instead animates its underline
+from left to right and never displays an icon. With `href` the button renders a link; external
 links (`target="_blank"`) get `rel="noopener noreferrer"`.
 
 ## Icon button
@@ -47,8 +49,10 @@ accessible name.
 
 ## Floating button
 
-One persistent shortcut to a channel (WhatsApp, chat), fixed bottom right by its parent stack.
-Action color in every product. Never for page actions.
+One persistent link to a destination or back to the top of the page, fixed bottom right by its
+parent stack. `primary` uses the action color; `secondary` is used for back to top. Set `target`
+for every use to choose where the destination opens. The page controls when the back-to-top
+shortcut appears after scrolling.
 
 ## Spinner
 
@@ -87,8 +91,7 @@ in a new tab and shows `arrow-square-out` before the text (icons always lead).
 
 - `Eyebrow`: short label above a section title. `link` tone (blue, wavival.dev) or `muted`;
   `rule` adds the short line of Lúmina W and Blog W.
-- `Index`: two-digit position in a numbered list or process (`01`). Tones `accent`, `link`,
-  `muted`.
+- `Index`: two-digit position in a numbered list or process (`01`). Tones `accent` and `muted`.
 
 ## Chips, badges and status
 
@@ -100,7 +103,8 @@ in a new tab and shows `arrow-square-out` before the text (icons always lead).
 | `StatusBadge` | The state of a record or product: live, coming soon, published, rejected      |
 | `StatusDot`   | Compact state next to a name, in lists and menus                              |
 
-Status tones: `success`, `info`, `warning`, `danger`, `neutral`.
+Status tones: `success`, `info`, `warning`, `danger`, `neutral`. `StatusBadge` and `StatusDot`
+default to `success`; set `neutral` explicitly for a neutral state.
 
 ## Divider
 
@@ -115,34 +119,43 @@ Label above, control, then helper or error text below. Connect them with `htmlFo
 | Atom                      | Use it for                                                                        |
 | ------------------------- | --------------------------------------------------------------------------------- |
 | `Label`                   | Every control. `required` adds the asterisk; `optionalText` marks optional fields |
-| `Input`                   | Single-line text (48px)                                                           |
-| `Textarea`                | Long answers (160px minimum, vertical resize)                                     |
-| `Select`                  | One choice among more than five options                                           |
+| `Input`                   | Single-line text (48px desktop, 52px mobile; 12rem minimum width)                 |
+| `Textarea`                | Long answers (same minimum as Input; grows with content)                          |
+| `Select`                  | One choice among more than five options (same minimum as Input)                   |
 | `Checkbox`                | Independent yes or no choices, and consent                                        |
 | `Radio`                   | One choice among two to five visible options, inside a `fieldset`                 |
 | `HelperText`, `ErrorText` | Guidance below the control; the error is announced (`role="alert"`)               |
 
 States: default, hover, focus (blue border plus focus ring), `invalid` (red border; inputs also
-turn red on `:user-invalid`), `disabled`, read only.
+turn red on `:user-invalid`) and `disabled`.
+
+Single-line fields keep their text on one line and share a minimum width. `Textarea` wraps and
+grows vertically as text is entered. Its empty height is the responsive minimum above; helper
+and error messages sit outside the field and do not change its size. Checkbox, radio, switch,
+choice chip and slider targets are at least 44px on desktop and 48px on mobile.
 
 `Select` is a styled list (ARIA select-only combobox), not the native picker: it opens with a
 fade and slide, rotates its caret, marks the selected option with a check, skips disabled
 options and works with arrows, Home, End, Enter, Space, Escape and Tab. `name` submits the
-value through a hidden input. Checkboxes and radios draw their own box and circle in the brand
+value through a hidden input. Pass localized `emptyText` for when no option can be selected.
+When all options are disabled, the open menu shows that text; invalid fields show `ErrorText`
+below the control. Checkboxes and radios draw their own box and circle in the brand
 blue; the check and the dot scale in.
 
 ## Avatar
 
 A person: author, commenter, signed-in user. Always round. Sizes `sm` 28px, `md` 40px, `lg`
-56px, `xl` 104px. Photo with `src`, otherwise initials on the brand tint.
+56px, `xl` 104px. Photo with `src`, otherwise initials on the brand tint. A photo uses `name`
+as its alternative text by default; pass a custom `alt` when needed, or `alt=""` if decorative.
+Photos load lazily and asynchronously by default, with intrinsic dimensions to prevent layout
+shift; set `loading="eager"` for an above-the-fold image that needs priority.
 
 ## Utilities
 
 - `ProgressBar`: reading progress and page loading, 2px brand-blue bar.
 - `Kbd`: keyboard shortcuts in hints and search.
-- `SkipLink`: first element of every page, hidden until it gets keyboard focus; then it
-  shows at the top left with a down arrow and jumps to `#main-content`. `preview` shows the
-  focused look in place, for documentation only.
+- `Button` with `variant="skip"`: first element of every page, hidden until it gets keyboard
+  focus; then it shows at the top left and links to the main content. Supply an `href` and icon.
 - `VisuallyHidden`: text for screen readers only.
 
 ## Links and toggles
@@ -152,8 +165,8 @@ A person: author, commenter, signed-in user. Always round. Sizes `sm` 28px, `md`
   `external` opens a new tab with the icon first.
 - `LanguageToggle`: shows the code of the other version ("EN") and leads to it; the
   accessible name is "English, EN".
-- `ThemeToggle`: sun in light, moon in dark, cross-fading; `aria-pressed` while dark. Its name
-  is the state ("Dark theme").
+- `ThemeToggle`: sun in light, moon in dark, cross-fading; `aria-pressed` while dark. Pass its
+  localized accessible name through `label`.
 
 ## Tags and choice chips
 
@@ -301,5 +314,76 @@ names the state. Toasts slide in at the bottom right inside `ToastRegion` (rende
 polite announcements), pause while hovered or focused and leave after five seconds; `danger`
 toasts are announced at once and stay until closed. `useToasts()` keeps the list (`show`,
 `dismiss`). For messages that belong to the page flow, use `Notice`.
+
+Disabled controls require `disabledReason`, which explains why the action is unavailable.
+The reason appears in a tooltip and contributes to the accessible description. Disabled options
+in Select and DropdownMenu show it inline. Disabled buttons, icon buttons and filter chips remain
+keyboard focusable while blocking activation; native form controls retain their disabled behavior.
+For an IconButton wrapped in a label Tooltip, the disabled reason replaces the visible label bubble.
+
+## Search field
+
+Search input (`type="search"`) with a leading magnifying glass, optional keyboard shortcut hint
+(`Kbd`) while empty, and a clear button (`x`) when there is text. Pressing Escape clears a
+non-empty field; Enter runs `onSearch` when provided. Works standalone with `aria-label` or
+wired inside `Field`.
+
+## Disclosure and accordion
+
+`Disclosure` toggles a single collapsible panel with `aria-expanded`, `aria-controls` and a
+smooth height transition (`caret` or `plus` indicator, optional `meta` and `headingLevel`).
+`Accordion` stacks items with hairline dividers, supports single or `multiple` open panels,
+and moves focus across triggers with ArrowUp, ArrowDown, Home and End.
+
+## Section header and page intro
+
+`SectionHeader` groups a heading, optional label, index and introduction. Choose its document
+heading level independently of its visual variant. `PageIntro` provides a page-level heading,
+optional eyebrow and introductory content.
+
+## Social links
+
+`SocialLinks` groups labelled icon links in a named navigation landmark. Supply destinations,
+labels and icons for each product; a tooltip repeats each icon's label visually.
+
+## Chip list and filter bar
+
+`ChipList` displays static topics or technologies. `FilterBar` uses independent controlled
+filter chips; `selected` and `onChange` keep filtering logic in the consuming product.
+
+## Card, row and empty state
+
+`Card` groups one item on a bordered or flat surface. `Row` displays a label, content and
+optional independent actions. `EmptyState` explains an empty result and can include an action.
+
+## Byline
+
+`Byline` combines an author's avatar and name with optional metadata and a linked name.
+
+## Dialog and pagination
+
+`Dialog` uses a native modal dialog and leaves its open state to the caller. `ConfirmDialog`
+adds confirmation and cancellation actions. `Pagination` is controlled by the caller and
+requires localized labels for navigation and page numbers.
+
+## Floating actions and upload
+
+`FloatingActions` positions a group of shortcuts. The product supplies their behavior.
+`FileUpload` selects files and passes them to the caller, which handles validation and upload.
+
+## Project brief, actions and bento
+
+`ProjectBrief` shows labelled project details as a description list. `ProjectActions` groups
+links, and `Bento` arranges content in a responsive grid.
+
+## Marquee
+
+`Marquee` repeats a list of text, provides a pause control and stops its animation when
+reduced motion is requested.
+
+## Cookie consent
+
+`CookieConsent` presents accept, reject and optional preferences actions. `CookiePreferences`
+reopens the product's settings. The consuming product owns consent storage and tracking.
 
 Everything still pending is in [roadmap.md](roadmap.md).

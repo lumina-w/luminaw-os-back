@@ -1,11 +1,26 @@
-import type {
-  InputHTMLAttributes,
-  LabelHTMLAttributes,
-  ReactNode,
-  TextareaHTMLAttributes,
+import {
+  useEffect,
+  useId,
+  useRef,
+  type InputHTMLAttributes,
+  type LabelHTMLAttributes,
+  type ReactNode,
+  type TextareaHTMLAttributes,
 } from 'react';
 import { cn } from '../../lib/cn';
-import { Icon } from './icon';
+import { describedBy, type DisabledState } from '../../lib/disabled';
+import { DisabledReason } from './tooltip';
+
+/** Tooltip id for a control disabled with a reason, merged into its `aria-describedby`. */
+export function useDisabledHint(
+  disabled: boolean | undefined,
+  reason: string | undefined,
+  own: string | undefined,
+) {
+  const id = useId();
+  const hint = disabled && reason ? id : undefined;
+  return { hint, describedBy: describedBy(own, hint) };
+}
 
 export interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
   children: ReactNode;
@@ -27,72 +42,137 @@ export function Label({ children, required, optionalText, className, ...props }:
       {optionalText && !required && (
         <>
           {' '}
-          <span className="w-label__optional">{optionalText}</span>
+          <span className="w-label__optional">({optionalText})</span>
         </>
       )}
     </label>
   );
 }
 
-export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
-  /** Error state; also set `aria-describedby` to the ErrorText id. */
-  invalid?: boolean;
-}
+export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'disabled'> &
+  DisabledState & {
+    /** Error state; also set `aria-describedby` to the ErrorText id. */
+    invalid?: boolean;
+  };
 
-export function Input({ invalid, className, type = 'text', ...props }: InputProps) {
+export function Input({
+  invalid,
+  className,
+  type = 'text',
+  disabled,
+  disabledReason,
+  ...props
+}: InputProps) {
+  const hint = useDisabledHint(disabled, disabledReason, props['aria-describedby']);
   return (
-    <input
-      aria-invalid={invalid || undefined}
-      className={cn('w-input', className)}
-      type={type}
-      {...props}
-    />
-  );
-}
-
-export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
-  invalid?: boolean;
-}
-
-export function Textarea({ invalid, className, ...props }: TextareaProps) {
-  return (
-    <textarea
-      aria-invalid={invalid || undefined}
-      className={cn('w-input', 'w-textarea', className)}
-      {...props}
-    />
-  );
-}
-
-export interface CheckProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
-  /** Visible text; the whole row is the hit area. */
-  children: ReactNode;
-  invalid?: boolean;
-}
-
-export function Checkbox({ children, invalid, className, ...props }: CheckProps) {
-  return (
-    <label className={cn('w-check', className)}>
+    <DisabledReason block id={hint.hint} reason={disabledReason}>
       <input
         aria-invalid={invalid || undefined}
-        className="w-check__control"
-        type="checkbox"
+        className={cn('w-input', className)}
+        disabled={disabled}
+        type={type}
         {...props}
+        aria-describedby={hint.describedBy}
       />
-      <span>{children}</span>
-    </label>
+    </DisabledReason>
+  );
+}
+
+export type TextareaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'disabled'> &
+  DisabledState & {
+    invalid?: boolean;
+  };
+
+function resizeTextarea(textarea: HTMLTextAreaElement | null) {
+  if (!textarea) return;
+  textarea.style.height = 'auto';
+  textarea.style.height = `${textarea.scrollHeight}px`;
+}
+
+export function Textarea({
+  invalid,
+  className,
+  disabled,
+  disabledReason,
+  onInput,
+  ...props
+}: TextareaProps) {
+  const hint = useDisabledHint(disabled, disabledReason, props['aria-describedby']);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    resizeTextarea(textareaRef.current);
+  }, [props.defaultValue, props.value]);
+
+  return (
+    <DisabledReason block id={hint.hint} reason={disabledReason}>
+      <textarea
+        aria-invalid={invalid || undefined}
+        className={cn('w-input', 'w-textarea', className)}
+        disabled={disabled}
+        onInput={(event) => {
+          onInput?.(event);
+          resizeTextarea(textareaRef.current);
+        }}
+        ref={textareaRef}
+        {...props}
+        aria-describedby={hint.describedBy}
+      />
+    </DisabledReason>
+  );
+}
+
+export type CheckProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'disabled'> &
+  DisabledState & {
+    /** Visible text; the whole row is the hit area. */
+    children: ReactNode;
+    invalid?: boolean;
+  };
+
+export function Checkbox({
+  children,
+  invalid,
+  className,
+  disabled,
+  disabledReason,
+  ...props
+}: CheckProps) {
+  const hint = useDisabledHint(disabled, disabledReason, props['aria-describedby']);
+  return (
+    <DisabledReason id={hint.hint} reason={disabledReason}>
+      <label className={cn('w-check', className)}>
+        <input
+          aria-invalid={invalid || undefined}
+          className="w-check__control"
+          disabled={disabled}
+          type="checkbox"
+          {...props}
+          aria-describedby={hint.describedBy}
+        />
+        <span>{children}</span>
+      </label>
+    </DisabledReason>
   );
 }
 
 export type RadioProps = Omit<CheckProps, 'invalid'>;
 
 /** Radios report errors on their group (fieldset), not one by one. */
-export function Radio({ children, className, ...props }: RadioProps) {
+export function Radio({ children, className, disabled, disabledReason, ...props }: RadioProps) {
+  const hint = useDisabledHint(disabled, disabledReason, props['aria-describedby']);
   return (
-    <label className={cn('w-check', className)}>
-      <input className="w-check__control" type="radio" {...props} />
-      <span>{children}</span>
-    </label>
+    <DisabledReason id={hint.hint} reason={disabledReason}>
+      <label className={cn('w-check', className)}>
+        <input
+          className="w-check__control"
+          disabled={disabled}
+          type="radio"
+          {...props}
+          aria-describedby={hint.describedBy}
+        />
+        <span>{children}</span>
+      </label>
+    </DisabledReason>
   );
 }
 
@@ -115,7 +195,6 @@ export function HelperText({ id, children, className }: FieldTextProps) {
 export function ErrorText({ id, children, className }: FieldTextProps) {
   return (
     <p className={cn('w-error-text', className)} id={id} role="alert">
-      <Icon name="x" size="sm" />
       {children}
     </p>
   );

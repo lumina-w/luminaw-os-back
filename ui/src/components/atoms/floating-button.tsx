@@ -4,32 +4,38 @@ import { cn } from '../../lib/cn';
 import { externalRel } from '../../lib/link';
 import { Icon } from './icon';
 
+export type FloatingButtonVariant = 'primary' | 'secondary';
+
 export interface FloatingButtonProps extends Omit<
   AnchorHTMLAttributes<HTMLAnchorElement>,
-  'children'
+  'children' | 'target'
 > {
   href: string;
   icon: IconName;
   /** Accessible name. */
   label: string;
+  /** Choose the destination context at each use (`_self` or `_blank`, for example). */
+  target: string;
+  variant?: FloatingButtonVariant;
 }
 
 /**
- * Floating action link (WhatsApp, chat). Uses the action color in every product; the parent
- * stack positions it (`FloatingActions`), so it carries no `position`.
+ * Persistent link to a destination. The parent stack (`FloatingActions`) positions it, so it
+ * carries no `position` of its own.
  */
 export function FloatingButton({
   icon,
   label,
-  target = '_blank',
+  target,
   rel,
   className,
+  variant = 'primary',
   ...props
 }: FloatingButtonProps) {
   return (
     <a
       aria-label={label}
-      className={cn('w-floating-button', className)}
+      className={cn('w-floating-button', `w-floating-button--${variant}`, className)}
       rel={externalRel(target, rel)}
       target={target}
       {...props}

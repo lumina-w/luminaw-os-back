@@ -1,16 +1,18 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { IconName } from '../../icons/icon-data';
 import { cn } from '../../lib/cn';
+import type { DisabledState } from '../../lib/disabled';
 import { Icon } from '../atoms/icon';
+import { DisabledReason } from '../atoms/tooltip';
 
-export interface TabItem {
+/** A disabled tab shows its `disabledReason` in a tooltip. */
+export type TabItem = DisabledState & {
   value: string;
   label: string;
   /** Optional glyph before the label. */
   icon?: IconName;
   content: ReactNode;
-  disabled?: boolean;
-}
+};
 
 export interface TabsProps {
   items: TabItem[];
@@ -60,26 +62,34 @@ export function Tabs({ items, value, defaultValue, onValueChange, label, classNa
       <div aria-label={label} className="w-tabs__list" role="tablist">
         {items.map((item, index) => {
           const selected = item.value === current;
+          const hint = item.disabled && item.disabledReason ? `${id}-reason-${index}` : undefined;
           return (
-            <button
-              aria-controls={`${id}-panel-${index}`}
-              aria-selected={selected}
-              className="w-tabs__tab"
-              disabled={item.disabled}
-              id={`${id}-tab-${index}`}
+            <DisabledReason
+              id={hint}
               key={item.value}
-              onClick={() => select(index)}
-              onKeyDown={(event) => onKeyDown(event, index)}
-              ref={(node) => {
-                tabs.current[index] = node;
-              }}
-              role="tab"
-              tabIndex={selected ? 0 : -1}
-              type="button"
+              reason={item.disabledReason}
+              strategy="fixed"
             >
-              {item.icon && <Icon name={item.icon} size="sm" />}
-              {item.label}
-            </button>
+              <button
+                aria-controls={`${id}-panel-${index}`}
+                aria-describedby={hint}
+                aria-selected={selected}
+                className="w-tabs__tab"
+                disabled={item.disabled}
+                id={`${id}-tab-${index}`}
+                onClick={() => select(index)}
+                onKeyDown={(event) => onKeyDown(event, index)}
+                ref={(node) => {
+                  tabs.current[index] = node;
+                }}
+                role="tab"
+                tabIndex={selected ? 0 : -1}
+                type="button"
+              >
+                {item.icon && <Icon name={item.icon} size="sm" />}
+                {item.label}
+              </button>
+            </DisabledReason>
           );
         })}
       </div>

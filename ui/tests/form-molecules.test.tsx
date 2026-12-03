@@ -2,10 +2,13 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  Accordion,
   CodeBlock,
+  Disclosure,
   DropdownMenu,
   Field,
   Input,
+  SearchField,
   SegmentedFilter,
   Toast,
   ToastRegion,
@@ -33,7 +36,7 @@ describe('Field', () => {
         {(control) => <Input {...control} />}
       </Field>,
     );
-    const input = screen.getByRole('textbox', { name: 'Name Optional' });
+    const input = screen.getByRole('textbox', { name: 'Name (Optional)' });
     expect(input).toHaveAttribute('id', 'name');
     expect(input).not.toHaveAttribute('aria-describedby');
     expect(input).not.toHaveAttribute('aria-invalid');
@@ -50,9 +53,9 @@ describe('DropdownMenu', () => {
         icon="pencil-simple"
         items={[
           { label: 'Edit', icon: 'pencil-simple', onSelect: edit },
-          { label: 'Share', disabled: true },
+          { label: 'Share', disabled: true, disabledReason: 'Publish first' },
           { label: 'Profile', href: '#profile' },
-          { label: 'Hidden link', href: '#off', disabled: true },
+          { label: 'Hidden link', href: '#off', disabled: true, disabledReason: 'Publish first' },
           { label: 'Delete', danger: true, onSelect: remove },
         ]}
         label="Post"
@@ -132,7 +135,11 @@ describe('DropdownMenu', () => {
 
   it('uses the default ghost trigger and opens with nothing to focus', async () => {
     render(
-      <DropdownMenu icon="user" items={[{ label: 'Soon', disabled: true }]} label="Account" />,
+      <DropdownMenu
+        icon="user"
+        items={[{ label: 'Soon', disabled: true, disabledReason: 'Coming soon' }]}
+        label="Account"
+      />,
     );
     const trigger = screen.getByRole('button', { name: 'Account' });
     expect(trigger).toHaveClass('w-button--ghost');
@@ -278,5 +285,135 @@ describe('CodeBlock copy', () => {
     expect(writeText).toHaveBeenCalledWith('ls');
     expect(screen.getByRole('button', { name: 'Copy code' })).toBeInTheDocument();
     expect(container.querySelectorAll('.w-code-block__header')).toHaveLength(1);
+  });
+});
+
+describe('SearchField', () => {
+  it('renders a searchbox with shortcut hint while empty and clears on click', async () => {
+    const onValueChange = vi.fn();
+    const onClear = vi.fn();
+    render(
+      <SearchField
+        aria-label="Search posts"
+        onClear={onClear}
+        onValueChange={onValueChange}
+        placeholder="Search posts"
+        shortcut="/"
+      />,
+    );
+    const input = screen.getByRole('searchbox', { name: 'Search posts' });
+    expect(screen.getByText('/')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
+
+    await userEvent.type(input, 'tokens');
+    expect(input).toHaveValue('tokens');
+    expect(onValueChange).toHaveBeenLastCalledWith('tokens');
+    expect(screen.queryByText('/')).not.toBeInTheDocument();
+
+    const clearBtn = screen.getByRole('button', { name: 'Clear search' });
+    await userEvent.click(clearBtn);
+    expect(input).toHaveValue('');
+    expect(input).toHaveFocus();
+    expect(onClear).toHaveBeenCalledOnce();
+    expect(onValueChange).toHaveBeenLastCalledWith('');
+    expect(screen.getByText('/')).toBeInTheDocument();
+  });
+
+  it('clears on Escape and triggers onSearch on Enter', async () => {
+    const onSearch = vi.fn();
+    const onClear = vi.fn();
+    render(
+      <SearchField aria-label="Search" defaultValue="w-ui" onClear={onClear} onSearch={onSearch} />,
+    );
+    const input = screen.getByRole('searchbox', { name: 'Search' });
+    input.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onSearch).toHaveBeenCalledWith('w-ui');
+
+    await userEvent.keyboard('{Escape}');
+    expect(input).toHaveValue('');
+    expect(onClear).toHaveBeenCalledOnce();
+  });
+
+  it('respects controlled value and integrates with Field', async () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <Field error="Too short" label="Filter">
+        {(control) => <SearchField {...control} onChange={onChange} value="a" />}
+      </Field>,
+    );
+    const input = screen.getByRole('searchbox', { name: 'Filter' });
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription('Too short');
+
+    rerender(
+      <Field label="Filter">
+        {(control) => <SearchField {...control} onChange={onChange} readOnly value="locked" />}
+      </Field>,
+    );
+    expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Disclosure and Accordion', () => {
+  it('toggles a disclosure panel and wires headingLevel and meta', async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Disclosure headingLevel={3} meta="2 items" onOpenChange={onOpenChange} summary="Details">
+        Panel body
+      </Disclosure>,
+    );
+    const heading = screen.getByRole('heading', { level: 3, name: /Details/ });
+    const trigger = screen.getByRole('button', { name: /Details/ });
+    expect(heading).toContainElement(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('2 items')).toBeInTheDocument();
+
+    await userEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(screen.getByRole('region', { name: /Details/ })).toHaveAttribute('data-open', 'true');
+  });
+
+  it('closes siblings in single Accordion mode and supports multiple mode', async () => {
+    const items = [
+      { id: 'one', summary: 'First', content: 'Body one' },
+      { id: 'two', summary: 'Second', content: 'Body two' },
+    ];
+    const { rerender } = render(<Accordion defaultValue="one" items={items} />);
+    const first = screen.getByRole('button', { name: 'First' });
+    const second = screen.getByRole('button', { name: 'Second' });
+    expect(first).toHaveAttribute('aria-expanded', 'true');
+    expect(second).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(second);
+    expect(first).toHaveAttribute('aria-expanded', 'false');
+    expect(second).toHaveAttribute('aria-expanded', 'true');
+
+    rerender(<Accordion defaultValue={['one']} items={items} multiple />);
+    expect(second).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('moves focus across accordion triggers with Arrow, Home and End keys', async () => {
+    render(
+      <Accordion
+        items={[
+          { id: 'a', summary: 'Alpha', content: 'A' },
+          { id: 'b', summary: 'Beta', content: 'B', disabled: true },
+          { id: 'c', summary: 'Gamma', content: 'C' },
+        ]}
+      />,
+    );
+    const alpha = screen.getByRole('button', { name: 'Alpha' });
+    const gamma = screen.getByRole('button', { name: 'Gamma' });
+    alpha.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(gamma).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(alpha).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    expect(gamma).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    expect(alpha).toHaveFocus();
   });
 });

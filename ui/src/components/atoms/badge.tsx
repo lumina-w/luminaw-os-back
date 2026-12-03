@@ -24,7 +24,7 @@ export interface StatusBadgeProps {
 }
 
 /** Tinted state label with a dot: product status, post moderation, record state. */
-export function StatusBadge({ children, tone = 'neutral', className }: StatusBadgeProps) {
+export function StatusBadge({ children, tone = 'success', className }: StatusBadgeProps) {
   return (
     <span className={cn('w-status-badge', `w-status-badge--${tone}`, className)}>
       <span aria-hidden="true" className="w-status-badge__dot" />

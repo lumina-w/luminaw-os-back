@@ -1,0 +1,16 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Modes } from '../story-kit';
+import { ProjectActions } from './project-brief';
+
+const meta = { title: 'Molecules/ProjectActions', component: ProjectActions } satisfies Meta<
+  typeof ProjectActions
+>;
+export default meta;
+type Story = StoryObj;
+export const Default: Story = {
+  render: () => (
+    <Modes>
+      <ProjectActions actions={[{ href: '/project', label: 'Read the case' }]} />
+    </Modes>
+  ),
+};

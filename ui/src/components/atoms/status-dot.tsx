@@ -12,7 +12,7 @@ export interface StatusDotProps {
   className?: string;
 }
 
-export function StatusDot({ tone = 'neutral', size = 'md', children, className }: StatusDotProps) {
+export function StatusDot({ tone = 'success', size = 'md', children, className }: StatusDotProps) {
   const dot = (
     <span
       aria-hidden="true"

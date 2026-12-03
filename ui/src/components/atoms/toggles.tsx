@@ -61,14 +61,14 @@ export interface ThemeToggleProps extends Omit<
   theme: Theme;
   onThemeChange: (theme: Theme) => void;
   /** Accessible name, a state: pressed means the dark theme is on. */
-  label?: string;
+  label: string;
 }
 
 /** Sun and moon cross-fade; pressed (`aria-pressed`) while the dark theme is on. */
 export function ThemeToggle({
   theme,
   onThemeChange,
-  label = 'Dark theme',
+  label,
   className,
   type = 'button',
   ...props

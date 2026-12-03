@@ -7,6 +7,20 @@ const preview: Preview = {
   parameters: {
     layout: 'fullscreen',
     a11y: { test: 'error' },
+    options: {
+      storySort: {
+        order: [
+          'Foundations',
+          ['*', ['Default', '*']],
+          'Atoms',
+          ['Button', ['Default', 'Secondary', 'Ghost', 'Tertiary', 'Skip'], '*', ['Default', '*']],
+          'Molecules',
+          ['*', ['Default', '*']],
+          'Organisms',
+          ['*', ['Default', '*']],
+        ],
+      },
+    },
   },
   decorators: [
     // White frame in the light theme so colors read true; the dark theme keeps its canvas.

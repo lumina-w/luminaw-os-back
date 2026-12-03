@@ -1,31 +1,35 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { cn } from '../../lib/cn';
+import type { DisabledState } from '../../lib/disabled';
+import { useDisabledHint } from './form';
 import { Icon } from './icon';
+import { DisabledReason } from './tooltip';
 
-export interface SelectOption {
+/** A disabled option shows its `disabledReason` as a caption under the label. */
+export type SelectOption = DisabledState & {
   value: string;
   label: string;
-  disabled?: boolean;
-}
+};
 
-export interface SelectProps {
+export type SelectProps = DisabledState & {
   options: SelectOption[];
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   /** Text shown until a value is chosen. */
   placeholder?: string;
+  /** Localized text shown in the open menu when no option can be selected. */
+  emptyText: string;
   /** Submits the value with a form through a hidden input. */
   name?: string;
   /** Lets a `<Label htmlFor>` name the control. */
   id?: string;
   invalid?: boolean;
-  disabled?: boolean;
   'aria-label'?: string;
   'aria-labelledby'?: string;
   'aria-describedby'?: string;
   className?: string;
-}
+};
 
 /**
  * Styled single select (ARIA select-only combobox): the list opens and closes with a fade and
@@ -38,13 +42,16 @@ export function Select({
   defaultValue,
   onValueChange,
   placeholder,
+  emptyText,
   name,
   id,
   invalid,
   disabled,
+  disabledReason,
   className,
   ...aria
 }: SelectProps) {
+  const hint = useDisabledHint(disabled, disabledReason, aria['aria-describedby']);
   const autoId = useId();
   const controlId = id ?? `${autoId}-control`;
   const listId = `${autoId}-list`;
@@ -126,55 +133,90 @@ export function Select({
   const selected = options[selectedIndex];
 
   return (
-    <div className={cn('w-select', className)} ref={root}>
-      <button
-        aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
-        aria-controls={listId}
-        aria-expanded={open}
-        aria-haspopup="listbox"
-        aria-invalid={invalid || undefined}
-        className={cn('w-input', 'w-select__button', !selected && 'w-select__button--placeholder')}
-        disabled={disabled}
-        id={controlId}
-        onClick={() => (open ? setOpen(false) : openList())}
-        onKeyDown={onKeyDown}
-        role="combobox"
-        type="button"
-        {...aria}
-      >
-        <span className="w-select__value">{selected ? selected.label : placeholder}</span>
-        <Icon className="w-select__caret" name="caret-down" size="sm" />
-      </button>
-      <div
-        className={cn('w-select__list', above && 'w-select__list--above')}
-        data-open={open || undefined}
-        id={listId}
-        // Keeps focus on the combobox when an option is clicked.
-        onMouseDown={(event) => event.preventDefault()}
-        ref={list}
-        role="listbox"
-        tabIndex={-1}
-      >
-        {options.map((option, index) => (
-          // Keyboard focus stays on the combobox; options are reached through aria-activedescendant.
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-          <div
-            aria-disabled={option.disabled || undefined}
-            aria-selected={index === selectedIndex}
-            className={cn('w-select__option', index === active && 'w-select__option--active')}
-            id={`${listId}-${index}`}
-            key={option.value}
-            onClick={() => choose(index)}
-            onMouseEnter={() => !option.disabled && setActive(index)}
-            role="option"
-            tabIndex={-1}
-          >
-            {option.label}
-            {index === selectedIndex && <Icon className="w-select__check" name="check" size="sm" />}
-          </div>
-        ))}
+    <DisabledReason block id={hint.hint} reason={disabledReason}>
+      <div className={cn('w-select', className)} ref={root}>
+        <button
+          aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
+          aria-controls={listId}
+          aria-expanded={open}
+          aria-haspopup="listbox"
+          aria-invalid={invalid || undefined}
+          className={cn(
+            'w-input',
+            'w-select__button',
+            !selected && 'w-select__button--placeholder',
+          )}
+          disabled={disabled}
+          id={controlId}
+          onClick={() => (open ? setOpen(false) : openList())}
+          onKeyDown={onKeyDown}
+          role="combobox"
+          type="button"
+          {...aria}
+          aria-describedby={hint.describedBy}
+        >
+          <span className="w-select__value">{selected ? selected.label : placeholder}</span>
+          <Icon className="w-select__caret" name="caret-down" size="sm" />
+        </button>
+        <div
+          className={cn('w-select__list', above && 'w-select__list--above')}
+          data-open={open || undefined}
+          id={listId}
+          // Keeps focus on the combobox when an option is clicked.
+          onMouseDown={(event) => event.preventDefault()}
+          ref={list}
+          role="listbox"
+          tabIndex={-1}
+        >
+          {options.map((option, index) => (
+            // Keyboard focus stays on the combobox; options are reached through aria-activedescendant.
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+            <div
+              aria-describedby={
+                option.disabled && option.disabledReason ? `${listId}-${index}-reason` : undefined
+              }
+              aria-disabled={option.disabled || undefined}
+              aria-selected={index === selectedIndex}
+              className={cn('w-select__option', index === active && 'w-select__option--active')}
+              id={`${listId}-${index}`}
+              key={option.value}
+              onClick={() => choose(index)}
+              onMouseEnter={() => !option.disabled && setActive(index)}
+              role="option"
+              tabIndex={-1}
+            >
+              {option.disabled && option.disabledReason ? (
+                <span className="w-select__text">
+                  {option.label}
+                  <span
+                    aria-hidden="true"
+                    className="w-select__reason"
+                    id={`${listId}-${index}-reason`}
+                  >
+                    {option.disabledReason}
+                  </span>
+                </span>
+              ) : (
+                option.label
+              )}
+              {index === selectedIndex && (
+                <Icon className="w-select__check" name="check" size="sm" />
+              )}
+            </div>
+          ))}
+          {enabled.length === 0 && (
+            <div
+              aria-disabled="true"
+              aria-selected={false}
+              className="w-select__empty"
+              role="option"
+            >
+              {emptyText}
+            </div>
+          )}
+        </div>
+        {name && <input name={name} type="hidden" value={current ?? ''} />}
       </div>
-      {name && <input name={name} type="hidden" value={current ?? ''} />}
-    </div>
+    </DisabledReason>
   );
 }

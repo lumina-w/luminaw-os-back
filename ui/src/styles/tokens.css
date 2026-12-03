@@ -275,7 +275,8 @@
   --w-size-control-md: 44px;
   --w-size-control-lg: 50px;
   --w-size-input: 48px;
-  --w-size-textarea-min: 160px;
+  --w-size-input-min-width: 12rem;
+  --w-size-form-target: 44px;
   --w-size-checkbox: 18px;
   --w-size-icon-sm: 16px;
   --w-size-icon-compact: 18px;

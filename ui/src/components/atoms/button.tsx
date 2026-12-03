@@ -1,9 +1,17 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
+import {
+  useId,
+  type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import type { IconName } from '../../icons/icon-data';
 import { cn } from '../../lib/cn';
+import { describedBy, type DisabledState } from '../../lib/disabled';
 import { externalRel } from '../../lib/link';
 import { Icon } from './icon';
 import { Spinner } from './spinner';
+import { DisabledReason } from './tooltip';
 
 /**
  * Button tiers (see docs/components.md for when to use each):
@@ -12,29 +20,53 @@ import { Spinner } from './spinner';
  *   would compete with the content (read the case, see the plans).
  * - ghost: low-emphasis actions inside toolbars, cards and menus (filter, edit, cancel).
  * - tertiary: underlined blue text that closes a block or a list (view all, read more).
+ * - skip: a link to the main content, hidden until focused.
  * Every tier carries an icon before the label except tertiary, which never has one.
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'tertiary';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'tertiary' | 'skip';
 export type ButtonSize = 'compact' | 'md' | 'lg';
 
-type NativeButton = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'> & {
+type NativeButton = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'children' | 'className' | 'disabled'
+> & {
   href?: undefined;
 };
 type NativeLink = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'className'> & {
   /** Renders an `<a>`; external links (`target="_blank"`) get `rel="noopener noreferrer"`. */
   href: string;
-  disabled?: boolean;
 };
-type Element = NativeButton | NativeLink;
+/**
+ * Disabled and loading controls use `aria-disabled` instead of the native attribute: they stay
+ * focusable, so keyboard users reach the tooltip with `disabledReason`, and clicks are blocked.
+ */
+type Element = (NativeButton | NativeLink) & DisabledState;
+
+const blockClick = (event: MouseEvent) => event.preventDefault();
+
+/** Shared wiring of a disabled or loading button or link. */
+function useInert(disabled: boolean | undefined, loading: boolean, reason: string | undefined) {
+  const id = useId();
+  const inert = Boolean(disabled || loading);
+  /** Tooltip id, only while disabled with a reason. */
+  const hint = disabled && reason ? id : undefined;
+  const aria = (own: string | undefined) => ({
+    'aria-busy': loading || undefined,
+    'aria-disabled': inert || undefined,
+    'aria-describedby': describedBy(own, hint),
+  });
+  return { inert, hint, aria };
+}
 
 /** The icon always sits before the label. */
 type WithIcon = { variant?: 'primary' | 'secondary' | 'ghost'; icon: IconName };
 type TextOnly = { variant: 'tertiary'; icon?: never };
+type Skip = { variant: 'skip'; icon: IconName; href: string };
 
-export type ButtonProps = (WithIcon | TextOnly) &
+export type ButtonProps = (WithIcon | TextOnly | Skip) &
   Element & {
     size?: ButtonSize;
-    /** Swaps the icon for a spinner, sets aria-busy and blocks interaction. */
+    /** Sets aria-busy and blocks interaction; tertiary animates its underline instead of an icon. */
     loading?: boolean;
     /** Label while loading, naming the state in progress ("Sending"), not the action. */
     loadingLabel?: ReactNode;
@@ -47,7 +79,13 @@ export function buttonClassName({
   size = 'lg',
   className,
 }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}): string {
-  return cn('w-button', `w-button--${variant}`, `w-button--${size}`, className);
+  return cn(
+    'w-button',
+    `w-button--${variant}`,
+    `w-button--${size}`,
+    variant === 'skip' && 'w-skip-link',
+    className,
+  );
 }
 
 export function Button(props: ButtonProps) {
@@ -59,14 +97,18 @@ export function Button(props: ButtonProps) {
     icon,
     className,
     children,
+    disabled,
+    disabledReason,
     ...rest
   } = props;
+  const { inert, hint, aria } = useInert(disabled, loading, disabledReason);
 
-  const glyph = loading ? (
-    <Spinner className="w-button__icon" size="sm" />
-  ) : icon ? (
-    <Icon className="w-button__icon" name={icon} />
-  ) : null;
+  const glyph =
+    variant === 'tertiary' ? null : loading ? (
+      <Spinner className="w-button__icon" size="sm" />
+    ) : icon ? (
+      <Icon className="w-button__icon" name={icon} />
+    ) : null;
   const content = (
     <>
       {glyph}
@@ -76,34 +118,39 @@ export function Button(props: ButtonProps) {
   const classes = buttonClassName({ variant, size, className });
 
   if (rest.href !== undefined) {
-    const { href, disabled, target, rel, ...anchor } = rest;
-    const inert = disabled || loading;
+    const { href, target, rel, onClick, ...anchor } = rest;
     return (
-      <a
-        aria-busy={loading || undefined}
-        aria-disabled={inert || undefined}
-        className={classes}
-        href={inert ? undefined : href}
-        rel={externalRel(target, rel)}
-        target={target}
-        {...anchor}
-      >
-        {content}
-      </a>
+      <DisabledReason id={hint} reason={disabledReason}>
+        <a
+          className={classes}
+          href={inert ? undefined : href}
+          rel={inert ? undefined : externalRel(target, rel)}
+          role={inert ? 'link' : undefined}
+          tabIndex={inert ? 0 : undefined}
+          target={inert ? undefined : target}
+          {...anchor}
+          {...aria(anchor['aria-describedby'])}
+          onClick={inert ? blockClick : onClick}
+        >
+          {content}
+        </a>
+      </DisabledReason>
     );
   }
 
-  const { disabled, type = 'button', ...button } = rest;
+  const { type = 'button', onClick, ...button } = rest;
   return (
-    <button
-      aria-busy={loading || undefined}
-      className={classes}
-      disabled={disabled || loading}
-      type={type}
-      {...button}
-    >
-      {content}
-    </button>
+    <DisabledReason id={hint} reason={disabledReason}>
+      <button
+        className={classes}
+        type={type}
+        {...button}
+        {...aria(button['aria-describedby'])}
+        onClick={inert ? blockClick : onClick}
+      >
+        {content}
+      </button>
+    </DisabledReason>
   );
 }
 
@@ -137,8 +184,11 @@ export function IconButton(props: IconButtonProps) {
     count,
     loading = false,
     className,
+    disabled,
+    disabledReason,
     ...rest
   } = props;
+  const { inert, hint, aria } = useInert(disabled, loading, disabledReason);
   const name = pressed && pressedLabel ? pressedLabel : label;
   const ariaPressed = pressedLabel ? undefined : pressed;
   const classes = cn(
@@ -162,34 +212,39 @@ export function IconButton(props: IconButtonProps) {
   );
 
   if (rest.href !== undefined) {
-    const { href, disabled, target, rel, ...anchor } = rest;
-    const inert = disabled || loading;
+    const { href, target, rel, onClick, ...anchor } = rest;
     return (
-      <a
-        aria-busy={loading || undefined}
-        aria-disabled={inert || undefined}
-        className={classes}
-        href={inert ? undefined : href}
-        rel={externalRel(target, rel)}
-        target={target}
-        {...anchor}
-      >
-        {content}
-      </a>
+      <DisabledReason id={hint} reason={disabledReason}>
+        <a
+          className={classes}
+          href={inert ? undefined : href}
+          rel={inert ? undefined : externalRel(target, rel)}
+          role={inert ? 'link' : undefined}
+          tabIndex={inert ? 0 : undefined}
+          target={inert ? undefined : target}
+          {...anchor}
+          {...aria(anchor['aria-describedby'])}
+          onClick={inert ? blockClick : onClick}
+        >
+          {content}
+        </a>
+      </DisabledReason>
     );
   }
 
-  const { disabled, type = 'button', ...button } = rest;
+  const { type = 'button', onClick, ...button } = rest;
   return (
-    <button
-      aria-busy={loading || undefined}
-      aria-pressed={ariaPressed}
-      className={classes}
-      disabled={disabled || loading}
-      type={type}
-      {...button}
-    >
-      {content}
-    </button>
+    <DisabledReason id={hint} reason={disabledReason}>
+      <button
+        aria-pressed={ariaPressed}
+        className={classes}
+        type={type}
+        {...button}
+        {...aria(button['aria-describedby'])}
+        onClick={inert ? blockClick : onClick}
+      >
+        {content}
+      </button>
+    </DisabledReason>
   );
 }

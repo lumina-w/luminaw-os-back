@@ -1,8 +1,8 @@
 # Icons
 
 62 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
-wavival.dev already used) except the `logo-platzi` mark, on a single `currentColor` fill style,
-so the four products share one visual language.
+wavival.dev already used) except the `logo-platzi` mark. Standalone icons use the primary brand
+blue in every theme; icons inside buttons inherit the button's color.
 
 ## Naming
 

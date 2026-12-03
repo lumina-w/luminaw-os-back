@@ -15,7 +15,6 @@ import {
   Label,
   ProgressBar,
   Radio,
-  SkipLink,
   Textarea,
   VisuallyHidden,
   initials,
@@ -81,7 +80,7 @@ describe('Button', () => {
       </Button>,
     );
     const button = screen.getByRole('button', { name: 'Sending' });
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(button).toHaveAttribute('aria-busy', 'true');
     expect(button.querySelector('.w-spinner')).not.toBeNull();
     await userEvent.click(button);
@@ -94,7 +93,9 @@ describe('Button', () => {
         Load more
       </Button>,
     );
-    expect(screen.getByRole('button', { name: 'Load more' })).toHaveAttribute('aria-busy', 'true');
+    const button = screen.getByRole('button', { name: 'Load more' });
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button.querySelector('svg, .w-spinner')).toBeNull();
   });
 
   it('renders a link with a safe rel for external targets', () => {
@@ -110,7 +111,7 @@ describe('Button', () => {
 
   it('drops the href of a disabled link', () => {
     render(
-      <Button disabled href="/x" variant="tertiary">
+      <Button disabled disabledReason="Nothing to open" href="/x" variant="tertiary">
         Off
       </Button>,
     );
@@ -179,7 +180,7 @@ describe('IconButton', () => {
 
   it('disables and marks busy while loading', () => {
     render(<IconButton icon="moon" label="Theme" loading />);
-    expect(screen.getByRole('button', { name: 'Theme' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Theme' })).toHaveAttribute('aria-disabled', 'true');
   });
 });
 
@@ -277,11 +278,11 @@ describe('Badges and status', () => {
   });
 
   it('renders the status badge tone with a decorative dot', () => {
-    render(<StatusBadge tone="success">Live</StatusBadge>);
+    render(<StatusBadge>Live</StatusBadge>);
     const badge = screen.getByText('Live');
     expect(badge).toHaveClass('w-status-badge--success');
     expect(badge.firstElementChild).toHaveAttribute('aria-hidden', 'true');
-    render(<StatusBadge>Draft</StatusBadge>);
+    render(<StatusBadge tone="neutral">Draft</StatusBadge>);
     expect(screen.getByText('Draft')).toHaveClass('w-status-badge--neutral');
   });
 
@@ -296,7 +297,7 @@ describe('Badges and status', () => {
       'w-status-dot--lg',
     );
     const bare = render(<StatusDot />);
-    expect(bare.container.querySelector('.w-status-dot')).toHaveClass('w-status-dot--neutral');
+    expect(bare.container.querySelector('.w-status-dot')).toHaveClass('w-status-dot--success');
   });
 });
 
@@ -314,10 +315,33 @@ describe('Divider', () => {
 
 describe('FloatingButton', () => {
   it('opens its channel in a new tab with a safe rel', () => {
-    render(<FloatingButton href="https://wa.me/1" icon="logo-whatsapp" label="WhatsApp" />);
+    render(
+      <FloatingButton
+        href="https://wa.me/1"
+        icon="logo-whatsapp"
+        label="WhatsApp"
+        target="_blank"
+      />,
+    );
     const link = screen.getByRole('link', { name: 'WhatsApp' });
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('supports a secondary back-to-top link in the same tab', () => {
+    render(
+      <FloatingButton
+        href="#top"
+        icon="arrow-up"
+        label="Back to top"
+        target="_self"
+        variant="secondary"
+      />,
+    );
+    const link = screen.getByRole('link', { name: 'Back to top' });
+    expect(link).toHaveClass('w-floating-button--secondary');
+    expect(link).toHaveAttribute('href', '#top');
+    expect(link).toHaveAttribute('target', '_self');
   });
 });
 
@@ -378,7 +402,7 @@ describe('Form controls', () => {
     expect(email).toHaveAttribute('type', 'text');
     expect(email).not.toHaveAttribute('aria-invalid');
     expect(screen.getByText('*')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByRole('textbox', { name: 'Company Optional' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Company (Optional)' })).toBeInTheDocument();
   });
 
   it('marks invalid inputs and textareas and announces the error', () => {
@@ -420,12 +444,20 @@ describe('Form controls', () => {
 describe('Select', () => {
   const options = [
     { value: 'a', label: 'Alpha' },
-    { value: 'b', label: 'Beta', disabled: true },
+    { value: 'b', label: 'Beta', disabled: true, disabledReason: 'Not in your plan' },
     { value: 'c', label: 'Gamma' },
   ];
 
   it('shows the placeholder and opens on click', async () => {
-    render(<Select aria-label="Plan" invalid options={options} placeholder="Choose" />);
+    render(
+      <Select
+        aria-label="Plan"
+        emptyText="No plans available"
+        invalid
+        options={options}
+        placeholder="Choose"
+      />,
+    );
     const combobox = screen.getByRole('combobox', { name: 'Plan' });
     expect(combobox).toHaveTextContent('Choose');
     expect(combobox).toHaveAttribute('aria-invalid', 'true');
@@ -439,7 +471,7 @@ describe('Select', () => {
   });
 
   it('ignores disabled options and toggles closed on a second click', async () => {
-    render(<Select aria-label="Plan" options={options} />);
+    render(<Select aria-label="Plan" emptyText="No plans available" options={options} />);
     const combobox = screen.getByRole('combobox', { name: 'Plan' });
     await userEvent.click(combobox);
     const beta = screen.getByRole('option', { name: 'Beta' });
@@ -457,7 +489,13 @@ describe('Select', () => {
     const onValueChange = vi.fn();
     render(
       <form>
-        <Select aria-label="Plan" name="plan" onValueChange={onValueChange} options={options} />
+        <Select
+          aria-label="Plan"
+          emptyText="No plans available"
+          name="plan"
+          onValueChange={onValueChange}
+          options={options}
+        />
       </form>,
     );
     const combobox = screen.getByRole('combobox', { name: 'Plan' });
@@ -484,7 +522,13 @@ describe('Select', () => {
   it('respects a controlled value and closes on outside clicks', async () => {
     render(
       <>
-        <Select aria-label="Plan" id="plan" options={options} value="c" />
+        <Select
+          aria-label="Plan"
+          emptyText="No plans available"
+          id="plan"
+          options={options}
+          value="c"
+        />
         <button type="button">Outside</button>
       </>,
     );
@@ -504,7 +548,15 @@ describe('Select', () => {
     const rect = vi
       .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
       .mockReturnValue({ top: 700, bottom: 748 } as DOMRect);
-    render(<Select aria-label="Plan" options={[{ value: 'x', label: 'Only', disabled: true }]} />);
+    render(
+      <Select
+        aria-label="Plan"
+        emptyText="No plans available"
+        options={[
+          { value: 'x', label: 'Only', disabled: true, disabledReason: 'Not in your plan' },
+        ]}
+      />,
+    );
     await userEvent.click(screen.getByRole('combobox', { name: 'Plan' }));
     expect(screen.getByRole('listbox')).toHaveClass('w-select__list--above');
     await userEvent.keyboard('{ArrowDown}{Home}{End}{Enter}');
@@ -529,7 +581,19 @@ describe('Avatar', () => {
 
   it('renders a photo with alt text', () => {
     render(<Avatar name="Ana" src="/a.png" />);
-    expect(screen.getByRole('img', { name: 'Ana' })).toHaveAttribute('src', '/a.png');
+    const image = screen.getByRole('img', { name: 'Ana' });
+    expect(image).toHaveAttribute('src', '/a.png');
+    expect(image).toHaveAttribute('width', '40');
+    expect(image).toHaveAttribute('height', '40');
+    expect(image).toHaveAttribute('loading', 'lazy');
+    expect(image).toHaveAttribute('decoding', 'async');
+  });
+
+  it('allows a custom or empty alternative text for the photo', () => {
+    const { rerender } = render(<Avatar alt="Portrait of Ana at work" name="Ana" src="/a.png" />);
+    expect(screen.getByRole('img', { name: 'Portrait of Ana at work' })).toBeInTheDocument();
+    rerender(<Avatar alt="" name="Ana" src="/a.png" />);
+    expect(document.querySelector('img')).toHaveAttribute('alt', '');
   });
 });
 
@@ -549,10 +613,12 @@ describe('Utilities', () => {
     render(
       <>
         <Kbd>K</Kbd>
-        <SkipLink>Skip</SkipLink>
-        <SkipLink preview target="content">
+        <Button href="#main-content" icon="arrow-down" variant="skip">
+          Skip
+        </Button>
+        <Button className="w-skip-link--preview" href="#content" icon="arrow-down" variant="skip">
           Jump
-        </SkipLink>
+        </Button>
         <VisuallyHidden>Hidden</VisuallyHidden>
       </>,
     );

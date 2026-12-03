@@ -6,25 +6,8 @@ leave this file and get their section in [components.md](components.md).
 
 ## Molecules
 
-| Molecule                      | Seen in                                                                    |
-| ----------------------------- | -------------------------------------------------------------------------- |
-| Search field                  | Blog W `SearchBar`, `NavSearch`; OS `search-filter`                        |
-| Disclosure and accordion      | wavival.dev `Disclosure`, `PartDisclosure`; Lúmina W page `FAQ`            |
-| Dialog and confirm dialog     | Blog W `ConfirmDialog` (replaces `window.confirm`)                         |
-| Pagination                    | Blog W `Pagination`                                                        |
-| Card                          | Blog W `PostCard`; OS `Card`, `summary-card`; wavival.dev `RepoCard`       |
-| Row                           | Blog W `PostRow`; OS `resource-row`; wavival.dev `DefRow`, `ServiceRow`    |
-| Section header and page intro | wavival.dev `SectionHeader`, `PageIntro`; OS `page-header`                 |
-| Byline                        | Blog W `Byline` (avatar, author, meta)                                     |
-| Social links                  | wavival.dev `SocialLinks`; footers of every product                        |
-| Chip list and filter bar      | wavival.dev `ChipList`, `ProjectFilters`; OS `search-filter`               |
-| Floating actions              | wavival.dev `FloatingActions`, `BackToTop`, WhatsApp button stack          |
-| File and image upload         | Blog W `ImageUpload`                                                       |
-| Cookie consent                | Lúmina W page `CookiesBanner`; Blog W `CookieConsent`, `CookiePreferences` |
-| Empty state                   | OS lists and Blog W feeds with no results                                  |
-| Marquee                       | Lúmina W page `Marquee`                                                    |
-| Bento grid                    | wavival.dev `Bento`                                                        |
-| Project brief and actions     | wavival.dev `ProjectBrief`, `ProjectActions`                               |
+The remaining molecule implementations are in progress and still need component-level stories,
+interaction and accessibility verification, and review against the products that will use them.
 
 ## Organisms
 

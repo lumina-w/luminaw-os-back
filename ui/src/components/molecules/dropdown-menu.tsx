@@ -1,10 +1,12 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { IconName } from '../../icons/icon-data';
 import { cn } from '../../lib/cn';
+import type { DisabledState } from '../../lib/disabled';
 import { Button, type ButtonSize } from '../atoms/button';
 import { Icon } from '../atoms/icon';
 
-export interface DropdownMenuItem {
+/** A disabled item shows its `disabledReason` as a caption under the label. */
+export type DropdownMenuItem = DisabledState & {
   label: string;
   icon?: IconName;
   /** Renders a link item. */
@@ -12,8 +14,7 @@ export interface DropdownMenuItem {
   onSelect?: () => void;
   /** Destructive action (delete, sign out of every device). */
   danger?: boolean;
-  disabled?: boolean;
-}
+};
 
 export interface DropdownMenuProps {
   /** Trigger text. */
@@ -127,7 +128,10 @@ export function DropdownMenu({
         role="menu"
       >
         {items.map((item, index) => {
+          const reasonId =
+            item.disabled && item.disabledReason ? `${id}-reason-${index}` : undefined;
           const common = {
+            'aria-describedby': reasonId,
             className: cn('w-menu__item', item.danger && 'w-menu__item--danger'),
             onKeyDown: (event: KeyboardEvent) => onItemKeyDown(event, index),
             ref: (node: HTMLElement | null) => {
@@ -139,7 +143,16 @@ export function DropdownMenu({
           const content = (
             <>
               {item.icon && <Icon name={item.icon} size="sm" />}
-              {item.label}
+              {item.disabled && item.disabledReason ? (
+                <span className="w-menu__text">
+                  {item.label}
+                  <span aria-hidden="true" className="w-menu__reason" id={reasonId}>
+                    {item.disabledReason}
+                  </span>
+                </span>
+              ) : (
+                item.label
+              )}
             </>
           );
           return item.href && !item.disabled ? (

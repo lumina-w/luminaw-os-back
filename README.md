@@ -25,7 +25,7 @@ Settings fail closed. `DJANGO_DEBUG` defaults to `false`, and with it off the ap
 
 ## Deployment
 
-Lúmina OS runs on the shared Hostinger VPS, one Docker Compose project per environment (`luminaw-os-production` from `main`, `luminaw-os-staging` from `stg`): PostgreSQL 16, `web` (Gunicorn; the entrypoint applies migrations) and, in production only, `sync` (product pulls every 5 minutes over a private network per product). CD (`.github/workflows/cd.yml`) builds and scans the image, pushes it to GHCR and deploys it by digest. This repo also versions the VPS shared edge (`deploy/edge`, installed by root into `/opt/shared-edge`): the only nginx on ports 80 and 443, terminating TLS for Lúmina OS, TerraCore, OKroot and Mikairo. Setup, variables, cutover and recovery: `docs/operations.md`. Template of the per-environment variables: `deploy/env.example`.
+Lúmina OS runs on the shared Hostinger VPS, one Docker Compose project per environment (`luminaw-os-production` from `main`, `luminaw-os-staging` from `stg`): PostgreSQL 18, `web` (Gunicorn; the entrypoint applies migrations) and, in production only, `sync` (product pulls every 5 minutes over a private network per product). CD (`.github/workflows/cd.yml`) builds and scans the image, pushes it to GHCR and deploys it by digest. This repo also versions the VPS shared edge (`deploy/edge`, installed by root into `/opt/shared-edge`): the only nginx on ports 80 and 443, terminating TLS for Lúmina OS, TerraCore, OKroot and Mikairo. Setup, variables, cutover and recovery: `docs/operations.md`. Template of the per-environment variables: `deploy/env.example`.
 
 Variables (in `deploy/.env.<env>` on the VPS, never committed):
 

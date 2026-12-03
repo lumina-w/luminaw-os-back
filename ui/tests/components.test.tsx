@@ -550,13 +550,17 @@ describe('Utilities', () => {
       <>
         <Kbd>K</Kbd>
         <SkipLink>Skip</SkipLink>
-        <SkipLink target="content">Jump</SkipLink>
+        <SkipLink preview target="content">
+          Jump
+        </SkipLink>
         <VisuallyHidden>Hidden</VisuallyHidden>
       </>,
     );
     expect(screen.getByText('K').tagName).toBe('KBD');
     expect(screen.getByRole('link', { name: 'Skip' })).toHaveAttribute('href', '#main-content');
     expect(screen.getByRole('link', { name: 'Jump' })).toHaveAttribute('href', '#content');
+    expect(screen.getByRole('link', { name: 'Jump' })).toHaveClass('w-skip-link--preview');
+    expect(screen.getByRole('link', { name: 'Skip' })).not.toHaveClass('w-skip-link--preview');
     expect(screen.getByText('Hidden')).toHaveClass('w-sr-only');
   });
 });

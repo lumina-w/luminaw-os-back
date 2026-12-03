@@ -472,10 +472,18 @@ export const Utilities: Story = {
         </Text>
       </Usage>
       <Usage
-        title="skip link"
-        use="First element of every page; visible only on focus. Tab into this panel."
+        title="skip link: focused look"
+        use="First element of every page. Hidden until a keyboard user presses Tab, then it appears at the top left and jumps to the main content."
       >
-        <div className="relative h-14 w-full">
+        <SkipLink preview target="skip-demo">
+          Skip to content
+        </SkipLink>
+      </Usage>
+      <Usage
+        title="skip link: live"
+        use="Click inside this panel and press Tab: it appears in the corner of the box below."
+      >
+        <div className="relative h-16 w-full border border-dashed border-border">
           <SkipLink target="skip-demo">Skip to content</SkipLink>
           <span id="skip-demo" />
         </div>

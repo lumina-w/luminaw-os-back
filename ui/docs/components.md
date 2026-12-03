@@ -140,7 +140,9 @@ A person: author, commenter, signed-in user. Always round. Sizes `sm` 28px, `md`
 
 - `ProgressBar`: reading progress and page loading, 2px brand-blue bar.
 - `Kbd`: keyboard shortcuts in hints and search.
-- `SkipLink`: first element of every page, hidden until it gets keyboard focus.
+- `SkipLink`: first element of every page, hidden until it gets keyboard focus; then it
+  shows at the top left with a down arrow and jumps to `#main-content`. `preview` shows the
+  focused look in place, for documentation only.
 - `VisuallyHidden`: text for screen readers only.
 
 ## Links and toggles

@@ -818,6 +818,9 @@
   }
 
   .w-skip-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--w-space-2);
     position: absolute;
     top: var(--w-space-2);
     left: var(--w-space-2);
@@ -832,13 +835,16 @@
     letter-spacing: var(--w-font-button-letter-spacing);
     text-transform: uppercase;
   }
-  .w-skip-link:not(:focus) {
+  .w-skip-link:not(:focus, .w-skip-link--preview) {
     width: 1px;
     height: 1px;
     padding: 0;
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+  .w-skip-link--preview {
+    position: static;
   }
 
   .w-text-link:has(.w-text-link__icon) {

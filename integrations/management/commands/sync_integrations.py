@@ -4,7 +4,7 @@ from integrations.client import ProducerClient
 from integrations.metrics import compute_metrics
 from integrations.models import ProductSource
 from integrations.scheduler import run_due
-from integrations.sync import enabled_sources, reconcile_full, refresh_meta, sync_activity, sync_events, sync_incremental
+from integrations.sync import SourceBusy, enabled_sources, leased, reconcile_full, refresh_meta, sync_activity, sync_events, sync_incremental
 
 JOBS = {
     "meta": refresh_meta,
@@ -36,15 +36,19 @@ class Command(BaseCommand):
             raise CommandError(f"No source with slug {source!r}.")
         failed = []
         for item in sources:
-            if from_start:
-                item.event_cursor = ""
-                item.save(update_fields=["event_cursor"])
             try:
-                if job == "metrics":
-                    compute_metrics(item)
-                else:
-                    with ProducerClient(item) as client:
-                        JOBS[job](item, client)
+                with leased(item):
+                    if from_start:
+                        item.event_cursor = ""
+                        item.save(update_fields=["event_cursor"])
+                    if job == "metrics":
+                        compute_metrics(item)
+                    else:
+                        with ProducerClient(item) as client:
+                            JOBS[job](item, client)
+            except SourceBusy:
+                failed.append(f"{item.slug} (busy: another run holds it)")
+                continue
             except Exception as exc:
                 failed.append(f"{item.slug} ({getattr(exc, 'code', type(exc).__name__)})")
                 continue

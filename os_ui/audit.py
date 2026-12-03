@@ -38,7 +38,14 @@ class AuditMiddleware:
                 record(AuditEvent.Action.DENIED, request, user, status_code=403)
             elif request.method not in SAFE_METHODS and request.path not in self._auth_paths():
                 record(AuditEvent.Action.WRITE, request, user, status_code=response.status_code)
+            elif request.path.startswith(self._account_data_paths()):
+                record(AuditEvent.Action.ACCOUNT_DATA, request, user, status_code=response.status_code)
         return response
+
+    @staticmethod
+    def _account_data_paths():
+        # IPI-LOS-09: every staff read of replicated account-level data is logged.
+        return tuple(reverse(f"admin:integrations_{model}_changelist") for model in ("externalaccount", "commercialevent"))
 
     @staticmethod
     def _auth_paths():

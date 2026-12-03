@@ -187,6 +187,7 @@ class AuditEvent(models.Model):
         DENIED = "denied", "Access denied"
         INTEGRATION_KEY = "integration_key", "Integration signing key in use"
         INTEGRATION_AUTH = "integration_auth", "Producer refused authentication"
+        ACCOUNT_DATA = "account_data", "Viewed account-level data"
 
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="audit_events")

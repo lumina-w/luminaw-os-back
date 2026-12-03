@@ -91,7 +91,7 @@ python manage.py check
 npm run css:build
 ```
 
-The test flow signs in, creates a TerraCore opportunity, verifies its same-day visibility on Home, marks it won twice, confirms one commercial relationship and product client entry, checks the administration link, reads a guide, and confirms protected read and write routes redirect without a session. The integrations tests pull from a fake producer that verifies each signed assertion and answers in contract shapes: replay, cursor expiry, erasure, reconciliation drift, outage and catch-up.
+The test flow signs in, creates a TerraCore opportunity, verifies its same-day visibility on Home, marks it won twice, confirms one commercial relationship and product client entry, checks the administration link, reads a guide, and confirms protected read and write routes redirect without a session. The integrations tests pull from a fake producer that verifies each signed assertion and answers in contract shapes: replay, cursor expiry, erasure, reconciliation drift, outage and catch-up, interrupted reconciliation, overlapping runs and data freshness.
 
 ## Documentation
 
@@ -99,4 +99,5 @@ The test flow signs in, creates a TerraCore opportunity, verifies its same-day v
 - `docs/components.md`: Atomic Design component contracts and accessibility.
 - `docs/architecture.md`: application architecture, data model, access control, and workflows.
 - `docs/operations.md`: deployment, PostgreSQL backup, and restore procedures.
+- `docs/integrations.md`: product integrations reference (data dictionary, flows, rollback, limitations).
 - `docs/roadmap.md`: product data synchronization status and what remains.

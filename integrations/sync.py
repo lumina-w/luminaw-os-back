@@ -8,12 +8,15 @@
   list no longer returns; differences are corrected and counted as drift.
 - `sync_activity`: daily aggregates, never recomputed from raw events.
 
-Every job records a `SyncRun`. Only the billing-free capabilities of the
+Every job records a `SyncRun` with what it read, created, updated and
+skipped. A malformed record fails its whole batch and the cursor stays put:
+nothing is skipped silently. Only the billing-free capabilities of the
 Mikairo pilot are pulled; plans, subscriptions and payments come with the
 first producer that sells (TerraCore).
 """
 
 import logging
+import uuid
 from contextlib import contextmanager
 from datetime import timedelta
 from urllib.parse import quote
@@ -21,6 +24,7 @@ from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
@@ -45,6 +49,10 @@ ACTIVITY_REFRESH_DAYS = 7
 DRIFT_ALERT_RATIO = 0.005
 CIRCUIT_THRESHOLD = 5
 CIRCUIT_COOLDOWN = timedelta(minutes=30)
+# Matches the scheduler's ABANDONED_AFTER: a crashed runner blocks its source for at most this long.
+LEASE = timedelta(minutes=30)
+
+CREATED, UPDATED, SKIPPED = "created", "updated", "skipped"
 
 SCOPE_META = "commercial.meta:read"
 SCOPE_ACCOUNTS = "commercial.accounts:read"
@@ -67,9 +75,32 @@ def source_today(source):
     return timezone.now().astimezone(ZoneInfo(source.reporting_timezone or settings.TIME_ZONE)).date()
 
 
+class SourceBusy(Exception):
+    """Another runner holds the source's lease."""
+
+
 @contextmanager
-def tracked(source, kind):
+def leased(source, now=None):
+    """Hold the source for one runner. A crashed runner's lease expires after `LEASE`."""
+    now = now or timezone.now()
+    owner = uuid.uuid4().hex
+    taken = ProductSource.objects.filter(pk=source.pk).filter(Q(lease_until__isnull=True) | Q(lease_until__lte=now)).update(lease_until=now + LEASE, lease_owner=owner)
+    if not taken:
+        raise SourceBusy(source.slug)
+    try:
+        yield
+    finally:
+        ProductSource.objects.filter(pk=source.pk, lease_owner=owner).update(lease_until=None, lease_owner="")
+
+
+def count(run, outcome):
+    setattr(run, outcome, getattr(run, outcome) + 1)
+
+
+@contextmanager
+def tracked(source, kind, client=None):
     run = SyncRun.objects.create(source=source, kind=kind)
+    run.client, run.retries_before = client, (client.retries if client is not None else 0)
     try:
         yield run
     except ProducerError as exc:
@@ -100,6 +131,8 @@ def stop_source(source, exc):
 
 def _finish(run, status, code="", detail=""):
     run.status, run.error_code, run.detail, run.finished_at = status, code, detail[:300], timezone.now()
+    if run.client is not None:
+        run.retries = run.client.retries - run.retries_before
     run.save()
 
 
@@ -132,7 +165,7 @@ def _pages(client, path, scope, params, run, max_pages, complete=False):
 
 
 def refresh_meta(source, client):
-    with tracked(source, SyncKind.META) as run:
+    with tracked(source, SyncKind.META, client) as run:
         meta = client.get("/meta", SCOPE_META)
         version = str(meta.get("contract_version", ""))
         if meta.get("product") != source.slug:
@@ -151,12 +184,12 @@ def refresh_meta(source, client):
 
 
 def erase_account(source, external_id, at):
-    """Keep pseudonymous facts only (architecture 5.4, IPI-SYNC-06). True when the replica changed."""
+    """Keep pseudonymous facts only (architecture 5.4, IPI-SYNC-06). Returns the outcome for the replica."""
     account = ExternalAccount.objects.filter(source=source, external_id=external_id).first()
     # Always wipe: account events may have arrived after an earlier erasure (replay, cursor rewind).
     CommercialEvent.objects.filter(source=source, account_id=external_id, type__startswith="account.").exclude(type="account.erased").update(data={})
     if account is not None and account.erased:
-        return False
+        return SKIPPED
     tombstone = {
         "status": "deleted", "erased": True, "country": "", "acquisition": None, "current_plan_code": "",
         "current_subscription_status": "free", "members_count": 0,
@@ -166,20 +199,24 @@ def erase_account(source, external_id, at):
             source=source, external_id=external_id, account_type="individual", source_created_at=at,
             source_updated_at=at, deleted_at=at, **tombstone,
         )
+        outcome = CREATED
     else:
         for name, value in tombstone.items():
             setattr(account, name, value)
         account.deleted_at = account.deleted_at or at
         account.source_updated_at = max(account.source_updated_at, at)
         account.save()
+        outcome = UPDATED
     logger.info("integrations.erased source=%s", source.slug)
-    return True
+    return outcome
 
 
 def upsert_account(source, data):
     """Apply an Account snapshot unless the replica holds a newer or erased one.
 
-    Returns True when a business field changed (a change of `updated_at` alone is not drift).
+    Only producer-owned fields are written; `client` (the CRM link) is Lúmina
+    OS's own and never touched. A change of `updated_at` alone is `SKIPPED`,
+    not drift.
     """
     if data.get("erased"):
         return erase_account(source, data["id"], instant(data["updated_at"]))
@@ -198,19 +235,19 @@ def upsert_account(source, data):
     account = ExternalAccount.objects.filter(source=source, external_id=data["id"]).first()
     if account is None:
         ExternalAccount.objects.create(source=source, external_id=data["id"], source_updated_at=updated_at, **fields)
-        return True
+        return CREATED
     if account.erased or account.source_updated_at > updated_at:
-        return False
+        return SKIPPED
     changed = [name for name, value in fields.items() if getattr(account, name) != value]
     for name in changed:
         setattr(account, name, fields[name])
     account.source_updated_at = updated_at
     account.save(update_fields=[*changed, "source_updated_at", "synced_at"])
-    return bool(changed)
+    return UPDATED if changed else SKIPPED
 
 
 def apply_event(source, item):
-    """Store and apply one event. Returns 1 for a new event, 0 for a replay."""
+    """Store and apply one event. Returns the outcome; a replayed event is `SKIPPED`."""
     data = item.get("data") or {}
     if item["type"].startswith("account.") and ExternalAccount.objects.filter(source=source, external_id=item["account_id"], erased=True).exists():
         data = {}
@@ -227,44 +264,46 @@ def apply_event(source, item):
         },
     )
     if not created:
-        return 0
+        return SKIPPED
     if event.type == "account.erased":
         erase_account(source, event.account_id, event.occurred_at)
     elif event.type.startswith("account.") and event.data.get("id") == event.account_id:
         upsert_account(source, event.data)
-    return 1
+    return CREATED
 
 
 def sync_events(source, client):
-    with tracked(source, SyncKind.EVENTS) as run:
+    with tracked(source, SyncKind.EVENTS, client) as run:
         try:
             for _ in range(MAX_PAGES):
                 body = client.get("/events", SCOPE_EVENTS, {"after": source.event_cursor or None, "limit": PAGE_LIMIT})
                 run.pages += 1
                 with transaction.atomic():
                     for item in body["data"]:
-                        run.records += apply_event(source, item)
+                        run.records += 1
+                        count(run, apply_event(source, item))
                     source.event_cursor = body["page"].get("next_cursor") or source.event_cursor
                     source.save(update_fields=["event_cursor"])
                 if not body["page"]["has_more"]:
                     break
         except ProducerError as exc:
             if exc.code == "cursor_expired":
-                # The producer pruned past our cursor: replay what it still holds and reconcile the rest.
+                # IPI-SYNC-06: the producer pruned past our cursor. The scheduler holds events
+                # until a full reconciliation succeeds, then replays what the producer still has.
                 source.event_cursor, source.reconcile_requested = "", True
                 source.save(update_fields=["event_cursor", "reconcile_requested"])
             raise
 
 
 def sync_incremental(source, client):
-    with tracked(source, SyncKind.INCREMENTAL) as run:
+    with tracked(source, SyncKind.INCREMENTAL, client) as run:
         since = source.accounts_watermark - WATERMARK_OVERLAP if source.accounts_watermark else None
         params = {"updated_since": iso(since), "include_deleted": "true"}
         for rows in _pages(client, "/accounts", SCOPE_ACCOUNTS, params, run, MAX_PAGES):
             with transaction.atomic():
                 for data in rows:
-                    upsert_account(source, data)
                     run.records += 1
+                    count(run, upsert_account(source, data))
                     seen = instant(data["updated_at"])
                     if source.accounts_watermark is None or seen > source.accounts_watermark:
                         source.accounts_watermark = seen
@@ -272,36 +311,63 @@ def sync_incremental(source, client):
 
 
 def reconcile_full(source, client):
+    """Walk every account, then look up each local account the walk did not list.
+
+    The walk commits page by page and checkpoints its cursor, so an interrupted
+    run resumes where it stopped instead of starting over. Accounts listed
+    during the pass carry `last_seen_at`; the ones that were not are asked for
+    one by one, and only a `404` or a tombstone erases them: an account missing
+    from a page is never deleted on that evidence alone.
+    """
     refresh_meta(source, client)
-    with tracked(source, SyncKind.FULL) as run:
-        initial_load = not ExternalAccount.objects.filter(source=source).exists()
-        seen = set()
-        for rows in _pages(client, "/accounts", SCOPE_ACCOUNTS, {"include_deleted": "true"}, run, MAX_FULL_PAGES, complete=True):
+    with tracked(source, SyncKind.FULL, client) as run:
+        initial_load = not SyncRun.objects.filter(source=source, kind=SyncKind.FULL, status=SyncRun.Status.SUCCEEDED).exists()
+        if not source.full_cursor or source.full_started_at is None:
+            source.full_cursor, source.full_started_at = "", timezone.now()
+            source.save(update_fields=["full_cursor", "full_started_at"])
+        else:
+            logger.info("integrations.resumed source=%s kind=full", source.slug)
+        cursor = source.full_cursor or None
+        for _ in range(MAX_FULL_PAGES):
+            body = client.get("/accounts", SCOPE_ACCOUNTS, {"include_deleted": "true", "limit": PAGE_LIMIT, "cursor": cursor})
+            run.pages += 1
+            rows = body["data"]
+            cursor = body["page"].get("next_cursor")
+            more = bool(body["page"]["has_more"] and cursor)
             with transaction.atomic():
                 for data in rows:
-                    seen.add(data["id"])
                     run.records += 1
-                    if upsert_account(source, data) and not initial_load:
+                    outcome = upsert_account(source, data)
+                    count(run, outcome)
+                    if outcome != SKIPPED and not initial_load:
                         run.drift_count += 1
-        # The list leaves erased accounts out, so ask for each local account it did not return.
-        local = set(ExternalAccount.objects.filter(source=source, erased=False).values_list("external_id", flat=True))
-        for external_id in sorted(local - seen):
+                ExternalAccount.objects.filter(source=source, external_id__in=[data["id"] for data in rows]).update(last_seen_at=timezone.now())
+                source.full_cursor = cursor if more else ""
+                source.save(update_fields=["full_cursor"])
+            if not more:
+                break
+        else:
+            logger.warning("integrations.page_cap source=%s path=/accounts pages=%s", source.slug, MAX_FULL_PAGES)
+            raise ProducerError("page_cap", detail=f"More than {MAX_FULL_PAGES} pages; the next run resumes.")
+        missing = ExternalAccount.objects.filter(source=source, erased=False).exclude(last_seen_at__gte=source.full_started_at)
+        for external_id in sorted(missing.values_list("external_id", flat=True)):
             try:
                 data = client.get(f"/accounts/{quote(external_id, safe='')}", SCOPE_ACCOUNTS)
             except ProducerError as exc:
                 if exc.code != "not_found":
                     raise
                 data = None
-            changed = upsert_account(source, data) if data else erase_account(source, external_id, timezone.now())
-            run.drift_count += int(changed)
-        source.reconcile_requested = False
-        source.save(update_fields=["reconcile_requested"])
-        if run.drift_count > max(len(seen), 1) * DRIFT_ALERT_RATIO:
-            alert(source, AlertNotice.Kind.DRIFT, f"drift={run.drift_count} accounts={len(seen)}")
+            outcome = upsert_account(source, data) if data else erase_account(source, external_id, timezone.now())
+            count(run, outcome)
+            run.drift_count += int(outcome != SKIPPED)
+        source.reconcile_requested, source.full_started_at = False, None
+        source.save(update_fields=["reconcile_requested", "full_started_at"])
+        if run.drift_count > max(run.records, 1) * DRIFT_ALERT_RATIO:
+            alert(source, AlertNotice.Kind.DRIFT, f"drift={run.drift_count} accounts={run.records}")
 
 
 def sync_activity(source, client):
-    with tracked(source, SyncKind.ACTIVITY) as run:
+    with tracked(source, SyncKind.ACTIVITY, client) as run:
         last_day = source_today(source) - timedelta(days=1)
         if source.activity_through:
             start = min(source.activity_through + timedelta(days=1), last_day - timedelta(days=ACTIVITY_REFRESH_DAYS - 1))
@@ -314,7 +380,7 @@ def sync_activity(source, client):
             with transaction.atomic():
                 for row in body["data"]:
                     day = parse_date(row["date"])
-                    ActivityDaily.objects.update_or_create(
+                    _, created = ActivityDaily.objects.update_or_create(
                         source=source,
                         date=day,
                         defaults={
@@ -328,6 +394,7 @@ def sync_activity(source, client):
                         },
                     )
                     run.records += 1
+                    count(run, CREATED if created else UPDATED)
                     if source.activity_through is None or day > source.activity_through:
                         source.activity_through = day
                 source.save(update_fields=["activity_through"])

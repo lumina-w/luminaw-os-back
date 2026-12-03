@@ -1,1 +1,55 @@
-<aside class="hidden w-64 shrink-0 bg-ink p-4 text-white transition-[width] duration-200 md:block" data-sidebar><a href="{% url 'dashboard' %}" class="mb-8 flex items-center gap-2 rounded-ui-sm px-3 py-2 text-lg font-bold focus-visible:ring-tint" aria-label="Lúmina W OS home"><img src="https://www.luminaw.co/brand/logo.webp" alt="" class="h-7 w-auto" width="43" height="28"><span data-sidebar-label>Lúmina W <span class="font-normal text-tint">OS</span></span><span data-sidebar-mark class="hidden">LW</span></a><nav aria-label="Primary navigation"><ul class="space-y-1">{% for label, route in items %}{% if route|allowed:user %}<li><a href="{% url route %}" aria-label="{{ label }}" class="block rounded-ui-sm px-3 py-2 text-sm hover:bg-white/10 focus-visible:ring-tint"><span data-sidebar-label>{{ label }}</span></a></li>{% endif %}{% endfor %}</ul></nav></aside>
+<aside class="hidden w-64 shrink-0 flex-col bg-ink p-4 text-white transition-[width] duration-200 md:flex" data-sidebar>
+  <a href="{% url 'dashboard' %}" class="mb-6 flex items-center gap-2 rounded-ui-sm px-3 py-2 text-lg font-bold focus-visible:ring-tint" aria-label="Lúmina W OS home">
+    <img src="https://www.luminaw.co/brand/logo.webp" alt="" class="h-7 w-auto" width="43" height="28">
+    <span data-sidebar-label>Lúmina W <span class="font-normal text-tint">OS</span></span>
+    <span data-sidebar-mark class="hidden">LW</span>
+  </a>
+  <nav aria-label="Primary navigation" class="flex-1 space-y-5">
+    {% if groups %}
+      {% for heading, group_items in groups %}
+        <div>
+          <p class="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400" data-sidebar-label>{{ heading }}</p>
+          <ul class="space-y-1">
+            {% for label, route in group_items %}
+              {% if route|allowed:user %}
+                <li>
+                  <a href="{% url route %}" aria-label="{{ label }}" class="block rounded-ui-sm px-3 py-2 text-sm hover:bg-white/10 focus-visible:ring-tint{% if request.resolver_match.url_name == route %} bg-white/10 font-semibold{% endif %}">
+                    <span data-sidebar-label>{{ label }}</span>
+                  </a>
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    {% else %}
+      <ul class="space-y-1">
+        {% for label, route in items %}
+          {% if route|allowed:user %}
+            <li>
+              <a href="{% url route %}" aria-label="{{ label }}" class="block rounded-ui-sm px-3 py-2 text-sm hover:bg-white/10 focus-visible:ring-tint">
+                <span data-sidebar-label>{{ label }}</span>
+              </a>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </nav>
+  {% if system_items %}
+    <div class="mt-6 border-t border-white/10 pt-4">
+      <p class="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400" data-sidebar-label>System</p>
+      <ul class="space-y-1">
+        {% for label, route in system_items %}
+          {% if route|allowed:user %}
+            <li>
+              <a href="{% url route %}" aria-label="{{ label }}" class="block rounded-ui-sm px-3 py-2 text-sm text-slate-300 hover:bg-white/10 hover:text-white focus-visible:ring-tint{% if request.resolver_match.url_name == route %} bg-white/10 font-semibold text-white{% endif %}">
+                <span data-sidebar-label>{{ label }}</span>
+              </a>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</aside>

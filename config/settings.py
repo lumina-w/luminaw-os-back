@@ -21,7 +21,7 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
-    "django_otp", "django_otp.plugins.otp_totp", "axes", "os_ui", "integrations",
+    "django_otp", "django_otp.plugins.otp_totp", "axes", "os_ui", "integrations", "public_api",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
@@ -118,6 +118,9 @@ INTEGRATIONS_SIGNING_KEY_ID = os.environ.get("INTEGRATIONS_SIGNING_KEY_ID", "").
 INTEGRATIONS_ALLOWED_HOSTS = [h.strip().lower() for h in os.environ.get("INTEGRATIONS_ALLOWED_HOSTS", "").split(",") if h.strip()]
 # Integration alerts (IPI-OBS-04). Empty: alerts are only logged.
 INTEGRATIONS_ALERT_EMAILS = [a.strip() for a in os.environ.get("INTEGRATIONS_ALERT_EMAILS", "").split(",") if a.strip()]
+
+# Public catalog API (/api/public/v1/) for luminaw-page. When set, callers must send Authorization: Bearer <token>.
+PUBLIC_CATALOG_TOKEN = os.environ.get("PUBLIC_CATALOG_TOKEN", "").strip()
 
 # Outgoing email: the Brevo SMTP relay in production, with a key used by Lúmina OS only. Console when unset.
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "").strip()

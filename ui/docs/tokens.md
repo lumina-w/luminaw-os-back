@@ -118,9 +118,8 @@ Each set has `logo.webp`, `favicon.ico` (16/32/48), `apple-touch-icon.png`, `ico
 `icon-512.png` and `icon-maskable-512.png`. The Lúmina W icons were generated from the logo
 because the existing `logo.ico` was not square (256x162).
 
-Icons: 21 unique glyphs in `icons/`, all `currentColor`. Color variants
-(`-white`, `-blue`) and repeated copies across repos collapsed into one file each.
-Not included: Lúmina W isometric illustrations (mixed PNG/WebP/SVG, marketing only).
+Icons: 61 Phosphor glyphs in `icons/`, covering every icon used by the four products. See
+[icons.md](icons.md) for the catalog and the mapping from each product.
 
 ## Migration notes per product
 

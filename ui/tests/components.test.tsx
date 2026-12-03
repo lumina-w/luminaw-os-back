@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Button, Icon, IconButton, brandFiles, brands, buttonClassName, iconNames } from '../src';
 
@@ -56,6 +56,11 @@ describe('Icon', () => {
   it('is an image with a name when labelled', () => {
     render(<Icon label="GitHub" name="github" size="lg" />);
     expect(screen.getByRole('img', { name: 'GitHub' })).toHaveClass('w-icon--lg');
+  });
+
+  it('documents every icon in docs/icons.md', () => {
+    const catalog = readFileSync(resolve(__dirname, '../docs/icons.md'), 'utf8');
+    for (const name of iconNames) expect(catalog, name).toContain(`\`${name}\``);
   });
 
   it('ships every icon with currentColor only', () => {

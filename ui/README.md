@@ -26,7 +26,7 @@ pnpm add @lumina-w/w-ui
 | `@lumina-w/w-ui/styles.css`            | Precompiled component styles when the consumer does not run Tailwind v4 over the library                   |
 | `@lumina-w/w-ui/fonts.css`             | Self-hosted Raleway and Poppins (`fonts/*`)                                                                |
 | `@lumina-w/w-ui/tokens.json`           | Raw token source for scripts                                                                               |
-| `@lumina-w/w-ui/icons/<name>.svg`      | 21 `currentColor` icons as files                                                                           |
+| `@lumina-w/w-ui/icons/<name>.svg`      | 61 `currentColor` icons as files (catalog and product mapping in [docs/icons.md](docs/icons.md))           |
 | `@lumina-w/w-ui/brands/<brand>/<file>` | Logo, favicon and PWA icons for `wavival` and `lumina-w`                                                   |
 | `@lumina-w/w-ui`                       | React 19 components (`Button`, `IconButton`, `Icon`) and typed lists (`iconNames`, `brands`, `brandFiles`) |
 
@@ -72,5 +72,6 @@ Pull requests to `main` only. On merge, `semantic-release` publishes to GitHub P
 
 ## Licenses
 
-Raleway and Poppins are under the SIL Open Font License 1.1. Brand marks belong to their owners
+Raleway and Poppins are under the SIL Open Font License 1.1. Icons come from Phosphor
+(MIT, Copyright (c) 2023 Phosphor Icons). Brand marks belong to their owners
 and are not licensed for reuse.

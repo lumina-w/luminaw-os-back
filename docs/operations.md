@@ -106,11 +106,13 @@ Alerts go to `INTEGRATIONS_ALERT_EMAILS` through the Brevo SMTP relay (`EMAIL_HO
 Recovery:
 
 - Replay events after a suspected gap: `python manage.py sync_integrations events --source <slug> --from-start`. Events are applied once, so a replay is safe.
-- Force a reconciliation now: `python manage.py sync_integrations full --source <slug>`.
+- Force a reconciliation now: `python manage.py sync_integrations full --source <slug>`. An interrupted one resumes from its checkpoint; the status page shows `Reconciliation pending` until it finishes.
+- A manual run that answers `busy` met the scheduler (or another manual run) holding the source: wait for it to finish. A runner that crashed releases the source after 30 minutes.
+- Change how often a source is pulled: edit its frequencies in admin (events 5 to 15 minutes, incremental 15 to 60 minutes, full reconciliation 6 to 24 hours).
 - Rotate the key (every 90 days, IPI-LOS-06): add the new public key to the producer next to the old one, switch `INTEGRATIONS_SIGNING_KEY` and `INTEGRATIONS_SIGNING_KEY_ID` in `deploy/.env.<env>` and redeploy, then remove the old public key from the producer. The first tick with the new key writes an `integration_key` audit event.
 - Revoke a compromised key: follow LW-STD-IPI section 15.3 (new key first, then remove the old `kid` from every producer and restart it, then review the producer's access log for that `kid`).
 - Re-enable a source disabled by `auth_failed`: fix the cause, then tick "enabled" in admin and run `python manage.py sync_integrations meta --source <slug>`.
-- Roll back: stop the sync service (`docker stop luminaw-os-production-sync-1`) or disable the source. The replica tables stay; no product is affected.
+- Roll back: stop the sync service (`docker stop luminaw-os-production-sync-1`) or disable the source. The replica tables stay; no product is affected. Rolling back the image does not need a migration rollback: columns added since the first release carry database defaults (see `docs/integrations.md`).
 
 ## Backup
 

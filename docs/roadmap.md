@@ -6,7 +6,7 @@ Design: pulled transactional outbox plus reconciliation, as fixed by the Lúmina
 
 ### Done
 
-- `integrations` app: signed pulls, event outbox, incremental and full reconciliation, daily activity, erasure propagation, metrics with a definition version, status page for admins, cron entrypoint (`sync_integrations due`).
+- `integrations` app: signed pulls, event outbox, incremental and full reconciliation, daily activity, erasure propagation, metrics with a definition version, status page for admins, cron entrypoint (`sync_integrations due`); per-source frequencies, one runner per source, resumable reconciliation, run counters, read services with data freshness, audit of account-level reads. Validated end to end on a local replica of the production topology with synthetic data.
 - Mikairo serves the contract for accounts, events and activity.
 
 ### Next

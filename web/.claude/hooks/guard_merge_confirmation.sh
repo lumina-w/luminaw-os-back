@@ -1,1 +1,0 @@
-/home/wavival/Projects/luminaw/dev-standards/claude-hooks/guard_merge_confirmation.sh

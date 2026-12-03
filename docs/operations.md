@@ -13,7 +13,7 @@ Lúmina OS runs on the shared Hostinger VPS (the same machine as TerraCore, Mika
 | Hostname | `os.luminaw.co` | `os-stg.luminaw.co` (one level under `luminaw.co`, so Cloudflare's Universal SSL covers it) |
 | Edge alias of `web` | `luminaw-os-production-web` | `luminaw-os-staging-web` |
 
-Services: `db` (PostgreSQL 16, volume `luminaw-os-<staging|production>_postgres_data`), `web` (Gunicorn on 8000; the entrypoint applies migrations; WhiteNoise serves static files) and, in production only, `sync` (`sync_integrations due` every 5 minutes, see "Product integrations"; `deploy/app/compose.production.yml`). Nothing publishes a host port: the edge reaches `web` over the `luminaw-os-edge` network. The VPS never builds the image.
+Services: `db` (PostgreSQL 18, the major of the Railway database it replaces; volume `luminaw-os-<staging|production>_postgres_data`), `web` (Gunicorn on 8000; the entrypoint applies migrations; WhiteNoise serves static files) and, in production only, `sync` (`sync_integrations due` every 5 minutes, see "Product integrations"; `deploy/app/compose.production.yml`). Nothing publishes a host port: the edge reaches `web` over the `luminaw-os-edge` network. The VPS never builds the image.
 
 CD (`.github/workflows/cd.yml`), on push to `stg` or `main`: builds the image, scans it with Trivy (critical, fixed vulnerabilities fail the run), pushes it to GHCR, then over SSH checks out the built commit in the environment's checkout and runs `deploy/scripts/deploy-app.sh <env> <digest>`. That script pulls the image by digest, brings the stack up, waits for the `web` health check (`/login/` with the first allowed host) and, if it fails, redeploys the previous digest (`deploy/.deployed-digest.<env>`).
 

@@ -22,6 +22,10 @@ import { Index, Numeral } from './index-number';
 import { Kbd } from './kbd';
 import { ProgressBar } from './progress-bar';
 import { SkipLink } from './skip-link';
+import { Skeleton } from './skeleton';
+import { Slider } from './slider';
+import { Switch } from './switch';
+import { Tooltip } from './tooltip';
 import { Spinner } from './spinner';
 import { StatusDot } from './status-dot';
 import { Heading, Text, textStyles, textTones } from './text';
@@ -643,6 +647,99 @@ export const PricesAndNumerals: Story = {
           <Text as="p" className="absolute bottom-2 left-2" variant="heading-xs">
             Discovery
           </Text>
+        </div>
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const Switches: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="switch"
+        use="A setting that applies at once: notifications, autosave, compact view. The label names the setting; on is brand blue. Inside a form that is sent later, use a checkbox."
+      >
+        <div className="grid gap-1">
+          <Switch defaultChecked>Email notifications</Switch>
+          <Switch>Autosave drafts</Switch>
+          <Switch defaultChecked disabled>
+            Two-step sign in
+          </Switch>
+          <Switch disabled>Beta features</Switch>
+        </div>
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const Sliders: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="slider"
+        use="A value on a range when the exact number matters less than the position: budget, team size, filters by amount. The filled part is brand blue."
+      >
+        <div className="grid w-full gap-2">
+          <Slider aria-label="Team size" defaultValue={4} max={20} min={1} showValue />
+          <Slider
+            aria-label="Monthly budget"
+            defaultValue={2000000}
+            formatValue={(value) => `$${(value / 1000000).toFixed(1)}M`}
+            max={10000000}
+            min={500000}
+            showValue
+            step={500000}
+          />
+          <Slider aria-label="Volume" defaultValue={30} disabled />
+        </div>
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const Tooltips: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="tooltip: label"
+        use="Names an icon-only button for sighted users. Hover or Tab to the button; Escape closes it."
+      >
+        <Tooltip content="Share" kind="label">
+          <IconButton icon="share-network" label="Share" />
+        </Tooltip>
+        <Tooltip content="Copy link" kind="label" placement="bottom">
+          <IconButton icon="link" label="Copy link" />
+        </Tooltip>
+      </Usage>
+      <Usage
+        title="tooltip: description"
+        use="Adds a short hint to a control that already has a visible name. Never put links or actions inside."
+      >
+        <Tooltip content="Takes about two minutes">
+          <Button icon="calculator" size="md" variant="secondary">
+            Quote
+          </Button>
+        </Tooltip>
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const Skeletons: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="skeleton"
+        use="Shape of content still loading: post cards, comments, dashboard rows. It breathes slowly and stays still with reduced motion. Use a spinner for a single action and the page loader between pages."
+      >
+        <div aria-busy="true" className="grid w-full gap-4">
+          <Skeleton height="6rem" shape="block" />
+          <div className="flex items-center gap-3">
+            <Skeleton shape="circle" />
+            <Skeleton width="10rem" />
+          </div>
+          <Skeleton lines={3} />
         </div>
       </Usage>
     </Modes>

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ReactNode } from 'react';
 import luminaWIcon from '../../assets/brands/lumina-w/icon-192.png';
 import wavivalIcon from '../../assets/brands/wavival/icon-192.png';
 import { Modes, Usage } from '../story-kit';
@@ -9,6 +10,10 @@ import { Meta as MetaLine } from './meta';
 import { Notice } from './notice';
 import { Quote } from './quote';
 import { Stat } from './stat';
+import { Breadcrumbs } from './breadcrumbs';
+import { PageLoader } from './page-loader';
+import { Tabs } from './tabs';
+import { Text } from '../atoms/text';
 
 /*
  * Molecules combine atoms into one small unit with a single job (a mark with its wordmark, a
@@ -144,6 +149,101 @@ export const Stats: Story = {
           trend={{ direction: 'up', children: '40 ms slower', positive: false }}
           value="320 ms"
         />
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const BreadcrumbTrails: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="breadcrumbs"
+        use="Path to the current page above its title: blog posts, OS settings. The last item is the current page and is not a link."
+      >
+        <Breadcrumbs
+          items={[
+            { label: 'Home', href: '#home' },
+            { label: 'Blog', href: '#blog' },
+            { label: 'Design systems' },
+          ]}
+        />
+        <Breadcrumbs
+          items={[
+            { label: 'Settings', href: '#settings' },
+            { label: 'Security', href: '#security' },
+            { label: 'Two-step sign in' },
+          ]}
+        />
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const TabSets: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="tabs"
+        use="Panels of one view: settings sections, code and preview, posts and comments. The brand blue bar marks the selected tab; arrows, Home and End move between tabs."
+      >
+        <Tabs
+          className="w-full"
+          items={[
+            {
+              value: 'profile',
+              label: 'Profile',
+              icon: 'user',
+              content: <Text variant="body-sm">Name, photo and bio.</Text>,
+            },
+            {
+              value: 'security',
+              label: 'Security',
+              icon: 'shield-check',
+              content: <Text variant="body-sm">Password and two-step sign in.</Text>,
+            },
+            {
+              value: 'alerts',
+              label: 'Notifications',
+              icon: 'bell',
+              content: <Text variant="body-sm">Email and push alerts.</Text>,
+            },
+            { value: 'billing', label: 'Billing', content: null, disabled: true },
+          ]}
+          label="Account settings"
+        />
+      </Usage>
+    </Modes>
+  ),
+};
+
+/* A transformed parent keeps the fixed loader inside its preview box. */
+function LoaderFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative h-48 w-full overflow-hidden border border-border [transform:translateZ(0)]">
+      {children}
+    </div>
+  );
+}
+
+export const PageLoaders: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="page loader: brand"
+        use="Lúmina W page, Blog W and Lúmina W OS: dark brand screen on first load and between pages; the mark breathes and the blue bar fills."
+      >
+        <LoaderFrame>
+          <PageLoader active mark={luminaWIcon} />
+        </LoaderFrame>
+      </Usage>
+      <Usage
+        title="page loader: canvas"
+        use="wavival.dev: the page background of the current theme with the breathing mark, between pages."
+      >
+        <LoaderFrame>
+          <PageLoader active mark={wavivalIcon} tone="canvas" />
+        </LoaderFrame>
       </Usage>
     </Modes>
   ),

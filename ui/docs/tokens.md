@@ -113,7 +113,9 @@ in the shared scale; they sit within 4px of `display-xl` or `heading-lg` and map
   `scroll-padding` 88px, `float-offset` 16px, `float-gap` 12px (floating button stack).
 - `size`: `touch-target` 44px, `control-sm` 40px (OS density), `control-md` 44px,
   `control-lg` 50px, `icon-sm/md/lg` 16/20/24px, `icon-compact` 18px (compact buttons), `fab` 56px, `status-dot` 7px, `status-dot-lg` 8px, `input` 48px, `textarea-min` 160px,
-  `checkbox` 18px, `avatar-sm/md/lg/xl` 28/40/56/104px, `progress` 2px.
+  `checkbox` 18px, `avatar-sm/md/lg/xl` 28/40/56/104px, `progress` 2px, `marker-sm/md` 5/8px,
+  `switch-width/height/thumb` 40/24/18px, `slider-track` 4px, `slider-thumb` 20px,
+  `skeleton-line` 12px.
 
 ## Shape, depth, motion
 
@@ -122,7 +124,7 @@ in the shared scale; they sit within 4px of `display-xl` or `heading-lg` and map
 - `shadow`: `none`, `featured` (inset 3px accent bar), `floating` (floating button),
   `overlay` (dialogs, menus).
 - `blur-header` 14px, `opacity-disabled` 0.45, `focus-ring-width` 2px, `focus-ring-offset` 2px.
-- `duration`: `fast` 160ms, `base` 200ms, `moderate` 240ms, `slow` 300ms, `page` 600ms, `spin` 700ms (one spinner turn); all
+- `duration`: `fast` 160ms, `base` 200ms, `moderate` 240ms, `slow` 300ms, `page` 600ms, `spin` 700ms (one spinner turn), `pulse` 1400ms (one breath of the loader mark and skeletons); all
   drop to 0.01ms under `prefers-reduced-motion`.
 - `easing`: `standard`, `enter`, `exit`.
 - `breakpoint`: `sm` 640, `md` 768, `nav` 900, `lg` 1024, `xl` 1280, `2xl` 1536px.

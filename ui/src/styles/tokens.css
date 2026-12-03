@@ -291,6 +291,12 @@
   --w-size-progress: 2px;
   --w-size-marker-sm: 5px;
   --w-size-marker-md: 8px;
+  --w-size-switch-width: 40px;
+  --w-size-switch-height: 24px;
+  --w-size-switch-thumb: 18px;
+  --w-size-slider-track: 4px;
+  --w-size-slider-thumb: 20px;
+  --w-size-skeleton-line: 12px;
   --w-radius-none: 0;
   --w-radius-xs: 2px;
   --w-radius-sm: 4px;
@@ -328,6 +334,7 @@
   --w-duration-slow: 300ms;
   --w-duration-page: 600ms;
   --w-duration-spin: 700ms;
+  --w-duration-pulse: 1400ms;
   --w-easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --w-easing-enter: cubic-bezier(0, 0, 0.2, 1);
   --w-easing-exit: cubic-bezier(0.4, 0, 1, 1);
@@ -526,5 +533,6 @@
     --w-duration-slow: 0.01ms;
     --w-duration-page: 0.01ms;
     --w-duration-spin: 0.01ms;
+    --w-duration-pulse: 0.01ms;
   }
 }

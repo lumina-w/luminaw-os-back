@@ -290,10 +290,12 @@ class RoleAndAuditTests(TestCase):
         self.assertContains(response, "Portafolio")
         self.assertContains(response, "Catálogo público")
         self.assertContains(response, "Cerrar sesión")
+        self.assertContains(response, '<input type="hidden" name="language" value="en">', html=True)
         response_en = self.client.post(reverse("set_language"), {"language": "en", "next": reverse("dashboard")}, follow=True)
         self.assertEqual(response_en.status_code, 200)
         self.assertContains(response_en, "Portfolio")
         self.assertContains(response_en, "Sign out")
+        self.assertContains(response_en, '<input type="hidden" name="language" value="es">', html=True)
 
     def test_user_without_a_role_is_refused_and_the_refusal_is_recorded(self):
         user = self.as_role(None)

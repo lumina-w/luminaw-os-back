@@ -1,5 +1,5 @@
-{% extends "layouts/base.html" %}{% load i18n %}{% get_current_language as CURRENT_LANG %}
-{% block body %}
+{% extends "layouts/base.html" %}{% load i18n %}
+{% block body %}{% get_current_language as CURRENT_LANG %}
 <div class="fixed right-4 top-4 flex items-center gap-2">
   <button type="button" class="ui-icon-button" data-theme-toggle aria-pressed="false" aria-label="{% trans 'Switch to dark mode' %}" title="{% trans 'Switch to dark mode' %}" data-label-light="{% trans 'Switch to light mode' %}" data-label-dark="{% trans 'Switch to dark mode' %}">
     <svg data-theme-icon-moon class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>

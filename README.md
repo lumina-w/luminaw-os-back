@@ -75,7 +75,7 @@ os_ui/
   static/os_ui/css/             Tailwind source and generated stylesheet
 integrations/                   Product data replica, signed pulls, sync jobs and their status page
 contract/internal-commercial/   Vendored internal commercial API contract (OpenAPI, checksum)
-docs/                           Design system, architecture, and operations guides
+docs/                           Design system, architecture, and operations guides; ipi-program/ holds the product-integration program records (audits, standard, ADRs, phase reports)
 ```
 
 Add a component at the lowest valid Atomic Design level, accept explicit include parameters, document it in `docs/components.md`, and add it to `/catalog/` if no product screen renders it. Do not introduce raw color values in components; use the semantic tokens documented in `docs/design-tokens.md`.

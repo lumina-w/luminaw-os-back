@@ -38,15 +38,20 @@ const colorsFor = (mode: Mode) =>
 
 describe('generated files', () => {
   it('are in sync with their sources', () => {
-    const before = [read('src/styles/tokens.css'), read('src/icons/icon-data.ts')];
+    const files = ['src/styles/tokens.css', 'src/styles/typography.css', 'src/icons/icon-data.ts'];
+    const before = files.map(read);
     execFileSync('node', ['scripts/generate-tokens.mjs'], { cwd: root });
     execFileSync('node', ['scripts/generate-icons.mjs'], { cwd: root });
-    expect([read('src/styles/tokens.css'), read('src/icons/icon-data.ts')]).toEqual(before);
+    expect(files.map(read)).toEqual(before);
   });
 
   it('define every custom property the stylesheets use', () => {
     const defined = new Set(read('src/styles/tokens.css').match(/--w-[a-z0-9-]+(?=:)/g));
-    for (const file of ['src/styles/theme.css', 'src/styles/components.css']) {
+    for (const file of [
+      'src/styles/theme.css',
+      'src/styles/components.css',
+      'src/styles/typography.css',
+    ]) {
       for (const used of read(file).match(/var\((--w-[a-z0-9-]+)\)/g) ?? []) {
         expect(defined, `${file} uses ${used}`).toContain(used.slice(4, -1));
       }
@@ -67,11 +72,22 @@ describe('WCAG 2.2 AA contrast', () => {
     ['text-link', 'bg-canvas'],
     ['text-link', 'bg-surface'],
     ['text-accent', 'bg-canvas'],
+    ['text-accent', 'bg-surface'],
+    ['status-info', 'bg-canvas'],
+    ['status-info', 'bg-surface'],
+    ['status-success', 'bg-surface'],
+    ['status-warning', 'bg-surface'],
+    ['status-danger', 'bg-surface'],
+    ['text-inverse', 'bg-inverse'],
     ['text-on-action', 'action-primary'],
     ['text-on-action', 'action-primary-hover'],
     ['status-danger', 'bg-canvas'],
     ['status-success', 'bg-canvas'],
     ['status-warning', 'bg-canvas'],
+    ['status-success', 'status-success-subtle'],
+    ['status-warning', 'status-warning-subtle'],
+    ['status-danger', 'status-danger-subtle'],
+    ['status-info', 'status-info-subtle'],
   ];
 
   for (const mode of ['light', 'dark'] as const) {

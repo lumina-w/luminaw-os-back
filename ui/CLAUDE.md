@@ -2,7 +2,9 @@
 
 `@lumina-w/w-ui`, shared design system of wavival.dev, Lúmina W page, Blog W and Lúmina W OS.
 Profile: React design system ([standard](https://github.com/lumina-w/engineering-standards/blob/main/docs/engineering-standard/react-design-system-standard.md)).
-`README.md` has the commands and exports; `docs/tokens.md` the token catalog and decisions.
+`README.md` has the commands and exports; `docs/tokens.md` the token catalog and decisions;
+`docs/components.md` when to use each component.
+Stories render every atom on a light and a dark surface (`data-surface`); keep that for new ones.
 
 ## Rules
 
@@ -10,14 +12,14 @@ Profile: React design system ([standard](https://github.com/lumina-w/engineering
 - Commits: `<type>(<scope>): <description>`, scope mandatory (`ui`, `deps`, `ci`, `docs`, `config`, `tests`).
 - Branch from `main` as `<type>/<short-description>`; commit and push only, never open PRs.
 - Tokens: edit `src/tokens/tokens.json`, run `pnpm run tokens:build`. Never hand-edit
-  `src/styles/tokens.css` or `src/icons/icon-data.ts`.
+  `src/styles/tokens.css`, `src/styles/typography.css` or `src/icons/icon-data.ts`.
 - Components read only semantic `--w-color-*` tokens, never `--w-palette-*` or hex values.
 - Breakpoints are literal in `src/styles/theme.css` (media queries cannot read variables);
   change them together with `tokens.json`.
 - Icons keep their exact Phosphor name, `logo-<brand>` for third-party marks; rules in
   `docs/icons.md`.
-- Buttons: every tier carries an icon (`icon` prop, typed as required) except `tertiary`,
-  which is blue text only. Labels in stories and state props (`loadingLabel`, `pressedLabel`)
+- Buttons: every tier carries an icon, always before the label (`icon` prop, typed as
+  required), except `tertiary`, which never has one. Usage per atom in `docs/components.md`. Labels in stories and state props (`loadingLabel`, `pressedLabel`)
   name the state on display ("Sending", "Saved"), not the action.
 - Brand files stay out of the JS bundle (Vite library mode would inline them as base64);
   they ship as files under `dist/brands/`.

@@ -39,6 +39,7 @@ for (const [key, style] of Object.entries(tokens.font.style)) {
     [cssVar('font', key, 'size'), style.size],
     [cssVar('font', key, 'line-height'), style.lineHeight],
     [cssVar('font', key, 'letter-spacing'), style.letterSpacing],
+    [cssVar('font', key, 'text-transform'), style.textTransform],
   );
 }
 for (const group of [
@@ -81,6 +82,17 @@ const lines = [
   ...declarations(colorEntries(darkColors)),
   '}',
   '',
+  '/* Surfaces that keep one mode inside a page of the other (dark nav, footer, CTA band). */',
+  '[data-surface="dark"] {',
+  '  color-scheme: dark;',
+  ...declarations(colorEntries(darkColors)),
+  '}',
+  '',
+  '[data-surface="light"] {',
+  '  color-scheme: light;',
+  ...declarations(colorEntries(lightColors)),
+  '}',
+  '',
   '@media (prefers-color-scheme: dark) {',
   '  [data-theme="system"] {',
   '    color-scheme: dark;',
@@ -99,3 +111,23 @@ lines.push(
 );
 
 writeFileSync(resolve(packageRoot, 'src/styles/tokens.css'), `${lines.join('\n')}\n`);
+
+// One class per text style, so components and plain HTML (Django, Astro) share the scale.
+const textClasses = [
+  '/* Generated from src/tokens/tokens.json by scripts/generate-tokens.mjs. Do not edit by hand. */',
+  '@layer components {',
+];
+for (const key of Object.keys(tokens.font.style)) {
+  textClasses.push(
+    `  .w-text--${key} {`,
+    `    font-family: var(${cssVar('font', key, 'family')});`,
+    `    font-weight: var(${cssVar('font', key, 'weight')});`,
+    `    font-size: var(${cssVar('font', key, 'size')});`,
+    `    line-height: var(${cssVar('font', key, 'line-height')});`,
+    `    letter-spacing: var(${cssVar('font', key, 'letter-spacing')});`,
+    `    text-transform: var(${cssVar('font', key, 'text-transform')});`,
+    '  }',
+  );
+}
+textClasses.push('}');
+writeFileSync(resolve(packageRoot, 'src/styles/typography.css'), `${textClasses.join('\n')}\n`);

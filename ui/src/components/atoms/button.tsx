@@ -1,17 +1,21 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 import type { IconName } from '../../icons/icon-data';
 import { cn } from '../../lib/cn';
+import { externalRel } from '../../lib/link';
 import { Icon } from './icon';
 import { Spinner } from './spinner';
 
 /**
- * Tiers from wavival.dev: primary (filled), secondary (outlined), ghost (no frame) and
- * tertiary (underlined blue text). Every tier carries an icon except tertiary, whose color
- * already marks it as an action.
+ * Button tiers (see docs/components.md for when to use each):
+ * - primary: the one main action of a view or section (quote, contact, publish).
+ * - secondary: an alternative next to a primary, or the main action where a filled button
+ *   would compete with the content (read the case, see the plans).
+ * - ghost: low-emphasis actions inside toolbars, cards and menus (filter, edit, cancel).
+ * - tertiary: underlined blue text that closes a block or a list (view all, read more).
+ * Every tier carries an icon before the label except tertiary, which never has one.
  */
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'tertiary';
 export type ButtonSize = 'compact' | 'md' | 'lg';
-export type IconPosition = 'start' | 'end';
 
 type NativeButton = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'> & {
   href?: undefined;
@@ -23,12 +27,9 @@ type NativeLink = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'cl
 };
 type Element = NativeButton | NativeLink;
 
-type WithIcon = {
-  variant?: 'primary' | 'secondary' | 'ghost';
-  icon: IconName;
-  iconPosition?: IconPosition;
-};
-type TextOnly = { variant: 'tertiary'; icon?: never; iconPosition?: never };
+/** The icon always sits before the label. */
+type WithIcon = { variant?: 'primary' | 'secondary' | 'ghost'; icon: IconName };
+type TextOnly = { variant: 'tertiary'; icon?: never };
 
 export type ButtonProps = (WithIcon | TextOnly) &
   Element & {
@@ -49,13 +50,6 @@ export function buttonClassName({
   return cn('w-button', `w-button--${variant}`, `w-button--${size}`, className);
 }
 
-function externalRel(target?: string, rel?: string): string | undefined {
-  if (target !== '_blank') return rel;
-  return [...new Set([...(rel ?? '').split(' ').filter(Boolean), 'noopener', 'noreferrer'])].join(
-    ' ',
-  );
-}
-
 export function Button(props: ButtonProps) {
   const {
     variant = 'primary',
@@ -63,7 +57,6 @@ export function Button(props: ButtonProps) {
     loading = false,
     loadingLabel,
     icon,
-    iconPosition = 'start',
     className,
     children,
     ...rest
@@ -76,9 +69,8 @@ export function Button(props: ButtonProps) {
   ) : null;
   const content = (
     <>
-      {iconPosition === 'start' && glyph}
+      {glyph}
       <span className="w-button__label">{loading && loadingLabel ? loadingLabel : children}</span>
-      {iconPosition === 'end' && glyph}
     </>
   );
   const classes = buttonClassName({ variant, size, className });

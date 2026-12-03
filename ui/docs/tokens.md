@@ -47,15 +47,18 @@ Every token is a CSS custom property with the `--w-` prefix:
 | `text-secondary`                     | `#4b5563`                               | `#9ca3af`                               | `--muted` / `--text-muted`, `--text-faint` |
 | `text-inverse`                       | `#e8eaf6`                               | `#1a1a2e`                               | `--text-on-dark`                           |
 | `text-link`, `text-link-hover`       | `#1565c0`, `#0f4c91`                    | `#5b8cff`, `#82a8ff`                    | `--link`, `--link-h` / `--accent-link`     |
-| `text-accent`                        | `#1565c0`                               | `#407bff`                               | `--blue-text`                              |
+| `text-accent`                        | `#1565c0`                               | `#5b8cff`                               | `--blue-text`                              |
 | `accent`, `accent-subtle`            | `#407bff`, `#dee9ff`                    | `#407bff`, blue 16%                     | `--blue` / `--brand-blue`, `--brand-light` |
 | `action-primary`, `-hover`           | `#1565c0`, `#0f4c91`                    | same                                    | `--btn`, `--btn-h`                         |
 | `text-on-action`                     | `#ffffff`                               | `#ffffff`                               | `--on-btn`                                 |
 | `focus-ring`                         | `#1565c0`                               | `#5b8cff`                               | `--link` outline                           |
 | `status-success/warning/danger/info` | `#15803d` `#c2410c` `#b91c1c` `#1565c0` | `#4ade80` `#fb923c` `#fca5a5` `#5b8cff` | `--ok`, `--warn`, `--danger`               |
+| `status-*-subtle`                    | green, orange, red, blue 100            | green 900, orange, red, blue 950        | new: status badge backgrounds              |
 | `selection`, `scrim`                 | blue 24%, ink 60%                       | blue 32%, black 70%                     | new                                        |
 
-One palette serves every product; there is no per-brand color layer. Every text pair is checked
+One palette serves every product; there is no per-brand color layer. A block that keeps one
+mode inside a page of the other uses `data-surface="dark"` or `data-surface="light"`, which
+remaps every color role. Every text pair is checked
 at 4.5:1 or more in both themes by
 `tests/tokens.test.ts`.
 
@@ -81,31 +84,36 @@ at 4.5:1 or more in both themes by
 | `button-sm`                       | 12px                      | 1                 | 0.12em   | 700    | `.btn-compact`, `.action-link` |
 | `code`                            | 14px                      | 1.6               | 0        | 400    | new, system mono               |
 
+Each style also carries `text-transform` (uppercase for `label-*` and `button*`). Every style
+has a generated class, `w-text--<style>` (`src/styles/typography.css`). New styles: `caption-sm`
+13px (hints, errors), `index` 13px/800, `chip` 12px/500, `status` 12px/600.
+
 The wavival.dev page-specific sizes `display-index`, `display-uses` and `display-hero` are not
 in the shared scale; they sit within 4px of `display-xl` or `heading-lg` and map to those.
 
 ## Space, layout and sizes
 
 - `space`: `0`, `px` 1px, `0-5` 2px, then 4px steps `1` to `6` (4 to 24px) with the
-  half steps `2-5` 10px, `3-5` 14px, `4-5` 18px and `5-5` 22px used by controls, `8` 32, `10` 40,
+  half steps `1-5` 6px, `2-5` 10px, `3-5` 14px, `4-5` 18px and `5-5` 22px used by controls, `8` 32, `10` 40,
   `12` 48, `16` 64, `20` 80, `24` 96, `32` 128. Same keys as the Tailwind scale.
 - `layout`: `container` 1280px, `gutter` clamp(20px, 4vw, 48px), `section`
   clamp(80px, 10vw, 144px), `section-compact` clamp(56px, 7vw, 96px), `header-height` 64px,
-  `scroll-padding` 88px.
+  `scroll-padding` 88px, `float-offset` 16px, `float-gap` 12px (floating button stack).
 - `size`: `touch-target` 44px, `control-sm` 40px (OS density), `control-md` 44px,
-  `control-lg` 50px, `icon-sm/md/lg` 16/20/24px, `icon-compact` 18px (compact buttons), `fab` 56px.
+  `control-lg` 50px, `icon-sm/md/lg` 16/20/24px, `icon-compact` 18px (compact buttons), `fab` 56px, `status-dot` 7px, `status-dot-lg` 8px.
 
 ## Shape, depth, motion
 
 - `radius`: `none` 0, `xs` 2px, `sm` 4px, `full` 9999px; roles `surface` (none), `control` (xs).
 - `border`: `width-thin` 1px, `width-thick` 2px (active nav bar, focus), `width-bar` 4px.
-- `shadow`: `none`, `featured` (inset 3px accent bar), `overlay` (dialogs, menus).
+- `shadow`: `none`, `featured` (inset 3px accent bar), `floating` (floating button),
+  `overlay` (dialogs, menus).
 - `blur-header` 14px, `opacity-disabled` 0.45, `focus-ring-width` 2px, `focus-ring-offset` 2px.
 - `duration`: `fast` 160ms, `base` 200ms, `moderate` 240ms, `slow` 300ms, `page` 600ms, `spin` 700ms (one spinner turn); all
   drop to 0.01ms under `prefers-reduced-motion`.
 - `easing`: `standard`, `enter`, `exit`.
 - `breakpoint`: `sm` 640, `md` 768, `nav` 900, `lg` 1024, `xl` 1280, `2xl` 1536px.
-- `z-index`: `base` 0, `raised` 10, `header` 50, `overlay` 60, `modal` 70, `toast` 80, `loader` 90.
+- `z-index`: `base` 0, `raised` 10, `floating` 40, `header` 50, `overlay` 60, `modal` 70, `toast` 80, `loader` 90.
 
 ## Assets
 

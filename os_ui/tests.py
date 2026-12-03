@@ -275,6 +275,14 @@ class RoleAndAuditTests(TestCase):
         self.assertEqual(catalog.status_code, 200)
         self.assertContains(catalog, self.product.name)
 
+    def test_metrics_tab_shows_the_latest_daily_activity(self):
+        from integrations.models import ActivityDaily, ProductSource
+        source = ProductSource.objects.create(slug="mikairo", name="Mikairo", product=self.product, base_url="http://mikairo-production-nginx:8081/internal/commercial/v1", capabilities=["accounts", "events", "activity"])
+        ActivityDaily.objects.create(source=source, date=date(2026, 12, 2), registered_users=9, new_users=1, active_users_1d=3, active_users_7d=5, active_users_30d=7, active_accounts_30d=6)
+        self.as_role("os-viewer")
+        resp = self.client.get(f"{reverse('product-detail', args=[self.product.pk])}?tab=metrics")
+        self.assertContains(resp, "3 active today, 6 in 30 days")
+
     def test_user_without_a_role_is_refused_and_the_refusal_is_recorded(self):
         user = self.as_role(None)
         self.assertEqual(self.client.get(reverse("dashboard")).status_code, 403)

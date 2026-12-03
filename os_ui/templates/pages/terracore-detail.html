@@ -77,7 +77,7 @@
       <div class="rounded-ui-sm border border-slate-200 p-4">
         <p class="text-xs font-semibold uppercase text-slate-500">Latest daily activity</p>
         {% if snapshot.activity %}
-          <p class="mt-1 text-lg font-bold text-ink">{{ snapshot.activity.active_accounts }} active accounts</p>
+          <p class="mt-1 text-lg font-bold text-ink">{{ snapshot.activity.active_users_1d }} active today, {% if snapshot.activity.active_accounts_30d is not None %}{{ snapshot.activity.active_accounts_30d }}{% else %}{{ snapshot.activity.active_users_30d }}{% endif %} in 30 days</p>
           <p class="mt-1 text-xs text-slate-600">Date: {{ snapshot.activity.date }}</p>
         {% else %}
           <p class="mt-1 text-lg font-bold text-ink">No data</p>

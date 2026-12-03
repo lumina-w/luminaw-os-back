@@ -9,6 +9,7 @@ class ProductSourceAdmin(admin.ModelAdmin):
     readonly_fields = [
         "environment", "contract_version", "capabilities", "reporting_timezone", "meta_checked_at", "event_cursor",
         "accounts_watermark", "activity_through", "reconcile_requested", "consecutive_failures", "circuit_open_until",
+        "full_cursor", "full_started_at", "lease_until",
     ]
 
 
@@ -27,7 +28,7 @@ class ReadOnlyAdmin(admin.ModelAdmin):
 
 @admin.register(SyncRun)
 class SyncRunAdmin(ReadOnlyAdmin):
-    list_display = ["started_at", "source", "kind", "status", "records", "drift_count", "error_code"]
+    list_display = ["started_at", "source", "kind", "status", "records", "created", "updated", "skipped", "retries", "drift_count", "error_code"]
     list_filter = ["source", "kind", "status"]
 
 

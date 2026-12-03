@@ -5,7 +5,8 @@ from os_ui.roles import Role, role_required
 from os_ui.views import page_context
 
 from .models import ProductSource, SyncKind, SyncRun
-from .scheduler import is_stale, last_run
+from .scheduler import last_run
+from .selectors import Health, source_health
 
 STATUS_KINDS = [SyncKind.EVENTS, SyncKind.INCREMENTAL, SyncKind.FULL, SyncKind.ACTIVITY, SyncKind.METRICS]
 
@@ -24,10 +25,12 @@ def integration_status(request):
     sources = []
     for source in ProductSource.objects.all():
         full = last_run(source, SyncKind.FULL, SyncRun.Status.SUCCEEDED)
+        health = source_health(source, now)
         sources.append({
             "source": source,
-            "stale": source.enabled and is_stale(source, now),
-            "circuit_open": bool(source.circuit_open_until and source.circuit_open_until > now),
+            "health": health,
+            "stale": health["stale"],
+            "circuit_open": health["state"] == Health.CIRCUIT_OPEN,
             "last_success": [(kind.label, last_run(source, kind, SyncRun.Status.SUCCEEDED)) for kind in STATUS_KINDS],
             "drift": full.drift_count if full else None,
             "last_failure": source.runs.filter(status=SyncRun.Status.FAILED).first(),

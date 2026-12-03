@@ -62,7 +62,8 @@ class EventTests(ProducerTestCase):
         call_command_events_from_start(self)
         self.assertEqual(CommercialEvent.objects.count(), 3)
         self.assertEqual(ExternalAccount.objects.count(), 2)
-        self.assertEqual(SyncRun.objects.filter(kind=SyncKind.EVENTS).first().records, 0)
+        replay = SyncRun.objects.filter(kind=SyncKind.EVENTS).first()
+        self.assertEqual((replay.records, replay.created, replay.skipped), (3, 0, 3))
 
     def test_pages_until_the_producer_has_no_more(self):
         with mock.patch("integrations.sync.PAGE_LIMIT", 2):

@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -71,6 +72,18 @@ class ProductSource(models.Model):
     reconcile_requested = models.BooleanField(default=False, editable=False)
     consecutive_failures = models.PositiveIntegerField(default=0, editable=False)
     circuit_open_until = models.DateTimeField(null=True, blank=True, editable=False)
+    # Fields added after the first release carry a database default, so the previous image
+    # can still insert rows if it is rolled back without reverting the migration.
+    # Frequencies within the bounds of IPI-SYNC-02 and IPI-SYNC-03; the floors protect the producer.
+    events_every_minutes = models.PositiveSmallIntegerField(default=5, db_default=5, validators=[MinValueValidator(5), MaxValueValidator(15)])
+    incremental_every_minutes = models.PositiveSmallIntegerField(default=60, db_default=60, validators=[MinValueValidator(15), MaxValueValidator(60)])
+    full_every_hours = models.PositiveSmallIntegerField(default=24, db_default=24, validators=[MinValueValidator(6), MaxValueValidator(24)])
+    # Checkpoint of a full reconciliation interrupted mid-walk: the next run resumes from it.
+    full_cursor = models.CharField(max_length=200, blank=True, editable=False, default="", db_default="")
+    full_started_at = models.DateTimeField(null=True, blank=True, editable=False)
+    # One runner per source at a time: the scheduler tick and a manual run never overlap.
+    lease_until = models.DateTimeField(null=True, blank=True, editable=False)
+    lease_owner = models.CharField(max_length=32, blank=True, editable=False, default="", db_default="")
 
     class Meta:
         ordering = ["name"]
@@ -94,7 +107,11 @@ class SyncRun(models.Model):
     started_at = models.DateTimeField(auto_now_add=True, db_index=True)
     finished_at = models.DateTimeField(null=True, blank=True)
     pages = models.PositiveIntegerField(default=0)
-    records = models.PositiveIntegerField(default=0)
+    records = models.PositiveIntegerField(default=0, help_text="Records read from the producer.")
+    created = models.PositiveIntegerField(default=0, db_default=0)
+    updated = models.PositiveIntegerField(default=0, db_default=0, help_text="Records whose business fields changed.")
+    skipped = models.PositiveIntegerField(default=0, db_default=0, help_text="Records read that changed nothing: unchanged, older than the replica, or replays.")
+    retries = models.PositiveIntegerField(default=0, db_default=0)
     drift_count = models.PositiveIntegerField(default=0)
     error_code = models.CharField(max_length=40, blank=True)
     detail = models.CharField(max_length=300, blank=True, help_text="Never holds tokens or producer payloads.")
@@ -125,6 +142,7 @@ class ExternalAccount(models.Model):
     acquisition = models.JSONField(null=True, blank=True)
     client = models.ForeignKey("os_ui.Client", on_delete=models.SET_NULL, null=True, blank=True, related_name="external_accounts", help_text="Manual link of a B2B account to a CRM client.")
     synced_at = models.DateTimeField(auto_now=True)
+    last_seen_at = models.DateTimeField(null=True, blank=True, help_text="Last time a full reconciliation listed the account.")
 
     class Meta:
         ordering = ["source", "source_created_at"]

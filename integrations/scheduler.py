@@ -13,10 +13,11 @@ from .client import ProducerClient, ProducerError
 from .metrics import compute_metrics
 from .models import AlertNotice, SyncKind, SyncRun, destination_problem
 from .signer import AssertionSigner
-from .sync import enabled_sources, reconcile_full, record_tick, refresh_meta, sync_activity, sync_events, sync_incremental
+from .sync import SourceBusy, enabled_sources, leased, reconcile_full, record_tick, refresh_meta, sync_activity, sync_events, sync_incremental
 
 logger = logging.getLogger(__name__)
 
+# Defaults; events, incremental and full follow each source's own frequency fields.
 INTERVALS = {
     SyncKind.META: timedelta(hours=24),
     SyncKind.EVENTS: timedelta(minutes=5),
@@ -34,6 +35,16 @@ SYNC_RUN_RETENTION = timedelta(days=180)
 TICK_SLACK = timedelta(seconds=30)
 
 
+def interval(source, kind):
+    if kind == SyncKind.EVENTS:
+        return timedelta(minutes=source.events_every_minutes)
+    if kind == SyncKind.INCREMENTAL:
+        return timedelta(minutes=source.incremental_every_minutes)
+    if kind == SyncKind.FULL:
+        return timedelta(hours=source.full_every_hours)
+    return INTERVALS[kind]
+
+
 def last_run(source, kind, status=None):
     runs = SyncRun.objects.filter(source=source, kind=kind)
     if status:
@@ -42,14 +53,14 @@ def last_run(source, kind, status=None):
 
 
 def is_due(source, kind, now):
-    if kind == SyncKind.FULL and source.reconcile_requested:
+    if kind == SyncKind.FULL and (source.reconcile_requested or source.full_cursor):
         return True
-    interval = INTERVALS[kind]
+    every = interval(source, kind)
     success = last_run(source, kind, SyncRun.Status.SUCCEEDED)
-    if success and now - success.started_at + TICK_SLACK < interval:
+    if success and now - success.started_at + TICK_SLACK < every:
         return False
     attempt = last_run(source, kind)
-    return attempt is None or attempt.status == SyncRun.Status.SUCCEEDED or now - attempt.started_at + TICK_SLACK >= min(interval, RETRY_FLOOR)
+    return attempt is None or attempt.status == SyncRun.Status.SUCCEEDED or now - attempt.started_at + TICK_SLACK >= min(every, RETRY_FLOOR)
 
 
 def is_stale(source, now):
@@ -88,8 +99,11 @@ def run_due(now=None, client_factory=ProducerClient):
         elif source.circuit_open_until and source.circuit_open_until > now:
             logger.warning("integrations.skipped source=%s reason=circuit_open", source.slug)
         else:
-            with client_factory(source) as client:
-                record_tick(source, _run_source(source, client, now))
+            try:
+                with leased(source, now), client_factory(source) as client:
+                    record_tick(source, _run_source(source, client, now))
+            except SourceBusy:
+                logger.info("integrations.skipped source=%s reason=busy", source.slug)
         if source.enabled and is_stale(source, now):
             alert(source, AlertNotice.Kind.STALE, "No successful event pull for 30 minutes.", now)
     pruned, _ = SyncRun.objects.filter(started_at__lt=now - SYNC_RUN_RETENTION).delete()
@@ -117,6 +131,9 @@ def _run_source(source, client, now):
         if source.meta_checked_at is None and kind != SyncKind.META:
             return False
         if not is_due(source, kind, now):
+            continue
+        # IPI-SYNC-06: after `cursor_expired`, events wait until a full reconciliation succeeds.
+        if kind == SyncKind.EVENTS and source.reconcile_requested and source.supports("accounts"):
             continue
         if SyncRun.objects.filter(source=source, kind=kind, status=SyncRun.Status.RUNNING).exists():
             continue

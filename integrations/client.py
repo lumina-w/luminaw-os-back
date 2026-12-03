@@ -52,6 +52,7 @@ class ProducerClient:
         self.source = source
         self.signer = signer or AssertionSigner.from_settings()
         self.sleep = sleep
+        self.retries = 0
         headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
         self.http = httpx.Client(base_url=source.base_url.rstrip("/"), headers=headers, timeout=TIMEOUT, transport=transport, follow_redirects=False)
 
@@ -87,6 +88,7 @@ class ProducerClient:
             if attempt == len(RETRY_DELAYS):
                 raise error
             delay = retry_after if retry_after is not None else RETRY_DELAYS[attempt] * random.uniform(0.75, 1.25)
+            self.retries += 1
             self.sleep(delay)
         raise AssertionError("unreachable")
 

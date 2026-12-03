@@ -15,7 +15,11 @@ export function Byline({ name, src, href, meta, size = 'sm', className }: Byline
   return (
     <div className={cn('w-byline', className)}>
       <span aria-hidden="true">
-        <Avatar name={name} size={size} src={src} />
+        {src ? (
+          <Avatar alt={name} name={name} size={size} src={src} />
+        ) : (
+          <Avatar name={name} size={size} />
+        )}
       </span>
       <div>
         <div className="w-byline__name">{href ? <a href={href}>{name}</a> : name}</div>

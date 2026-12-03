@@ -103,8 +103,13 @@ in a new tab and shows `arrow-square-out` before the text (icons always lead).
 | `StatusBadge` | The state of a record or product: live, coming soon, published, rejected      |
 | `StatusDot`   | Compact state next to a name, in lists and menus                              |
 
+`Chip` renders its default static style unless another component is used; it accepts native
+`<span>` attributes. Use `FilterChip` for interactive filters.
+
 Status tones: `success`, `info`, `warning`, `danger`, `neutral`. `StatusBadge` and `StatusDot`
 default to `success`; set `neutral` explicitly for a neutral state.
+Both badges accept native `<span>` attributes, including `aria-*` and `data-*`. The status dot
+is decorative; communicate the state in the visible text, not by color alone.
 
 ## Divider
 
@@ -145,8 +150,9 @@ blue; the check and the dot scale in.
 ## Avatar
 
 A person: author, commenter, signed-in user. Always round. Sizes `sm` 28px, `md` 40px, `lg`
-56px, `xl` 104px. Photo with `src`, otherwise initials on the brand tint. A photo uses `name`
-as its alternative text by default; pass a custom `alt` when needed, or `alt=""` if decorative.
+56px, `xl` 104px. Photo with `src`, otherwise initials on the brand tint. Photos require an
+`alt` prop; use descriptive text for an informative photo or `alt=""` when decorative. Without
+a photo, `name` is required and provides both the initials and accessible name.
 Photos load lazily and asynchronously by default, with intrinsic dimensions to prevent layout
 shift; set `loading="eager"` for an above-the-fold image that needs priority.
 

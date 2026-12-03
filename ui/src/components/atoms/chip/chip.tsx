@@ -1,19 +1,24 @@
-import { useId, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import {
+  useId,
+  type ButtonHTMLAttributes,
+  type HTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { cn } from '@/lib/cn';
 import { describedBy, type DisabledState } from '@/lib/disabled';
 import { DisabledReason } from '@/components/atoms/tooltip/tooltip';
 
-export interface ChipProps {
+export interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
   children: ReactNode;
   /** Visible counter (posts per tag); read after the text. */
   count?: number;
-  className?: string;
 }
 
 /** Static label for a tag, tool or technology. */
-export function Chip({ children, count, className }: ChipProps) {
+export function Chip({ children, count, className, ...spanProps }: ChipProps) {
   return (
-    <span className={cn('w-chip', className)}>
+    <span {...spanProps} className={cn('w-chip', className)}>
       {children}
       {count !== undefined && (
         <>

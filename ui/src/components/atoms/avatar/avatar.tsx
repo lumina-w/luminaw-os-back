@@ -2,17 +2,18 @@ import { cn } from '@/lib/cn';
 
 export type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
 
-export interface AvatarProps {
-  /** Person's name: the accessible name and the source of the initials. */
-  name: string;
-  src?: string;
-  /** Alternative text for the photo. Defaults to `name`; pass an empty string when decorative. */
-  alt?: string;
+interface AvatarBaseProps {
   size?: AvatarSize;
   /** Photos load lazily by default; set to `eager` when an above-the-fold avatar needs it. */
   loading?: 'eager' | 'lazy';
   className?: string;
 }
+
+export type AvatarProps = AvatarBaseProps &
+  (
+    | { src: string; alt: string; name?: string }
+    | { src?: undefined; name: string; alt?: never }
+  );
 
 const avatarDimensions: Record<AvatarSize, number> = {
   sm: 28,
@@ -34,13 +35,13 @@ export function initials(name: string): string {
 export function Avatar({
   name,
   src,
-  alt = name,
+  alt,
   size = 'md',
   loading = 'lazy',
   className,
 }: AvatarProps) {
   const classes = cn('w-avatar', `w-avatar--${size}`, className);
-  if (src) {
+  if (src !== undefined) {
     const dimension = avatarDimensions[size];
     return (
       <img

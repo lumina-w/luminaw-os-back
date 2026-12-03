@@ -489,7 +489,7 @@ export const Avatars: Story = {
         <Avatar name="Ana Torres" />
         <Avatar name="Ana Torres" size="lg" />
         <Avatar name="Ana Torres" size="xl" />
-        <Avatar name="Wavival" size="lg" src={wavivalIcon} />
+        <Avatar alt="Wavival" size="lg" src={wavivalIcon} />
       </Usage>
     </Modes>
   ),

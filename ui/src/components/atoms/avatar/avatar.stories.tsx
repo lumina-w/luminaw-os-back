@@ -46,7 +46,7 @@ export const ExtraLarge: Story = {
 export const Image: Story = {
   render: () => (
     <Modes>
-      <A.Avatar name="Wavival" size="lg" src={wavivalIcon} />
+      <A.Avatar alt="Wavival" size="lg" src={wavivalIcon} />
     </Modes>
   ),
 };

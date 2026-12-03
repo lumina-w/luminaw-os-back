@@ -580,7 +580,7 @@ describe('Avatar', () => {
   });
 
   it('renders a photo with alt text', () => {
-    render(<Avatar name="Ana" src="/a.png" />);
+    render(<Avatar alt="Ana" src="/a.png" />);
     const image = screen.getByRole('img', { name: 'Ana' });
     expect(image).toHaveAttribute('src', '/a.png');
     expect(image).toHaveAttribute('width', '40');
@@ -590,9 +590,9 @@ describe('Avatar', () => {
   });
 
   it('allows a custom or empty alternative text for the photo', () => {
-    const { rerender } = render(<Avatar alt="Portrait of Ana at work" name="Ana" src="/a.png" />);
+    const { rerender } = render(<Avatar alt="Portrait of Ana at work" src="/a.png" />);
     expect(screen.getByRole('img', { name: 'Portrait of Ana at work' })).toBeInTheDocument();
-    rerender(<Avatar alt="" name="Ana" src="/a.png" />);
+    rerender(<Avatar alt="" src="/a.png" />);
     expect(document.querySelector('img')).toHaveAttribute('alt', '');
   });
 });

@@ -33,6 +33,12 @@ Every token is a CSS custom property with the `--w-` prefix:
 
 ## Color roles
 
+What each role is for lives in `src/tokens/usage.ts` (`colorUsage`, `paletteUsage`,
+`fontUsage`, `brandFileUsage`); Storybook prints it next to every swatch, specimen and file,
+and a test fails when a token has no description.
+
+Added for code blocks: `bg-code` (light `#1b1f28`, dark `#1a1a2e`) and `text-code` (`#e8eaf6`).
+
 | Token                                | Light                                   | Dark                                    | Replaces (wavival.dev / Lúmina W)          |
 | ------------------------------------ | --------------------------------------- | --------------------------------------- | ------------------------------------------ |
 | `bg-canvas`                          | `#f0f4ff`                               | `#0f1117`                               | `--bg` / `--bg-page`                       |
@@ -64,6 +70,11 @@ at 4.5:1 or more in both themes by
 `tests/tokens.test.ts`.
 
 ## Typography
+
+Added with the content atoms: `quote-lg`, `quote-md`, `quote-sm` (quotes), `stat-lg`,
+`stat-md`, `stat-sm` (figures), `numeral` (decorative numbers), `nav` (header links, 12px
+bold, 0.14em, uppercase) and `meta` (mono 12px semibold, 0.06em, uppercase). Sizes
+`marker-sm` 5px and `marker-md` 8px back the `Marker` shapes.
 
 | Style                             | Size                      | Line height       | Tracking | Weight | wavival.dev origin             |
 | --------------------------------- | ------------------------- | ----------------- | -------- | ------ | ------------------------------ |

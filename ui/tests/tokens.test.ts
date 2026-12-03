@@ -90,6 +90,11 @@ describe('WCAG 2.2 AA contrast', () => {
     ['status-warning', 'status-warning-subtle'],
     ['status-danger', 'status-danger-subtle'],
     ['status-info', 'status-info-subtle'],
+    ['text-code', 'bg-code'],
+    ['text-primary', 'status-info-subtle'],
+    ['text-primary', 'status-success-subtle'],
+    ['text-primary', 'status-warning-subtle'],
+    ['text-primary', 'status-danger-subtle'],
   ];
 
   for (const mode of ['light', 'dark'] as const) {
@@ -107,5 +112,17 @@ describe('WCAG 2.2 AA contrast', () => {
       const colors = colorsFor(mode);
       expect(contrast(colors['focus-ring']!, colors['bg-canvas']!)).toBeGreaterThanOrEqual(3);
     }
+  });
+});
+
+describe('usage descriptions', () => {
+  it('describe every color, palette entry, text style and brand file', async () => {
+    const { brandFileUsage, colorUsage, fontUsage, paletteUsage } =
+      await import('../src/tokens/usage');
+    const { brandFiles } = await import('../src/brands');
+    expect(Object.keys(colorUsage).sort()).toEqual(Object.keys(tokens.color.light).sort());
+    expect(Object.keys(paletteUsage).sort()).toEqual(Object.keys(tokens.palette).sort());
+    expect(Object.keys(fontUsage).sort()).toEqual(Object.keys(tokens.font.style).sort());
+    expect(Object.keys(brandFileUsage).sort()).toEqual([...brandFiles].sort());
   });
 });

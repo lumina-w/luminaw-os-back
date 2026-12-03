@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { brandFileUsage } from './tokens/usage';
 import luminaWAppleTouch from './assets/brands/lumina-w/apple-touch-icon.png';
 import luminaWFavicon from './assets/brands/lumina-w/favicon.ico';
 import luminaWIcon512 from './assets/brands/lumina-w/icon-512.png';
@@ -48,12 +49,10 @@ export const Assets: Story = {
           <p className="mb-4 text-caption text-fg-muted">Used by {set.usedBy}</p>
           <ul className="flex flex-wrap items-end gap-6">
             {set.files.map(([file, src, width]) => (
-              <li
-                className="flex flex-col items-center gap-2 text-caption text-fg-muted"
-                key={file}
-              >
+              <li className="flex w-48 flex-col items-center gap-2 text-caption" key={file}>
                 <img alt={`${set.name} ${file}`} src={src} width={width} />
-                {file}
+                <span className="font-mono text-fg">{file}</span>
+                <span className="text-center text-fg-muted">{brandFileUsage[file]}</span>
               </li>
             ))}
           </ul>

@@ -5,12 +5,15 @@ import '../src/styles/index.css';
 
 const preview: Preview = {
   parameters: {
-    layout: 'padded',
+    layout: 'fullscreen',
     a11y: { test: 'error' },
   },
   decorators: [
-    (Story) => (
-      <div className="bg-canvas p-4 text-fg">
+    // White frame in the light theme so colors read true; the dark theme keeps its canvas.
+    (Story, context) => (
+      <div
+        className={`min-h-screen p-4 text-fg ${context.globals['theme'] === 'dark' ? 'bg-canvas' : 'bg-white'}`}
+      >
         <Story />
       </div>
     ),

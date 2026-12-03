@@ -10,7 +10,7 @@ Lúmina OS runs on the shared Hostinger VPS (the same machine as TerraCore, Mika
 | Checkout on the VPS | `/opt/luminaw-os/production` | `/opt/luminaw-os/staging` |
 | Variables | `deploy/.env.prod` (mode 600) | `deploy/.env.stg` (mode 600) |
 | Compose project | `luminaw-os-production` | `luminaw-os-staging` |
-| Hostname | `os.luminaw.co` | `os-stg.luminaw.co` (one level under `luminaw.co`, so Cloudflare's Universal SSL covers it) |
+| Hostname | `os.luminaw.co` | none: not published on the edge. `DJANGO_ALLOWED_HOSTS=os-stg.luminaw.co` only names the host the health check sends |
 | Edge alias of `web` | `luminaw-os-production-web` | `luminaw-os-staging-web` |
 
 Services: `db` (PostgreSQL 18, the major of the Railway database it replaces; volume `luminaw-os-<staging|production>_postgres_data`), `web` (Gunicorn on 8000; the entrypoint applies migrations; WhiteNoise serves static files) and, in production only, `sync` (`sync_integrations due` every 5 minutes, see "Product integrations"; `deploy/app/compose.production.yml`). Nothing publishes a host port: the edge reaches `web` over the `luminaw-os-edge` network. The VPS never builds the image.
@@ -40,7 +40,7 @@ Rollback: `bash deploy/scripts/deploy-app.sh <env> <older digest>` (every digest
 
 | Hostname | Upstream alias | Network (fixed subnet) | Behind Cloudflare |
 |---|---|---|---|
-| `os.luminaw.co`, `os-stg.luminaw.co` | `luminaw-os-production-web:8000`, `luminaw-os-staging-web:8000` | `luminaw-os-edge` (172.30.40.0/24) | yes |
+| `os.luminaw.co` | `luminaw-os-production-web:8000` | `luminaw-os-edge` (172.30.40.0/24) | yes |
 | `app.terracoreapp.co` | `terracore-production-nginx:80` | `terracore-edge` (172.30.10.0/24) | yes |
 | `app.okroot.co`, `stg.okroot.co` | `okroot-production-nginx:80`, `okroot-staging-nginx:80` | `okroot-edge` (172.30.20.0/24) | no |
 | `app.mikairo.co` | `mikairo-production-nginx:80` | `mikairo-edge` (172.30.30.0/24) | no |

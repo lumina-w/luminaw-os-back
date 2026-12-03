@@ -17,6 +17,7 @@ urlpatterns = [
     path("tools/", views.tool_list, name="tool-list"), path("tools/new/", views.tool_create, name="tool-create"), path("tools/<int:pk>/edit/", views.tool_edit, name="tool-edit"),
     path("processes/", views.guide_list, name="guide-list"), path("processes/new/", views.guide_create, name="guide-create"), path("processes/<int:pk>/", views.guide_detail, name="guide-detail"), path("processes/<int:pk>/edit/", views.guide_edit, name="guide-edit"),
     path("integrations/", integration_status, name="integration-status"),
+    path("api/v1/", include("api.urls")),
     path("api/public/v1/services/", public_api_views.public_service_list, name="public-api-service-list"),
     path("api/public/v1/products/", public_api_views.public_product_list, name="public-api-product-list"),
     path("api/public/v1/products/<slug:slug>/", public_api_views.public_product_detail, name="public-api-product-detail"),

@@ -1,0 +1,442 @@
+import logging
+from base64 import b32encode
+from datetime import date
+
+from django.contrib.auth import authenticate, login, logout
+from django.db.models import Count
+from django.middleware.csrf import get_token
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from django_otp import login as otp_login
+from django_otp import match_token, user_has_device
+from django_otp.plugins.otp_totp.models import TOTPDevice
+from rest_framework import status, viewsets
+from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+
+from integrations.models import ProductSource, SyncKind, SyncRun
+from integrations.scheduler import last_run
+from integrations.selectors import Health, product_commercial_snapshot, source_health
+from os_ui.models import (
+    Client,
+    CommercialRelationship,
+    ExternalLink,
+    Opportunity,
+    ProcessGuide,
+    Product,
+    PublishState,
+    Service,
+    ToolLink,
+)
+from os_ui.roles import Role, role_of
+from os_ui.security import qr_code_svg
+
+from .permissions import IsVerifiedOSUser, RoleBasedPermission
+from .serializers import (
+    ClientSerializer,
+    CommercialRelationshipSerializer,
+    ExternalLinkSerializer,
+    OpportunitySerializer,
+    ProcessGuideSerializer,
+    ProductDetailSerializer,
+    ProductListSerializer,
+    ServiceDetailSerializer,
+    ServiceListSerializer,
+    ToolLinkSerializer,
+    WinOpportunitySerializer,
+    serialize_user_summary,
+)
+
+logger = logging.getLogger(__name__)
+
+STATUS_KINDS = [SyncKind.EVENTS, SyncKind.INCREMENTAL, SyncKind.FULL, SyncKind.ACTIVITY, SyncKind.METRICS]
+
+
+def _serialize_health(health):
+    return {
+        "state": health["state"],
+        "data_as_of": health["data_as_of"].isoformat() if health["data_as_of"] else None,
+        "lag_seconds": int(health["lag"].total_seconds()) if health["lag"] is not None else None,
+        "stale": health["stale"],
+        "contract_version": health["contract_version"],
+        "capabilities": health["capabilities"],
+    }
+
+
+def _serialize_snapshot(snapshot):
+    if snapshot is None:
+        return None
+    activity = snapshot["activity"]
+    activity_data = None
+    if activity is not None:
+        activity_data = {
+            "date": activity.date.isoformat(),
+            "dau": getattr(activity, "dau", None),
+            "wau": getattr(activity, "wau", None),
+            "mau": getattr(activity, "mau", None),
+            "new_accounts": getattr(activity, "new_accounts", None),
+        }
+    return {
+        "source": snapshot["source"],
+        "health": _serialize_health(snapshot["health"]),
+        "accounts": snapshot["accounts"],
+        "activity": activity_data,
+        "unsupported": snapshot["unsupported"],
+    }
+
+
+def _auth_payload(request):
+    user = request.user
+    if not user.is_authenticated:
+        return {
+            "authenticated": False,
+            "mfa_verified": False,
+            "mfa_enrolled": False,
+            "user": None,
+        }
+    role = role_of(user)
+    is_verified_fn = getattr(user, "is_verified", None)
+    return {
+        "authenticated": True,
+        "mfa_verified": bool(is_verified_fn()) if callable(is_verified_fn) else False,
+        "mfa_enrolled": bool(user_has_device(user, confirmed=True)),
+        "user": serialize_user_summary(user, role),
+    }
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def auth_csrf(request):
+    return Response({"csrfToken": get_token(request)})
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def auth_me(request):
+    return Response(_auth_payload(request))
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def auth_login(request):
+    username = (request.data.get("username") or "").strip()
+    password = request.data.get("password") or ""
+    if not username or not password:
+        return Response({"detail": "Username and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+
+    user = authenticate(request=request, username=username, password=password)
+    if user is None:
+        return Response({"detail": "Invalid credentials."}, status=status.HTTP_400_BAD_REQUEST)
+
+    login(request, user)
+    return Response(_auth_payload(request))
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def auth_logout(request):
+    logout(request)
+    return Response({"ok": True})
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
+def auth_mfa_setup(request):
+    if user_has_device(request.user, confirmed=True):
+        return Response(
+            {"detail": "MFA device already enrolled.", "code": "already_enrolled"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    device = (
+        TOTPDevice.objects.filter(user=request.user, confirmed=False).first()
+        or TOTPDevice.objects.create(user=request.user, name="Authenticator app", confirmed=False)
+    )
+    if request.method == "GET":
+        secret = b32encode(device.bin_key).decode()
+        return Response(
+            {
+                "secret": secret,
+                "otpauth_url": device.config_url,
+                "qr_svg": qr_code_svg(device.config_url),
+            }
+        )
+
+    token = (request.data.get("token") or "").strip()
+    if len(token) != 6 or not token.isdigit():
+        return Response({"detail": "Enter the six digits shown in your authenticator app."}, status=status.HTTP_400_BAD_REQUEST)
+
+    if device.verify_token(token):
+        device.confirmed = True
+        device.save(update_fields=["confirmed"])
+        otp_login(request, device)
+        logger.info("mfa.enrolled user=%s", request.user.pk)
+        return Response(_auth_payload(request))
+
+    return Response(
+        {"detail": "That code is not valid. Check the time on your phone and try the newest code."},
+        status=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def auth_mfa_verify(request):
+    if request.user.is_verified():
+        return Response(_auth_payload(request))
+
+    token = (request.data.get("token") or "").strip()
+    if len(token) != 6 or not token.isdigit():
+        return Response({"detail": "Enter the six digits shown in your authenticator app."}, status=status.HTTP_400_BAD_REQUEST)
+
+    device = match_token(request.user, token)
+    if device:
+        otp_login(request, device)
+        return Response(_auth_payload(request))
+
+    logger.warning("mfa.failed user=%s", request.user.pk)
+    return Response(
+        {"detail": "That code is not valid. Wait for a new code and try again."},
+        status=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+@api_view(["GET"])
+@permission_classes([IsVerifiedOSUser])
+def dashboard_overview(request):
+    today = date.today()
+    open_opportunities = Opportunity.objects.select_related("product", "service", "client").exclude(
+        stage__in=[Opportunity.Stage.WON, Opportunity.Stage.LOST]
+    )
+    active_products = Product.objects.filter(state=PublishState.ACTIVE).annotate(
+        client_count=Count("commercial_relationships", distinct=True)
+    )
+    active_services = Service.objects.filter(state=PublishState.ACTIVE).annotate(
+        client_count=Count("commercial_relationships", distinct=True)
+    )
+    today_followups = open_opportunities.filter(follow_up_date=today)
+    overdue_followups = open_opportunities.filter(follow_up_date__lt=today)
+
+    return Response(
+        {
+            "kpis": {
+                "active_products": active_products.count(),
+                "active_services": active_services.count(),
+                "total_clients": Client.objects.count(),
+                "open_opportunities": open_opportunities.count(),
+                "today_followups": today_followups.count(),
+                "overdue_followups": overdue_followups.count(),
+                "public_products": Product.objects.filter(state=PublishState.ACTIVE, is_public=True).count(),
+                "public_services": Service.objects.filter(state=PublishState.ACTIVE, is_public=True).count(),
+            },
+            "active_products": ProductListSerializer(active_products, many=True).data,
+            "active_services": ServiceListSerializer(active_services, many=True).data,
+            "today_followups": OpportunitySerializer(today_followups, many=True).data,
+            "overdue_followups": OpportunitySerializer(overdue_followups, many=True).data,
+        }
+    )
+
+
+@api_view(["GET"])
+@permission_classes([IsVerifiedOSUser])
+def public_catalog_overview(request):
+    published_products = Product.objects.filter(state=PublishState.ACTIVE, is_public=True)
+    internal_products = Product.objects.exclude(state=PublishState.ACTIVE, is_public=True)
+    published_services = Service.objects.filter(state=PublishState.ACTIVE, is_public=True)
+    internal_services = Service.objects.exclude(state=PublishState.ACTIVE, is_public=True)
+    return Response(
+        {
+            "endpoints": {
+                "landing": "/api/public/v1/landing/?lang=all",
+                "products": "/api/public/v1/products/?lang=es",
+                "services": "/api/public/v1/services/?lang=es",
+            },
+            "published_products": ProductListSerializer(published_products, many=True).data,
+            "internal_products": ProductListSerializer(internal_products, many=True).data,
+            "published_services": ServiceListSerializer(published_services, many=True).data,
+            "internal_services": ServiceListSerializer(internal_services, many=True).data,
+        }
+    )
+
+
+@api_view(["GET"])
+@permission_classes([IsVerifiedOSUser])
+def integrations_overview(request):
+    """Read-only operational view over the replica. Never calls a producer (IPI-SYNC-05)."""
+    if role_of(request.user) < Role.ADMIN:
+        return Response({"detail": "Admin role required."}, status=status.HTTP_403_FORBIDDEN)
+
+    now = timezone.now()
+    sources = []
+    for source in ProductSource.objects.select_related("product").all():
+        full = last_run(source, SyncKind.FULL, SyncRun.Status.SUCCEEDED)
+        health = source_health(source, now)
+        latest_metrics = {}
+        for snap in source.metrics.order_by("metric", "-date"):
+            latest_metrics.setdefault(snap.metric, snap)
+        last_failure = source.runs.filter(status=SyncRun.Status.FAILED).first()
+        sources.append(
+            {
+                "id": source.pk,
+                "slug": source.slug,
+                "name": source.name,
+                "product_id": source.product_id,
+                "enabled": source.enabled,
+                "health": _serialize_health(health),
+                "circuit_open": health["state"] == Health.CIRCUIT_OPEN,
+                "drift": full.drift_count if full else None,
+                "last_success": [
+                    {
+                        "kind": kind.value,
+                        "label": kind.label,
+                        "started_at": run.started_at.isoformat() if (run := last_run(source, kind, SyncRun.Status.SUCCEEDED)) else None,
+                    }
+                    for kind in STATUS_KINDS
+                ],
+                "last_failure": (
+                    {
+                        "kind": last_failure.kind,
+                        "started_at": last_failure.started_at.isoformat(),
+                        "error_code": getattr(last_failure, "error_code", ""),
+                    }
+                    if last_failure
+                    else None
+                ),
+                "metrics": [
+                    {
+                        "metric": m.metric,
+                        "date": m.date.isoformat(),
+                        "value": str(m.value),
+                        "currency": getattr(m, "currency", ""),
+                    }
+                    for m in latest_metrics.values()
+                ],
+            }
+        )
+
+    runs = [
+        {
+            "id": run.pk,
+            "source_slug": run.source.slug,
+            "kind": run.kind,
+            "status": run.status,
+            "started_at": run.started_at.isoformat(),
+            "finished_at": run.finished_at.isoformat() if run.finished_at else None,
+            "records_synced": getattr(run, "records_synced", None),
+            "drift_count": run.drift_count,
+        }
+        for run in SyncRun.objects.select_related("source")[:25]
+    ]
+    return Response({"sources": sources, "runs": runs})
+
+
+class ProductViewSet(viewsets.ModelViewSet):
+    permission_classes = [RoleBasedPermission]
+    read_role = Role.VIEWER
+    write_role = Role.ADMIN
+
+    def get_queryset(self):
+        return Product.objects.annotate(client_count=Count("commercial_relationships", distinct=True)).prefetch_related(
+            "external_links", "commercial_relationships__client"
+        )
+
+    def get_serializer_class(self):
+        if self.action == "retrieve":
+            return ProductDetailSerializer
+        return ProductListSerializer
+
+    def retrieve(self, request, *args, **kwargs):
+        product = self.get_object()
+        data = self.get_serializer(product).data
+        data["snapshot"] = _serialize_snapshot(product_commercial_snapshot(product))
+        return Response(data)
+
+    @action(detail=True, methods=["post"], url_path="clients", permission_classes=[IsVerifiedOSUser])
+    def add_client(self, request, pk=None):
+        if role_of(request.user) < Role.ANALYST:
+            return Response({"detail": "Analyst role required."}, status=status.HTTP_403_FORBIDDEN)
+        product = self.get_object()
+        client_id = request.data.get("client")
+        terra_url = (request.data.get("terra_account_url") or "").strip()
+        client = get_object_or_404(Client, pk=client_id)
+        relationship, created = CommercialRelationship.objects.get_or_create(
+            client=client,
+            product=product,
+            defaults={"source": CommercialRelationship.Source.MANUAL, "terra_account_url": terra_url},
+        )
+        if not created and terra_url:
+            relationship.terra_account_url = terra_url
+            relationship.save(update_fields=["terra_account_url"])
+        return Response(
+            CommercialRelationshipSerializer(relationship).data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )
+
+
+class ServiceViewSet(viewsets.ModelViewSet):
+    permission_classes = [RoleBasedPermission]
+    read_role = Role.VIEWER
+    write_role = Role.ADMIN
+
+    def get_queryset(self):
+        return Service.objects.annotate(client_count=Count("commercial_relationships", distinct=True)).prefetch_related(
+            "external_links", "commercial_relationships__client"
+        )
+
+    def get_serializer_class(self):
+        if self.action == "retrieve":
+            return ServiceDetailSerializer
+        return ServiceListSerializer
+
+
+class ExternalLinkViewSet(viewsets.ModelViewSet):
+    queryset = ExternalLink.objects.select_related("product", "service").all()
+    serializer_class = ExternalLinkSerializer
+    permission_classes = [RoleBasedPermission]
+    read_role = Role.VIEWER
+    write_role = Role.ANALYST
+
+
+class ClientViewSet(viewsets.ModelViewSet):
+    serializer_class = ClientSerializer
+    permission_classes = [RoleBasedPermission]
+    read_role = Role.VIEWER
+    write_role = Role.ANALYST
+
+    def get_queryset(self):
+        return Client.objects.annotate(relationship_count=Count("commercial_relationships", distinct=True)).prefetch_related(
+            "commercial_relationships__product", "commercial_relationships__service"
+        )
+
+
+class OpportunityViewSet(viewsets.ModelViewSet):
+    queryset = Opportunity.objects.select_related("product", "service", "client").all()
+    serializer_class = OpportunitySerializer
+    permission_classes = [RoleBasedPermission]
+    read_role = Role.VIEWER
+    write_role = Role.ANALYST
+
+    @action(detail=True, methods=["post"], url_path="win")
+    def win(self, request, pk=None):
+        opportunity = self.get_object()
+        serializer = WinOpportunitySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save_for(opportunity)
+        opportunity.refresh_from_db()
+        return Response(OpportunitySerializer(opportunity).data)
+
+
+class ToolLinkViewSet(viewsets.ModelViewSet):
+    queryset = ToolLink.objects.select_related("product").all()
+    serializer_class = ToolLinkSerializer
+    permission_classes = [RoleBasedPermission]
+    read_role = Role.VIEWER
+    write_role = Role.ANALYST
+
+
+class ProcessGuideViewSet(viewsets.ModelViewSet):
+    queryset = ProcessGuide.objects.prefetch_related("steps").all()
+    serializer_class = ProcessGuideSerializer
+    permission_classes = [RoleBasedPermission]
+    read_role = Role.VIEWER
+    write_role = Role.ANALYST

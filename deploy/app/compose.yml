@@ -1,0 +1,65 @@
+# Lúmina OS application stack, one Compose project per environment
+# (docs/operations.md). The shared edge (deploy/edge) owns ports 80 and 443 and
+# reaches `web` over the external network luminaw-os-edge (172.30.40.0/24,
+# created once by root); nothing here publishes a host port. Production adds
+# compose.production.yml: the integration sync and the private product networks
+# (LW-STD-IPI ADR-013). Staging has no integrations.
+
+name: ${COMPOSE_PROJECT_NAME:?set COMPOSE_PROJECT_NAME (luminaw-os-production or luminaw-os-staging)}
+
+x-app: &app
+  image: ghcr.io/lumina-w/luminaw-os@${IMAGE_DIGEST:?set IMAGE_DIGEST}
+  init: true
+  env_file: ${LUMINAW_OS_ENV_FILE:?set LUMINAW_OS_ENV_FILE}
+  environment:
+    DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    <<: *app
+    # The entrypoint applies migrations, then starts Gunicorn on 8000.
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, urllib.request; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8000/login/', headers={'Host': os.environ['DJANGO_ALLOWED_HOSTS'].split(',')[0], 'X-Forwarded-Proto': 'https'}), timeout=4)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      default: {}
+      edge:
+        aliases:
+          - ${EDGE_ALIAS:?set EDGE_ALIAS (luminaw-os-production-web or luminaw-os-staging-web)}
+
+volumes:
+  postgres_data:
+    name: ${COMPOSE_PROJECT_NAME}_postgres_data
+
+networks:
+  default:
+    name: ${COMPOSE_PROJECT_NAME}_net
+  edge:
+    external: true
+    name: luminaw-os-edge

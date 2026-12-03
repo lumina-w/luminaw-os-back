@@ -3,6 +3,14 @@ from django.db import transaction
 from .models import Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, ProcessStep, Product, Service, ToolLink
 
 
+class TokenForm(forms.Form):
+    token = forms.RegexField(label="Six-digit code", regex=r"^\d{6}$", max_length=6, error_messages={"invalid": "Enter the six digits shown in your authenticator app."})
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["token"].widget.attrs.update({"class": "ui-input", "inputmode": "numeric", "autocomplete": "one-time-code", "autofocus": True})
+
+
 class StyledModelForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

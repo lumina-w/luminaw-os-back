@@ -21,6 +21,13 @@ class Command(BaseCommand):
                 "links": [("Public application", "https://okroot.co", "OKroot public site.")],
             },
             {
+                "name": "Mikairo",
+                "product_type": Product.ProductType.MOBILE_APPLICATION,
+                "description": "Habit tracking progressive web application with offline use and calendar integration.",
+                # No public link yet: the landing is in its waitlist phase and its domain is not final.
+                "links": [],
+            },
+            {
                 "name": "NullBreach",
                 "product_type": Product.ProductType.AI_CHATBOT,
                 "description": "AI-powered application security chat for code analysis, severity, impact, and remediation guidance.",

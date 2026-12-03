@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
@@ -173,3 +174,31 @@ class ProcessStep(models.Model):
 
     def __str__(self):
         return f"{self.guide}: {self.position}"
+
+
+class AuditEvent(models.Model):
+    """Append-only record of who signed in, changed data or was refused, written by os_ui.audit."""
+
+    class Action(models.TextChoices):
+        LOGIN = "login", "Signed in"
+        LOGIN_FAILED = "login_failed", "Sign-in failed"
+        LOGOUT = "logout", "Signed out"
+        WRITE = "write", "Changed data"
+        DENIED = "denied", "Access denied"
+        INTEGRATION_KEY = "integration_key", "Integration signing key in use"
+        INTEGRATION_AUTH = "integration_auth", "Producer refused authentication"
+        ACCOUNT_DATA = "account_data", "Viewed account-level data"
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="audit_events")
+    username = models.CharField(max_length=150, help_text="Kept when the user is deleted.")
+    action = models.CharField(max_length=16, choices=Action.choices)
+    method = models.CharField(max_length=8, blank=True)
+    path = models.CharField(max_length=512, blank=True)
+    status_code = models.PositiveSmallIntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.created_at:%Y-%m-%d %H:%M} {self.username} {self.action} {self.path}"

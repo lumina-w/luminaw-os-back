@@ -9,6 +9,10 @@ surface side by side, with the same guidance.
   the surface they sit on. Wrap a block that keeps one mode inside a page of the other (dark
   nav, footer or CTA band on a light page) in `data-surface="dark"` or `data-surface="light"`.
 - Labels that describe a state name the state ("Sending", "Saved", "Live"), not the action.
+- Important or selected elements use the brand blue (action color): selected filters, checked
+  boxes, pressed toggles.
+- Selects, checkboxes and radios are always styled by w-ui, never left to the browser, and
+  anything that opens or closes (select lists, menus) fades and slides in and out.
 
 ## Buttons
 
@@ -101,3 +105,39 @@ Status tones: `success`, `info`, `warning`, `danger`, `neutral`.
 
 `default` between rows, `strong` to open a section (wavival.dev's ink rule). With children it
 renders a labelled separator ("Or").
+
+## Form controls
+
+Label above, control, then helper or error text below. Connect them with `htmlFor`/`id` and
+`aria-describedby`.
+
+| Atom                      | Use it for                                                                        |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| `Label`                   | Every control. `required` adds the asterisk; `optionalText` marks optional fields |
+| `Input`                   | Single-line text (48px)                                                           |
+| `Textarea`                | Long answers (160px minimum, vertical resize)                                     |
+| `Select`                  | One choice among more than five options                                           |
+| `Checkbox`                | Independent yes or no choices, and consent                                        |
+| `Radio`                   | One choice among two to five visible options, inside a `fieldset`                 |
+| `HelperText`, `ErrorText` | Guidance below the control; the error is announced (`role="alert"`)               |
+
+States: default, hover, focus (blue border plus focus ring), `invalid` (red border; inputs also
+turn red on `:user-invalid`), `disabled`, read only.
+
+`Select` is a styled list (ARIA select-only combobox), not the native picker: it opens with a
+fade and slide, rotates its caret, marks the selected option with a check, skips disabled
+options and works with arrows, Home, End, Enter, Space, Escape and Tab. `name` submits the
+value through a hidden input. Checkboxes and radios draw their own box and circle in the brand
+blue; the check and the dot scale in.
+
+## Avatar
+
+A person: author, commenter, signed-in user. Always round. Sizes `sm` 28px, `md` 40px, `lg`
+56px, `xl` 104px. Photo with `src`, otherwise initials on the brand tint.
+
+## Utilities
+
+- `ProgressBar`: reading progress and page loading, 2px brand-blue bar.
+- `Kbd`: keyboard shortcuts in hints and search.
+- `SkipLink`: first element of every page, hidden until it gets keyboard focus.
+- `VisuallyHidden`: text for screen readers only.

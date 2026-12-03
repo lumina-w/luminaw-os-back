@@ -13,6 +13,9 @@ const stories = [
   'atoms--dividers',
   'atoms--typography',
   'atoms--text-tones',
+  'atoms--form-controls',
+  'atoms--avatars',
+  'atoms--utilities',
   'atoms--icons',
   'foundations-tokens--colors',
   'foundations-tokens--typography',
@@ -24,10 +27,27 @@ for (const theme of ['light', 'dark']) {
     test(`${id} passes WCAG 2.2 AA (${theme})`, async ({ page }) => {
       await page.goto(`/iframe.html?id=${id}&globals=theme:${theme}`);
       await page.locator('#storybook-root > *').first().waitFor();
-      const results = await new AxeBuilder({ page })
-        .include('#storybook-root')
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze();
+      // Contrast is measured on settled colors, not halfway through a theme transition.
+      await page.addStyleTag({
+        content:
+          '*, *::before, *::after { transition: none !important; animation: none !important; }',
+      });
+      const analyze = () =>
+        new AxeBuilder({ page })
+          .include('#storybook-root')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+      // Storybook's a11y addon runs axe in the same frame on load; wait for it to finish.
+      let results;
+      for (let attempt = 1; ; attempt++) {
+        try {
+          results = await analyze();
+          break;
+        } catch (error) {
+          if (attempt === 5 || !String(error).includes('Axe is already running')) throw error;
+          await page.waitForTimeout(500);
+        }
+      }
       expect(results.violations).toEqual([]);
     });
   }

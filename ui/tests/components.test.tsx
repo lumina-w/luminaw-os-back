@@ -5,6 +5,20 @@ import { describe, expect, it, vi } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  Avatar,
+  Select,
+  Checkbox,
+  ErrorText,
+  HelperText,
+  Input,
+  Kbd,
+  Label,
+  ProgressBar,
+  Radio,
+  SkipLink,
+  Textarea,
+  VisuallyHidden,
+  initials,
   Badge,
   Button,
   Chip,
@@ -343,6 +357,207 @@ describe('Text and Heading', () => {
       readFileSync(resolve(__dirname, '../src/tokens/tokens.json'), 'utf8'),
     );
     expect([...textStyles]).toEqual(Object.keys(tokens.font.style));
+  });
+});
+
+describe('Form controls', () => {
+  it('links label and input, with required and optional markers', () => {
+    render(
+      <>
+        <Label htmlFor="email" required>
+          Email
+        </Label>
+        <Input id="email" required />
+        <Label htmlFor="company" optionalText="Optional">
+          Company
+        </Label>
+        <Input id="company" />
+      </>,
+    );
+    const email = screen.getByRole('textbox', { name: 'Email' });
+    expect(email).toHaveAttribute('type', 'text');
+    expect(email).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByText('*')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('textbox', { name: 'Company Optional' })).toBeInTheDocument();
+  });
+
+  it('marks invalid inputs and textareas and announces the error', () => {
+    render(
+      <>
+        <Input aria-describedby="e" aria-label="Email" invalid />
+        <Textarea aria-label="Message" invalid />
+        <ErrorText id="e">Enter a valid email</ErrorText>
+        <HelperText id="h">We reply in one day</HelperText>
+      </>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveClass('w-textarea');
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a valid email');
+    expect(screen.getByText('We reply in one day')).toHaveAttribute('id', 'h');
+  });
+
+  it('renders a textarea without error by default', () => {
+    render(<Textarea aria-label="Notes" />);
+    expect(screen.getByRole('textbox', { name: 'Notes' })).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('renders checkboxes and radios with their text as name', async () => {
+    render(
+      <>
+        <Checkbox invalid>Accept</Checkbox>
+        <Checkbox>News</Checkbox>
+        <Radio name="s">Idea</Radio>
+      </>,
+    );
+    const accept = screen.getByRole('checkbox', { name: 'Accept' });
+    expect(accept).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('checkbox', { name: 'News' })).not.toHaveAttribute('aria-invalid');
+    await userEvent.click(screen.getByText('Idea'));
+    expect(screen.getByRole('radio', { name: 'Idea' })).toBeChecked();
+  });
+});
+
+describe('Select', () => {
+  const options = [
+    { value: 'a', label: 'Alpha' },
+    { value: 'b', label: 'Beta', disabled: true },
+    { value: 'c', label: 'Gamma' },
+  ];
+
+  it('shows the placeholder and opens on click', async () => {
+    render(<Select aria-label="Plan" invalid options={options} placeholder="Choose" />);
+    const combobox = screen.getByRole('combobox', { name: 'Plan' });
+    expect(combobox).toHaveTextContent('Choose');
+    expect(combobox).toHaveAttribute('aria-invalid', 'true');
+    expect(combobox).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(combobox);
+    expect(combobox).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('listbox')).toHaveAttribute('data-open');
+    await userEvent.click(screen.getByRole('option', { name: 'Gamma' }));
+    expect(combobox).toHaveTextContent('Gamma');
+    expect(combobox).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('ignores disabled options and toggles closed on a second click', async () => {
+    render(<Select aria-label="Plan" options={options} />);
+    const combobox = screen.getByRole('combobox', { name: 'Plan' });
+    await userEvent.click(combobox);
+    const beta = screen.getByRole('option', { name: 'Beta' });
+    await userEvent.hover(beta);
+    expect(beta).not.toHaveClass('w-select__option--active');
+    await userEvent.click(beta);
+    expect(combobox).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.hover(screen.getByRole('option', { name: 'Gamma' }));
+    expect(screen.getByRole('option', { name: 'Gamma' })).toHaveClass('w-select__option--active');
+    await userEvent.click(combobox);
+    expect(combobox).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('works with the keyboard and skips disabled options', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <form>
+        <Select aria-label="Plan" name="plan" onValueChange={onValueChange} options={options} />
+      </form>,
+    );
+    const combobox = screen.getByRole('combobox', { name: 'Plan' });
+    combobox.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(combobox).toHaveAttribute('aria-activedescendant', expect.stringMatching(/-0$/));
+    await userEvent.keyboard('{ArrowDown}');
+    expect(combobox).toHaveAttribute('aria-activedescendant', expect.stringMatching(/-2$/));
+    await userEvent.keyboard('{ArrowDown}{Home}{End}{ArrowUp}{ArrowUp}{Enter}');
+    expect(onValueChange).toHaveBeenLastCalledWith('a');
+    expect(document.querySelector('input[name="plan"]')).toHaveValue('a');
+    await userEvent.keyboard(' ');
+    expect(combobox).toHaveAttribute('aria-activedescendant', expect.stringMatching(/-0$/));
+    await userEvent.keyboard('{End} ');
+    expect(onValueChange).toHaveBeenLastCalledWith('c');
+    await userEvent.keyboard('{ArrowUp}{x}{Escape}');
+    expect(combobox).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{x}{ArrowUp}');
+    expect(combobox).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{Tab}');
+    expect(combobox).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('respects a controlled value and closes on outside clicks', async () => {
+    render(
+      <>
+        <Select aria-label="Plan" id="plan" options={options} value="c" />
+        <button type="button">Outside</button>
+      </>,
+    );
+    const combobox = screen.getByRole('combobox', { name: 'Plan' });
+    expect(combobox).toHaveAttribute('id', 'plan');
+    await userEvent.click(combobox);
+    await userEvent.click(screen.getByRole('option', { name: 'Alpha' }));
+    expect(combobox).toHaveTextContent('Gamma');
+    await userEvent.click(combobox);
+    await userEvent.click(screen.getByRole('listbox'));
+    expect(combobox).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Outside' }));
+    expect(combobox).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('opens above when there is no room below', async () => {
+    const rect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ top: 700, bottom: 748 } as DOMRect);
+    render(<Select aria-label="Plan" options={[{ value: 'x', label: 'Only', disabled: true }]} />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Plan' }));
+    expect(screen.getByRole('listbox')).toHaveClass('w-select__list--above');
+    await userEvent.keyboard('{ArrowDown}{Home}{End}{Enter}');
+    expect(screen.getByRole('combobox', { name: 'Plan' })).not.toHaveAttribute(
+      'aria-activedescendant',
+    );
+    rect.mockRestore();
+  });
+});
+
+describe('Avatar', () => {
+  it('derives initials', () => {
+    expect(initials('ana maria torres')).toBe('AT');
+    expect(initials('Wavival')).toBe('W');
+    expect(initials('  ')).toBe('');
+  });
+
+  it('renders initials as a named image', () => {
+    render(<Avatar name="Ana Torres" size="xl" />);
+    expect(screen.getByRole('img', { name: 'Ana Torres' })).toHaveClass('w-avatar--xl');
+  });
+
+  it('renders a photo with alt text', () => {
+    render(<Avatar name="Ana" src="/a.png" />);
+    expect(screen.getByRole('img', { name: 'Ana' })).toHaveAttribute('src', '/a.png');
+  });
+});
+
+describe('Utilities', () => {
+  it('clamps the progress value', () => {
+    render(
+      <>
+        <ProgressBar label="Up" value={140} />
+        <ProgressBar label="Down" value={-5} />
+      </>,
+    );
+    expect(screen.getByRole('progressbar', { name: 'Up' })).toHaveAttribute('aria-valuenow', '100');
+    expect(screen.getByRole('progressbar', { name: 'Down' })).toHaveAttribute('aria-valuenow', '0');
+  });
+
+  it('renders kbd, skip link and hidden text', () => {
+    render(
+      <>
+        <Kbd>K</Kbd>
+        <SkipLink>Skip</SkipLink>
+        <SkipLink target="content">Jump</SkipLink>
+        <VisuallyHidden>Hidden</VisuallyHidden>
+      </>,
+    );
+    expect(screen.getByText('K').tagName).toBe('KBD');
+    expect(screen.getByRole('link', { name: 'Skip' })).toHaveAttribute('href', '#main-content');
+    expect(screen.getByRole('link', { name: 'Jump' })).toHaveAttribute('href', '#content');
+    expect(screen.getByText('Hidden')).toHaveClass('w-sr-only');
   });
 });
 

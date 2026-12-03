@@ -53,6 +53,7 @@ Every token is a CSS custom property with the `--w-` prefix:
 | `text-on-action`                     | `#ffffff`                               | `#ffffff`                               | `--on-btn`                                 |
 | `focus-ring`                         | `#1565c0`                               | `#5b8cff`                               | `--link` outline                           |
 | `status-success/warning/danger/info` | `#15803d` `#c2410c` `#b91c1c` `#1565c0` | `#4ade80` `#fb923c` `#fca5a5` `#5b8cff` | `--ok`, `--warn`, `--danger`               |
+| `bg-input`                           | `#f0f4ff`                               | `#0f1117`                               | form field background                      |
 | `status-*-subtle`                    | green, orange, red, blue 100            | green 900, orange, red, blue 950        | new: status badge backgrounds              |
 | `selection`, `scrim`                 | blue 24%, ink 60%                       | blue 32%, black 70%                     | new                                        |
 
@@ -100,7 +101,8 @@ in the shared scale; they sit within 4px of `display-xl` or `heading-lg` and map
   clamp(80px, 10vw, 144px), `section-compact` clamp(56px, 7vw, 96px), `header-height` 64px,
   `scroll-padding` 88px, `float-offset` 16px, `float-gap` 12px (floating button stack).
 - `size`: `touch-target` 44px, `control-sm` 40px (OS density), `control-md` 44px,
-  `control-lg` 50px, `icon-sm/md/lg` 16/20/24px, `icon-compact` 18px (compact buttons), `fab` 56px, `status-dot` 7px, `status-dot-lg` 8px.
+  `control-lg` 50px, `icon-sm/md/lg` 16/20/24px, `icon-compact` 18px (compact buttons), `fab` 56px, `status-dot` 7px, `status-dot-lg` 8px, `input` 48px, `textarea-min` 160px,
+  `checkbox` 18px, `avatar-sm/md/lg/xl` 28/40/56/104px, `progress` 2px.
 
 ## Shape, depth, motion
 

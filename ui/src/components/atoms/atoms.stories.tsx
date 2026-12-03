@@ -1,18 +1,25 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
+import { Avatar } from './avatar';
 import { Badge, StatusBadge } from './badge';
 import { Button, IconButton } from './button';
 import { Chip, FilterChip } from './chip';
 import { Divider } from './divider';
 import { Eyebrow } from './eyebrow';
 import { FloatingButton } from './floating-button';
+import { Checkbox, ErrorText, HelperText, Input, Label, Radio, Textarea } from './form';
+import { Select } from './select';
 import { Icon, iconNames } from './icon';
 import { Index } from './index-number';
+import { Kbd } from './kbd';
+import { ProgressBar } from './progress-bar';
+import { SkipLink } from './skip-link';
 import { Spinner } from './spinner';
 import { StatusDot } from './status-dot';
 import { Heading, Text, textStyles, textTones } from './text';
 import { TextLink } from './text-link';
 import tokens from '../../tokens/tokens.json';
+import wavivalIcon from '../../assets/brands/wavival/icon-192.png';
 
 const meta = {
   title: 'Atoms',
@@ -341,6 +348,165 @@ export const TextTones: Story = {
         </Text>
         <Text tone="on-action">Only on the action color.</Text>
       </div>
+    </Modes>
+  ),
+};
+
+const budgets = [
+  { value: 's', label: 'Under USD 1,000' },
+  { value: 'm', label: 'USD 1,000 to 5,000' },
+  { value: 'l', label: 'USD 5,000 to 20,000' },
+  { value: 'x', label: 'Over USD 20,000', disabled: true },
+];
+
+function FieldBox({ children }: { children: ReactNode }) {
+  return <div className="grid w-full max-w-sm gap-2">{children}</div>;
+}
+
+export const FormControls: Story = {
+  render: () => (
+    <Modes>
+      <Usage title="input" use="Single-line text. Label above, helper or error below.">
+        <FieldBox>
+          <Label htmlFor="name-default" required>
+            Default
+          </Label>
+          <Input id="name-default" placeholder="Placeholder" required />
+        </FieldBox>
+        <FieldBox>
+          <Label htmlFor="name-filled" optionalText="Optional">
+            Filled
+          </Label>
+          <Input aria-describedby="name-filled-help" defaultValue="Lúmina W" id="name-filled" />
+          <HelperText id="name-filled-help">Helper text</HelperText>
+        </FieldBox>
+        <FieldBox>
+          <Label htmlFor="name-invalid" required>
+            Invalid
+          </Label>
+          <Input
+            aria-describedby="name-invalid-error"
+            defaultValue="name@"
+            id="name-invalid"
+            invalid
+            required
+          />
+          <ErrorText id="name-invalid-error">Error text</ErrorText>
+        </FieldBox>
+        <FieldBox>
+          <Label htmlFor="name-disabled">Disabled</Label>
+          <Input defaultValue="Disabled" disabled id="name-disabled" />
+        </FieldBox>
+        <FieldBox>
+          <Label htmlFor="name-readonly">Read only</Label>
+          <Input defaultValue="Read only" id="name-readonly" readOnly />
+        </FieldBox>
+      </Usage>
+      <Usage title="textarea" use="Long answers: project details, comments.">
+        <FieldBox>
+          <Label htmlFor="message">Default</Label>
+          <Textarea id="message" placeholder="Placeholder" />
+        </FieldBox>
+      </Usage>
+      <Usage
+        title="select"
+        use="One choice among more than five options. Styled list with a fade and slide on open and close; keyboard: arrows, Home, End, Enter, Escape."
+      >
+        <FieldBox>
+          <Label htmlFor="budget-empty">Not selected</Label>
+          <Select id="budget-empty" options={budgets} placeholder="Choose a budget" />
+        </FieldBox>
+        <FieldBox>
+          <Label htmlFor="budget-chosen">Selected</Label>
+          <Select defaultValue="m" id="budget-chosen" options={budgets} />
+        </FieldBox>
+        <FieldBox>
+          <Label htmlFor="budget-invalid" required>
+            Invalid
+          </Label>
+          <Select
+            aria-describedby="budget-invalid-error"
+            id="budget-invalid"
+            invalid
+            options={budgets}
+            placeholder="Choose a budget"
+          />
+          <ErrorText id="budget-invalid-error">Error text</ErrorText>
+        </FieldBox>
+        <FieldBox>
+          <Label htmlFor="budget-disabled">Disabled</Label>
+          <Select defaultValue="s" disabled id="budget-disabled" options={budgets} />
+        </FieldBox>
+      </Usage>
+      <Usage
+        title="checkbox"
+        use="Independent yes or no choices, and consent. Styled box; the check scales in."
+      >
+        <Checkbox>Not checked</Checkbox>
+        <Checkbox defaultChecked>Checked</Checkbox>
+        <Checkbox invalid>Invalid</Checkbox>
+        <Checkbox disabled>Disabled</Checkbox>
+      </Usage>
+      <Usage
+        title="radio"
+        use="One choice among two to five visible options. Styled circle; the dot scales in."
+      >
+        <fieldset className="flex flex-wrap gap-4 border-0 p-0">
+          <legend className="sr-only">Stage</legend>
+          <Radio name="stage">Not selected</Radio>
+          <Radio defaultChecked name="stage">
+            Selected
+          </Radio>
+          <Radio disabled name="stage">
+            Disabled
+          </Radio>
+        </fieldset>
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const Avatars: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="avatar"
+        use="A person: author, commenter, signed-in user. Initials without a photo."
+      >
+        <Avatar name="Ana Torres" size="sm" />
+        <Avatar name="Ana Torres" />
+        <Avatar name="Ana Torres" size="lg" />
+        <Avatar name="Ana Torres" size="xl" />
+        <Avatar name="Wavival" size="lg" src={wavivalIcon} />
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const Utilities: Story = {
+  render: () => (
+    <Modes>
+      <Usage title="progress bar" use="Reading progress and page loading.">
+        <div className="grid w-full gap-4">
+          <ProgressBar label="Reading progress" value={0} />
+          <ProgressBar label="Reading progress" value={40} />
+          <ProgressBar label="Loading" value={100} />
+        </div>
+      </Usage>
+      <Usage title="kbd" use="Keyboard shortcuts in hints and search.">
+        <Text as="span" tone="secondary" variant="caption">
+          Search <Kbd>Ctrl</Kbd> <Kbd>K</Kbd>
+        </Text>
+      </Usage>
+      <Usage
+        title="skip link"
+        use="First element of every page; visible only on focus. Tab into this panel."
+      >
+        <div className="relative h-14 w-full">
+          <SkipLink target="skip-demo">Skip to content</SkipLink>
+          <span id="skip-demo" />
+        </div>
+      </Usage>
     </Modes>
   ),
 };

@@ -79,6 +79,8 @@ describe('WCAG 2.2 AA contrast', () => {
     ['status-warning', 'bg-surface'],
     ['status-danger', 'bg-surface'],
     ['text-inverse', 'bg-inverse'],
+    ['text-primary', 'bg-input'],
+    ['text-secondary', 'bg-input'],
     ['text-on-action', 'action-primary'],
     ['text-on-action', 'action-primary-hover'],
     ['status-danger', 'bg-canvas'],

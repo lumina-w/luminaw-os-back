@@ -21,6 +21,9 @@ Stories render every atom on a light and a dark surface (`data-surface`); keep t
 - Buttons: every tier carries an icon, always before the label (`icon` prop, typed as
   required), except `tertiary`, which never has one. Usage per atom in `docs/components.md`. Labels in stories and state props (`loadingLabel`, `pressedLabel`)
   name the state on display ("Sending", "Saved"), not the action.
+- Selects, checkboxes, radios and menus are always styled by w-ui (never browser defaults)
+  and fade and slide when they open and close. Selected or important elements use the brand
+  blue (action color).
 - Brand files stay out of the JS bundle (Vite library mode would inline them as base64);
   they ship as files under `dist/brands/`.
 - Atomic layers: `atoms` -> `molecules` -> `organisms` -> `templates`; no business logic,

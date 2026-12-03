@@ -3,7 +3,7 @@
 `@lumina-w/w-ui`, shared design system of wavival.dev, Lúmina W page, Blog W and Lúmina W OS.
 Profile: React design system ([standard](https://github.com/lumina-w/engineering-standards/blob/main/docs/engineering-standard/react-design-system-standard.md)).
 `README.md` has the commands and exports; `docs/tokens.md` the token catalog and decisions;
-`docs/components.md` when to use each component.
+`docs/components.md` when to use each component; `docs/roadmap.md` everything still pending.
 Stories render every atom on a light and a dark surface (`data-surface`); keep that for new ones.
 
 ## Rules

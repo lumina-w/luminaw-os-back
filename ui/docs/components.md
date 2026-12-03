@@ -226,7 +226,9 @@ and featured shots.
 
 ## Code block
 
-Snippet with a language or file label, dark in both themes, scrollable with the keyboard.
+Snippet with a language or file label, dark in both themes, scrollable with the keyboard. The
+copy button puts the code on the clipboard and turns into a check named "Copied" for two
+seconds; `copyable={false}` hides it.
 
 ## Notice
 
@@ -271,5 +273,33 @@ sites and anchors on the same page), and `pageLoaderTiming` holds the shared tim
 after 150 ms so fast navigations never flash, keep it at least 400 ms, hide it after 6 s if the
 route never changes.
 
-Still to build: field (label, control, helper and error), dropdown menu, segmented filter,
-toast, code block with a copy button.
+## Field
+
+Label, control, helper and error wired together: ids, `aria-describedby`, invalid and required
+state. The control comes from a render function, `{(control) => <Input {...control} />}`, so it
+works with Input, Textarea, Select and Slider. Every form field uses it.
+
+## Dropdown menu
+
+Button that opens a short list of actions (ARIA menu button): post actions, the account menu,
+row actions in the OS. The trigger follows the button rules (icon first) and rotates its caret;
+the list fades and slides in and out. Arrows, Home and End move, Enter runs an item, Escape
+closes and returns to the button, Tab closes. Destructive items are red (`danger`) and go last.
+`align="end"` opens it against the right edge. For choosing a value, use `Select`.
+
+## Segmented filter
+
+Two to five joined options where exactly one is on: list or grid view, all, open or closed. The
+chosen segment fills brand blue. Built on native radios, so arrows move the choice and `name`
+submits it. `iconOnly` keeps the label for screen readers. For more options use `Select`; for
+several at once use filter chips.
+
+## Toast
+
+Short message about something that just happened: saved, copied, published, failed. The title
+names the state. Toasts slide in at the bottom right inside `ToastRegion` (render it once,
+polite announcements), pause while hovered or focused and leave after five seconds; `danger`
+toasts are announced at once and stay until closed. `useToasts()` keeps the list (`show`,
+`dismiss`). For messages that belong to the page flow, use `Notice`.
+
+Everything still pending is in [roadmap.md](roadmap.md).

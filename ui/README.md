@@ -19,16 +19,16 @@ pnpm add @lumina-w/w-ui
 
 ## Use
 
-| Export                                 | For                                                                                                                               |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `@lumina-w/w-ui/tokens.css`            | Any stack (Astro, Next.js, Django). CSS custom properties `--w-*`                                                                 |
-| `@lumina-w/w-ui/theme.css`             | Tailwind v4 consumers, after `tokens.css`. Utilities such as `bg-canvas`, `text-fg`, `text-heading-xl`                            |
-| `@lumina-w/w-ui/styles.css`            | Precompiled component styles when the consumer does not run Tailwind v4 over the library                                          |
-| `@lumina-w/w-ui/fonts.css`             | Self-hosted Raleway and Poppins (`fonts/*`)                                                                                       |
-| `@lumina-w/w-ui/tokens.json`           | Raw token source for scripts                                                                                                      |
-| `@lumina-w/w-ui/icons/<name>.svg`      | 61 `currentColor` icons as files (catalog and product mapping in [docs/icons.md](docs/icons.md))                                  |
-| `@lumina-w/w-ui/brands/<brand>/<file>` | Logo, favicon and PWA icons for `wavival` and `lumina-w`                                                                          |
-| `@lumina-w/w-ui`                       | React 19 atoms and molecules (see [docs/components.md](docs/components.md)) and typed lists (`iconNames`, `brands`, `brandFiles`) |
+| Export                                 | For                                                                                                                                                                                                            |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@lumina-w/w-ui/tokens.css`            | Any stack (Astro, Next.js, Django). CSS custom properties `--w-*`                                                                                                                                              |
+| `@lumina-w/w-ui/theme.css`             | Tailwind v4 consumers, after `tokens.css`. Utilities such as `bg-canvas`, `text-fg`, `text-heading-xl`                                                                                                         |
+| `@lumina-w/w-ui/styles.css`            | Precompiled component styles when the consumer does not run Tailwind v4 over the library                                                                                                                       |
+| `@lumina-w/w-ui/fonts.css`             | Self-hosted Raleway and Poppins (`fonts/*`)                                                                                                                                                                    |
+| `@lumina-w/w-ui/tokens.json`           | Raw token source for scripts                                                                                                                                                                                   |
+| `@lumina-w/w-ui/icons/<name>.svg`      | 62 `currentColor` icons as files (catalog and product mapping in [docs/icons.md](docs/icons.md))                                                                                                               |
+| `@lumina-w/w-ui/brands/<brand>/<file>` | Logo, favicon and PWA icons for `wavival` and `lumina-w`                                                                                                                                                       |
+| `@lumina-w/w-ui`                       | React 19 atoms and molecules (see [docs/components.md](docs/components.md)), page loader helpers (`internalNavigation`, `pageLoaderTiming`), `useToasts` and typed lists (`iconNames`, `brands`, `brandFiles`) |
 
 ```css
 @import 'tailwindcss';

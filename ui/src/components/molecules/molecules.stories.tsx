@@ -14,6 +14,13 @@ import { Breadcrumbs } from './breadcrumbs';
 import { PageLoader } from './page-loader';
 import { Tabs } from './tabs';
 import { Text } from '../atoms/text';
+import { Button } from '../atoms/button';
+import { Input, Textarea } from '../atoms/form';
+import { Select } from '../atoms/select';
+import { DropdownMenu } from './dropdown-menu';
+import { Field } from './field';
+import { SegmentedFilter } from './segmented-filter';
+import { Toast, ToastRegion, useToasts } from './toast';
 
 /*
  * Molecules combine atoms into one small unit with a single job (a mark with its wordmark, a
@@ -98,7 +105,10 @@ export const Figures: Story = {
 export const CodeBlocks: Story = {
   render: () => (
     <Modes>
-      <Usage title="code block" use="Snippets with a language or file label; dark in both themes.">
+      <Usage
+        title="code block"
+        use="Snippets with a language or file label; dark in both themes. The copy button turns into a check named Copied for two seconds."
+      >
         <CodeBlock label="bash">{'pnpm install\npnpm run build'}</CodeBlock>
       </Usage>
     </Modes>
@@ -244,6 +254,141 @@ export const PageLoaders: Story = {
         <LoaderFrame>
           <PageLoader active mark={wavivalIcon} tone="canvas" />
         </LoaderFrame>
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const Fields: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="field"
+        use="Every form control with its label, helper and error wired together: contact and quote forms, sign up, OS records."
+      >
+        <div className="grid w-full gap-5">
+          <Field helper="We reply within one business day." label="Email" required>
+            {(control) => <Input placeholder="you@company.com" type="email" {...control} />}
+          </Field>
+          <Field error="Enter a phone number with its country code." label="Phone">
+            {(control) => <Input defaultValue="300" type="tel" {...control} />}
+          </Field>
+          <Field label="Service" optionalText="Optional">
+            {(control) => (
+              <Select
+                options={[
+                  { value: 'web', label: 'Website' },
+                  { value: 'saas', label: 'SaaS' },
+                ]}
+                placeholder="Choose a service"
+                {...control}
+              />
+            )}
+          </Field>
+          <Field label="Project details">{(control) => <Textarea {...control} />}</Field>
+        </div>
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const DropdownMenus: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="dropdown menu"
+        use="A button that opens a short list of actions: post actions in Blog W, the account menu, row actions in the OS. The list fades and slides in and out. Destructive items are red and go last."
+      >
+        <DropdownMenu
+          icon="pencil-simple"
+          items={[
+            { label: 'Edit', icon: 'pencil-simple' },
+            { label: 'Copy link', icon: 'link' },
+            { label: 'Share', icon: 'share-network', disabled: true },
+            { label: 'Delete', icon: 'x', danger: true },
+          ]}
+          label="Post"
+        />
+        <DropdownMenu
+          align="end"
+          icon="user"
+          items={[
+            { label: 'Profile', icon: 'user', href: '#profile' },
+            { label: 'Sign out', icon: 'sign-out' },
+          ]}
+          label="Account"
+          variant="secondary"
+        />
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const SegmentedFilters: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="segmented filter"
+        use="Two to five joined options where exactly one is on: list or grid view, all, open or closed. The chosen one fills brand blue; arrows move the choice."
+      >
+        <SegmentedFilter
+          label="Status"
+          options={[
+            { value: 'all', label: 'All' },
+            { value: 'open', label: 'Open' },
+            { value: 'closed', label: 'Closed' },
+          ]}
+        />
+        <SegmentedFilter
+          defaultValue="grid"
+          label="View"
+          options={[
+            { value: 'list', label: 'List', icon: 'list-bullets', iconOnly: true },
+            { value: 'grid', label: 'Grid', icon: 'squares-four', iconOnly: true },
+          ]}
+        />
+      </Usage>
+    </Modes>
+  ),
+};
+
+function ToastDemo() {
+  const { toasts, show, dismiss } = useToasts();
+  return (
+    <>
+      <Button
+        icon="link"
+        onClick={() => show({ tone: 'success', title: 'Link copied' })}
+        size="md"
+        variant="secondary"
+      >
+        Copy link
+      </Button>
+      <ToastRegion onDismiss={dismiss} toasts={toasts} />
+    </>
+  );
+}
+
+export const Toasts: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="toast"
+        use="Short message about something that just happened: saved, copied, published, failed. It slides in at the bottom right, pauses while hovered and leaves after five seconds; errors stay until closed. Inside the page flow, use a notice."
+      >
+        <div className="grid w-full gap-3">
+          <Toast duration={0} onClose={() => {}} title="Draft saved" />
+          <Toast duration={0} onClose={() => {}} title="Post published" tone="success">
+            It is live on your profile.
+          </Toast>
+          <Toast duration={0} onClose={() => {}} title="Payment pending" tone="warning" />
+          <Toast onClose={() => {}} title="Not sent" tone="danger">
+            Check your connection and try again.
+          </Toast>
+        </div>
+      </Usage>
+      <Usage title="toast: live" use="Press the button: the toast appears in the corner.">
+        <ToastDemo />
       </Usage>
     </Modes>
   ),

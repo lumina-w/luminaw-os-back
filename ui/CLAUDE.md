@@ -14,6 +14,8 @@ Profile: React design system ([standard](https://github.com/lumina-w/engineering
 - Components read only semantic `--w-color-*` tokens, never `--w-palette-*` or hex values.
 - Breakpoints are literal in `src/styles/theme.css` (media queries cannot read variables);
   change them together with `tokens.json`.
+- Icons keep their exact Phosphor name, `logo-<brand>` for third-party marks; rules in
+  `docs/icons.md`.
 - Brand files stay out of the JS bundle (Vite library mode would inline them as base64);
   they ship as files under `dist/brands/`.
 - Atomic layers: `atoms` -> `molecules` -> `organisms` -> `templates`; no business logic,

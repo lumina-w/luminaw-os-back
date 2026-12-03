@@ -13,7 +13,7 @@ type Story = StoryObj<typeof meta>;
 export const Buttons: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-4">
-      <Button trailingIcon={<Icon name="send-email" />}>Send email</Button>
+      <Button trailingIcon={<Icon name="mailbox" />}>Send email</Button>
       <Button variant="secondary">Read more</Button>
       <Button variant="tertiary">View all</Button>
       <Button size="md">Compact</Button>

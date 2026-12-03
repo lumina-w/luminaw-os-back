@@ -40,7 +40,7 @@ describe('IconButton', () => {
   it('uses the label as accessible name', () => {
     render(
       <IconButton label="Open menu" size="lg">
-        <Icon name="menu" />
+        <Icon name="list" />
       </IconButton>,
     );
     expect(screen.getByRole('button', { name: 'Open menu' })).toHaveClass('w-icon-button--lg');
@@ -54,8 +54,15 @@ describe('Icon', () => {
   });
 
   it('is an image with a name when labelled', () => {
-    render(<Icon label="GitHub" name="github" size="lg" />);
+    render(<Icon label="GitHub" name="logo-github" size="lg" />);
     expect(screen.getByRole('img', { name: 'GitHub' })).toHaveClass('w-icon--lg');
+  });
+
+  it('follows the icon naming rules', () => {
+    for (const name of iconNames) {
+      expect(name, name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(name, name).not.toMatch(/-(logo|white|blue|black|filled|off)$/);
+    }
   });
 
   it('documents every icon in docs/icons.md', () => {
@@ -86,7 +93,7 @@ describe('SSR', () => {
   it('renders every atom without browser globals', () => {
     const markup = renderToStaticMarkup(
       <>
-        <Button leadingIcon={<Icon name="send-email" />}>Send</Button>
+        <Button leadingIcon={<Icon name="mailbox" />}>Send</Button>
         <IconButton label="Theme">
           <Icon name="moon" />
         </IconButton>

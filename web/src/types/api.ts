@@ -1,0 +1,254 @@
+export type RoleName = 'viewer' | 'analyst' | 'admin' | null;
+
+export interface UserPermissions {
+  can_view: boolean;
+  can_edit_crm: boolean;
+  can_edit_catalog: boolean;
+  can_view_integrations: boolean;
+}
+
+export interface UserSummary {
+  id: number;
+  username: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  initials: string;
+  role: RoleName;
+  is_staff: boolean;
+  is_superuser: boolean;
+  permissions: UserPermissions;
+}
+
+export interface AuthState {
+  authenticated: boolean;
+  mfa_verified: boolean;
+  mfa_enrolled: boolean;
+  user: UserSummary | null;
+}
+
+export interface MfaSetupPayload {
+  secret: string;
+  otpauth_url: string;
+  qr_svg: string;
+}
+
+export interface ExternalLink {
+  id: number;
+  name: string;
+  url: string;
+  description: string;
+  product: number | null;
+  service: number | null;
+}
+
+export interface CommercialRelationship {
+  id: number;
+  client: number;
+  client_name: string;
+  client_contact_name: string;
+  client_email: string;
+  product: number | null;
+  product_name: string | null;
+  service: number | null;
+  service_name: string | null;
+  terra_account_url: string;
+  source: 'manual' | 'opportunity_won';
+  created_at: string;
+}
+
+export interface SourceHealth {
+  state: string;
+  data_as_of: string | null;
+  lag_seconds: number | null;
+  stale: boolean;
+  contract_version: string | null;
+  capabilities: string[];
+}
+
+export interface ProductSnapshot {
+  source: string;
+  health: SourceHealth;
+  accounts: { total: number; active: number; deleted: number } | null;
+  activity: {
+    date: string;
+    dau: number | null;
+    wau: number | null;
+    mau: number | null;
+    new_accounts: number | null;
+  } | null;
+  unsupported: string[];
+}
+
+export interface Product {
+  id: number;
+  name: string;
+  slug: string;
+  product_type: string;
+  description: string;
+  state: 'active' | 'paused' | 'archived';
+  commercial_status: 'live' | 'presale' | 'beta' | 'internal';
+  is_public: boolean;
+  display_order: number;
+  public_tagline_es: string;
+  public_tagline_en: string;
+  public_description_es: string;
+  public_description_en: string;
+  public_status_label_es: string;
+  public_status_label_en: string;
+  public_features_es: string;
+  public_features_en: string;
+  public_cta_label_es: string;
+  public_cta_label_en: string;
+  public_url: string;
+  docs_url: string;
+  client_count: number;
+}
+
+export interface ProductDetail extends Product {
+  external_links: ExternalLink[];
+  clients: CommercialRelationship[];
+  snapshot: ProductSnapshot | null;
+}
+
+export interface Service {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+  scope: string;
+  state: 'active' | 'paused' | 'archived';
+  is_public: boolean;
+  display_order: number;
+  public_tag_es: string;
+  public_tag_en: string;
+  public_title_es: string;
+  public_title_en: string;
+  public_description_es: string;
+  public_description_en: string;
+  public_features_es: string;
+  public_features_en: string;
+  public_cta_label_es: string;
+  public_cta_label_en: string;
+  public_cta_href: string;
+  client_count: number;
+}
+
+export interface ServiceDetail extends Service {
+  external_links: ExternalLink[];
+  clients: CommercialRelationship[];
+}
+
+export interface Client {
+  id: number;
+  name: string;
+  contact_name: string;
+  email: string;
+  phone: string;
+  notes: string;
+  created_at: string;
+  relationship_count: number;
+  relationships: CommercialRelationship[];
+}
+
+export interface Opportunity {
+  id: number;
+  party_name: string;
+  client: number | null;
+  client_name: string | null;
+  product: number | null;
+  product_name: string | null;
+  service: number | null;
+  service_name: string | null;
+  interest_name: string;
+  stage: 'new' | 'conversation' | 'proposal' | 'won' | 'lost';
+  is_open: boolean;
+  next_action: string;
+  follow_up_date: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ToolLink {
+  id: number;
+  name: string;
+  url: string;
+  purpose: string;
+  product: number | null;
+  product_name: string | null;
+}
+
+export interface ProcessStep {
+  id?: number;
+  position: number;
+  content: string;
+  requires_confirmation: boolean;
+}
+
+export interface ProcessGuide {
+  id: number;
+  title: string;
+  when_to_use: string;
+  related_links: string;
+  steps: ProcessStep[];
+}
+
+export interface DashboardPayload {
+  kpis: {
+    active_products: number;
+    active_services: number;
+    total_clients: number;
+    open_opportunities: number;
+    today_followups: number;
+    overdue_followups: number;
+    public_products: number;
+    public_services: number;
+  };
+  active_products: Product[];
+  active_services: Service[];
+  today_followups: Opportunity[];
+  overdue_followups: Opportunity[];
+}
+
+export interface PublicCatalogOverview {
+  endpoints: {
+    landing: string;
+    products: string;
+    services: string;
+  };
+  published_products: Product[];
+  internal_products: Product[];
+  published_services: Service[];
+  internal_services: Service[];
+}
+
+export interface IntegrationSourceSummary {
+  id: number;
+  slug: string;
+  name: string;
+  product_id: number | null;
+  enabled: boolean;
+  health: SourceHealth;
+  circuit_open: boolean;
+  drift: number | null;
+  last_success: { kind: string; label: string; started_at: string | null }[];
+  last_failure: { kind: string; started_at: string; error_code: string } | null;
+  metrics: { metric: string; date: string; value: string; currency: string }[];
+}
+
+export interface SyncRunSummary {
+  id: number;
+  source_slug: string;
+  kind: string;
+  status: string;
+  started_at: string;
+  finished_at: string | null;
+  records_synced: number | null;
+  drift_count: number | null;
+}
+
+export interface IntegrationsOverview {
+  sources: IntegrationSourceSummary[];
+  runs: SyncRunSummary[];
+}

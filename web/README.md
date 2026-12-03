@@ -1,0 +1,30 @@
+# Lúmina W OS Frontend
+
+Private React SPA for **Lúmina W OS**, consuming the Django REST Framework API (`/api/v1/`) from `lumina-w/luminaw-os`.
+
+## Stack
+
+- React 19, TypeScript, Vite 7, Tailwind CSS v4
+- Design system: `@lumina-w/w-ui` (shared tokens, fonts, theme, and components)
+- Routing: `react-router-dom` v7
+- Testing: Vitest + Testing Library
+
+## Local development
+
+Start the backend (`luminaw-os`) on `http://127.0.0.1:8000` (or set `VITE_API_TARGET=http://127.0.0.1:8090`), then run:
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Vite proxies `/api/*` to `VITE_API_TARGET` so session cookies and CSRF stay same-origin in local development.
+
+## Scripts
+
+- `pnpm dev` — start Vite dev server on `http://localhost:5173`
+- `pnpm build` — typecheck and production bundle to `dist/`
+- `pnpm typecheck` — TypeScript check
+- `pnpm lint` — ESLint (`--max-warnings=0`)
+- `pnpm format:check` — Prettier check
+- `pnpm test` — Vitest unit tests

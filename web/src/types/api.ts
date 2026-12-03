@@ -90,6 +90,7 @@ export interface Product {
   state: 'active' | 'paused' | 'archived';
   commercial_status: 'live' | 'presale' | 'beta' | 'internal';
   is_public: boolean;
+  is_featured: boolean;
   display_order: number;
   public_tagline_es: string;
   public_tagline_en: string;
@@ -97,8 +98,15 @@ export interface Product {
   public_description_en: string;
   public_status_label_es: string;
   public_status_label_en: string;
+  public_features_heading_es: string;
+  public_features_heading_en: string;
   public_features_es: string;
   public_features_en: string;
+  public_chips_es: string;
+  public_chips_en: string;
+  public_note_es: string;
+  public_note_en: string;
+  public_image: string;
   public_cta_label_es: string;
   public_cta_label_en: string;
   public_url: string;
@@ -120,6 +128,7 @@ export interface Service {
   scope: string;
   state: 'active' | 'paused' | 'archived';
   is_public: boolean;
+  is_primary: boolean;
   display_order: number;
   public_tag_es: string;
   public_tag_en: string;
@@ -132,6 +141,9 @@ export interface Service {
   public_cta_label_es: string;
   public_cta_label_en: string;
   public_cta_href: string;
+  public_cta_secondary_label_es: string;
+  public_cta_secondary_label_en: string;
+  public_cta_secondary_href: string;
   client_count: number;
 }
 

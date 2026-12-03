@@ -123,7 +123,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="product",
             name="slug",
-            field=models.SlugField(blank=True, default="", max_length=120),
+            field=models.SlugField(blank=True, db_index=False, default="", max_length=120),
             preserve_default=False,
         ),
         migrations.AddField(
@@ -197,7 +197,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="service",
             name="slug",
-            field=models.SlugField(blank=True, default="", max_length=120),
+            field=models.SlugField(blank=True, db_index=False, default="", max_length=120),
             preserve_default=False,
         ),
         migrations.RunPython(backfill_slugs, migrations.RunPython.noop),

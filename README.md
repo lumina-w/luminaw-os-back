@@ -75,7 +75,7 @@ os_ui/
   static/os_ui/css/             Tailwind source and generated stylesheet
 integrations/                   Product data replica, signed pulls, sync jobs and their status page
 contract/internal-commercial/   Vendored internal commercial API contract (OpenAPI, checksum)
-docs/                           Design system, architecture, and operations guides; ipi-program/ holds the product-integration program records (audits, standard, ADRs, phase reports)
+docs/                           Design system, architecture, and operations guides; ipi-program/ holds the product-integration program records; products/terracore/ holds TerraCore internal and commercial product documentation
 ```
 
 Add a component at the lowest valid Atomic Design level, accept explicit include parameters, document it in `docs/components.md`, and add it to `/catalog/` if no product screen renders it. Do not introduce raw color values in components; use the semantic tokens documented in `docs/design-tokens.md`.
@@ -101,3 +101,4 @@ The test flow signs in, creates a TerraCore opportunity, verifies its same-day v
 - `docs/operations.md`: deployment, PostgreSQL backup, and restore procedures.
 - `docs/integrations.md`: product integrations reference (data dictionary, flows, rollback, limitations).
 - `docs/roadmap.md`: product data synchronization status and what remains.
+- `docs/products/terracore/`: internal and commercial product documentation for TerraCore (moved from `terracore-docs`), including `roadmap-2026-12-03.md` and the protected `business-model-2026-10-04.md`.

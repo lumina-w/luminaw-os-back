@@ -1,12 +1,30 @@
-{% extends "layouts/panel.html" %}
+{% extends "layouts/panel.html" %}{% load i18n %}
 {% block content %}
-{% include "molecules/page-header.html" with eyebrow="Account" title="Profile" description="Your signed-in account." %}
+{% trans "Account" as header_eyebrow %}
+{% trans "Profile" as header_title %}
+{% trans "Your signed-in account." as header_desc %}
+{% include "molecules/page-header.html" with eyebrow=header_eyebrow title=header_title description=header_desc %}
 <section class="ui-card max-w-2xl">
+  <div class="mb-6 flex items-center gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
+    <div class="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-blue text-lg font-bold text-white" aria-hidden="true">
+      {{ request.user|initials }}
+    </div>
+    <div class="min-w-0">
+      <p class="truncate text-lg font-bold text-ink dark:text-slate-100">{{ request.user.get_full_name|default:request.user.username }}</p>
+      <p class="truncate text-sm text-slate-600 dark:text-slate-400">{{ request.user.email|default:request.user.username }}</p>
+    </div>
+  </div>
   <dl class="grid gap-5 sm:grid-cols-2">
-    <div><dt class="ui-label">Username</dt><dd class="mt-1 text-sm text-slate-700">{{ request.user.username }}</dd></div>
-    <div><dt class="ui-label">Email</dt><dd class="mt-1 text-sm text-slate-700">{{ request.user.email|default:"Not set" }}</dd></div>
-    <div><dt class="ui-label">Role</dt><dd class="mt-1 text-sm text-slate-700" data-role>{{ role|capfirst }}</dd></div>
-    <div><dt class="ui-label">Last sign-in</dt><dd class="mt-1 text-sm text-slate-700">{{ request.user.last_login|default:"Not available" }}</dd></div>
+    <div><dt class="ui-label">{% trans "Username" %}</dt><dd class="mt-1 text-sm text-slate-700 dark:text-slate-300">{{ request.user.username }}</dd></div>
+    <div><dt class="ui-label">{% trans "Email" %}</dt><dd class="mt-1 text-sm text-slate-700 dark:text-slate-300">{% if request.user.email %}{{ request.user.email }}{% else %}{% trans "Not set" %}{% endif %}</dd></div>
+    <div><dt class="ui-label">{% trans "Role" %}</dt><dd class="mt-1 text-sm text-slate-700 dark:text-slate-300" data-role>{{ role|capfirst }}</dd></div>
+    <div><dt class="ui-label">{% trans "Last sign-in" %}</dt><dd class="mt-1 text-sm text-slate-700 dark:text-slate-300">{% if request.user.last_login %}{{ request.user.last_login }}{% else %}{% trans "Not available" %}{% endif %}</dd></div>
   </dl>
+  <div class="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800">
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="ui-button ui-button-secondary text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40">{% trans "Sign out" %}</button>
+    </form>
+  </div>
 </section>
 {% endblock %}

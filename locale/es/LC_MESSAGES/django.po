@@ -1,0 +1,689 @@
+# Spanish translations for Lúmina W OS.
+msgid ""
+msgstr ""
+"Project-Id-Version: Lúmina W OS\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 01:40-0500\n"
+"PO-Revision-Date: 2026-12-03 01:40-0500\n"
+"Last-Translator: Lúmina W\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Overview"
+msgstr "Resumen"
+
+msgid "Commercial"
+msgstr "Comercial"
+
+msgid "Live metrics"
+msgstr "Métricas en vivo"
+
+msgid "Links and docs"
+msgstr "Enlaces y docs"
+
+msgid "Public landing"
+msgstr "Landing pública"
+
+msgid "Integrations"
+msgstr "Integraciones"
+
+msgid "opens external site"
+msgstr "abre un sitio externo"
+
+msgid "Skip to content"
+msgstr "Saltar al contenido"
+
+msgid "Open navigation"
+msgstr "Abrir navegación"
+
+msgid "Collapse navigation"
+msgstr "Contraer navegación"
+
+msgid "Expand navigation"
+msgstr "Expandir navegación"
+
+msgid "Switch to dark mode"
+msgstr "Cambiar a modo oscuro"
+
+msgid "Switch to light mode"
+msgstr "Cambiar a modo claro"
+
+msgid "Switch language to English"
+msgstr "Cambiar idioma a inglés"
+
+msgid "Cambiar idioma a español"
+msgstr "Cambiar idioma a español"
+
+msgid "Open profile menu"
+msgstr "Abrir menú de perfil"
+
+msgid "Profile"
+msgstr "Perfil"
+
+msgid "Sign out"
+msgstr "Cerrar sesión"
+
+msgid "No open follow-ups in this period."
+msgstr "No hay seguimientos abiertos en este período."
+
+msgid "Lúmina W OS home"
+msgstr "Inicio de Lúmina W OS"
+
+msgid "Primary navigation"
+msgstr "Navegación principal"
+
+msgid "Directory"
+msgstr "Directorio"
+
+msgid "Clients"
+msgstr "Clientes"
+
+msgid "One client record can be associated with multiple products and services."
+msgstr "Un registro de cliente puede asociarse con múltiples productos y servicios."
+
+msgid "Add client"
+msgstr "Agregar cliente"
+
+msgid "Client"
+msgstr "Cliente"
+
+msgid "Contact"
+msgstr "Contacto"
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgid "Relationships"
+msgstr "Relaciones"
+
+msgid "Action"
+msgstr "Acción"
+
+#, python-format
+msgid "Edit %(name)s"
+msgstr "Editar %(name)s"
+
+msgid "No clients yet."
+msgstr "Aún no hay clientes."
+
+msgid "Private panel"
+msgstr "Panel privado"
+
+msgid "Home"
+msgstr "Inicio"
+
+msgid "Current products, services, clients, and open follow-ups."
+msgstr "Productos, servicios, clientes y seguimientos abiertos actuales."
+
+msgid "Add opportunity"
+msgstr "Agregar oportunidad"
+
+msgid "Active products"
+msgstr "Productos activos"
+
+#, python-format
+msgid "%(counter)s client"
+msgid_plural "%(counter)s clients"
+msgstr[0] "%(counter)s cliente"
+msgstr[1] "%(counter)s clientes"
+
+msgid "No active products."
+msgstr "No hay productos activos."
+
+msgid "Active services"
+msgstr "Servicios activos"
+
+msgid "No active services."
+msgstr "No hay servicios activos."
+
+msgid "Follow-ups today"
+msgstr "Seguimientos de hoy"
+
+msgid "Overdue follow-ups"
+msgstr "Seguimientos vencidos"
+
+msgid "Frequent access"
+msgstr "Accesos frecuentes"
+
+msgid "Products"
+msgstr "Productos"
+
+msgid "Tools"
+msgstr "Herramientas"
+
+msgid "Processes"
+msgstr "Procesos"
+
+msgid "Internal process"
+msgstr "Proceso interno"
+
+msgid "Steps"
+msgstr "Pasos"
+
+msgid "Confirmation required"
+msgstr "Requiere confirmación"
+
+msgid "Related links"
+msgstr "Enlaces relacionados"
+
+msgid "Edit guide"
+msgstr "Editar guía"
+
+msgid "Internal work"
+msgstr "Trabajo interno"
+
+msgid "Reusable guides with ordered steps and related links."
+msgstr "Guías reutilizables con pasos ordenados y enlaces relacionados."
+
+msgid "Add guide"
+msgstr "Agregar guía"
+
+#, python-format
+msgid "%(counter)s step"
+msgid_plural "%(counter)s steps"
+msgstr[0] "%(counter)s paso"
+msgstr[1] "%(counter)s pasos"
+
+msgid "No process guides yet."
+msgstr "Aún no hay guías de procesos."
+
+msgid "Operations"
+msgstr "Operaciones"
+
+msgid "Product data pulled into Lúmina OS. This page reads the local copy only; the cron service does the pulling."
+msgstr "Datos de productos sincronizados en Lúmina OS. Esta página solo lee la copia local; el servicio programado hace la sincronización."
+
+msgid "contract"
+msgstr "contrato"
+
+msgid "Disabled"
+msgstr "Deshabilitada"
+
+msgid "Waiting for the first sync"
+msgstr "Esperando la primera sincronización"
+
+msgid "Paused after failures"
+msgstr "Pausada tras fallos"
+
+msgid "Stale: no event pull in 30 minutes"
+msgstr "Desactualizada: sin sincronización de eventos en 30 minutos"
+
+msgid "Reconciliation pending"
+msgstr "Reconciliación pendiente"
+
+msgid "Degraded: last tick failed"
+msgstr "Degradada: falló el último ciclo"
+
+msgid "Healthy"
+msgstr "Saludable"
+
+#, python-format
+msgid "Last %(kind)s"
+msgstr "Última %(kind)s"
+
+#, python-format
+msgid "%(ts)s (%(count)s records)"
+msgstr "%(ts)s (%(count)s registros)"
+
+msgid "Never"
+msgstr "Nunca"
+
+msgid "Drift in last reconciliation"
+msgstr "Desviación en la última reconciliación"
+
+msgid "No reconciliation yet"
+msgstr "Sin reconciliación aún"
+
+msgid "Data as of"
+msgstr "Datos al"
+
+msgid "No successful sync yet"
+msgstr "Aún sin sincronización exitosa"
+
+msgid "Event cursor"
+msgstr "Cursor de eventos"
+
+msgid "Start"
+msgstr "Inicio"
+
+msgid "Capabilities"
+msgstr "Capacidades"
+
+msgid "Unknown until the first metadata pull"
+msgstr "Desconocido hasta la primera consulta de metadatos"
+
+msgid "Last failure"
+msgstr "Último fallo"
+
+msgid "Latest indicators"
+msgstr "Últimos indicadores"
+
+msgid "No sources yet. Add one in Django admin under Product sources."
+msgstr "Aún no hay fuentes. Agrega una en el admin de Django bajo Product sources."
+
+msgid "Recent sync runs"
+msgstr "Ejecuciones recientes de sincronización"
+
+msgid "Started"
+msgstr "Inicio"
+
+msgid "Source"
+msgstr "Fuente"
+
+msgid "Job"
+msgstr "Tarea"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Read"
+msgstr "Leídos"
+
+msgid "Created / updated / skipped"
+msgstr "Creados / actualizados / omitidos"
+
+msgid "Retries"
+msgstr "Reintentos"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "No runs yet."
+msgstr "Aún no hay ejecuciones."
+
+msgid "Required fields and validation are shown before the record is saved."
+msgstr "Los campos obligatorios y las validaciones se muestran antes de guardar el registro."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Sales"
+msgstr "Ventas"
+
+msgid "Interest"
+msgstr "Interés"
+
+msgid "Stage"
+msgstr "Etapa"
+
+msgid "Follow-up"
+msgstr "Seguimiento"
+
+msgid "Edit opportunity"
+msgstr "Editar oportunidad"
+
+msgid "Mark as won"
+msgstr "Marcar como ganada"
+
+msgid "This creates the commercial relationship once, in the same transaction."
+msgstr "Esto crea la relación comercial una sola vez, en la misma transacción."
+
+msgid "Record a prospect or client, its interest, current stage, and next follow-up."
+msgstr "Registra un prospecto o cliente, su interés, la etapa actual y el próximo seguimiento."
+
+msgid "Save opportunity"
+msgstr "Guardar oportunidad"
+
+msgid "Opportunities"
+msgstr "Oportunidades"
+
+msgid "Open and closed opportunities, including their next action and follow-up date."
+msgstr "Oportunidades abiertas y cerradas, con su próxima acción y fecha de seguimiento."
+
+msgid "Prospect or client"
+msgstr "Prospecto o cliente"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "No opportunities yet."
+msgstr "Aún no hay oportunidades."
+
+msgid "Products organized by application and platform type."
+msgstr "Productos organizados por tipo de aplicación y plataforma."
+
+msgid "Add product"
+msgstr "Agregar producto"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Type"
+msgstr "Tipo"
+
+#, python-format
+msgid "Open %(name)s"
+msgstr "Abrir %(name)s"
+
+msgid "No products yet."
+msgstr "Aún no hay productos."
+
+msgid "Account"
+msgstr "Cuenta"
+
+msgid "Your signed-in account."
+msgstr "Tu cuenta activa."
+
+msgid "Username"
+msgstr "Usuario"
+
+msgid "Not set"
+msgstr "Sin definir"
+
+msgid "Role"
+msgstr "Rol"
+
+msgid "Last sign-in"
+msgstr "Último inicio de sesión"
+
+msgid "Not available"
+msgstr "No disponible"
+
+msgid "Portfolio"
+msgstr "Portafolio"
+
+msgid "Public catalog"
+msgstr "Catálogo público"
+
+msgid "Products and services published to the read-only public API (/api/public/v1/) for luminaw-page."
+msgstr "Productos y servicios publicados en la API pública de solo lectura (/api/public/v1/) para luminaw-page."
+
+msgid "Published products"
+msgstr "Productos publicados"
+
+msgid "Active and marked public."
+msgstr "Activos y marcados como públicos."
+
+msgid "Published services"
+msgstr "Servicios publicados"
+
+msgid "Landing endpoint"
+msgstr "Endpoint de landing"
+
+msgid "Supports ?lang=es, en, or all."
+msgstr "Soporta ?lang=es, en o all."
+
+msgid "All products"
+msgstr "Todos los productos"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "No products are published yet. Mark a product as active and public to expose it."
+msgstr "Aún no hay productos publicados. Marca un producto como activo y público para exponerlo."
+
+msgid "All services"
+msgstr "Todos los servicios"
+
+msgid "No services are published yet. Mark a service as active and public to expose it."
+msgstr "Aún no hay servicios publicados. Marca un servicio como activo y público para exponerlo."
+
+msgid "Service"
+msgstr "Servicio"
+
+msgid "Scope"
+msgstr "Alcance"
+
+msgid "Add link"
+msgstr "Agregar enlace"
+
+msgid "Edit service"
+msgstr "Editar servicio"
+
+msgid "External links"
+msgstr "Enlaces externos"
+
+msgid "No external links yet."
+msgstr "Aún no hay enlaces externos."
+
+msgid "Associated clients"
+msgstr "Clientes asociados"
+
+msgid "No clients are associated yet."
+msgstr "Aún no hay clientes asociados."
+
+msgid "Services"
+msgstr "Servicios"
+
+msgid "Service definitions and their associated clients."
+msgstr "Definiciones de servicios y sus clientes asociados."
+
+msgid "Add service"
+msgstr "Agregar servicio"
+
+msgid "No services yet."
+msgstr "Aún no hay servicios."
+
+msgid "Operational state"
+msgstr "Estado operativo"
+
+msgid "Internal catalog state."
+msgstr "Estado en el catálogo interno."
+
+msgid "Commercial status"
+msgstr "Estado comercial"
+
+msgid "Public launch stage."
+msgstr "Etapa de lanzamiento público."
+
+msgid "Commercial relationships."
+msgstr "Relaciones comerciales."
+
+msgid "Public API"
+msgstr "API pública"
+
+msgid "Published"
+msgstr "Publicado"
+
+msgid "Exposed in /api/public/v1/."
+msgstr "Expuesto en /api/public/v1/."
+
+msgid "Internal"
+msgstr "Interno"
+
+msgid "Hidden from public API."
+msgstr "Oculto de la API pública."
+
+msgid "Product sections"
+msgstr "Secciones del producto"
+
+msgid "Edit product"
+msgstr "Editar producto"
+
+msgid "Live commercial metrics"
+msgstr "Métricas comerciales en vivo"
+
+msgid "Read from the local replica populated by signed pulls."
+msgstr "Leídas desde la réplica local poblada mediante consultas firmadas."
+
+msgid "Integrations status"
+msgstr "Estado de integraciones"
+
+msgid "Integration health"
+msgstr "Salud de la integración"
+
+msgid "Not synced yet"
+msgstr "Aún sin sincronizar"
+
+msgid "Accounts"
+msgstr "Cuentas"
+
+#, python-format
+msgid "%(active)s active / %(total)s total"
+msgstr "%(active)s activas / %(total)s en total"
+
+#, python-format
+msgid "Deleted or erased: %(deleted)s"
+msgstr "Eliminadas o borradas: %(deleted)s"
+
+msgid "Not synced"
+msgstr "Sin sincronizar"
+
+msgid "Unknown until first successful sync."
+msgstr "Desconocido hasta la primera sincronización exitosa."
+
+msgid "Latest daily activity"
+msgstr "Última actividad diaria"
+
+#, python-format
+msgid "%(active)s active accounts"
+msgstr "%(active)s cuentas activas"
+
+msgid "Date"
+msgstr "Fecha"
+
+msgid "No data"
+msgstr "Sin datos"
+
+msgid "No daily activity snapshot yet."
+msgstr "Aún no hay instantánea de actividad diaria."
+
+msgid "Unsupported capabilities from producer"
+msgstr "Capacidades no soportadas por el productor"
+
+msgid "No integration source is linked to this product yet."
+msgstr "Aún no hay una fuente de integración vinculada a este producto."
+
+msgid "Public landing payload"
+msgstr "Datos para la landing pública"
+
+#, python-format
+msgid "Controlled fields exposed via <code>/api/public/v1/products/%(slug)s/</code> when active and public."
+msgstr "Campos controlados expuestos vía <code>/api/public/v1/products/%(slug)s/</code> cuando está activo y público."
+
+msgid "Edit public copy"
+msgstr "Editar textos públicos"
+
+msgid "Public URL"
+msgstr "URL pública"
+
+msgid "Docs URL"
+msgstr "URL de documentación"
+
+msgid "Tagline (ES)"
+msgstr "Eslogan (ES)"
+
+msgid "Tagline (EN)"
+msgstr "Eslogan (EN)"
+
+msgid "Status label (ES)"
+msgstr "Etiqueta de estado (ES)"
+
+msgid "Status label (EN)"
+msgstr "Etiqueta de estado (EN)"
+
+msgid "Original account"
+msgstr "Cuenta original"
+
+msgid "Open account"
+msgstr "Abrir cuenta"
+
+msgid "Not recorded"
+msgstr "Sin registrar"
+
+msgid "Associate an existing client"
+msgstr "Asociar un cliente existente"
+
+msgid "Save client relationship"
+msgstr "Guardar relación con cliente"
+
+msgid "Links only. Credentials belong in the password manager."
+msgstr "Solo enlaces. Las credenciales pertenecen al gestor de contraseñas."
+
+msgid "Add tool"
+msgstr "Agregar herramienta"
+
+msgid "No tools yet."
+msgstr "Aún no hay herramientas."
+
+msgid "Sign-in temporarily locked"
+msgstr "Inicio de sesión bloqueado temporalmente"
+
+msgid "There were too many failed sign-in attempts for this account. Wait a few minutes and try again, or ask an administrator to unlock it."
+msgstr "Hubo demasiados intentos fallidos de inicio de sesión para esta cuenta. Espera unos minutos e inténtalo de nuevo, o pide a un administrador que la desbloquee."
+
+msgid "Sign in to Lúmina W OS"
+msgstr "Iniciar sesión en Lúmina W OS"
+
+msgid "Show password"
+msgstr "Mostrar contraseña"
+
+msgid "Hide password"
+msgstr "Ocultar contraseña"
+
+msgid "Sign in"
+msgstr "Iniciar sesión"
+
+msgid "Set up two-step verification"
+msgstr "Configurar verificación en dos pasos"
+
+msgid "Every account needs a second step. Scan the code with an authenticator app, then enter the six digits it shows."
+msgstr "Cada cuenta necesita un segundo paso. Escanea el código con una app de autenticación e ingresa los seis dígitos que muestra."
+
+msgid "QR code for your authenticator app"
+msgstr "Código QR para tu app de autenticación"
+
+msgid "Cannot scan it? Enter this key by hand:"
+msgstr "¿No puedes escanearlo? Ingresa esta clave manualmente:"
+
+msgid "Turn on two-step verification"
+msgstr "Activar verificación en dos pasos"
+
+msgid "Two-step verification"
+msgstr "Verificación en dos pasos"
+
+msgid "Enter the code from your authenticator app to finish signing in."
+msgstr "Ingresa el código de tu app de autenticación para terminar de iniciar sesión."
+
+msgid "Verify"
+msgstr "Verificar"
+
+msgid "That code is not valid. Check the time on your phone and try the newest code."
+msgstr "Ese código no es válido. Revisa la hora de tu teléfono e intenta con el código más reciente."
+
+msgid "That code is not valid. Wait for a new code and try again."
+msgstr "Ese código no es válido. Espera un código nuevo e inténtalo de nuevo."
+
+#, python-format
+msgid "%(saved)s was saved."
+msgstr "%(saved)s fue guardado."
+
+#, python-format
+msgid "%(name)s detail"
+msgstr "Detalle de %(name)s"
+
+msgid "Client relationship saved."
+msgstr "Relación con el cliente guardada."
+
+msgid "The client relationship already exists."
+msgstr "La relación con el cliente ya existe."
+
+msgid "External link saved."
+msgstr "Enlace externo guardado."
+
+#, python-format
+msgid "Add link to %(name)s"
+msgstr "Agregar enlace a %(name)s"
+
+msgid "TerraCore is not configured. Load portfolio data or create it first."
+msgstr "TerraCore no está configurado. Carga los datos de portafolio o créalo primero."
+
+msgid "Create opportunity"
+msgstr "Crear oportunidad"
+
+#, python-format
+msgid "%(name)s opportunity"
+msgstr "Oportunidad de %(name)s"
+
+msgid "Opportunity marked as won and the client relationship was saved."
+msgstr "Oportunidad marcada como ganada y relación con el cliente guardada."
+
+msgid "Add process guide"
+msgstr "Agregar guía de proceso"

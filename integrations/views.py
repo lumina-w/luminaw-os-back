@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from os_ui.roles import Role, role_required
 from os_ui.views import page_context
@@ -36,6 +37,6 @@ def integration_status(request):
             "last_failure": source.runs.filter(status=SyncRun.Status.FAILED).first(),
             "metrics": _latest_metrics(source),
         })
-    data = page_context("Integrations")
+    data = page_context(_("Integrations"))
     data.update({"sources": sources, "runs": SyncRun.objects.select_related("source")[:25]})
     return render(request, "pages/integrations.html", data)

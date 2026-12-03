@@ -28,7 +28,7 @@ CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations c
 
 ## Conventions
 
-- Everything in the repo is in English. UI copy is English too.
+- Code, commits, PRs, and documentation are in English. The panel UI supports English (default) and Spanish via Django i18n (`locale/es/LC_MESSAGES/django.po`).
 - No em-dash (U+2014) anywhere.
 - Every change ships with its test (Django `TestCase`): `os_ui/tests.py` or `integrations/tests/`.
 - Never log or store a token, the signing key or a producer payload outside the replica tables.

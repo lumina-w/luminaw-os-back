@@ -1,1 +1,24 @@
-{% extends "layouts/panel.html" %}{% block content %}{% include "molecules/page-header.html" with eyebrow="Directory" title=page_title description="Required fields and validation are shown before the record is saved." %}<form method="post" class="ui-card max-w-3xl" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="ui-error mb-4" role="alert">{{ form.non_field_errors }}</div>{% endif %}<div class="grid gap-5 md:grid-cols-2">{% for field in form %}<div class="{% if field.name == 'description' or field.name == 'scope' or field.name == 'notes' or field.name == 'purpose' or field.name == 'when_to_use' or field.name == 'related_links' or field.name == 'steps_text' %}md:col-span-2{% endif %}"><label class="ui-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="text-red-700"> *</span>{% endif %}</label>{{ field }}{% if field.help_text %}<p class="ui-help">{{ field.help_text }}</p>{% endif %}{% for error in field.errors %}<p class="ui-error" role="alert">{{ error }}</p>{% endfor %}</div>{% endfor %}</div><div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><a href="{{ cancel_url|default:'/' }}" class="ui-button ui-button-secondary">Cancel</a><button type="submit" class="ui-button ui-button-primary">Save</button></div></form>{% endblock %}
+{% extends "layouts/panel.html" %}{% load i18n %}
+{% block content %}
+{% trans "Directory" as h_eyebrow %}
+{% trans "Required fields and validation are shown before the record is saved." as h_desc %}
+{% include "molecules/page-header.html" with eyebrow=h_eyebrow title=page_title description=h_desc %}
+<form method="post" class="ui-card max-w-3xl" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="ui-error mb-4" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="grid gap-5 md:grid-cols-2">
+    {% for field in form %}
+      <div class="{% if field.name == 'description' or field.name == 'scope' or field.name == 'notes' or field.name == 'purpose' or field.name == 'when_to_use' or field.name == 'related_links' or field.name == 'steps_text' %}md:col-span-2{% endif %}">
+        <label class="ui-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="text-red-700 dark:text-red-400"> *</span>{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="ui-help">{{ field.help_text }}</p>{% endif %}
+        {% for error in field.errors %}<p class="ui-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+  <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <a href="{{ cancel_url|default:'/' }}" class="ui-button ui-button-secondary">{% trans "Cancel" %}</a>
+    <button type="submit" class="ui-button ui-button-primary">{% trans "Save" %}</button>
+  </div>
+</form>
+{% endblock %}

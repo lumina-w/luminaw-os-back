@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: "class",
   content: ["./os_ui/templates/**/*.html"],
   theme: {
     extend: {

@@ -1,1 +1,33 @@
-{% extends "layouts/panel.html" %}{% block content %}{% include "molecules/page-header.html" with eyebrow="Sales" title=opportunity.party_name description=opportunity.next_action %}<section class="grid gap-4 md:grid-cols-3"><div class="ui-card"><p class="ui-label">Interest</p><p class="mt-1 font-semibold">{{ opportunity.interest.name }}</p></div><div class="ui-card"><p class="ui-label">Stage</p><p class="mt-1 font-semibold">{{ opportunity.get_stage_display }}</p></div><div class="ui-card"><p class="ui-label">Follow-up</p><p class="mt-1 font-semibold">{{ opportunity.follow_up_date }}</p></div></section><div class="mt-6 flex flex-wrap gap-3">{% if 'opportunity-edit'|allowed:user %}<a href="{% url 'opportunity-edit' opportunity.pk %}" class="ui-button ui-button-secondary">Edit opportunity</a>{% endif %}</div>{% if opportunity.stage != 'won' and opportunity.stage != 'lost' and 'opportunity-win'|allowed:user %}<section class="ui-card mt-6 max-w-3xl"><h2 class="text-lg font-bold text-ink">Mark as won</h2><p class="mt-1 text-sm text-slate-600">This creates the commercial relationship once, in the same transaction.</p><form method="post" action="{% url 'opportunity-win' opportunity.pk %}" class="mt-5">{% csrf_token %}{% if win_form.non_field_errors %}<div class="ui-error mb-3" role="alert">{{ win_form.non_field_errors }}</div>{% endif %}<div class="grid gap-5 md:grid-cols-2">{% for field in win_form %}<div><label class="ui-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="ui-error" role="alert">{{ error }}</p>{% endfor %}</div>{% endfor %}</div><button class="ui-button ui-button-primary mt-5" type="submit">Mark as won</button></form></section>{% endif %}{% endblock %}
+{% extends "layouts/panel.html" %}{% load i18n %}
+{% block content %}
+{% trans "Sales" as h_eyebrow %}
+{% include "molecules/page-header.html" with eyebrow=h_eyebrow title=opportunity.party_name description=opportunity.next_action %}
+<section class="grid gap-4 md:grid-cols-3">
+  <div class="ui-card"><p class="ui-label">{% trans "Interest" %}</p><p class="mt-1 font-semibold text-ink dark:text-slate-100">{{ opportunity.interest.name }}</p></div>
+  <div class="ui-card"><p class="ui-label">{% trans "Stage" %}</p><p class="mt-1 font-semibold text-ink dark:text-slate-100">{{ opportunity.get_stage_display }}</p></div>
+  <div class="ui-card"><p class="ui-label">{% trans "Follow-up" %}</p><p class="mt-1 font-semibold text-ink dark:text-slate-100">{{ opportunity.follow_up_date }}</p></div>
+</section>
+<div class="mt-6 flex flex-wrap gap-3">
+  {% if 'opportunity-edit'|allowed:user %}<a href="{% url 'opportunity-edit' opportunity.pk %}" class="ui-button ui-button-secondary">{% trans "Edit opportunity" %}</a>{% endif %}
+</div>
+{% if opportunity.stage != 'won' and opportunity.stage != 'lost' and 'opportunity-win'|allowed:user %}
+  <section class="ui-card mt-6 max-w-3xl">
+    <h2 class="text-lg font-bold text-ink dark:text-slate-100">{% trans "Mark as won" %}</h2>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% trans "This creates the commercial relationship once, in the same transaction." %}</p>
+    <form method="post" action="{% url 'opportunity-win' opportunity.pk %}" class="mt-5">
+      {% csrf_token %}
+      {% if win_form.non_field_errors %}<div class="ui-error mb-3" role="alert">{{ win_form.non_field_errors }}</div>{% endif %}
+      <div class="grid gap-5 md:grid-cols-2">
+        {% for field in win_form %}
+          <div>
+            <label class="ui-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<p class="ui-error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      <button class="ui-button ui-button-primary mt-5" type="submit">{% trans "Mark as won" %}</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+# CLAUDE.md: w-ui
+
+`@lumina-w/w-ui`, shared design system of wavival.dev, Lúmina W page, Blog W and Lúmina W OS.
+Profile: React design system ([standard](https://github.com/lumina-w/engineering-standards/blob/main/docs/engineering-standard/react-design-system-standard.md)).
+`README.md` has the commands and exports; `docs/tokens.md` the token catalog and decisions.
+
+## Rules
+
+- Everything in English. No em dashes anywhere.
+- Commits: `<type>(<scope>): <description>`, scope mandatory (`ui`, `deps`, `ci`, `docs`, `config`, `tests`).
+- Branch from `main` as `<type>/<short-description>`, PR to `main`, merge commits only.
+- Tokens: edit `src/tokens/tokens.json`, run `pnpm run tokens:build`. Never hand-edit
+  `src/styles/tokens.css` or `src/icons/icon-data.ts`.
+- Components read only semantic `--w-color-*` tokens, never `--w-palette-*` or hex values.
+- Breakpoints are literal in `src/styles/theme.css` (media queries cannot read variables);
+  change them together with `tokens.json`.
+- Brand files stay out of the JS bundle (Vite library mode would inline them as base64);
+  they ship as files under `dist/brands/`.
+- Atomic layers: `atoms` -> `molecules` -> `organisms` -> `templates`; no business logic,
+  routers, i18n or browser globals during render.
+- Before a PR, run the full chain from `README.md` (Develop) and list results in the test plan.

@@ -1,0 +1,96 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import tokens from '../src/tokens/tokens.json';
+
+const root = resolve(__dirname, '..');
+const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
+
+type Mode = 'light' | 'dark';
+
+const resolveColor = (value: string): string => {
+  const ref = value.match(/^\{palette\.([a-z0-9-]+)\}$/);
+  return ref ? (tokens.palette as Record<string, string>)[ref[1]!]! : value;
+};
+
+const luminance = (hex: string) => {
+  const channels = hex
+    .replace('#', '')
+    .match(/../g)!
+    .map((part) => parseInt(part, 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+};
+
+const contrast = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+};
+
+const colorsFor = (mode: Mode, brand?: keyof typeof tokens.brand) => {
+  const base = { ...tokens.color[mode], ...tokens.brand.wavival[mode] } as Record<string, string>;
+  const overrides = brand ? (tokens.brand[brand][mode] as Record<string, string>) : {};
+  return Object.fromEntries(
+    Object.entries({ ...base, ...overrides }).map(([key, value]) => [key, resolveColor(value)]),
+  );
+};
+
+describe('generated files', () => {
+  it('are in sync with their sources', () => {
+    const before = [read('src/styles/tokens.css'), read('src/icons/icon-data.ts')];
+    execFileSync('node', ['scripts/generate-tokens.mjs'], { cwd: root });
+    execFileSync('node', ['scripts/generate-icons.mjs'], { cwd: root });
+    expect([read('src/styles/tokens.css'), read('src/icons/icon-data.ts')]).toEqual(before);
+  });
+
+  it('define every custom property the stylesheets use', () => {
+    const defined = new Set(read('src/styles/tokens.css').match(/--w-[a-z0-9-]+(?=:)/g));
+    for (const file of ['src/styles/theme.css', 'src/styles/components.css']) {
+      for (const used of read(file).match(/var\((--w-[a-z0-9-]+)\)/g) ?? []) {
+        expect(defined, `${file} uses ${used}`).toContain(used.slice(4, -1));
+      }
+    }
+  });
+
+  it('keep the media-query breakpoint literal equal to the token', () => {
+    expect(read('src/styles/theme.css')).toContain(`--breakpoint-nav: ${tokens.breakpoint.nav};`);
+  });
+});
+
+describe('WCAG 2.2 AA contrast', () => {
+  const textPairs: Array<[string, string]> = [
+    ['text-primary', 'bg-canvas'],
+    ['text-primary', 'bg-surface'],
+    ['text-secondary', 'bg-canvas'],
+    ['text-secondary', 'bg-surface'],
+    ['text-link', 'bg-canvas'],
+    ['text-link', 'bg-surface'],
+    ['text-accent', 'bg-canvas'],
+    ['text-on-action', 'action-primary'],
+    ['text-on-action', 'action-primary-hover'],
+    ['text-brand', 'bg-canvas'],
+    ['status-danger', 'bg-canvas'],
+    ['status-success', 'bg-canvas'],
+    ['status-warning', 'bg-canvas'],
+  ];
+
+  for (const brand of [undefined, 'lumina-w'] as const) {
+    for (const mode of ['light', 'dark'] as const) {
+      it(`text pairs reach 4.5:1 (${brand ?? 'wavival'}, ${mode})`, () => {
+        const colors = colorsFor(mode, brand);
+        for (const [fg, bg] of textPairs) {
+          const ratio = contrast(colors[fg]!, colors[bg]!);
+          expect(ratio, `${fg} on ${bg}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
+        }
+      });
+    }
+  }
+
+  it('focus ring reaches 3:1 against the canvas', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const colors = colorsFor(mode);
+      expect(contrast(colors['focus-ring']!, colors['bg-canvas']!)).toBeGreaterThanOrEqual(3);
+    }
+  });
+});

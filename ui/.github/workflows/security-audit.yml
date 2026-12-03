@@ -1,0 +1,17 @@
+name: Dependency audit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    uses: lumina-w/agents/.github/workflows/shared-security-audit-node.yml@v4
+    with:
+      package-manager: pnpm
+      node-version-file: .nvmrc
+      blocking: true

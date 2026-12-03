@@ -1,0 +1,161 @@
+/*
+ * Tailwind v4 mapping of the w-ui tokens. `inline` keeps every utility pointing at the
+ * runtime custom property, so theme (.dark / data-theme) and brand (data-brand) switches
+ * apply without rebuilding. Requires ./tokens.css to be loaded first.
+ */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --color-canvas: var(--w-color-bg-canvas);
+  --color-surface: var(--w-color-bg-surface);
+  --color-subtle: var(--w-color-bg-subtle);
+  --color-header: var(--w-color-bg-header);
+  --color-inverse: var(--w-color-bg-inverse);
+  --color-border: var(--w-color-border-default);
+  --color-border-strong: var(--w-color-border-strong);
+  --color-border-emphasis: var(--w-color-border-emphasis);
+  --color-fg: var(--w-color-text-primary);
+  --color-fg-muted: var(--w-color-text-secondary);
+  --color-fg-inverse: var(--w-color-text-inverse);
+  --color-link: var(--w-color-text-link);
+  --color-link-hover: var(--w-color-text-link-hover);
+  --color-accent: var(--w-color-accent);
+  --color-accent-text: var(--w-color-text-accent);
+  --color-accent-subtle: var(--w-color-accent-subtle);
+  --color-action: var(--w-color-action-primary);
+  --color-action-hover: var(--w-color-action-primary-hover);
+  --color-on-action: var(--w-color-text-on-action);
+  --color-brand-text: var(--w-color-text-brand);
+  --color-brand-subtle: var(--w-color-brand-subtle);
+  --color-focus: var(--w-color-focus-ring);
+  --color-success: var(--w-color-status-success);
+  --color-warning: var(--w-color-status-warning);
+  --color-danger: var(--w-color-status-danger);
+  --color-info: var(--w-color-status-info);
+  --color-scrim: var(--w-color-scrim);
+
+  --font-display: var(--w-font-family-display);
+  --font-body: var(--w-font-family-body);
+  --font-mono: var(--w-font-family-mono);
+
+  --text-display-2xl: var(--w-font-display-2xl-size);
+  --text-display-2xl--line-height: var(--w-font-display-2xl-line-height);
+  --text-display-2xl--letter-spacing: var(--w-font-display-2xl-letter-spacing);
+  --text-display-2xl--font-weight: var(--w-font-display-2xl-weight);
+  --text-display-xl: var(--w-font-display-xl-size);
+  --text-display-xl--line-height: var(--w-font-display-xl-line-height);
+  --text-display-xl--letter-spacing: var(--w-font-display-xl-letter-spacing);
+  --text-display-xl--font-weight: var(--w-font-display-xl-weight);
+  --text-display-lg: var(--w-font-display-lg-size);
+  --text-display-lg--line-height: var(--w-font-display-lg-line-height);
+  --text-display-lg--letter-spacing: var(--w-font-display-lg-letter-spacing);
+  --text-display-lg--font-weight: var(--w-font-display-lg-weight);
+  --text-display-md: var(--w-font-display-md-size);
+  --text-display-md--line-height: var(--w-font-display-md-line-height);
+  --text-display-md--letter-spacing: var(--w-font-display-md-letter-spacing);
+  --text-display-md--font-weight: var(--w-font-display-md-weight);
+  --text-display-sm: var(--w-font-display-sm-size);
+  --text-display-sm--line-height: var(--w-font-display-sm-line-height);
+  --text-display-sm--letter-spacing: var(--w-font-display-sm-letter-spacing);
+  --text-display-sm--font-weight: var(--w-font-display-sm-weight);
+  --text-heading-xl: var(--w-font-heading-xl-size);
+  --text-heading-xl--line-height: var(--w-font-heading-xl-line-height);
+  --text-heading-xl--letter-spacing: var(--w-font-heading-xl-letter-spacing);
+  --text-heading-xl--font-weight: var(--w-font-heading-xl-weight);
+  --text-heading-lg: var(--w-font-heading-lg-size);
+  --text-heading-lg--line-height: var(--w-font-heading-lg-line-height);
+  --text-heading-lg--letter-spacing: var(--w-font-heading-lg-letter-spacing);
+  --text-heading-lg--font-weight: var(--w-font-heading-lg-weight);
+  --text-heading-md: var(--w-font-heading-md-size);
+  --text-heading-md--line-height: var(--w-font-heading-md-line-height);
+  --text-heading-md--letter-spacing: var(--w-font-heading-md-letter-spacing);
+  --text-heading-md--font-weight: var(--w-font-heading-md-weight);
+  --text-heading-sm: var(--w-font-heading-sm-size);
+  --text-heading-sm--line-height: var(--w-font-heading-sm-line-height);
+  --text-heading-sm--letter-spacing: var(--w-font-heading-sm-letter-spacing);
+  --text-heading-sm--font-weight: var(--w-font-heading-sm-weight);
+  --text-heading-xs: var(--w-font-heading-xs-size);
+  --text-heading-xs--line-height: var(--w-font-heading-xs-line-height);
+  --text-heading-xs--font-weight: var(--w-font-heading-xs-weight);
+  --text-lead: var(--w-font-lead-size);
+  --text-lead--line-height: var(--w-font-lead-line-height);
+  --text-lead--letter-spacing: var(--w-font-lead-letter-spacing);
+  --text-lead--font-weight: var(--w-font-lead-weight);
+  --text-body-lg: var(--w-font-body-lg-size);
+  --text-body-lg--line-height: var(--w-font-body-lg-line-height);
+  --text-body-md: var(--w-font-body-md-size);
+  --text-body-md--line-height: var(--w-font-body-md-line-height);
+  --text-body-sm: var(--w-font-body-sm-size);
+  --text-body-sm--line-height: var(--w-font-body-sm-line-height);
+  --text-caption: var(--w-font-caption-size);
+  --text-caption--line-height: var(--w-font-caption-line-height);
+  --text-label-md: var(--w-font-label-md-size);
+  --text-label-md--line-height: var(--w-font-label-md-line-height);
+  --text-label-md--letter-spacing: var(--w-font-label-md-letter-spacing);
+  --text-label-md--font-weight: var(--w-font-label-md-weight);
+  --text-label-sm: var(--w-font-label-sm-size);
+  --text-label-sm--line-height: var(--w-font-label-sm-line-height);
+  --text-label-sm--letter-spacing: var(--w-font-label-sm-letter-spacing);
+  --text-label-sm--font-weight: var(--w-font-label-sm-weight);
+
+  --spacing-gutter: var(--w-layout-gutter);
+  --spacing-section: var(--w-layout-section);
+  --spacing-section-compact: var(--w-layout-section-compact);
+  --spacing-header: var(--w-layout-header-height);
+  --spacing-touch: var(--w-size-touch-target);
+  --container-content: var(--w-layout-container);
+
+  --radius-xs: var(--w-radius-xs);
+  --radius-sm: var(--w-radius-sm);
+  --radius-surface: var(--w-radius-surface);
+  --radius-control: var(--w-radius-control);
+
+  --shadow-featured: var(--w-shadow-featured);
+  --shadow-overlay: var(--w-shadow-overlay);
+
+  --ease-standard: var(--w-easing-standard);
+  --ease-enter: var(--w-easing-enter);
+  --ease-exit: var(--w-easing-exit);
+}
+
+/* Media queries cannot read custom properties, so breakpoints are literal copies of tokens.json. */
+@theme {
+  --breakpoint-nav: 900px;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: var(--w-layout-scroll-padding);
+  }
+
+  body {
+    background-color: var(--w-color-bg-canvas);
+    color: var(--w-color-text-primary);
+    font-family: var(--w-font-family-body);
+    font-size: var(--w-font-body-md-size);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--w-color-selection);
+  }
+
+  :focus-visible {
+    outline: var(--w-focus-ring-width) solid var(--w-color-focus-ring);
+    outline-offset: var(--w-focus-ring-offset);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

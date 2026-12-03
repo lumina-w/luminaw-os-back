@@ -1,1 +1,78 @@
 # w-ui
+
+`@lumina-w/w-ui`: the shared design system of wavival.dev, Lúmina W, Blog W and Lúmina W OS.
+It owns design tokens, base styles, fonts, icons, brand files and reusable React components.
+It follows the [React Design System Standard](https://github.com/lumina-w/engineering-standards/blob/main/docs/engineering-standard/react-design-system-standard.md).
+
+Token reference and the decisions behind each value: [docs/tokens.md](docs/tokens.md).
+
+## Install
+
+```ini
+# .npmrc (token from NPM_PACKAGES_TOKEN, never committed)
+@lumina-w:registry=https://npm.pkg.github.com
+```
+
+```sh
+pnpm add @lumina-w/w-ui
+```
+
+## Use
+
+| Export                                 | For                                                                                                        |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `@lumina-w/w-ui/tokens.css`            | Any stack (Astro, Next.js, Django). CSS custom properties `--w-*`                                          |
+| `@lumina-w/w-ui/theme.css`             | Tailwind v4 consumers, after `tokens.css`. Utilities such as `bg-canvas`, `text-fg`, `text-heading-xl`     |
+| `@lumina-w/w-ui/styles.css`            | Precompiled component styles when the consumer does not run Tailwind v4 over the library                   |
+| `@lumina-w/w-ui/fonts.css`             | Self-hosted Raleway and Poppins (`fonts/*`)                                                                |
+| `@lumina-w/w-ui/tokens.json`           | Raw token source for scripts                                                                               |
+| `@lumina-w/w-ui/icons/<name>.svg`      | 21 `currentColor` icons as files                                                                           |
+| `@lumina-w/w-ui/brands/<brand>/<file>` | Logo, favicon and PWA icons for `wavival` and `lumina-w`                                                   |
+| `@lumina-w/w-ui`                       | React 19 components (`Button`, `IconButton`, `Icon`) and typed lists (`iconNames`, `brands`, `brandFiles`) |
+
+```css
+@import 'tailwindcss';
+@import '@lumina-w/w-ui/fonts.css';
+@import '@lumina-w/w-ui/tokens.css' layer(base);
+@import '@lumina-w/w-ui/theme.css';
+@source '../node_modules/@lumina-w/w-ui/dist';
+```
+
+Theme and brand are attributes on `<html>` (or any subtree):
+
+- Theme: no attribute is light; `.dark` or `data-theme="dark"` is dark; `data-theme="system"`
+  follows `prefers-color-scheme`.
+- Brand: no attribute is wavival; `data-brand="lumina-w"` switches the primary action to amber.
+  Blog W and Lúmina W OS use `lumina-w`.
+
+Brand files are not bundled into JavaScript. Import them through your bundler
+(`import logo from '@lumina-w/w-ui/brands/lumina-w/logo.webp'`) or copy them to `public/` or
+Django `static/`.
+
+## Develop
+
+Node 24 and pnpm 11.10.0 (`corepack enable`).
+
+```sh
+pnpm install
+pnpm run tokens:build     # regenerate tokens.css and icon data after editing sources
+pnpm run storybook        # http://localhost:6006, theme and brand in the toolbar
+pnpm run format:check && pnpm run lint && pnpm run typecheck
+pnpm run test:coverage    # unit, SSR, generated-file sync and WCAG contrast checks
+pnpm run build && pnpm run build-storybook && pnpm run test:a11y
+pnpm pack --dry-run
+```
+
+Edit `src/tokens/tokens.json`, never `src/styles/tokens.css` or `src/icons/icon-data.ts`; a test
+fails when the generated files drift from their sources. New icons go to `src/assets/icons/` as
+24px SVGs with `currentColor` fills.
+
+## Release
+
+Pull requests to `main` only. On merge, `semantic-release` publishes to GitHub Packages and tags
+`vX.Y.Z` from the Conventional Commits since the last release.
+
+## Licenses
+
+Raleway and Poppins are under the SIL Open Font License 1.1. Brand marks belong to their owners
+and are not licensed for reuse.

@@ -1,6 +1,6 @@
 # Lúmina W OS Frontend
 
-Private React SPA for **Lúmina W OS**, consuming the Django REST Framework API (`/api/v1/`) from `lumina-w/luminaw-os`.
+Private React SPA for **Lúmina W OS**, consuming the Django REST Framework API (`/api/v1/`) from `lumina-w/luminaw-os-back`.
 
 ## Stack
 
@@ -11,7 +11,7 @@ Private React SPA for **Lúmina W OS**, consuming the Django REST Framework API 
 
 ## Local development
 
-Start the backend (`luminaw-os`) on `http://127.0.0.1:8000` (or set `VITE_API_TARGET=http://127.0.0.1:8090`), then run:
+Start the backend (`luminaw-os-back`) on `http://127.0.0.1:8000` (or set `VITE_API_TARGET=http://127.0.0.1:8090`), then run:
 
 ```bash
 pnpm install

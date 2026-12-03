@@ -99,7 +99,13 @@ cp -r "$STAGE/nginx" "$DEST/nginx.new"
 chown -R root:deploy "$DEST/nginx.new"
 find "$DEST/nginx.new" -type d -exec chmod 750 {} +
 find "$DEST/nginx.new" -type f -exec chmod 640 {} +
-rm -rf "$DEST/nginx" && mv "$DEST/nginx.new" "$DEST/nginx"
+# Swap the contents, not the directory: the container bind-mounts
+# $DEST/nginx, and a replaced directory leaves it on the deleted inode, so the
+# reload below would read an empty /etc/nginx/edge.
+install -d -o root -g deploy -m 750 "$DEST/nginx"
+find "$DEST/nginx" -mindepth 1 -delete
+cp -a "$DEST/nginx.new/." "$DEST/nginx/"
+rm -rf "$DEST/nginx.new"
 install -o root -g deploy -m 640 "$STAGE/compose.yml" "$DEST/compose.yml"
 
 # `up -d` recreates the container only when compose.yml changed; the reload

@@ -16,3 +16,23 @@ export function Index({ value, tone = 'accent', className }: IndexProps) {
     </span>
   );
 }
+
+export interface NumeralProps {
+  /** Rendered with two digits (`01`). */
+  value: number;
+  className?: string;
+}
+
+/**
+ * Large, faint decorative number behind a section or card. Drawn by CSS from `data-value`, so
+ * it is not text: screen readers and contrast checks skip it.
+ */
+export function Numeral({ value, className }: NumeralProps) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn('w-numeral', className)}
+      data-value={String(value).padStart(2, '0')}
+    />
+  );
+}

@@ -187,6 +187,60 @@
   --w-font-code-line-height: 1.6;
   --w-font-code-letter-spacing: 0;
   --w-font-code-text-transform: none;
+  --w-font-quote-lg-family: var(--w-font-family-display);
+  --w-font-quote-lg-weight: var(--w-font-weight-extrabold);
+  --w-font-quote-lg-size: clamp(28px, 3.6vw, 52px);
+  --w-font-quote-lg-line-height: 1.12;
+  --w-font-quote-lg-letter-spacing: -0.025em;
+  --w-font-quote-lg-text-transform: none;
+  --w-font-quote-md-family: var(--w-font-family-display);
+  --w-font-quote-md-weight: var(--w-font-weight-extrabold);
+  --w-font-quote-md-size: clamp(26px, 3.2vw, 46px);
+  --w-font-quote-md-line-height: 1.12;
+  --w-font-quote-md-letter-spacing: -0.025em;
+  --w-font-quote-md-text-transform: none;
+  --w-font-quote-sm-family: var(--w-font-family-display);
+  --w-font-quote-sm-weight: var(--w-font-weight-bold);
+  --w-font-quote-sm-size: 22px;
+  --w-font-quote-sm-line-height: 1.35;
+  --w-font-quote-sm-letter-spacing: -0.01em;
+  --w-font-quote-sm-text-transform: none;
+  --w-font-stat-lg-family: var(--w-font-family-display);
+  --w-font-stat-lg-weight: var(--w-font-weight-extrabold);
+  --w-font-stat-lg-size: clamp(40px, 5vw, 60px);
+  --w-font-stat-lg-line-height: 1;
+  --w-font-stat-lg-letter-spacing: -0.04em;
+  --w-font-stat-lg-text-transform: none;
+  --w-font-stat-md-family: var(--w-font-family-display);
+  --w-font-stat-md-weight: var(--w-font-weight-extrabold);
+  --w-font-stat-md-size: clamp(32px, 4vw, 48px);
+  --w-font-stat-md-line-height: 1;
+  --w-font-stat-md-letter-spacing: -0.04em;
+  --w-font-stat-md-text-transform: none;
+  --w-font-stat-sm-family: var(--w-font-family-display);
+  --w-font-stat-sm-weight: var(--w-font-weight-extrabold);
+  --w-font-stat-sm-size: 26px;
+  --w-font-stat-sm-line-height: 1;
+  --w-font-stat-sm-letter-spacing: -0.02em;
+  --w-font-stat-sm-text-transform: none;
+  --w-font-numeral-family: var(--w-font-family-display);
+  --w-font-numeral-weight: var(--w-font-weight-extrabold);
+  --w-font-numeral-size: clamp(40px, 6.4vw, 80px);
+  --w-font-numeral-line-height: 0.9;
+  --w-font-numeral-letter-spacing: -0.04em;
+  --w-font-numeral-text-transform: none;
+  --w-font-nav-family: var(--w-font-family-display);
+  --w-font-nav-weight: var(--w-font-weight-bold);
+  --w-font-nav-size: 12px;
+  --w-font-nav-line-height: 1;
+  --w-font-nav-letter-spacing: 0.14em;
+  --w-font-nav-text-transform: uppercase;
+  --w-font-meta-family: var(--w-font-family-mono);
+  --w-font-meta-weight: var(--w-font-weight-semibold);
+  --w-font-meta-size: 12px;
+  --w-font-meta-line-height: 1.4;
+  --w-font-meta-letter-spacing: 0.06em;
+  --w-font-meta-text-transform: uppercase;
   --w-space-0: 0;
   --w-space-1: 4px;
   --w-space-2: 8px;
@@ -235,6 +289,8 @@
   --w-size-avatar-lg: 56px;
   --w-size-avatar-xl: 104px;
   --w-size-progress: 2px;
+  --w-size-marker-sm: 5px;
+  --w-size-marker-md: 8px;
   --w-radius-none: 0;
   --w-radius-xs: 2px;
   --w-radius-sm: 4px;
@@ -306,6 +362,8 @@
   --w-color-status-info-subtle: var(--w-palette-blue-100);
   --w-color-selection: rgb(64 123 255 / 0.24);
   --w-color-scrim: rgb(15 17 23 / 0.6);
+  --w-color-bg-code: var(--w-palette-slate-900);
+  --w-color-text-code: var(--w-palette-slate-100);
 }
 
 .dark,
@@ -342,6 +400,8 @@
   --w-color-status-info-subtle: var(--w-palette-blue-950);
   --w-color-selection: rgb(64 123 255 / 0.32);
   --w-color-scrim: rgb(0 0 0 / 0.7);
+  --w-color-bg-code: var(--w-palette-slate-925);
+  --w-color-text-code: var(--w-palette-slate-100);
 }
 
 /* Surfaces that keep one mode inside a page of the other (dark nav, footer, CTA band). */
@@ -378,6 +438,8 @@
   --w-color-status-info-subtle: var(--w-palette-blue-950);
   --w-color-selection: rgb(64 123 255 / 0.32);
   --w-color-scrim: rgb(0 0 0 / 0.7);
+  --w-color-bg-code: var(--w-palette-slate-925);
+  --w-color-text-code: var(--w-palette-slate-100);
 }
 
 [data-surface="light"] {
@@ -413,6 +475,8 @@
   --w-color-status-info-subtle: var(--w-palette-blue-100);
   --w-color-selection: rgb(64 123 255 / 0.24);
   --w-color-scrim: rgb(15 17 23 / 0.6);
+  --w-color-bg-code: var(--w-palette-slate-900);
+  --w-color-text-code: var(--w-palette-slate-100);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -449,6 +513,8 @@
     --w-color-status-info-subtle: var(--w-palette-blue-950);
     --w-color-selection: rgb(64 123 255 / 0.32);
     --w-color-scrim: rgb(0 0 0 / 0.7);
+    --w-color-bg-code: var(--w-palette-slate-925);
+    --w-color-text-code: var(--w-palette-slate-100);
   }
 }
 

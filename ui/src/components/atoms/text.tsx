@@ -27,6 +27,15 @@ export const textStyles = [
   'button',
   'button-sm',
   'code',
+  'quote-lg',
+  'quote-md',
+  'quote-sm',
+  'stat-lg',
+  'stat-md',
+  'stat-sm',
+  'numeral',
+  'nav',
+  'meta',
 ] as const;
 export type TextStyle = (typeof textStyles)[number];
 

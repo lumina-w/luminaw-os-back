@@ -1,6 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Avatar } from './avatar';
+import { ChoiceChip } from './choice-chip';
+import { Code, CodeBlock } from './code';
+import { Figure } from './figure';
+import { Logo } from './logo';
+import { List, Marker } from './marker';
+import { Meta as MetaLine } from './meta';
+import { NavLink } from './nav-link';
+import { Notice } from './notice';
+import { Price } from './price';
+import { Quote } from './quote';
+import { Stat } from './stat';
+import { Tag } from './tag';
+import { LanguageToggle, ThemeToggle, type Theme } from './toggles';
 import { Badge, StatusBadge } from './badge';
 import { Button, IconButton } from './button';
 import { Chip, FilterChip } from './chip';
@@ -10,7 +23,7 @@ import { FloatingButton } from './floating-button';
 import { Checkbox, ErrorText, HelperText, Input, Label, Radio, Textarea } from './form';
 import { Select } from './select';
 import { Icon, iconNames } from './icon';
-import { Index } from './index-number';
+import { Index, Numeral } from './index-number';
 import { Kbd } from './kbd';
 import { ProgressBar } from './progress-bar';
 import { SkipLink } from './skip-link';
@@ -20,6 +33,7 @@ import { Heading, Text, textStyles, textTones } from './text';
 import { TextLink } from './text-link';
 import tokens from '../../tokens/tokens.json';
 import wavivalIcon from '../../assets/brands/wavival/icon-192.png';
+import luminaWIcon from '../../assets/brands/lumina-w/icon-192.png';
 
 const meta = {
   title: 'Atoms',
@@ -505,6 +519,247 @@ export const Utilities: Story = {
         <div className="relative h-14 w-full">
           <SkipLink target="skip-demo">Skip to content</SkipLink>
           <span id="skip-demo" />
+        </div>
+      </Usage>
+    </Modes>
+  ),
+};
+
+function ThemeToggleDemo() {
+  const [theme, setTheme] = useState<Theme>('light');
+  return <ThemeToggle onThemeChange={setTheme} theme={theme} />;
+}
+
+export const Navigation: Story = {
+  render: () => (
+    <Modes>
+      <Usage
+        title="logo"
+        use="Header and footer lockup. Blog W and Lúmina W OS add their product after the divider."
+      >
+        <Logo brand="wavival" src={wavivalIcon} />
+        <Logo brand="lumina-w" src={luminaWIcon} />
+        <Logo brand="lumina-w" product="Blog" size="sm" src={luminaWIcon} />
+      </Usage>
+      <Usage
+        title="nav link: bar"
+        use="Site header links. The underline grows on hover; the blue bar marks the current page."
+      >
+        <NavLink href="#services">Services</NavLink>
+        <NavLink current href="#work">
+          Work
+        </NavLink>
+        <NavLink external href="https://example.com">
+          Blog
+        </NavLink>
+      </Usage>
+      <Usage
+        title="nav link: pill"
+        use="App navigation (Lúmina W OS, Blog W panel). The current page is tinted blue."
+      >
+        <NavLink href="#home" variant="pill">
+          Home
+        </NavLink>
+        <NavLink current href="#clients" variant="pill">
+          Clients
+        </NavLink>
+        <NavLink href="#billing" variant="pill">
+          Billing
+        </NavLink>
+      </Usage>
+      <Usage
+        title="language toggle"
+        use="Shows the code of the other language version and leads to it."
+      >
+        <LanguageToggle code="EN" href="#en" lang="en" language="English" />
+        <LanguageToggle code="ES" href="#es" lang="es" language="Español" />
+      </Usage>
+      <Usage
+        title="theme toggle"
+        use="Sun in the light theme, moon in the dark one; they cross-fade. Pressed while dark."
+      >
+        <ThemeToggleDemo />
+      </Usage>
+      <Usage
+        title="external text link"
+        use="A link to another site inside prose or a list; opens a new tab."
+      >
+        <TextLink external href="https://example.com">
+          Source on GitHub
+        </TextLink>
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const Tags: Story = {
+  render: () => (
+    <Modes>
+      <Usage title="tag" use="Linked topic of a post. Fills blue on hover and on its own tag page.">
+        <Tag href="#ai">AI</Tag>
+        <Tag current href="#security">
+          Security
+        </Tag>
+        <Tag href="#web" variant="ghost">
+          Web
+        </Tag>
+      </Usage>
+      <Usage
+        title="choice chip"
+        use="Form options shown as chips: budget, service, topic. Brand blue when chosen."
+      >
+        <fieldset className="flex flex-wrap gap-2 border-0 p-0">
+          <legend className="sr-only">Budget</legend>
+          <ChoiceChip name="budget-chip" value="s">
+            Under 2M
+          </ChoiceChip>
+          <ChoiceChip defaultChecked name="budget-chip" value="m">
+            2M to 5M
+          </ChoiceChip>
+          <ChoiceChip name="budget-chip" value="l">
+            Over 5M
+          </ChoiceChip>
+          <ChoiceChip disabled name="budget-chip" value="x">
+            Unavailable
+          </ChoiceChip>
+        </fieldset>
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const Content: Story = {
+  render: () => (
+    <Modes>
+      <Usage title="meta" use="Date, reading time and author of a post or card.">
+        <MetaLine
+          items={[
+            { id: 'date', children: 'May 4, 2026' },
+            { id: 'time', children: '6 min read', icon: 'clock' },
+            { id: 'author', children: 'Ana Torres' },
+          ]}
+        />
+      </Usage>
+      <Usage
+        title="marker"
+        use="Decorative shapes: meta separator (diamond), unread or legend dot, dash."
+      >
+        <Marker />
+        <Marker size="md" tone="accent" />
+        <Marker shape="dot" size="md" tone="accent" />
+        <Marker shape="dot" size="md" tone="success" />
+        <Marker shape="dash" size="md" tone="accent" />
+      </Usage>
+      <Usage
+        title="list"
+        use="Features of a service or a plan. Dash by default; check for what is included."
+      >
+        <List>
+          <li>Discovery and scope</li>
+          <li>Design and build</li>
+        </List>
+        <List marker="check">
+          <li>Hosting included</li>
+          <li>Monthly report</li>
+        </List>
+        <List marker="diamond">
+          <li>Short facts</li>
+          <li>Side notes</li>
+        </List>
+      </Usage>
+      <Usage title="code" use="Commands, file names and values in prose; blocks for snippets.">
+        <Text as="p" variant="body-sm">
+          Run <Code>pnpm build</Code> before publishing.
+        </Text>
+        <CodeBlock label="bash">{'pnpm install\npnpm run build'}</CodeBlock>
+      </Usage>
+      <Usage title="quote: block" use="A quotation inside an article.">
+        <Quote attribution="Dieter Rams">Less, but better.</Quote>
+      </Usage>
+      <Usage title="quote: pull" use="A line lifted from the article to stand out.">
+        <Quote attribution="From the case study" variant="pull">
+          We cut onboarding from <em>two weeks</em> to two days.
+        </Quote>
+      </Usage>
+      <Usage title="quote: statement" use="Manifesto line or a client testimonial.">
+        <Quote attribution="Lúmina W" variant="statement">
+          Software that works for the people who use it.
+        </Quote>
+      </Usage>
+      <Usage
+        title="figure"
+        use="Images with an optional caption; blue bar for portraits and featured shots."
+      >
+        <div className="w-40">
+          <Figure accentBar alt="wavival mark" caption="Fig. 01" ratio="4/5" src={wavivalIcon} />
+        </div>
+        <div className="w-56">
+          <Figure alt="Lúmina W mark" caption="Social card ratio" ratio="og" src={luminaWIcon} />
+        </div>
+      </Usage>
+    </Modes>
+  ),
+};
+
+export const Notices: Story = {
+  render: () => (
+    <Modes>
+      {(
+        [
+          ['info', 'Draft', 'Editorial callouts and neutral information.'],
+          ['success', 'Message sent', 'The outcome of a completed form.'],
+          ['warning', 'Payment pending', 'Something needs attention soon.'],
+          ['danger', 'Payment declined', 'An error; announced when it appears.'],
+          ['neutral', 'Legal note', 'Legal examples and side notes.'],
+        ] as const
+      ).map(([tone, title, use]) => (
+        <Usage key={tone} title={`notice: ${tone}`} use={use}>
+          <Notice className="w-full" title={title} tone={tone}>
+            We will reply within one business day.
+          </Notice>
+        </Usage>
+      ))}
+    </Modes>
+  ),
+};
+
+export const Data: Story = {
+  render: () => (
+    <Modes>
+      <Usage title="stat" use="A figure that matters: landing results, dashboard KPIs.">
+        <Stat label="Projects delivered" note="Since 2021" size="lg" value="48" />
+        <Stat
+          label="Monthly revenue"
+          trend={{ direction: 'up', children: '12% more than May' }}
+          value="$8.2M"
+        />
+        <Stat
+          label="Churn"
+          size="sm"
+          trend={{ direction: 'down', children: '3% less', positive: true }}
+          value="2%"
+        />
+        <Stat
+          label="Response time"
+          size="sm"
+          trend={{ direction: 'up', children: '40 ms slower', positive: false }}
+          value="320 ms"
+        />
+      </Usage>
+      <Usage title="price" use="Amounts always carry the currency code; COP without decimals.">
+        <Text as="span" variant="heading-sm">
+          <Price amount={1500000} currency="COP" period="/ month" />
+        </Text>
+        <Text as="span" variant="heading-sm">
+          <Price amount={390} currency="USD" />
+        </Text>
+      </Usage>
+      <Usage title="numeral" use="Large faint number behind a section or card. Decorative only.">
+        <div className="relative">
+          <Numeral value={1} />
+          <Text as="p" className="absolute bottom-2 left-2" variant="heading-xs">
+            Discovery
+          </Text>
         </div>
       </Usage>
     </Modes>

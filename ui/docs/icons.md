@@ -1,6 +1,6 @@
 # Icons
 
-61 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
+62 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
 wavival.dev already used) except the `logo-platzi` mark, on a single `currentColor` fill style,
 so the four products share one visual language.
 
@@ -19,36 +19,36 @@ so the four products share one visual language.
 
 ## Catalog
 
-| Icon                                                                                                                                      | Typical use                                 |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `arrow-up`, `arrow-left`, `arrow-right`                                                                                                   | Back to top, previous, next, call-to-action |
-| `arrow-bend-down-right`                                                                                                                   | Reply in a thread                           |
-| `arrow-square-out`                                                                                                                        | Link that opens another site                |
-| `caret-down`                                                                                                                              | Dropdown and select trigger                 |
-| `x`                                                                                                                                       | Close a dialog, menu or chip                |
-| `list`                                                                                                                                    | Open the navigation menu                    |
-| `list-bullets`, `squares-four`                                                                                                            | List and grid view toggles                  |
-| `magnifying-glass`                                                                                                                        | Search                                      |
-| `plus`, `check`                                                                                                                           | Add, done                                   |
-| `copy`, `share-network`, `link`                                                                                                           | Copy, share, permalink                      |
-| `pencil-simple`                                                                                                                           | Write or edit                               |
-| `sign-out`                                                                                                                                | Sign out                                    |
-| `translate`, `globe`                                                                                                                      | Language switch, web or SaaS                |
-| `moon`, `sun`                                                                                                                             | Theme toggle                                |
-| `bell`                                                                                                                                    | Notifications                               |
-| `envelope`, `mailbox`, `paper-plane-tilt`                                                                                                 | Email address, send email, submit a form    |
-| `chat-circle`                                                                                                                             | Comments, messages                          |
-| `user`, `users`, `user-plus`, `user-check`                                                                                                | Profile, team, follow, following            |
-| `bookmark-simple`, `bookmark-simple-fill`                                                                                                 | Save, saved                                 |
-| `heart`, `heart-fill`                                                                                                                     | Like, liked                                 |
-| `article`, `text-align-left`, `file-text`                                                                                                 | Blog, read more, document or custom work    |
-| `rss`, `hash`                                                                                                                             | Feed, tag                                   |
-| `calendar-blank`, `clock`                                                                                                                 | Date or booking, duration or reading time   |
-| `briefcase`, `calculator`                                                                                                                 | Services, quote                             |
-| `chart-line-up`, `coin`                                                                                                                   | Growth, pricing                             |
-| `shield-check`, `cpu`, `stack`, `compass`                                                                                                 | Security, technology, layers, strategy      |
-| `eye-slash`, `wifi-slash`                                                                                                                 | Hidden, offline                             |
-| `logo-facebook`, `logo-github`, `logo-google`, `logo-instagram`, `logo-linkedin`, `logo-platzi`, `logo-tiktok`, `logo-whatsapp`, `logo-x` | Third-party marks                           |
+| Icon                                                                                                                                      | Typical use                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `arrow-up`, `arrow-down`, `arrow-left`, `arrow-right`                                                                                     | Back to top, trend, previous, next, CTA   |
+| `arrow-bend-down-right`                                                                                                                   | Reply in a thread                         |
+| `arrow-square-out`                                                                                                                        | Link that opens another site              |
+| `caret-down`                                                                                                                              | Dropdown and select trigger               |
+| `x`                                                                                                                                       | Close a dialog, menu or chip              |
+| `list`                                                                                                                                    | Open the navigation menu                  |
+| `list-bullets`, `squares-four`                                                                                                            | List and grid view toggles                |
+| `magnifying-glass`                                                                                                                        | Search                                    |
+| `plus`, `check`                                                                                                                           | Add, done                                 |
+| `copy`, `share-network`, `link`                                                                                                           | Copy, share, permalink                    |
+| `pencil-simple`                                                                                                                           | Write or edit                             |
+| `sign-out`                                                                                                                                | Sign out                                  |
+| `translate`, `globe`                                                                                                                      | Language switch, web or SaaS              |
+| `moon`, `sun`                                                                                                                             | Theme toggle                              |
+| `bell`                                                                                                                                    | Notifications                             |
+| `envelope`, `mailbox`, `paper-plane-tilt`                                                                                                 | Email address, send email, submit a form  |
+| `chat-circle`                                                                                                                             | Comments, messages                        |
+| `user`, `users`, `user-plus`, `user-check`                                                                                                | Profile, team, follow, following          |
+| `bookmark-simple`, `bookmark-simple-fill`                                                                                                 | Save, saved                               |
+| `heart`, `heart-fill`                                                                                                                     | Like, liked                               |
+| `article`, `text-align-left`, `file-text`                                                                                                 | Blog, read more, document or custom work  |
+| `rss`, `hash`                                                                                                                             | Feed, tag                                 |
+| `calendar-blank`, `clock`                                                                                                                 | Date or booking, duration or reading time |
+| `briefcase`, `calculator`                                                                                                                 | Services, quote                           |
+| `chart-line-up`, `coin`                                                                                                                   | Growth, pricing                           |
+| `shield-check`, `cpu`, `stack`, `compass`                                                                                                 | Security, technology, layers, strategy    |
+| `eye-slash`, `wifi-slash`                                                                                                                 | Hidden, offline                           |
+| `logo-facebook`, `logo-github`, `logo-google`, `logo-instagram`, `logo-linkedin`, `logo-platzi`, `logo-tiktok`, `logo-whatsapp`, `logo-x` | Third-party marks                         |
 
 ## Migration from each product
 

@@ -192,4 +192,76 @@
     letter-spacing: var(--w-font-code-letter-spacing);
     text-transform: var(--w-font-code-text-transform);
   }
+  .w-text--quote-lg {
+    font-family: var(--w-font-quote-lg-family);
+    font-weight: var(--w-font-quote-lg-weight);
+    font-size: var(--w-font-quote-lg-size);
+    line-height: var(--w-font-quote-lg-line-height);
+    letter-spacing: var(--w-font-quote-lg-letter-spacing);
+    text-transform: var(--w-font-quote-lg-text-transform);
+  }
+  .w-text--quote-md {
+    font-family: var(--w-font-quote-md-family);
+    font-weight: var(--w-font-quote-md-weight);
+    font-size: var(--w-font-quote-md-size);
+    line-height: var(--w-font-quote-md-line-height);
+    letter-spacing: var(--w-font-quote-md-letter-spacing);
+    text-transform: var(--w-font-quote-md-text-transform);
+  }
+  .w-text--quote-sm {
+    font-family: var(--w-font-quote-sm-family);
+    font-weight: var(--w-font-quote-sm-weight);
+    font-size: var(--w-font-quote-sm-size);
+    line-height: var(--w-font-quote-sm-line-height);
+    letter-spacing: var(--w-font-quote-sm-letter-spacing);
+    text-transform: var(--w-font-quote-sm-text-transform);
+  }
+  .w-text--stat-lg {
+    font-family: var(--w-font-stat-lg-family);
+    font-weight: var(--w-font-stat-lg-weight);
+    font-size: var(--w-font-stat-lg-size);
+    line-height: var(--w-font-stat-lg-line-height);
+    letter-spacing: var(--w-font-stat-lg-letter-spacing);
+    text-transform: var(--w-font-stat-lg-text-transform);
+  }
+  .w-text--stat-md {
+    font-family: var(--w-font-stat-md-family);
+    font-weight: var(--w-font-stat-md-weight);
+    font-size: var(--w-font-stat-md-size);
+    line-height: var(--w-font-stat-md-line-height);
+    letter-spacing: var(--w-font-stat-md-letter-spacing);
+    text-transform: var(--w-font-stat-md-text-transform);
+  }
+  .w-text--stat-sm {
+    font-family: var(--w-font-stat-sm-family);
+    font-weight: var(--w-font-stat-sm-weight);
+    font-size: var(--w-font-stat-sm-size);
+    line-height: var(--w-font-stat-sm-line-height);
+    letter-spacing: var(--w-font-stat-sm-letter-spacing);
+    text-transform: var(--w-font-stat-sm-text-transform);
+  }
+  .w-text--numeral {
+    font-family: var(--w-font-numeral-family);
+    font-weight: var(--w-font-numeral-weight);
+    font-size: var(--w-font-numeral-size);
+    line-height: var(--w-font-numeral-line-height);
+    letter-spacing: var(--w-font-numeral-letter-spacing);
+    text-transform: var(--w-font-numeral-text-transform);
+  }
+  .w-text--nav {
+    font-family: var(--w-font-nav-family);
+    font-weight: var(--w-font-nav-weight);
+    font-size: var(--w-font-nav-size);
+    line-height: var(--w-font-nav-line-height);
+    letter-spacing: var(--w-font-nav-letter-spacing);
+    text-transform: var(--w-font-nav-text-transform);
+  }
+  .w-text--meta {
+    font-family: var(--w-font-meta-family);
+    font-weight: var(--w-font-meta-weight);
+    font-size: var(--w-font-meta-size);
+    line-height: var(--w-font-meta-line-height);
+    letter-spacing: var(--w-font-meta-letter-spacing);
+    text-transform: var(--w-font-meta-text-transform);
+  }
 }

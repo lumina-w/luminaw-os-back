@@ -17,7 +17,13 @@ const stories = [
   'atoms--avatars',
   'atoms--utilities',
   'atoms--icons',
+  'atoms--navigation',
+  'atoms--tags',
+  'atoms--content',
+  'atoms--notices',
+  'atoms--data',
   'foundations-tokens--colors',
+  'foundations-tokens--palette',
   'foundations-tokens--typography',
   'foundations-brands--assets',
 ];

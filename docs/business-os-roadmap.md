@@ -42,6 +42,8 @@ Navigation (shown complete from Phase 1; modules not yet built appear as "Planne
 - Operations: AI agents, Automations, Knowledge, Integrations
 - Administration: Users and roles, Audit, Settings
 
+The Phase 1 UI structure (pages, tabs and content per module) is in [business-os-ui-phase-1.md](business-os-ui-phase-1.md).
+
 ## Core domain model
 
 Shared by people and agents; introduced in Phase 1 and reused by every later module.

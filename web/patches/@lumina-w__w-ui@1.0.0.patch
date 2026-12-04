@@ -1,0 +1,12 @@
+diff --git a/dist/components/organisms/sidebar/sidebar.js b/dist/components/organisms/sidebar/sidebar.js
+index 52c4d05732225d23de9767d6d9d293fc0b38ef71..39135b44b8fd01c75f110bf507a7f13b307242d1 100644
+--- a/dist/components/organisms/sidebar/sidebar.js
++++ b/dist/components/organisms/sidebar/sidebar.js
+@@ -41,6 +41,7 @@ function d({ label: d, groups: f, brand: p, footer: m, profile: h, collapseLabel
+ 							href: e.href,
+ 							variant: "pill",
+ 							current: e.current,
++							"aria-label": e.label,
+ 							children: e.icon ? /* @__PURE__ */ c(r, { name: e.icon }) : e.label
+ 						})
+ 					}) : /* @__PURE__ */ c(a, {

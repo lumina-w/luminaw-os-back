@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   checks:
@@ -20,15 +21,12 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-
-      - name: Configure GitHub Packages registry
-        if: ${{ env.NPM_PACKAGES_TOKEN != '' }}
-        env:
-          NPM_PACKAGES_TOKEN: ${{ secrets.NPM_PACKAGES_TOKEN }}
-        run: |
-          printf '@lumina-w:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n' "$NPM_PACKAGES_TOKEN" > .npmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@lumina-w'
 
       - run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: pnpm run format:check
       - run: pnpm run lint
       - run: pnpm run typecheck

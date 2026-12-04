@@ -141,10 +141,19 @@ describe('Lúmina W OS frontend', () => {
       'page',
     );
     expect(screen.getByText('VR')).toBeInTheDocument();
+    await user.click(within(sidebar).getByRole('button', { name: 'Collapse sidebar' }));
+    expect(within(sidebar).getByRole('link', { name: 'Products' })).toHaveAttribute(
+      'href',
+      '/products',
+    );
 
     const [languageToggle] = screen.getAllByRole('button', { name: /español/i });
     await user.click(languageToggle);
-    expect(screen.getByRole('navigation', { name: 'Barra lateral' })).toBeInTheDocument();
+    const localizedSidebar = screen.getByRole('navigation', { name: 'Barra lateral' });
+    expect(within(localizedSidebar).getByRole('link', { name: 'Productos' })).toHaveAttribute(
+      'href',
+      '/products',
+    );
 
     const [themeToggle] = screen.getAllByRole('button', { name: 'Cambiar tema' });
     await user.click(themeToggle);

@@ -30,4 +30,6 @@ jobs:
 
   ci:
     uses: ./.github/workflows/product-ci.yml
-    secrets: inherit
+    permissions:
+      contents: read
+      packages: read

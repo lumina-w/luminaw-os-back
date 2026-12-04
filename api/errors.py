@@ -83,6 +83,9 @@ PUBLIC_MESSAGES = frozenset(
         "Decide every entry before completing the review.",
         "This credential already has a rotation in progress.",
         "This rotation is already done.",
+        # api/design.py
+        "An approved review is final.",
+        "Only a draft review can be approved.",
         # orchestration/claude.py and governance.Agent.dispatch_block
         "The per-run budget is too small for a useful answer.",
         "No worker agent has this capability yet. Register one in AI agents.",

@@ -184,6 +184,25 @@ def behind(consumed, latest):
     return have[:2] < want[:2]
 
 
+def record_releases(system, items):
+    """Keep every published release of a design system; return the latest stable one."""
+    from design.models import DesignRelease
+
+    for item in items:
+        published = github.parse_time(item.get("published_at"))
+        if published is None or item.get("draft"):
+            continue
+        DesignRelease.objects.update_or_create(
+            design_system=system, version=item.get("tag_name", "").lstrip("v")[:60],
+            defaults={"url": item.get("html_url", "")[:300], "notes": (item.get("body") or "")[:5000], "released_at": published},
+        )
+    stable = [item for item in items if item.get("published_at") and not item.get("draft") and not item.get("prerelease")]
+    if not stable:
+        return None
+    latest = max(stable, key=lambda item: item["published_at"])
+    return DesignRelease.objects.get(design_system=system, version=latest.get("tag_name", "").lstrip("v")[:60])
+
+
 def check_design_systems(now, client_factory=github.GitHubClient):
     systems = list(DesignSystem.objects.all())
     if github.configured() and any(system.repository for system in systems):
@@ -192,10 +211,9 @@ def check_design_systems(now, client_factory=github.GitHubClient):
                 for system in systems:
                     if not system.repository:
                         continue
-                    release = client.latest_release(system.repository)
+                    release = record_releases(system, client.releases(system.repository) or [])
                     if release:
-                        system.latest_version = release.get("tag_name", "").lstrip("v")
-                        system.released_at = github.parse_time(release.get("published_at"))
+                        system.latest_version, system.released_at = release.version, release.released_at
                     system.checked_at = now
                     system.save(update_fields=["latest_version", "released_at", "checked_at"])
         except github.GitHubError as exc:

@@ -46,6 +46,7 @@ from .projects import (
     team_candidates,
 )
 from .finance import ExchangeRateViewSet, ExpenseViewSet, FinanceReportViewSet, InvoiceViewSet, cash_flow, overview, profitability, subscriptions
+from .design import BrandAssetViewSet, DesignReleaseViewSet, DesignReviewViewSet, TokenChangeViewSet, design_catalog
 from .engineering import (
     ArchitectureProposalViewSet,
     DeploymentViewSet,
@@ -55,7 +56,7 @@ from .engineering import (
     TechDebtViewSet,
     engineering_history,
 )
-from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook
+from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook, integrations_catalog
 from .handbook import HandbookArticleViewSet, HandbookSectionViewSet
 from .people import InvitationViewSet, PersonViewSet, accept_invitation
 from .work import EventViewSet, ObjectiveViewSet, RunViewSet, ScheduleViewSet, TaskViewSet, TriggerViewSet, work_catalog
@@ -123,6 +124,10 @@ router.register("engineering/debt", TechDebtViewSet, basename="api-engineering-d
 router.register("engineering/standards-rules", StandardsRuleViewSet, basename="api-engineering-standards-rule")
 router.register("engineering/standards-results", StandardsResultViewSet, basename="api-engineering-standards-result")
 router.register("engineering/proposals", ArchitectureProposalViewSet, basename="api-engineering-proposal")
+router.register("design/releases", DesignReleaseViewSet, basename="api-design-release")
+router.register("design/token-changes", TokenChangeViewSet, basename="api-design-token-change")
+router.register("design/reviews", DesignReviewViewSet, basename="api-design-review")
+router.register("design/assets", BrandAssetViewSet, basename="api-design-asset")
 router.register("handbook/sections", HandbookSectionViewSet, basename="api-handbook-section")
 router.register("handbook/articles", HandbookArticleViewSet, basename="api-handbook-article")
 
@@ -155,6 +160,7 @@ urlpatterns = [
     path("office/executive/", executive_summary, name="api-office-executive"),
     path("settings/company/", company_settings, name="api-settings-company"),
     path("roles/", roles_matrix, name="api-roles"),
+    path("hub/catalog/", integrations_catalog, name="api-hub-catalog"),
     path("hooks/github/", github_webhook, name="api-hook-github"),
     path("work/catalog/", work_catalog, name="api-work-catalog"),
     path("commercial/summary/", commercial_summary, name="api-commercial-summary"),
@@ -165,6 +171,7 @@ urlpatterns = [
     path("projects/repository-templates/", repository_templates, name="api-project-repository-templates"),
     path("projects/team-candidates/", team_candidates, name="api-project-team-candidates"),
     path("commercial/opportunities/<int:pk>/draft-proposal/", draft_proposal, name="api-commercial-draft-proposal"),
+    path("design/catalog/", design_catalog, name="api-design-catalog"),
     path("engineering/history/", engineering_history, name="api-engineering-history"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),
     path("public-catalog/", views.public_catalog_overview, name="api-public-catalog"),

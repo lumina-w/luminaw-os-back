@@ -18,6 +18,7 @@ import { apiRequest } from '../lib/api';
 import type { DashboardPayload } from '../types/api';
 import { useAuth } from '../contexts/AuthContext';
 import { ExecutiveSummaryPanel } from './OfficePages';
+import { BriefingPanel } from './OrchestrationPages';
 
 export function DashboardPage() {
   const { locale, t } = useLanguage();
@@ -71,6 +72,7 @@ export function DashboardPage() {
   return (
     <div className="grid gap-(--w-space-6)">
       {executive && <ExecutiveSummaryPanel />}
+      {executive && <BriefingPanel />}
       <div className="grid gap-(--w-space-4) sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map(({ label, value, to }) => (
           <Link key={to} to={to} className="grid min-w-0">

@@ -10,6 +10,7 @@ import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
 import { ObjectivesPage } from './pages/ObjectivesPage';
+import { KnowledgePage } from './pages/OrchestrationPages';
 import {
   AiCostPage,
   ChecklistPage,
@@ -368,7 +369,12 @@ export const modules: ModuleDefinition[] = [
     icon: 'article',
     visible: canSee('technical'),
     tabs: [
-      { value: 'sources', path: '/knowledge', icon: 'magnifying-glass', stage: '1.6' },
+      {
+        value: 'sources',
+        path: '/knowledge',
+        icon: 'magnifying-glass',
+        element: <KnowledgePage />,
+      },
       {
         value: 'procedures',
         path: '/knowledge/procedures',

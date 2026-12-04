@@ -443,6 +443,7 @@ export type AgentRuntime = 'external' | 'github' | 'worker';
 export interface AgentSpec {
   department: string;
   runtime: AgentRuntime;
+  capability: string;
   autonomy_level: number;
   objectives: string;
   instructions: string;
@@ -702,6 +703,47 @@ export interface Objective {
   completed_at: string | null;
   task_total: number;
   task_done: number;
+  plan: ObjectivePlan | null;
+  plan_run: number | null;
+  report: string;
+}
+
+export interface ObjectivePlan {
+  summary: string;
+  tasks: {
+    key: string;
+    title: string;
+    description: string;
+    department: string;
+    agent: string | null;
+    acceptance_criteria: string[];
+    depends_on: string[];
+  }[];
+}
+
+export interface Briefing {
+  id: number;
+  date: string;
+  summary: string;
+  facts: Record<string, unknown>;
+  emailed_to: string[];
+  written_by_agent: boolean;
+  created_at: string;
+}
+
+export interface KnowledgeSource {
+  repository: string;
+  kind: 'docs' | 'standards' | 'guide';
+  documents: number;
+  indexed_at: string;
+}
+
+export interface KnowledgeHit {
+  repository: string;
+  path: string;
+  kind: string;
+  title: string;
+  snippet: string;
 }
 
 /** The task a schedule or a trigger creates. */

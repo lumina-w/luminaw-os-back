@@ -21,6 +21,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { apiRequest } from '../lib/api';
 import { OBJECTIVE_TONES, apiMessage, useWorkOptions } from '../lib/work';
 import type { Objective, ObjectiveStatus } from '../types/api';
+import { ObjectivePlanPanel } from './OrchestrationPages';
 import { TasksPage } from './TasksPage';
 
 const STATUSES: ObjectiveStatus[] = [
@@ -283,7 +284,8 @@ export function ObjectivesPage() {
           <Heading level={2} variant="heading-sm">
             {`${w.tasksOf}: ${selected.title}`}
           </Heading>
-          <TasksPage key={selected.id} view="all" objective={selected} />
+          <ObjectivePlanPanel objective={selected} onChanged={reload} />
+          <TasksPage key={`${selected.id}-${selected.status}`} view="all" objective={selected} />
         </section>
       )}
     </div>

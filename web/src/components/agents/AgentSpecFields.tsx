@@ -5,6 +5,7 @@ import type { AgentRuntime, AgentSpec, WorkCatalog } from '../../types/api';
 export const emptySpec: AgentSpec = {
   department: 'operations',
   runtime: 'external',
+  capability: '',
   autonomy_level: 0,
   objectives: '',
   instructions: '',
@@ -123,7 +124,24 @@ export function AgentSpecFields({
         </>
       )}
       {value.runtime === 'worker' && (
-        <Field label={g.model}>
+        <Field label={g.capability}>
+          {(control) => (
+            <Select
+              {...control}
+              name="capability"
+              options={Object.entries(g.capabilities).map(([key, label]) => ({
+                value: key,
+                label,
+              }))}
+              emptyText={t.common.noOptions}
+              value={value.capability}
+              onValueChange={(next) => set({ capability: next })}
+            />
+          )}
+        </Field>
+      )}
+      {value.runtime === 'worker' && (
+        <Field label={g.model} helper={g.modelHelp}>
           {(control) => (
             <Input
               {...control}

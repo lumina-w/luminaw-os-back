@@ -14,6 +14,7 @@ import {
   TextLink,
   Textarea,
 } from '@lumina-w/w-ui';
+import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { apiRequest } from '../../lib/api';
 import { RUN_TONES, TASK_TONES, apiMessage } from '../../lib/work';
@@ -40,6 +41,8 @@ export function TaskDetailDialog({
   onChanged: () => void;
 }) {
   const { locale, t } = useLanguage();
+  const { auth } = useAuth();
+  const owner = auth.user?.role === 'owner';
   const w = t.work;
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   const days = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
@@ -97,6 +100,13 @@ export function TaskDetailDialog({
         : [];
     void send('complete', { evidence, note });
   }
+
+  const result = (task?.result ?? null) as {
+    draft?: { title: string; body: string; acceptance_criteria: string[] };
+    published?: string | null;
+  } | null;
+  const draft = result?.draft;
+  const published = result?.published;
 
   const moves: { key: Move; label: string; allowed: boolean }[] = task
     ? [
@@ -218,7 +228,44 @@ export function TaskDetailDialog({
             </section>
           )}
 
-          {task.result !== null && task.result !== undefined && (
+          {draft && (
+            <section className="grid gap-(--w-space-2)">
+              <Heading level={3} variant="heading-xs">
+                {t.orchestration.draft}
+              </Heading>
+              <Text variant="label-md">{draft.title}</Text>
+              <Text variant="body-sm" className="whitespace-pre-wrap">
+                {draft.body}
+              </Text>
+              <ul>
+                {draft.acceptance_criteria.map((line) => (
+                  <li key={line}>
+                    <Text variant="caption">{`✓ ${line}`}</Text>
+                  </li>
+                ))}
+              </ul>
+              {published ? (
+                <Badge>{t.orchestration.published}</Badge>
+              ) : (
+                owner && (
+                  <div>
+                    <Button
+                      type="button"
+                      size="compact"
+                      icon="logo-github"
+                      disabled={busy}
+                      disabledReason={w.saving}
+                      onClick={() => void send('publish-issue')}
+                    >
+                      {t.orchestration.publishIssue}
+                    </Button>
+                  </div>
+                )
+              )}
+            </section>
+          )}
+
+          {task.result !== null && task.result !== undefined && !draft && (
             <section className="grid gap-(--w-space-2)">
               <Heading level={3} variant="heading-xs">
                 {w.result}

@@ -6,6 +6,10 @@ import { ThemeProvider } from '../contexts/ThemeContext';
 import type { Run, Schedule, WorkCatalog } from '../types/api';
 import { RunsPage, SchedulesPage } from './AutomationsPages';
 
+vi.mock('../contexts/AuthContext', () => ({
+  useAuth: () => ({ auth: { user: { id: 1, role: 'owner' } } }),
+}));
+
 const schedule: Schedule = {
   id: 4,
   name: 'Refresh TerraCore',

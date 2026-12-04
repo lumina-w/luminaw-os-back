@@ -67,6 +67,41 @@ export interface SourceHealth {
   capabilities: string[];
 }
 
+export type ProfileCommercialStatus =
+  'internal' | 'beta' | 'presale' | 'live' | 'paused' | 'discontinued';
+
+export type ProfileLinkKind =
+  | 'repository'
+  | 'documentation'
+  | 'design'
+  | 'dashboard'
+  | 'monitoring'
+  | 'status'
+  | 'support'
+  | 'legal'
+  | 'marketing'
+  | 'other';
+
+/** Producer-owned commercial profile (internal contract 1.1.0), replicated by the OS. */
+export interface ProductProfile {
+  display_name: string | null;
+  summary: string | null;
+  value_proposition: string | null;
+  commercial_status: ProfileCommercialStatus | null;
+  in_production: boolean | null;
+  launched_on: string | null;
+  environments: {
+    name: 'prod' | 'stg' | 'dev' | 'local';
+    app_url: string | null;
+    docs_url: string | null;
+    api_url: string | null;
+  }[];
+  clients: { name: string; url: string | null; segment: string | null }[];
+  links: { kind: ProfileLinkKind; label: string; url: string }[];
+  generated_at: string;
+  synced_at: string;
+}
+
 export interface ProductSnapshot {
   source: string;
   health: SourceHealth;
@@ -78,6 +113,7 @@ export interface ProductSnapshot {
     mau: number | null;
     new_accounts: number | null;
   } | null;
+  profile?: ProductProfile | null;
   unsupported: string[];
 }
 

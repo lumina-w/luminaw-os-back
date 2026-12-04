@@ -21,7 +21,7 @@ import {
 } from '@lumina-w/w-ui';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
-import type { ProductDetail } from '../types/api';
+import type { ProductDetail, ProductProfile } from '../types/api';
 
 type ProductResult =
   { id: string; product: ProductDetail } | { id: string; error: 'detailError' | 'notFound' };
@@ -77,6 +77,8 @@ export function ProductDetailPage() {
   }
   const { product } = current;
   const { snapshot } = product;
+  const profile: ProductProfile | null = snapshot?.profile ?? null;
+  const p = t.products.profile;
   const numbers = new Intl.NumberFormat(locale);
   const healthLabels: Partial<Record<string, string>> = t.integrations.healthStates;
   const overviewFields = [
@@ -158,6 +160,164 @@ export function ProductDetailPage() {
             </>
           ) : (
             <EmptyState title={t.products.noSnapshot} />
+          )}
+        </Card>
+      ),
+    },
+    {
+      value: 'profile',
+      label: t.products.tabs.profile,
+      icon: 'briefcase',
+      content: (
+        <Card className="grid gap-(--w-space-5) wrap-anywhere">
+          {profile ? (
+            <>
+              <Text variant="caption" tone="secondary">
+                {p.source}
+              </Text>
+              <dl className="grid gap-(--w-space-4) sm:grid-cols-3">
+                {[
+                  {
+                    label: p.status,
+                    value: profile.commercial_status ? p.statuses[profile.commercial_status] : null,
+                  },
+                  {
+                    label: p.inProduction,
+                    value:
+                      profile.in_production === null ? null : profile.in_production ? p.yes : p.no,
+                  },
+                  { label: p.launchedOn, value: profile.launched_on },
+                ].map(({ label, value }) => (
+                  <div key={label}>
+                    <dt>
+                      <Text as="span" variant="caption" tone="secondary">
+                        {label}
+                      </Text>
+                    </dt>
+                    <dd>
+                      <Text as="span" variant="body-sm">
+                        {value ?? t.common.empty}
+                      </Text>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {[
+                { title: p.summary, body: profile.summary },
+                { title: p.valueProposition, body: profile.value_proposition },
+              ].map(({ title, body }) => (
+                <section key={title} className="grid gap-(--w-space-1)">
+                  <Heading level={2} variant="label-md">
+                    {title}
+                  </Heading>
+                  <Text variant="body-sm">{body ?? t.common.empty}</Text>
+                </section>
+              ))}
+              <section className="grid gap-(--w-space-2)">
+                <Heading level={2} variant="label-md">
+                  {p.environments}
+                </Heading>
+                {profile.environments.length === 0 ? (
+                  <Text variant="body-sm">{t.common.empty}</Text>
+                ) : (
+                  <ul>
+                    {profile.environments.map((environment) => (
+                      <li key={environment.name}>
+                        <Row
+                          label={p.environmentNames[environment.name]}
+                          className="flex-wrap wrap-anywhere"
+                        >
+                          <span className="flex flex-wrap gap-(--w-space-3)">
+                            {(
+                              [
+                                [p.app, environment.app_url],
+                                [p.docs, environment.docs_url],
+                                [p.api, environment.api_url],
+                              ] as const
+                            ).map(([label, url]) =>
+                              url ? (
+                                <TextLink
+                                  key={label}
+                                  href={url}
+                                  external
+                                  aria-label={`${label} ${p.environmentNames[environment.name]}`}
+                                >
+                                  {label}
+                                </TextLink>
+                              ) : null,
+                            )}
+                          </span>
+                        </Row>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              <section className="grid gap-(--w-space-2)">
+                <Heading level={2} variant="label-md">
+                  {p.clients}
+                </Heading>
+                {profile.clients.length === 0 ? (
+                  <Text variant="body-sm">{t.common.empty}</Text>
+                ) : (
+                  <ul>
+                    {profile.clients.map((client) => (
+                      <li key={client.name}>
+                        <Row
+                          label={client.name}
+                          className="flex-wrap wrap-anywhere"
+                          actions={
+                            client.url ? (
+                              <TextLink
+                                href={client.url}
+                                external
+                                aria-label={`${t.common.openExternal} ${client.name}`}
+                              >
+                                {t.common.openExternal}
+                              </TextLink>
+                            ) : undefined
+                          }
+                        >
+                          {client.segment && <Badge>{client.segment}</Badge>}
+                        </Row>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              <section className="grid gap-(--w-space-2)">
+                <Heading level={2} variant="label-md">
+                  {p.links}
+                </Heading>
+                {profile.links.length === 0 ? (
+                  <Text variant="body-sm">{t.common.empty}</Text>
+                ) : (
+                  <ul>
+                    {profile.links.map((link) => (
+                      <li key={`${link.kind}-${link.url}`}>
+                        <Row
+                          label={link.label}
+                          className="flex-wrap wrap-anywhere"
+                          actions={
+                            <TextLink
+                              href={link.url}
+                              external
+                              aria-label={`${t.common.openExternal} ${link.label}`}
+                            >
+                              {t.common.openExternal}
+                            </TextLink>
+                          }
+                        >
+                          <Badge>{p.linkKinds[link.kind]}</Badge>
+                        </Row>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </>
+          ) : (
+            <EmptyState title={snapshot ? p.none : t.products.noSnapshot} />
           )}
         </Card>
       ),

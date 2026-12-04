@@ -133,7 +133,14 @@ export const translations = {
     services: {
       title: 'Services',
       add: 'Add service',
+      name: 'Name',
+      description: 'Description',
       scope: 'Scope',
+      primary: 'Primary',
+      saving: 'Saving...',
+      loadError: 'Unable to load services. Reload the page to try again.',
+      saveError: 'Unable to save the service. Try again.',
+      invalidService: 'Check the name, description, and scope. The service name must be unique.',
     },
     publicCatalog: {
       title: 'Public catalog',
@@ -340,7 +347,15 @@ export const translations = {
     services: {
       title: 'Servicios',
       add: 'Agregar servicio',
+      name: 'Nombre',
+      description: 'Descripción',
       scope: 'Alcance',
+      primary: 'Principal',
+      saving: 'Guardando...',
+      loadError: 'No se pudieron cargar los servicios. Recarga la página para reintentar.',
+      saveError: 'No se pudo guardar el servicio. Vuelve a intentarlo.',
+      invalidService:
+        'Revisa el nombre, la descripción y el alcance. El nombre del servicio debe ser único.',
     },
     publicCatalog: {
       title: 'Catálogo público',

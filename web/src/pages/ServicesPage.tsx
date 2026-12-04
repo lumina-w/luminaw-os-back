@@ -1,7 +1,20 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Button } from '@lumina-w/w-ui';
-import { Badge } from '../components/ui/Badge';
-import { Card } from '../components/ui/Card';
+import {
+  Button,
+  Card,
+  Checkbox,
+  EmptyState,
+  Field,
+  Form,
+  Heading,
+  Input,
+  Notice,
+  PageIntro,
+  Spinner,
+  StatusBadge,
+  Text,
+  Textarea,
+} from '@lumina-w/w-ui';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
@@ -14,30 +27,37 @@ export function ServicesPage() {
 
   const [items, setItems] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [revision, setRevision] = useState(0);
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [scope, setScope] = useState('');
   const [isPublic, setIsPublic] = useState(false);
   const [isPrimary, setIsPrimary] = useState(false);
-  const [error, setError] = useState('');
-
-  async function load() {
-    setLoading(true);
-    try {
-      setItems(await apiRequest<Service[]>('/api/v1/services/'));
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<'invalidService' | 'saveError' | null>(null);
 
   useEffect(() => {
-    void load();
-  }, []);
+    const request = new AbortController();
+    apiRequest<Service[]>('/api/v1/services/', { signal: request.signal })
+      .then((data) => {
+        if (!request.signal.aborted) setItems(data);
+      })
+      .catch(() => {
+        if (!request.signal.aborted) setLoadFailed(true);
+      })
+      .finally(() => {
+        if (!request.signal.aborted) setLoading(false);
+      });
+    return () => request.abort();
+  }, [revision]);
 
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
-    setError('');
+    if (submitting) return;
+    setError(null);
+    setSubmitting(true);
     try {
       await apiRequest<Service>('/api/v1/services/', {
         method: 'POST',
@@ -56,22 +76,29 @@ export function ServicesPage() {
       setIsPublic(false);
       setIsPrimary(false);
       setShowForm(false);
-      await load();
+      setLoadFailed(false);
+      setLoading(true);
+      setRevision((previous) => previous + 1);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to save service.');
+      setError(err instanceof ApiError && err.status === 400 ? 'invalidService' : 'saveError');
+    } finally {
+      setSubmitting(false);
     }
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-2xl font-bold text-fg">{t.services.title}</h1>
+    <div className="grid gap-(--w-space-6)">
+      <div className="flex flex-wrap items-center justify-between gap-(--w-space-4)">
+        <PageIntro title={t.services.title} variant="heading-lg" />
         {canEdit && (
           <Button
             type="button"
-            variant="primary"
-            icon="plus"
-            onClick={() => setShowForm((v) => !v)}
+            variant={showForm ? 'secondary' : 'primary'}
+            icon={showForm ? 'x' : 'plus'}
+            disabled={submitting}
+            disabledReason={t.services.saving}
+            aria-expanded={showForm}
+            onClick={() => setShowForm((open) => !open)}
           >
             {showForm ? t.common.cancel : t.services.add}
           </Button>
@@ -80,80 +107,97 @@ export function ServicesPage() {
 
       {showForm && canEdit && (
         <Card>
-          <form onSubmit={handleCreate} className="space-y-4">
-            {error && <p className="text-xs text-danger">{error}</p>}
-            <div>
-              <label className="mb-1 block text-xs font-medium text-fg">Name</label>
-              <input
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="os-input"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-fg">Description</label>
-              <textarea
-                required
-                rows={3}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="os-input"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-fg">{t.services.scope}</label>
-              <textarea
-                required
-                rows={2}
-                value={scope}
-                onChange={(e) => setScope(e.target.value)}
-                className="os-input"
-              />
-            </div>
-            <div className="flex flex-wrap gap-6 text-sm text-fg">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={isPublic}
-                  onChange={(e) => setIsPublic(e.target.checked)}
+          <Form
+            onSubmit={handleCreate}
+            noValidate={false}
+            submitLabel={t.common.save}
+            pending={submitting}
+            pendingLabel={t.services.saving}
+          >
+            {error && <Notice tone="danger">{t.services[error]}</Notice>}
+            <Field label={t.services.name} required>
+              {(control) => (
+                <Input
+                  {...control}
+                  name="name"
+                  maxLength={120}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
                 />
-                <span>{t.common.public}</span>
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={isPrimary}
-                  onChange={(e) => setIsPrimary(e.target.checked)}
+              )}
+            </Field>
+            <Field label={t.services.description} required>
+              {(control) => (
+                <Textarea
+                  {...control}
+                  name="description"
+                  rows={3}
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
                 />
-                <span>Primary</span>
-              </label>
+              )}
+            </Field>
+            <Field label={t.services.scope} required>
+              {(control) => (
+                <Textarea
+                  {...control}
+                  name="scope"
+                  rows={2}
+                  value={scope}
+                  onChange={(event) => setScope(event.target.value)}
+                />
+              )}
+            </Field>
+            <div className="flex flex-wrap gap-(--w-space-4)">
+              <Checkbox
+                name="is_public"
+                checked={isPublic}
+                onChange={(event) => setIsPublic(event.target.checked)}
+              >
+                {t.common.public}
+              </Checkbox>
+              <Checkbox
+                name="is_primary"
+                checked={isPrimary}
+                onChange={(event) => setIsPrimary(event.target.checked)}
+              >
+                {t.services.primary}
+              </Checkbox>
             </div>
-            <Button type="submit" variant="primary" icon="check">
-              {t.common.save}
-            </Button>
-          </form>
+          </Form>
         </Card>
       )}
 
       {loading ? (
-        <p className="text-sm text-fg-muted">{t.common.loading}</p>
+        <Spinner label={t.common.loading} />
+      ) : loadFailed ? (
+        <Notice tone="danger">{t.services.loadError}</Notice>
       ) : items.length === 0 ? (
-        <Card className="text-sm text-fg-muted">{t.common.empty}</Card>
+        <EmptyState title={t.common.empty} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-(--w-space-4) sm:grid-cols-2">
           {items.map((service) => (
-            <Card key={service.id} className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-base font-semibold text-fg">{service.name}</h2>
-                <Badge variant={service.is_public ? 'success' : 'neutral'}>
+            <Card
+              key={service.id}
+              className="grid min-w-0 content-start gap-(--w-space-3) wrap-anywhere"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-(--w-space-2)">
+                <Heading level={2} variant="heading-xs">
+                  {service.name}
+                </Heading>
+                <StatusBadge tone={service.is_public ? 'success' : 'neutral'}>
                   {service.is_public ? t.common.public : t.common.internal}
-                </Badge>
+                </StatusBadge>
               </div>
-              <p className="text-sm text-fg-muted">{service.description}</p>
-              <p className="text-xs text-fg-muted">
-                <strong className="text-fg">{t.services.scope}:</strong> {service.scope}
-              </p>
+              <Text variant="body-sm" tone="secondary">
+                {service.description}
+              </Text>
+              <Text variant="body-sm" tone="secondary">
+                <Text as="strong" variant="label-md">
+                  {t.services.scope}:
+                </Text>{' '}
+                {service.scope}
+              </Text>
             </Card>
           ))}
         </div>

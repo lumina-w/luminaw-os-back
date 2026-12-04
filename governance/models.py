@@ -252,3 +252,15 @@ class AgentToken(models.Model):
     @classmethod
     def find_usable(cls, token):
         return cls.objects.usable().select_related("agent__user").filter(token_hash=_hash(token or "")).first()
+
+
+class ProfilePhoto(models.Model):
+    """A person's profile photo, re-encoded on upload and kept in the database so it needs no media storage."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True, related_name="profile_photo")
+    image = models.BinaryField()
+    content_type = models.CharField(max_length=40)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user} photo"

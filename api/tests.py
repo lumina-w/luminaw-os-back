@@ -708,3 +708,140 @@ class AgentPrincipalTests(APITestCaseBase):
         actions = list(ChangeRecord.objects.filter(object_type__in=["agents", "agent-tokens"]).order_by("pk").values_list("action", "object_type"))
         self.assertEqual(actions, [("create", "agents"), ("create", "agent-tokens"), ("create", "agent-tokens"), ("revoke", "agent-tokens")])
         self.assertNotIn(first["token"], str(list(ChangeRecord.objects.values_list("changes", flat=True))))
+
+
+class SelfServiceProfileTests(APITestCaseBase):
+    """A person edits their own name, email, password and photo; email and password need a fresh TOTP code."""
+
+    NEW_PASSWORD = "Another-Valid-" + "Pass-987"
+
+    def setUp(self):
+        super().setUp()
+        self.user = self._make_user("self_service", "os-read-only")
+        self.device = TOTPDevice.objects.get(user=self.user)
+
+    def _code(self):
+        from django_otp.oath import TOTP
+
+        totp = TOTP(self.device.bin_key, self.device.step, self.device.t0, self.device.digits, self.device.drift)
+        return f"{totp.token():06d}"
+
+    def _put_photo(self, upload):
+        from django.test.client import BOUNDARY, MULTIPART_CONTENT, encode_multipart
+
+        return self.client.put("/api/v1/profile/photo/", encode_multipart(BOUNDARY, {"photo": upload}), content_type=MULTIPART_CONTENT)
+
+    def _image(self, fmt="PNG", size=(800, 600)):
+        from io import BytesIO
+
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        buffer = BytesIO()
+        Image.new("RGB", size, (20, 120, 200)).save(buffer, fmt)
+        return SimpleUploadedFile(f"me.{fmt.lower()}", buffer.getvalue(), content_type=f"image/{fmt.lower()}")
+
+    def test_name_changes_without_a_code_and_is_audited(self):
+        response = self.client.patch("/api/v1/profile/", {"first_name": " Sam ", "last_name": "Lee"}, content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["user"]["full_name"], "Sam Lee")
+        entry = ChangeRecord.objects.get(object_type="profile")
+        self.assertEqual(entry.changes["first_name"], {"before": "Alex", "after": "Sam"})
+
+    def test_email_change_requires_a_valid_code(self):
+        response = self.client.patch("/api/v1/profile/", {"email": "new@example.com"}, content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["code"], "invalid_token")
+        response = self.client.patch("/api/v1/profile/", {"email": "new@example.com", "token": "000000"}, content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "self_service@example.com")
+
+        self.device.refresh_from_db()
+        self.device.throttle_reset()
+
+        response = self.client.patch("/api/v1/profile/", {"email": "new@example.com", "token": self._code()}, content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, "new@example.com")
+
+    def test_email_must_be_unique(self):
+        self._make_user("other_person", "os-read-only", verified=False)
+        self.client.force_login(self.user)
+        session = self.client.session
+        session["otp_device_id"] = self.device.persistent_id
+        session.save()
+        response = self.client.patch("/api/v1/profile/", {"email": "OTHER_PERSON@example.com", "token": self._code()}, content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("email", response.json())
+
+    def test_password_change_needs_code_and_keeps_the_session(self):
+        response = self.client.post("/api/v1/profile/password/", {"new_password": self.NEW_PASSWORD, "token": "123"}, content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        response = self.client.post("/api/v1/profile/password/", {"new_password": "short", "token": self._code()}, content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("new_password", response.json())
+
+        self.device.refresh_from_db()
+        self.device.last_t = -1
+        self.device.save(update_fields=["last_t"])
+        self.device.throttle_reset()
+        response = self.client.post("/api/v1/profile/password/", {"new_password": self.NEW_PASSWORD, "token": self._code()}, content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(self.NEW_PASSWORD))
+        self.assertTrue(self.client.get("/api/v1/auth/me/").json()["mfa_verified"])
+        self.assertEqual(ChangeRecord.objects.get(object_type="profile").note, "Password changed.")
+
+    def test_a_code_cannot_be_replayed(self):
+        code = self._code()
+        first = self.client.post("/api/v1/profile/password/", {"new_password": self.NEW_PASSWORD, "token": code}, content_type="application/json")
+        self.assertEqual(first.status_code, 200)
+        again = self.client.patch("/api/v1/profile/", {"email": "replay@example.com", "token": code}, content_type="application/json")
+        self.assertEqual(again.status_code, 400)
+
+    def test_photo_is_reencoded_served_and_removed(self):
+        response = self._put_photo(self._image("JPEG"))
+        self.assertEqual(response.status_code, 200)
+        url = response.json()["user"]["photo_url"]
+        self.assertTrue(url.startswith(f"/api/v1/users/{self.user.pk}/photo/?v="))
+        served = self.client.get(url)
+        self.assertEqual(served.status_code, 200)
+        self.assertEqual(served["Content-Type"], "image/webp")
+        from io import BytesIO
+
+        from PIL import Image
+
+        self.assertEqual(Image.open(BytesIO(served.content)).size, (512, 512))
+
+        response = self.client.delete("/api/v1/profile/photo/")
+        self.assertIsNone(response.json()["user"]["photo_url"])
+        self.assertEqual(self.client.get(url).status_code, 404)
+
+    def test_photo_rejects_files_that_are_not_images(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        fake = SimpleUploadedFile("me.png", b"<svg onload=alert(1)>", content_type="image/png")
+        response = self._put_photo(fake)
+        self.assertEqual(response.status_code, 400)
+        self.assertIsNone(self.client.get("/api/v1/auth/me/").json()["user"]["photo_url"])
+
+    def test_profile_needs_a_verified_session(self):
+        unverified = self._make_user("unverified", "os-read-only", verified=False)
+        self.client.logout()
+        self.client.force_login(unverified)
+        response = self.client.patch("/api/v1/profile/", {"first_name": "X"}, content_type="application/json")
+        self.assertEqual(response.status_code, 403)
+
+    def test_agents_have_no_profile(self):
+        from django.test import Client as HTTPClient
+
+        self._make_user("owner-profile", "os-owner")
+        agent = self.client.post(
+            "/api/v1/agents/",
+            {"name": "Bot", "description": "x", "role": "read_only", "products": [self.product.pk], "sections": ["catalog"]},
+            content_type="application/json",
+        ).json()
+        token = self.client.post(f"/api/v1/agents/{agent['id']}/tokens/", {"label": "ci"}, content_type="application/json").json()["token"]
+        response = HTTPClient(HTTP_AUTHORIZATION=f"Bearer {token}").patch("/api/v1/profile/", {"first_name": "X"}, content_type="application/json")
+        self.assertEqual(response.status_code, 403)

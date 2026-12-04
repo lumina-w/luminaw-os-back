@@ -194,6 +194,10 @@ class GitHubClient:
         """Start a workflow_dispatch run of one workflow file on a ref."""
         self.request("POST", f"/repos/{repo}/actions/workflows/{workflow}/dispatches", payload={"ref": ref, "inputs": inputs or {}}, ok=(204,))
 
+    def create_comment(self, repo, number, body):
+        """A comment on an issue or a pull request (GitHub serves both under /issues)."""
+        return self.request("POST", f"/repos/{repo}/issues/{number}/comments", payload={"body": body}, ok=(201,))
+
     def cancel_workflow_run(self, repo, run_id):
         self.request("POST", f"/repos/{repo}/actions/runs/{run_id}/cancel", ok=(202,))
 

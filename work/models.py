@@ -292,3 +292,44 @@ class Run(models.Model):
     @property
     def label(self):
         return self.title or (self.task.title if self.task_id else "")
+
+
+class AgentMessage(models.Model):
+    """A line of the conversation between people and an agent in the virtual office.
+
+    Messages from people carry free text. Messages from the agent are status notes written by the system
+    (`kind` plus `params`), so the front renders them in the reader's language.
+    """
+
+    class Direction(models.TextChoices):
+        TO_AGENT = "to_agent", "To the agent"
+        FROM_AGENT = "from_agent", "From the agent"
+
+    class Kind(models.TextChoices):
+        TEXT = "text", "Free text"
+        ACCEPTED = "accepted", "Took the task"
+        STARTED = "started", "Started working"
+        SUCCEEDED = "succeeded", "Finished"
+        FAILED = "failed", "Failed"
+        CANCELLED = "cancelled", "Cancelled"
+        PR_OPENED = "pr_opened", "Opened a pull request"
+        PR_MERGED = "pr_merged", "Pull request merged"
+        HANDED_OFF = "handed_off", "Handed the work to another agent"
+        UNDELIVERED = "undelivered", "Could not take the message"
+
+    agent = models.ForeignKey("governance.Agent", on_delete=models.CASCADE, related_name="messages")
+    direction = models.CharField(max_length=10, choices=Direction.choices)
+    kind = models.CharField(max_length=12, choices=Kind.choices, default=Kind.TEXT)
+    text = models.TextField(blank=True)
+    params = models.JSONField(default=dict, blank=True)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    task = models.ForeignKey(Task, on_delete=models.SET_NULL, null=True, blank=True, related_name="messages")
+    run = models.ForeignKey(Run, on_delete=models.SET_NULL, null=True, blank=True, related_name="messages")
+    url = models.URLField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self):
+        return f"{self.agent} {self.direction} {self.kind}"

@@ -31,6 +31,7 @@ PUBLIC_MESSAGES = frozenset(
         "Set the agent's repository and label first.",
         "The GitHub App is not configured.",
         "This run already finished.",
+        "Choose the repository the agent works on.",
         "A queue attempt that is running cannot be interrupted; it finishes on its own.",
         # orchestration/orchestrator.py
         "Only a draft objective, or one whose plan was not approved yet, can be planned.",

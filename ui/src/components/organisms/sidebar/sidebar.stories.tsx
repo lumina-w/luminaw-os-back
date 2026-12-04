@@ -6,75 +6,51 @@ import { Sidebar, type SidebarProps } from '@/components/organisms/sidebar/sideb
 const meta = { title: 'Organisms/Sidebar', component: Sidebar } satisfies Meta<typeof Sidebar>;
 export default meta;
 type Story = StoryObj<typeof Sidebar>;
-const planned = (phase: number) => ({
-  badge: `Phase ${phase}`,
-  disabled: true,
-  disabledReason: `Arrives in phase ${phase}`,
-});
+const planned = { badge: 'Planned', disabled: true, disabledReason: 'Coming in a later release' };
 
-/** Mirrors the Lúmina W OS module map, so its icons are reviewed here first. */
 const sidebar: SidebarProps = {
   label: 'Sidebar',
   collapseLabel: 'Collapse sidebar',
   expandLabel: 'Expand sidebar',
-  profile: { name: 'Valentina Ramírez', meta: 'Administrator' },
-  brand: <Logo brand="lumina-w" product="OS" src={luminaIcon} href="/" />,
+  brand: <Logo brand="lumina-w" product="App" src={luminaIcon} href="/" />,
+  home: { href: '#home', label: 'Home', current: true, icon: 'house' },
   groups: [
     {
-      label: 'Direction',
+      label: 'Workspace',
       items: [
-        { href: '#dashboard', label: 'Executive dashboard', current: true, icon: 'squares-four' },
-        { href: '#office', label: 'Virtual office', icon: 'compass' },
-        { href: '#objectives', label: 'Objectives', icon: 'paper-plane-tilt' },
+        { href: '#overview', label: 'Overview', icon: 'squares-four' },
+        { href: '#projects', label: 'Projects', icon: 'stack' },
         { href: '#tasks', label: 'Tasks', icon: 'check' },
+        { href: '#calendar', label: 'Calendar', icon: 'calendar-blank' },
+      ],
+    },
+    {
+      label: 'Team',
+      items: [
+        { href: '#members', label: 'Members', icon: 'users' },
+        { href: '#invitations', label: 'Invitations', icon: 'user-plus' },
         { href: '#approvals', label: 'Approvals', icon: 'user-check' },
       ],
     },
     {
-      label: 'Technology',
+      label: 'Reports',
       items: [
-        { href: '#products', label: 'Products', icon: 'stack' },
-        { href: '#engineering', label: 'Engineering', icon: 'hash' },
-        { href: '#design', label: 'Design', icon: 'pencil-simple' },
-        { href: '#infrastructure', label: 'Infrastructure', icon: 'globe' },
-        { href: '#security', label: 'Security', icon: 'shield-check' },
+        { href: '#activity', label: 'Activity', icon: 'chart-line-up' },
+        { href: '#revenue', label: 'Revenue', icon: 'coin' },
+        { href: '#forecasts', label: 'Forecasts', icon: 'cpu', ...planned },
       ],
     },
     {
-      label: 'Business',
+      label: 'Settings',
       items: [
-        { href: '#crm', label: 'CRM', icon: 'users' },
-        { href: '#sales', label: 'Sales', icon: 'chart-line-up' },
-        { href: '#finance', label: 'Finance', icon: 'coin' },
-        { href: '#client-projects', label: 'Client projects', icon: 'briefcase', ...planned(2) },
-        { href: '#marketing', label: 'Marketing', icon: 'rss', ...planned(5) },
-        {
-          href: '#customer-success',
-          label: 'Customer success',
-          icon: 'chat-circle',
-          ...planned(5),
-        },
-      ],
-    },
-    {
-      label: 'Operations',
-      items: [
-        { href: '#agents', label: 'Agents', icon: 'cpu' },
-        { href: '#automations', label: 'Automations', icon: 'clock' },
-        { href: '#knowledge', label: 'Knowledge', icon: 'article' },
+        { href: '#general', label: 'General', icon: 'gear' },
         { href: '#integrations', label: 'Integrations', icon: 'share-network' },
-      ],
-    },
-    {
-      label: 'Administration',
-      items: [
-        { href: '#users', label: 'Users', icon: 'user-plus' },
-        { href: '#audit', label: 'Audit', icon: 'list' },
-        { href: '#settings', label: 'Settings', icon: 'gear' },
+        { href: '#audit-log', label: 'Audit log', icon: 'list' },
       ],
     },
   ],
 };
+
 export const Default: Story = {
   render: () => (
     <div className="grid gap-4">

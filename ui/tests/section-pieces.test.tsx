@@ -86,10 +86,15 @@ describe('section pieces', () => {
     expect(planned).toHaveAccessibleDescription('Arrives in Phase 5');
     expect(screen.getByRole('link', { name: 'CRM' })).toHaveAttribute('href', '/crm');
     await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
-    expect(screen.getByRole('link', { name: 'Marketing, Planned' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+    const collapsed = screen.getByRole('link', { name: 'Marketing, Planned' });
+    expect(collapsed).toHaveAttribute('aria-disabled', 'true');
+    expect(collapsed).toHaveAccessibleDescription('Marketing: Arrives in Phase 5');
+    expect(collapsed.closest('li')!.querySelectorAll('.w-tooltip')).toHaveLength(1);
+    expect(
+      [...document.querySelectorAll('.w-tooltip__bubble')].filter((bubble) =>
+        bubble.textContent?.includes('Arrives in Phase 5'),
+      ),
+    ).toHaveLength(1);
   });
 
   it('shows item icons beside the text and collapsed tooltips on the right', async () => {
@@ -111,6 +116,58 @@ describe('section pieces', () => {
     const bubble = document.body.querySelector(':scope > .w-tooltip__bubble--right');
     expect(bubble).toHaveTextContent('Products');
     expect(bubble).toHaveClass('w-tooltip__bubble--portal');
+  });
+
+  it('opens the first group by default and keeps only one group open', async () => {
+    const user = userEvent.setup();
+    render(
+      <Sidebar
+        label="Sidebar"
+        groups={[
+          { label: 'Direction', items: [{ href: '/', label: 'Home', icon: 'squares-four' }] },
+          { label: 'Business', items: [{ href: '/crm', label: 'CRM', icon: 'users' }] },
+          { label: 'Empty', items: [] },
+        ]}
+        collapseLabel="Collapse sidebar"
+        expandLabel="Expand sidebar"
+      />,
+    );
+
+    const direction = screen.getByRole('button', { name: 'Direction' });
+    const business = screen.getByRole('button', { name: 'Business' });
+    expect(direction).toHaveAttribute('aria-expanded', 'true');
+    expect(business).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('button', { name: 'Empty' })).toBeNull();
+
+    await user.click(business);
+    expect(business).toHaveAttribute('aria-expanded', 'true');
+    expect(direction).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('link', { name: 'CRM' })).toHaveAttribute('href', '/crm');
+
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    expect(screen.queryByRole('button', { name: 'Direction' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'CRM' })).toHaveAttribute('href', '/crm');
+  });
+
+  it('shows the ungrouped home item above the groups in both modes', async () => {
+    const user = userEvent.setup();
+    render(
+      <Sidebar
+        label="Sidebar"
+        home={{ href: '/', label: 'Home', icon: 'house', current: true }}
+        groups={[{ label: 'Team', items: [{ href: '/members', label: 'Members', icon: 'users' }] }]}
+        collapseLabel="Collapse sidebar"
+        expandLabel="Expand sidebar"
+      />,
+    );
+
+    const links = screen.getAllByRole('link');
+    expect(links[0]).toHaveAccessibleName('Home');
+    expect(links[0]).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('button', { name: 'Home' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('renders footer navigation with accessible links', () => {

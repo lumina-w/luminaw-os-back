@@ -3294,6 +3294,31 @@
   width: 100%;
   box-sizing: border-box;
 }
+/* Group headers fold their list in place; they read as quiet labels, not section titles. */
+.w-sidebar__disclosure {
+  border: 0;
+}
+/* Folded groups stack tightly: the header's touch target is the only spacing between them. */
+.w-sidebar:not(.w-sidebar--collapsed) .w-sidebar__group {
+  padding-block: 0;
+}
+.w-sidebar__disclosure .w-disclosure__body {
+  padding-bottom: var(--w-space-2);
+}
+.w-sidebar__disclosure ul {
+  margin-top: 0;
+}
+.w-sidebar__disclosure .w-disclosure__trigger {
+  min-height: var(--w-size-touch-target);
+  padding-block: var(--w-space-1);
+  color: var(--w-color-text-secondary);
+  font-family: var(--w-font-label-sm-family);
+  font-size: var(--w-font-label-sm-size);
+  font-weight: var(--w-font-label-sm-weight);
+  letter-spacing: var(--w-font-label-sm-letter-spacing);
+  line-height: var(--w-font-label-sm-line-height);
+  text-transform: var(--w-font-label-sm-text-transform);
+}
 /* Icon and text share one line box, so the icon sits on the text's vertical center. */
 .w-sidebar__group .w-nav-link__label {
   display: inline-flex;
@@ -3390,8 +3415,7 @@
 }
 .w-sidebar--collapsed .w-sidebar__group h2,
 .w-sidebar--collapsed .w-sidebar__brand .w-logo__wordmark,
-.w-sidebar--collapsed .w-sidebar__brand .w-logo__product,
-.w-sidebar--collapsed .w-sidebar__footer .w-byline > div {
+.w-sidebar--collapsed .w-sidebar__brand .w-logo__product {
   display: none;
 }
 .w-sidebar--collapsed .w-sidebar__brand-content {

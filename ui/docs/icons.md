@@ -1,6 +1,6 @@
 # Icons
 
-63 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
+65 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
 wavival.dev already used) except the `logo-platzi` mark. Standalone icons use the primary brand
 blue in every theme; icons inside buttons inherit the button's color.
 
@@ -35,6 +35,7 @@ blue in every theme; icons inside buttons inherit the button's color.
 | `trash`                                                                                                                                   | Delete (with `tone="danger"`)             |
 | `sign-out`                                                                                                                                | Sign out                                  |
 | `gear`                                                                                                                                    | Settings                                  |
+| `house`                                                                                                                                   | Home entry of an app sidebar              |
 | `translate`, `globe`                                                                                                                      | Language switch, web or SaaS              |
 | `moon`, `sun`                                                                                                                             | Theme toggle                              |
 | `bell`                                                                                                                                    | Notifications                             |

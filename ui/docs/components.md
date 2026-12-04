@@ -207,6 +207,9 @@ shift; set `loading="eager"` for an above-the-fold image that needs priority.
   `badge` shows a short state after the label ("Planned"). `disabled` with its
   `disabledReason` keeps the link focusable, drops the destination and explains why in a tooltip.
   `Sidebar` items accept both, so an app can show sections that are not built yet.
+- `Sidebar`: an optional ungrouped `home` item sits above the groups. Expanded, each group
+  folds in place and only one is open (the first by default); collapsed, the rail shows every
+  icon with its name in a tooltip on the right.
 - `LanguageToggle`: shows the code of the other version ("EN") and leads to it; the
   accessible name is "English, EN".
 - `ThemeToggle`: moon in light, sun in dark, cross-fading; `aria-pressed` while dark. Pass its

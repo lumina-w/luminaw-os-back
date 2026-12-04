@@ -31,12 +31,27 @@ RETRYABLE_STATUSES = {408, 429}
 TIMEOUT = httpx.Timeout(10.0)
 
 
+def _field_errors(raw):
+    """Validation messages of a producer problem, as `{field: [message]}` with bounded sizes."""
+    errors = {}
+    for field, items in list(raw.items())[:50]:
+        messages = []
+        for item in items if isinstance(items, list) else []:
+            message = item.get("message") if isinstance(item, dict) else item
+            if isinstance(message, str):
+                messages.append(message[:200])
+        if messages:
+            errors[str(field)[:120]] = messages[:5]
+    return errors
+
+
 class ProducerError(Exception):
-    def __init__(self, code, status=None, detail="", request_id=""):
+    def __init__(self, code, status=None, detail="", request_id="", errors=None):
         self.code = code
         self.status = status
         self.detail = detail
         self.request_id = request_id
+        self.errors = errors or {}
         super().__init__(f"{code} (status {status})" if status else code)
 
     @property
@@ -92,6 +107,24 @@ class ProducerClient:
             self.sleep(delay)
         raise AssertionError("unreachable")
 
+    def patch(self, path, scope, body, if_unmodified_since=None):
+        """One write attempt: a write is never retried, so a timeout leaves the outcome to the next sync."""
+        token = self.signer.sign(self.source.slug, scope)
+        request_id = str(uuid.uuid4())
+        headers = {"Authorization": f"Bearer {token}", "X-Request-ID": request_id}
+        if if_unmodified_since:
+            headers["If-Unmodified-Since"] = if_unmodified_since
+        started = time.monotonic()
+        try:
+            response = self.http.patch(path, json=body, headers=headers)
+        except httpx.TransportError as exc:
+            self._log(path, "network_error", started, request_id, 0)
+            raise ProducerError("network_error", detail=type(exc).__name__, request_id=request_id) from exc
+        self._log(path, response.status_code, started, request_id, 0)
+        if response.status_code == 200:
+            return self._json(response)
+        raise self._problem(response, request_id)
+
     @staticmethod
     def _json(response):
         if not response.headers.get("content-type", "").startswith("application/json"):
@@ -114,9 +147,12 @@ class ProducerClient:
             body = response.json()
         except ValueError:
             body = None
+        errors = {}
         if isinstance(body, dict) and isinstance(body.get("code"), str):
             code = body["code"][:40]
-        return ProducerError(code, response.status_code, request_id=request_id)
+        if isinstance(body, dict) and isinstance(body.get("errors"), dict):
+            errors = _field_errors(body["errors"])
+        return ProducerError(code, response.status_code, request_id=request_id, errors=errors)
 
     @staticmethod
     def _retry_after(response):

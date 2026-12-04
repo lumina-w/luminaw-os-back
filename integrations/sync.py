@@ -34,6 +34,8 @@ from django.utils.dateparse import parse_date, parse_datetime
 from os_ui.audit import record as audit
 from os_ui.models import AuditEvent
 
+from infra.surfaces import apply_catalog_surfaces
+
 from . import catalog as catalog_contract
 from .alerts import alert
 from .client import ProducerError
@@ -543,22 +545,65 @@ def sync_catalog(source, client):
         features = catalog_contract.ordered(catalog_contract.parse_feature(row) for row in catalog_contract.items(read("/features"), "features"))
         plans = catalog_contract.ordered(catalog_contract.parse_plan(row) for row in catalog_contract.items(read("/plans"), "plans"))
         faqs = catalog_contract.ordered(catalog_contract.parse_faq(row) for row in catalog_contract.items(read("/faqs"), "faqs"))
+        try:
+            technical = catalog_contract.parse_technical(read("/technical"))
+        except ProducerError as exc:
+            # A producer before ADR 0017 answers 404: the rest of the catalog still syncs.
+            if exc.status != 404:
+                raise
+            technical = {}
         stamps = [product["updated_at"], *(row["updated_at"] for row in (*features, *plans, *faqs))]
+        if technical:
+            stamps.append(technical["updated_at"])
         fields = {
-            "product": product, "features": features, "plans": plans, "faqs": faqs,
+            "product": product, "features": features, "plans": plans, "faqs": faqs, "technical": technical,
             "updated_at": max(parse_datetime(stamp) for stamp in stamps),
         }
         run.records = 1 + len(features) + len(plans) + len(faqs)
         replica = ProductCatalog.objects.filter(source=source).first()
         if replica is None:
             ProductCatalog.objects.create(source=source, **fields)
+            if technical:
+                apply_catalog_surfaces(source.product, technical["surfaces"])
             count(run, CREATED)
             return
         changed = any(getattr(replica, name) != value for name, value in fields.items())
         for name, value in fields.items():
             setattr(replica, name, value)
         replica.save()
+        if technical:
+            apply_catalog_surfaces(source.product, technical["surfaces"])
         count(run, UPDATED if changed else SKIPPED)
+
+
+TECHNICAL_FIELDS = ("commercial_status", "in_production", "launched_on", "surfaces", "repositories", "stack", "clients", "links")
+
+
+def update_technical(source, client, changes):
+    """Write a partial technical profile through the producer and keep its answer in the replica.
+
+    The producer validates and owns the data; `If-Unmodified-Since` carries the replica's
+    `updated_at`, so an edit made elsewhere since the last read answers 409 instead of
+    being overwritten.
+    """
+    unknown = set(changes) - set(TECHNICAL_FIELDS)
+    if unknown:
+        raise ValueError(f"Unknown technical fields: {', '.join(sorted(unknown))}.")
+    base = source.catalog_base_url.rstrip("/")
+    problem = destination_problem(base) if base else "No catalog base URL."
+    if problem:
+        raise ProducerError("destination_not_allowed", detail=problem)
+    replica = ProductCatalog.objects.filter(source=source).first()
+    stamp = (replica.technical or {}).get("updated_at") if replica else None
+    body = client.patch(f"{base}/technical", catalog_contract.SCOPE_CATALOG_WRITE, changes, if_unmodified_since=stamp)
+    technical = catalog_contract.parse_technical(body)
+    if replica is None:
+        replica = ProductCatalog.objects.create(source=source, technical=technical)
+    else:
+        replica.technical = technical
+        replica.save(update_fields=["technical", "synced_at"])
+    apply_catalog_surfaces(source.product, technical["surfaces"])
+    return technical
 
 
 def enabled_sources():

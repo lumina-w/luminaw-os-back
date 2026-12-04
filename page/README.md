@@ -5,7 +5,7 @@
 
 ![Banner principal](.github/assets/banner-main.png)
 
-> Marketing site for **Lúmina W S.A.S**, a Colombian software startup that builds custom software (Discovery → Build → Launch) and operates SaaS products like TerraCore. Editorial, sober, square-edged design system on top of Astro 6 + Tailwind v4 + TypeScript. Static build, Vercel-hosted, bilingual (Spanish default + English under `/en`), GA4 with consent gating, a contact form backed by a Vercel Function (Supabase + Brevo), full SEO + `llms.txt` for AI crawlers.
+> Marketing site for **Lúmina W S.A.S**, a Colombian software startup that builds custom software (Discovery → Build → Launch) and operates SaaS products like TerraCore. Editorial, sober, square-edged design system on top of Astro 7 + Tailwind v4 + TypeScript. Static build, Vercel-hosted, bilingual (Spanish default + English under `/en`), GA4 with consent gating, a contact form backed by a Vercel Function (Supabase + Brevo), full SEO + `llms.txt` for AI crawlers.
 
 [![Live Site](https://img.shields.io/badge/Live_Site-luminaw.co-407bff?style=for-the-badge&logo=astro&logoColor=white)](https://luminaw.co)
 [![Blog](https://img.shields.io/badge/Blog-blog.luminaw.co-407bff?style=for-the-badge&logo=ghost&logoColor=white)](https://blog.luminaw.co)
@@ -40,7 +40,7 @@ Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md
 
 | Layer     | Choice                                                                                                |
 | --------- | ----------------------------------------------------------------------------------------------------- |
-| Framework | Astro 6 (static output), TypeScript 5 (strict via `astro/tsconfigs`)                                  |
+| Framework | Astro 7 (static output), TypeScript 5 (strict via `astro/tsconfigs`)                                  |
 | UI        | Astro components + minimal islands. React 19 integration installed.                                   |
 | i18n      | Astro locales — Spanish default (`/`), English (`/en/*`); dictionaries in `src/i18n/{es,en}.ts`       |
 | Styling   | Tailwind CSS v4 (`@tailwindcss/vite`) + a single `global.css` BEM file                                |

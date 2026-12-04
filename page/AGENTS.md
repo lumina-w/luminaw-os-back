@@ -6,7 +6,7 @@ If something is not described here but matters, ask before changing it.
 
 ## Project shape
 
-- **Type**: Static marketing site (Astro 6 → `dist/` static output, no server runtime).
+- **Type**: Static marketing site (Astro 7 → `dist/` static output, no server runtime).
 - **Owner**: Lúmina W S.A.S, Medellín, Colombia.
 - **Public URL**: `https://luminaw.co`.
 - **Hosting**: Vercel (`vercel.json` for headers and redirects, `api/contact.ts` as a Vercel Function).

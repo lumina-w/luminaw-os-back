@@ -49,3 +49,17 @@ function preview(args: NavbarProps): Story {
 }
 
 export const Default = preview(lumina);
+
+/** Signed-in app (OS): the account menu replaces the CTA with Profile and Sign out. */
+export const SignedIn = preview({
+  ...lumina,
+  cta: undefined,
+  links: [],
+  account: {
+    label: 'Alex Rivera',
+    items: [
+      { label: 'Profile', icon: 'user', href: '#profile' },
+      { label: 'Sign out', icon: 'sign-out', danger: true, onSelect: () => {} },
+    ],
+  },
+});

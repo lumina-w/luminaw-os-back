@@ -7,7 +7,10 @@ import {
   type Theme,
 } from '@/components/atoms/toggles/toggles';
 import { NavLink } from '@/components/atoms/nav-link/nav-link';
-import { DropdownMenu } from '@/components/molecules/dropdown-menu/dropdown-menu';
+import {
+  DropdownMenu,
+  type DropdownMenuItem,
+} from '@/components/molecules/dropdown-menu/dropdown-menu';
 import type { IconName } from '@/icons/icon-data';
 import { Icon } from '@/components/atoms/icon/icon';
 import { cn } from '@/lib/cn';
@@ -25,13 +28,26 @@ export interface NavbarGroup {
   items: Pick<NavbarLink, 'href' | 'label' | 'icon'>[];
 }
 
+/**
+ * Signed-in account menu in place of the CTA: a button with the account label that opens its
+ * actions (profile, sign out). Put the exit action last with `danger`.
+ */
+export interface NavbarAccount {
+  label: string;
+  icon?: IconName;
+  items: DropdownMenuItem[];
+}
+
 export interface NavbarProps {
   brand: ReactNode;
   links: (NavbarLink | NavbarGroup)[];
   label: string;
   openLabel: string;
   closeLabel: string;
-  cta: { href: string; label: string; icon: IconName };
+  /** Primary action for visitors. Ignored when `account` is given. */
+  cta?: { href: string; label: string; icon: IconName };
+  /** Signed-in apps (OS, dashboards): the account menu replaces the CTA. */
+  account?: NavbarAccount;
   language: LanguageToggleProps;
   theme: { value: Theme; label: string; onChange: (theme: Theme) => void };
   defaultOpen?: boolean;
@@ -47,6 +63,7 @@ export function Navbar({
   openLabel,
   closeLabel,
   cta,
+  account,
   language,
   theme,
   defaultOpen = false,
@@ -68,6 +85,39 @@ export function Navbar({
     document.addEventListener('keydown', closeOnEscape);
     return () => document.removeEventListener('keydown', closeOnEscape);
   }, [open]);
+
+  const action = (mobile: boolean) =>
+    account ? (
+      <DropdownMenu
+        align="end"
+        className="w-navbar__account"
+        icon={account.icon ?? 'user'}
+        items={
+          mobile
+            ? account.items.map((item) => ({
+                ...item,
+                onSelect: () => {
+                  setOpen(false);
+                  item.onSelect?.();
+                },
+              }))
+            : account.items
+        }
+        label={account.label}
+        size="compact"
+        variant="secondary"
+      />
+    ) : cta ? (
+      <Button
+        href={cta.href}
+        icon={cta.icon}
+        size="compact"
+        className="w-navbar__cta"
+        onClick={mobile ? () => setOpen(false) : undefined}
+      >
+        {cta.label}
+      </Button>
+    ) : null;
 
   return (
     <header className={cn('w-navbar', `w-navbar--${variant}`, className)}>
@@ -105,15 +155,7 @@ export function Navbar({
           <div className="w-navbar__mobile-actions">
             <LanguageToggle {...language} />
             <ThemeToggle theme={theme.value} label={theme.label} onThemeChange={theme.onChange} />
-            <Button
-              href={cta.href}
-              icon={cta.icon}
-              size="compact"
-              className="w-navbar__cta"
-              onClick={() => setOpen(false)}
-            >
-              {cta.label}
-            </Button>
+            {action(true)}
           </div>
         </nav>
         <span ref={toggleRef} className="w-navbar__toggle">
@@ -128,9 +170,7 @@ export function Navbar({
         <div className="w-navbar__desktop-actions">
           <LanguageToggle {...language} />
           <ThemeToggle theme={theme.value} label={theme.label} onThemeChange={theme.onChange} />
-          <Button href={cta.href} icon={cta.icon} size="compact" className="w-navbar__cta">
-            {cta.label}
-          </Button>
+          {action(false)}
         </div>
       </div>
     </header>

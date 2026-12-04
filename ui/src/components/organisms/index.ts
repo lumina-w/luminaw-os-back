@@ -1,5 +1,10 @@
 export { Navbar } from '@/components/organisms/navbar/navbar';
-export type { NavbarGroup, NavbarLink, NavbarProps } from '@/components/organisms/navbar/navbar';
+export type {
+  NavbarAccount,
+  NavbarGroup,
+  NavbarLink,
+  NavbarProps,
+} from '@/components/organisms/navbar/navbar';
 export { Footer } from '@/components/organisms/footer/footer';
 export type { FooterGroup, FooterLink, FooterProps } from '@/components/organisms/footer/footer';
 export { NotFound } from '@/components/organisms/not-found/not-found';

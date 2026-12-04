@@ -462,3 +462,22 @@ Supply translated labels and links; the consumer owns routes. Navigation collaps
 is narrower than 900px, placing the CTA inside the mobile menu. Link groups use `DropdownMenu`
 on desktop and mobile. The mobile menu fades and slides; Escape closes it and returns focus to
 its trigger. Semantic tokens follow the active light or dark surface.
+
+Signed-in apps (OS, dashboards) pass `account` instead of `cta`: a secondary button with the account
+label (the person's name) and the `user` icon opens a `DropdownMenu` aligned to the end, with the
+account actions. Use it for the profile link and sign out, in that order, with sign out last,
+`icon: 'sign-out'` and `danger`. Do not open a dialog from the CTA to fake a menu. When both are
+given, `account` wins; in the mobile menu, choosing an item also closes the menu.
+
+```tsx
+<Navbar
+  {...props}
+  account={{
+    label: user.name,
+    items: [
+      { label: t.profile, icon: 'user', href: '/profile' },
+      { label: t.signOut, icon: 'sign-out', danger: true, onSelect: logout },
+    ],
+  }}
+/>
+```

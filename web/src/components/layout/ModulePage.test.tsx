@@ -136,15 +136,16 @@ describe('Phase 1 module navigation', () => {
     );
   });
 
-  it('shows a pending panel with its stage and switches tabs through the URL', async () => {
+  it('selects the tab from the URL and switches tabs through it', async () => {
     mockSession('owner');
     const user = userEvent.setup();
-    renderAt('/security');
-    expect(await screen.findByText('Alerts: Not connected yet')).toBeInTheDocument();
-    expect(screen.getByText('Stage 1.5')).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Incidents' }));
-    expect(await screen.findByText('Incidents: Not connected yet')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Incidents' })).toHaveAttribute('aria-selected', 'true');
+    renderAt('/crm/contacts');
+    expect(await screen.findByRole('tab', { name: 'Contacts' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await user.click(screen.getByRole('tab', { name: 'Companies' }));
+    expect(screen.getByRole('tab', { name: 'Companies' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('marks planned modules with their phase', async () => {

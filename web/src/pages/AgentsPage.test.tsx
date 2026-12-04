@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import type { Agent } from '../types/api';
+import { emptySpec } from '../components/agents/AgentSpecFields';
 import { AgentsPage } from './AgentsPage';
 
 const agent: Agent = {
@@ -27,6 +28,20 @@ const agent: Agent = {
     },
   ],
   created_at: '2026-12-04T15:00:00Z',
+  ...emptySpec,
+  paused: false,
+  paused_at: null,
+  indicators: {
+    runs: 0,
+    succeeded: 0,
+    failed: 0,
+    success_rate: null,
+    month_runs: 0,
+    month_cost_usd: '0.0000',
+    total_cost_usd: '0.0000',
+    avg_duration_ms: null,
+    open_tasks: 0,
+  },
 };
 
 type Call = { url: string; method: string; body?: string };

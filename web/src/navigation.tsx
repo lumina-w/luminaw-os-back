@@ -4,9 +4,28 @@ import { matchPath } from 'react-router-dom';
 import { AgentsPage } from './pages/AgentsPage';
 import { ApprovalsPage } from './pages/ApprovalsPage';
 import { AuditLogPage } from './pages/AuditLogPage';
+import { EventsPage, RunsPage, SchedulesPage, TriggersPage } from './pages/AutomationsPages';
+import { HubIntegrationsPage, IntegrationActivityPage, RepositoriesPage } from './pages/HubPages';
 import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
+import { ObjectivesPage } from './pages/ObjectivesPage';
+import { ContactsPage, PipelinePage, RolesMatrixPage } from './pages/CommercialPages';
+import { KnowledgePage } from './pages/OrchestrationPages';
+import {
+  AiCostPage,
+  ChecklistPage,
+  CostSummaryPage,
+  CredentialsPage,
+  DesignSystemsPage,
+  EngineeringPage,
+  IncidentsPage,
+  OpsAlertsPage,
+  ResourcesPage,
+  SecurityAlertsPage,
+  SubscriptionsPage,
+} from './pages/PlatformPages';
+import { CompanySettingsPage, DepartmentsPage, OfficeLivePage } from './pages/OfficePages';
 import { InvitationsPage } from './pages/InvitationsPage';
 import { OpportunitiesPage } from './pages/OpportunitiesPage';
 import { PeoplePage } from './pages/PeoplePage';
@@ -14,6 +33,7 @@ import { ProcessesPage } from './pages/ProcessesPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { PublicCatalogPage } from './pages/PublicCatalogPage';
 import { ServicesPage } from './pages/ServicesPage';
+import { TasksPage } from './pages/TasksPage';
 import { ToolsPage } from './pages/ToolsPage';
 import type { Section, UserSummary } from './types/api';
 
@@ -54,6 +74,7 @@ export interface ModuleTab {
   icon: IconName;
   element?: ReactNode;
   stage?: string;
+  visible?: (user: UserSummary | null) => boolean;
 }
 
 export interface ModuleDefinition {
@@ -71,6 +92,7 @@ export interface ModuleDefinition {
 }
 
 const isOwner = (user: UserSummary | null) => user?.role === 'owner';
+const readsAll = (user: UserSummary | null) => isOwner(user) || user?.role === 'read_only';
 const canSee = (section: Section) => (user: UserSummary | null) =>
   isOwner(user) || Boolean(user?.sections.includes(section));
 
@@ -80,26 +102,46 @@ export const modules: ModuleDefinition[] = [
     key: 'office',
     path: '/office',
     icon: 'compass',
+    visible: (user) => isOwner(user) || user?.role === 'read_only',
     tabs: [
-      { value: 'live', path: '/office', icon: 'clock', stage: '1.4' },
-      { value: 'departments', path: '/office/departments', icon: 'users', stage: '1.4' },
-      { value: 'runs', path: '/office/runs', icon: 'cpu', stage: '1.4' },
+      { value: 'live', path: '/office', icon: 'clock', element: <OfficeLivePage /> },
+      {
+        value: 'departments',
+        path: '/office/departments',
+        icon: 'users',
+        element: <DepartmentsPage />,
+      },
+      { value: 'runs', path: '/office/runs', icon: 'cpu', element: <RunsPage scope="all" /> },
     ],
   },
   {
     key: 'objectives',
     path: '/objectives',
     icon: 'paper-plane-tilt',
-    tabs: [{ value: 'all', path: '/objectives', icon: 'list-bullets', stage: '1.2' }],
+    visible: (user) => isOwner(user) || user?.role === 'read_only',
+    tabs: [
+      { value: 'all', path: '/objectives', icon: 'list-bullets', element: <ObjectivesPage /> },
+    ],
   },
   {
     key: 'tasks',
     path: '/tasks',
     icon: 'check',
     tabs: [
-      { value: 'mine', path: '/tasks', icon: 'user', stage: '1.2' },
-      { value: 'all', path: '/tasks/all', icon: 'list-bullets', stage: '1.2' },
-      { value: 'scheduled', path: '/tasks/scheduled', icon: 'calendar-blank', stage: '1.2' },
+      { value: 'mine', path: '/tasks', icon: 'user', element: <TasksPage view="mine" /> },
+      {
+        value: 'all',
+        path: '/tasks/all',
+        icon: 'list-bullets',
+        element: <TasksPage view="all" />,
+      },
+      {
+        value: 'scheduled',
+        path: '/tasks/scheduled',
+        icon: 'calendar-blank',
+        element: <SchedulesPage />,
+        visible: isOwner,
+      },
     ],
   },
   {
@@ -147,46 +189,102 @@ export const modules: ModuleDefinition[] = [
     key: 'engineering',
     path: '/engineering',
     icon: 'hash',
+    visible: readsAll,
     tabs: [
-      { value: 'repositories', path: '/engineering', icon: 'logo-github', stage: '1.5' },
+      {
+        value: 'repositories',
+        path: '/engineering',
+        icon: 'logo-github',
+        element: <EngineeringPage />,
+      },
       {
         value: 'pullRequests',
         path: '/engineering/pull-requests',
         icon: 'arrow-bend-down-right',
-        stage: '1.5',
+        element: <RepositoriesPage />,
+        visible: isOwner,
       },
-      { value: 'ci', path: '/engineering/ci', icon: 'check', stage: '1.5' },
+      { value: 'ci', path: '/engineering/ci', icon: 'check', element: <EngineeringPage ciFirst /> },
     ],
   },
   {
     key: 'design',
     path: '/design',
     icon: 'pencil-simple',
+    visible: readsAll,
     tabs: [
-      { value: 'systems', path: '/design', icon: 'squares-four', stage: '1.5' },
-      { value: 'adoption', path: '/design/adoption', icon: 'chart-line-up', stage: '1.5' },
-      { value: 'standards', path: '/design/standards', icon: 'file-text', stage: '1.5' },
+      {
+        value: 'systems',
+        path: '/design',
+        icon: 'squares-four',
+        element: <DesignSystemsPage kind="design" />,
+      },
+      {
+        value: 'adoption',
+        path: '/design/adoption',
+        icon: 'chart-line-up',
+        element: <DesignSystemsPage adoption />,
+      },
+      {
+        value: 'standards',
+        path: '/design/standards',
+        icon: 'file-text',
+        element: <DesignSystemsPage kind="standards" />,
+      },
     ],
   },
   {
     key: 'infrastructure',
     path: '/infrastructure',
     icon: 'globe',
+    visible: readsAll,
     tabs: [
-      { value: 'inventory', path: '/infrastructure', icon: 'stack', stage: '1.5' },
-      { value: 'status', path: '/infrastructure/status', icon: 'chart-line-up', stage: '1.5' },
-      { value: 'domains', path: '/infrastructure/domains', icon: 'globe', stage: '1.5' },
-      { value: 'alerts', path: '/infrastructure/alerts', icon: 'bell', stage: '1.5' },
+      {
+        value: 'inventory',
+        path: '/infrastructure',
+        icon: 'stack',
+        element: <ResourcesPage view="inventory" />,
+      },
+      {
+        value: 'status',
+        path: '/infrastructure/status',
+        icon: 'chart-line-up',
+        element: <ResourcesPage view="status" />,
+      },
+      {
+        value: 'domains',
+        path: '/infrastructure/domains',
+        icon: 'globe',
+        element: <ResourcesPage view="domains" />,
+      },
+      { value: 'alerts', path: '/infrastructure/alerts', icon: 'bell', element: <OpsAlertsPage /> },
     ],
   },
   {
     key: 'security',
     path: '/security',
     icon: 'shield-check',
+    visible: readsAll,
     tabs: [
-      { value: 'alerts', path: '/security', icon: 'bell', stage: '1.5' },
-      { value: 'checklist', path: '/security/checklist', icon: 'check', stage: '1.5' },
-      { value: 'incidents', path: '/security/incidents', icon: 'file-text', stage: '1.5' },
+      { value: 'alerts', path: '/security', icon: 'bell', element: <SecurityAlertsPage /> },
+      {
+        value: 'checklist',
+        path: '/security/checklist',
+        icon: 'check',
+        element: <ChecklistPage />,
+      },
+      {
+        value: 'incidents',
+        path: '/security/incidents',
+        icon: 'file-text',
+        element: <IncidentsPage />,
+      },
+      {
+        value: 'credentials',
+        path: '/security/credentials',
+        icon: 'shield-check',
+        element: <CredentialsPage />,
+      },
     ],
   },
   {
@@ -196,7 +294,7 @@ export const modules: ModuleDefinition[] = [
     visible: canSee('commercial'),
     tabs: [
       { value: 'companies', path: '/crm', icon: 'briefcase', element: <ClientsPage /> },
-      { value: 'contacts', path: '/crm/contacts', icon: 'user', stage: '1.7' },
+      { value: 'contacts', path: '/crm/contacts', icon: 'user', element: <ContactsPage /> },
     ],
   },
   {
@@ -211,18 +309,34 @@ export const modules: ModuleDefinition[] = [
         icon: 'list-bullets',
         element: <OpportunitiesPage />,
       },
-      { value: 'pipeline', path: '/sales/pipeline', icon: 'squares-four', stage: '1.7' },
-      { value: 'tasks', path: '/sales/tasks', icon: 'check', stage: '1.7' },
+      {
+        value: 'pipeline',
+        path: '/sales/pipeline',
+        icon: 'squares-four',
+        element: <PipelinePage />,
+      },
+      {
+        value: 'tasks',
+        path: '/sales/tasks',
+        icon: 'check',
+        element: <TasksPage view="mine" department="commercial" />,
+      },
     ],
   },
   {
     key: 'finance',
     path: '/finance',
     icon: 'coin',
+    visible: readsAll,
     tabs: [
-      { value: 'summary', path: '/finance', icon: 'chart-line-up', stage: '1.5' },
-      { value: 'providers', path: '/finance/providers', icon: 'briefcase', stage: '1.5' },
-      { value: 'aiCost', path: '/finance/ai-cost', icon: 'cpu', stage: '1.5' },
+      { value: 'summary', path: '/finance', icon: 'chart-line-up', element: <CostSummaryPage /> },
+      {
+        value: 'providers',
+        path: '/finance/providers',
+        icon: 'briefcase',
+        element: <SubscriptionsPage />,
+      },
+      { value: 'aiCost', path: '/finance/ai-cost', icon: 'cpu', element: <AiCostPage /> },
     ],
   },
   { key: 'clientProjects', path: '/client-projects', icon: 'briefcase', plannedPhase: 2 },
@@ -233,17 +347,31 @@ export const modules: ModuleDefinition[] = [
     path: '/agents',
     icon: 'cpu',
     visible: isOwner,
-    tabs: [{ value: 'registry', path: '/agents', icon: 'list-bullets', element: <AgentsPage /> }],
+    tabs: [
+      { value: 'registry', path: '/agents', icon: 'list-bullets', element: <AgentsPage /> },
+      { value: 'runs', path: '/agents/runs', icon: 'cpu', element: <RunsPage scope="agents" /> },
+    ],
   },
   {
     key: 'automations',
     path: '/automations',
     icon: 'clock',
+    visible: isOwner,
     tabs: [
-      { value: 'scheduled', path: '/automations', icon: 'calendar-blank', stage: '1.2' },
-      { value: 'events', path: '/automations/events', icon: 'arrow-bend-down-right', stage: '1.2' },
-      { value: 'queue', path: '/automations/queue', icon: 'stack', stage: '1.2' },
-      { value: 'log', path: '/automations/log', icon: 'list', stage: '1.2' },
+      {
+        value: 'scheduled',
+        path: '/automations',
+        icon: 'calendar-blank',
+        element: <SchedulesPage />,
+      },
+      {
+        value: 'events',
+        path: '/automations/events',
+        icon: 'arrow-bend-down-right',
+        element: <TriggersPage />,
+      },
+      { value: 'queue', path: '/automations/queue', icon: 'stack', element: <RunsPage /> },
+      { value: 'log', path: '/automations/log', icon: 'list', element: <EventsPage /> },
     ],
   },
   {
@@ -252,7 +380,12 @@ export const modules: ModuleDefinition[] = [
     icon: 'article',
     visible: canSee('technical'),
     tabs: [
-      { value: 'sources', path: '/knowledge', icon: 'magnifying-glass', stage: '1.6' },
+      {
+        value: 'sources',
+        path: '/knowledge',
+        icon: 'magnifying-glass',
+        element: <KnowledgePage />,
+      },
       {
         value: 'procedures',
         path: '/knowledge/procedures',
@@ -268,14 +401,26 @@ export const modules: ModuleDefinition[] = [
     icon: 'share-network',
     visible: (user) => Boolean(user?.permissions.can_view_integrations),
     tabs: [
-      { value: 'catalog', path: '/integrations', icon: 'link', stage: '1.3' },
+      { value: 'catalog', path: '/integrations', icon: 'link', element: <HubIntegrationsPage /> },
       {
         value: 'sources',
         path: '/integrations/sources',
         icon: 'share-network',
         element: <IntegrationsPage />,
       },
-      { value: 'activity', path: '/integrations/activity', icon: 'list', stage: '1.3' },
+      {
+        value: 'github',
+        path: '/integrations/github',
+        icon: 'logo-github',
+        element: <RepositoriesPage />,
+        visible: isOwner,
+      },
+      {
+        value: 'activity',
+        path: '/integrations/activity',
+        icon: 'list',
+        element: <IntegrationActivityPage />,
+      },
     ],
   },
   {
@@ -291,7 +436,12 @@ export const modules: ModuleDefinition[] = [
         icon: 'envelope',
         element: <InvitationsPage />,
       },
-      { value: 'roles', path: '/admin/users/roles', icon: 'shield-check', stage: '1.1' },
+      {
+        value: 'roles',
+        path: '/admin/users/roles',
+        icon: 'shield-check',
+        element: <RolesMatrixPage />,
+      },
     ],
   },
   {
@@ -307,8 +457,18 @@ export const modules: ModuleDefinition[] = [
     icon: 'gear',
     visible: isOwner,
     tabs: [
-      { value: 'company', path: '/admin/settings', icon: 'briefcase', stage: '1.4' },
-      { value: 'departments', path: '/admin/settings/departments', icon: 'users', stage: '1.4' },
+      {
+        value: 'company',
+        path: '/admin/settings',
+        icon: 'briefcase',
+        element: <CompanySettingsPage />,
+      },
+      {
+        value: 'departments',
+        path: '/admin/settings/departments',
+        icon: 'users',
+        element: <DepartmentsPage />,
+      },
     ],
   },
 ];

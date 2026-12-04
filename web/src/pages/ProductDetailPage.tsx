@@ -20,6 +20,7 @@ import {
 import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { EditLinkDialog } from '../components/records/EditLinkDialog';
 import { ResponsiveTabs } from '../components/layout/ResponsiveTabs';
+import { producerTabs } from '../components/products/producerTabs';
 import { useAuth } from '../contexts/AuthContext';
 import { ProductPlatformPanel } from './PlatformPages';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -492,7 +493,11 @@ export function ProductDetailPage() {
         key={id}
         label={t.products.detailSections}
         items={[
-          ...(product.clients ? tabs : tabs.filter((tab) => tab.value !== 'clients')),
+          ...(snapshot
+            ? producerTabs({ snapshot, t, locale })
+            : product.clients
+              ? tabs
+              : tabs.filter((tab) => tab.value !== 'clients')),
           ...(auth.user?.role === 'owner' || auth.user?.role === 'read_only'
             ? [
                 {
@@ -507,7 +512,7 @@ export function ProductDetailPage() {
         emptyText={t.common.noOptions}
         className="min-w-0"
       />
-      {canEditLinks && (
+      {canEditLinks && !snapshot && (
         <>
           <EditLinkDialog
             link={editingLink}

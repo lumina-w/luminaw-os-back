@@ -123,18 +123,125 @@ export interface ProductProfile {
   synced_at: string;
 }
 
+/** Daily aggregates as the producer computed them (internal contract `/activity/daily`). */
+export interface ActivityDay {
+  date: string;
+  registered_users: number;
+  new_users: number;
+  active_users_1d: number;
+  active_users_7d: number;
+  active_users_30d: number;
+  active_accounts_30d: number | null;
+}
+
+/** A text the producer publishes in both languages. */
+export interface LocalizedText {
+  es: string;
+  en: string;
+}
+
+export interface CatalogValueItem {
+  code: string;
+  title: LocalizedText;
+  description: LocalizedText;
+}
+
+export interface CatalogProduct {
+  slug: string;
+  name: string;
+  availability: 'waitlist' | 'beta' | 'open' | 'maintenance';
+  waitlist_url: string | null;
+  app_url: string;
+  docs_url: string;
+  support_email: string;
+  contact_whatsapp: string | null;
+  supported_locales: ('es' | 'en')[];
+  tagline: LocalizedText;
+  summary: LocalizedText;
+  value_proposition: {
+    headline: LocalizedText;
+    subheadline: LocalizedText;
+    differentiators: CatalogValueItem[];
+    audiences: CatalogValueItem[];
+  };
+  announcement: {
+    is_active: boolean;
+    text: LocalizedText;
+    cta_label: LocalizedText | null;
+    cta_url: string | null;
+  } | null;
+  updated_at: string;
+}
+
+export interface CatalogFeature {
+  code: string;
+  category: string;
+  status: 'available' | 'beta' | 'coming_soon' | 'deprecated';
+  is_highlighted: boolean;
+  sort_order: number;
+  name: LocalizedText;
+  summary: LocalizedText;
+  description: LocalizedText;
+  docs_path: string | null;
+  updated_at: string;
+}
+
+export interface CatalogPlan {
+  code: string;
+  status: 'draft' | 'active' | 'archived';
+  is_featured: boolean;
+  sort_order: number;
+  name: LocalizedText;
+  description: LocalizedText;
+  badge: LocalizedText | null;
+  pricing_mode: 'free' | 'paid' | 'waitlist' | 'custom';
+  prices: {
+    currency: 'COP' | 'USD';
+    interval: 'month' | 'year' | 'one_time';
+    amount: string;
+    launch_amount: string | null;
+  }[];
+  limits: {
+    key: string;
+    value: number | boolean | string | null;
+    value_type: 'integer' | 'boolean' | 'string';
+    label: LocalizedText;
+  }[];
+  feature_codes: string[];
+  cta_label: LocalizedText;
+  updated_at: string;
+}
+
+export interface CatalogFaq {
+  code: string;
+  category: 'pricing' | 'product' | 'privacy' | 'offline' | 'calendar' | 'account';
+  surfaces: ('landing' | 'docs')[];
+  is_published: boolean;
+  sort_order: number;
+  question: LocalizedText;
+  answer: LocalizedText;
+  updated_at: string;
+}
+
+export interface ProductCatalog {
+  product: CatalogProduct | null;
+  features: CatalogFeature[];
+  plans: CatalogPlan[];
+  faqs: CatalogFaq[];
+  updated_at: string | null;
+  synced_at: string;
+}
+
 export interface ProductSnapshot {
   source: string;
   health: SourceHealth;
   accounts: { total: number; active: number; deleted: number } | null;
-  activity: {
-    date: string;
-    dau: number | null;
-    wau: number | null;
-    mau: number | null;
-    new_accounts: number | null;
-  } | null;
+  activity: ActivityDay | null;
+  /** Up to 30 days, oldest first. */
+  activity_trend?: ActivityDay[];
   profile?: ProductProfile | null;
+  /** Producer-owned catalog (mikairo-back ADR 0016); null until synced or not offered. */
+  catalog?: ProductCatalog | null;
   unsupported: string[];
 }
 

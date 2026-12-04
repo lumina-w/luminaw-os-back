@@ -6,6 +6,21 @@ from . import profile, views
 from .agents import AgentViewSet
 from .approvals import ApprovalViewSet
 from .audit import ChangeRecordViewSet
+from .platform import (
+    ChecklistViewSet,
+    CredentialViewSet,
+    DesignSystemViewSet,
+    IncidentViewSet,
+    OpsAlertViewSet,
+    ResourceViewSet,
+    SubscriptionViewSet,
+    cost_summary,
+    engineering_overview,
+    product_platform,
+)
+from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
+from .office import company_settings, executive_summary, office_overview, roles_matrix
+from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook
 from .handbook import HandbookArticleViewSet, HandbookSectionViewSet
 from .people import InvitationViewSet, PersonViewSet, accept_invitation
 from .work import EventViewSet, ObjectiveViewSet, RunViewSet, ScheduleViewSet, TaskViewSet, TriggerViewSet, work_catalog
@@ -15,6 +30,7 @@ router.register("products", views.ProductViewSet, basename="api-product")
 router.register("services", views.ServiceViewSet, basename="api-service")
 router.register("links", views.ExternalLinkViewSet, basename="api-link")
 router.register("clients", views.ClientViewSet, basename="api-client")
+router.register("contacts", views.ContactViewSet, basename="api-contact")
 router.register("opportunities", views.OpportunityViewSet, basename="api-opportunity")
 router.register("tools", views.ToolLinkViewSet, basename="api-tool")
 router.register("processes", views.ProcessGuideViewSet, basename="api-process")
@@ -29,6 +45,16 @@ router.register("schedules", ScheduleViewSet, basename="api-schedule")
 router.register("triggers", TriggerViewSet, basename="api-trigger")
 router.register("events", EventViewSet, basename="api-event")
 router.register("runs", RunViewSet, basename="api-run")
+router.register("hub/integrations", IntegrationViewSet, basename="api-hub-integration")
+router.register("hub/repositories", RepositoryViewSet, basename="api-hub-repository")
+router.register("hub/alerts", SecurityAlertViewSet, basename="api-hub-alert")
+router.register("platform/resources", ResourceViewSet, basename="api-platform-resource")
+router.register("platform/alerts", OpsAlertViewSet, basename="api-platform-alert")
+router.register("platform/checklist", ChecklistViewSet, basename="api-platform-checklist")
+router.register("platform/incidents", IncidentViewSet, basename="api-platform-incident")
+router.register("platform/credentials", CredentialViewSet, basename="api-platform-credential")
+router.register("platform/design-systems", DesignSystemViewSet, basename="api-platform-design-system")
+router.register("platform/subscriptions", SubscriptionViewSet, basename="api-platform-subscription")
 router.register("handbook/sections", HandbookSectionViewSet, basename="api-handbook-section")
 router.register("handbook/articles", HandbookArticleViewSet, basename="api-handbook-article")
 
@@ -44,6 +70,21 @@ urlpatterns = [
     path("profile/password/", profile.profile_password, name="api-profile-password"),
     path("profile/photo/", profile.profile_photo, name="api-profile-photo"),
     path("users/<int:pk>/photo/", profile.user_photo, name="api-user-photo"),
+    path("platform/costs/", cost_summary, name="api-platform-costs"),
+    path("platform/engineering/", engineering_overview, name="api-platform-engineering"),
+    path("products/<int:product_id>/platform/", product_platform, name="api-product-platform"),
+    path("objectives/<int:pk>/plan/", propose_plan, name="api-objective-plan"),
+    path("objectives/<int:pk>/approve-plan/", approve_plan, name="api-objective-approve-plan"),
+    path("tasks/<int:pk>/publish-issue/", publish_issue, name="api-task-publish-issue"),
+    path("briefings/", briefings, name="api-briefings"),
+    path("briefings/compose/", compose_briefing, name="api-briefings-compose"),
+    path("knowledge/", knowledge_index, name="api-knowledge"),
+    path("knowledge/index/", refresh_knowledge, name="api-knowledge-index"),
+    path("office/", office_overview, name="api-office"),
+    path("office/executive/", executive_summary, name="api-office-executive"),
+    path("settings/company/", company_settings, name="api-settings-company"),
+    path("roles/", roles_matrix, name="api-roles"),
+    path("hooks/github/", github_webhook, name="api-hook-github"),
     path("work/catalog/", work_catalog, name="api-work-catalog"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),
     path("public-catalog/", views.public_catalog_overview, name="api-public-catalog"),

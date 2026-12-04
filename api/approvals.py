@@ -13,12 +13,13 @@ from governance.audit import product_of, record
 from governance.models import ChangeRecord
 from governance.models import Approval
 from governance.roles import Section
-from os_ui.models import Client, ExternalLink, Opportunity, ProcessGuide, Product, Service, ToolLink
+from os_ui.models import Client, Contact, ExternalLink, Opportunity, ProcessGuide, Product, Service, ToolLink
 from work.events import publish
 
 from .permissions import IsOwner, IsVerifiedOSUser
 from .serializers import (
     ClientSerializer,
+    ContactSerializer,
     ExternalLinkSerializer,
     OpportunitySerializer,
     ProcessGuideSerializer,
@@ -33,6 +34,7 @@ RESOURCES = {
     "services": (Service, ServiceListSerializer, Section.CATALOG),
     "links": (ExternalLink, ExternalLinkSerializer, Section.TECHNICAL),
     "clients": (Client, ClientSerializer, Section.COMMERCIAL),
+    "contacts": (Contact, ContactSerializer, Section.COMMERCIAL),
     "opportunities": (Opportunity, OpportunitySerializer, Section.COMMERCIAL),
     "tools": (ToolLink, ToolLinkSerializer, Section.TECHNICAL),
     "processes": (ProcessGuide, ProcessGuideSerializer, Section.TECHNICAL),

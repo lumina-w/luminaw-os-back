@@ -175,6 +175,10 @@ class Opportunity(models.Model):
     product = models.ForeignKey(Product, on_delete=models.PROTECT, null=True, blank=True, related_name="opportunities")
     service = models.ForeignKey(Service, on_delete=models.PROTECT, null=True, blank=True, related_name="opportunities")
     stage = models.CharField(max_length=20, choices=Stage.choices, default=Stage.NEW)
+    amount = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    currency = models.CharField(max_length=3, blank=True, help_text="ISO 4217; required with an amount.")
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="owned_opportunities")
+    expected_close_date = models.DateField(null=True, blank=True)
     next_action = models.TextField()
     follow_up_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
@@ -194,6 +198,24 @@ class Opportunity(models.Model):
 
     def __str__(self):
         return self.party_name
+
+
+class Contact(models.Model):
+    """A person at a client company, separate from the company record."""
+
+    client = models.ForeignKey(Client, on_delete=models.CASCADE, related_name="contacts")
+    name = models.CharField(max_length=160)
+    role = models.CharField(max_length=120, blank=True)
+    email = models.EmailField(blank=True)
+    phone = models.CharField(max_length=40, blank=True)
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["client__name", "name"]
+
+    def __str__(self):
+        return f"{self.name} ({self.client})"
 
 
 class ToolLink(models.Model):

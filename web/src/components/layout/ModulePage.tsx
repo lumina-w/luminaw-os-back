@@ -46,8 +46,9 @@ export function ModulePage({ moduleKey }: { moduleKey: ModuleKey }) {
   }
   if (!module.tabs) return <WithHelp help={help}>{module.element}</WithHelp>;
 
-  const current = activeTab(module.tabs, pathname);
-  const items: TabItem[] = module.tabs.map((tab) => {
+  const tabs = module.tabs.filter((tab) => !tab.visible || tab.visible(auth.user));
+  const current = activeTab(tabs, pathname);
+  const items: TabItem[] = tabs.map((tab) => {
     const text = copy.tabs?.[tab.value];
     const label = text?.label ?? tab.value;
     return {
@@ -74,7 +75,7 @@ export function ModulePage({ moduleKey }: { moduleKey: ModuleKey }) {
         items={items}
         value={current.value}
         onValueChange={(value) => {
-          const target = module.tabs?.find((tab) => tab.value === value);
+          const target = tabs.find((tab) => tab.value === value);
           if (target && target.path !== pathname) navigate(target.path);
         }}
         className="min-w-0"

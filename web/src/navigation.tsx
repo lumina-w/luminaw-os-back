@@ -4,9 +4,11 @@ import { matchPath } from 'react-router-dom';
 import { AgentsPage } from './pages/AgentsPage';
 import { ApprovalsPage } from './pages/ApprovalsPage';
 import { AuditLogPage } from './pages/AuditLogPage';
+import { EventsPage, RunsPage, SchedulesPage, TriggersPage } from './pages/AutomationsPages';
 import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
+import { ObjectivesPage } from './pages/ObjectivesPage';
 import { InvitationsPage } from './pages/InvitationsPage';
 import { OpportunitiesPage } from './pages/OpportunitiesPage';
 import { PeoplePage } from './pages/PeoplePage';
@@ -14,6 +16,7 @@ import { ProcessesPage } from './pages/ProcessesPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { PublicCatalogPage } from './pages/PublicCatalogPage';
 import { ServicesPage } from './pages/ServicesPage';
+import { TasksPage } from './pages/TasksPage';
 import { ToolsPage } from './pages/ToolsPage';
 import type { Section, UserSummary } from './types/api';
 
@@ -54,6 +57,7 @@ export interface ModuleTab {
   icon: IconName;
   element?: ReactNode;
   stage?: string;
+  visible?: (user: UserSummary | null) => boolean;
 }
 
 export interface ModuleDefinition {
@@ -90,16 +94,30 @@ export const modules: ModuleDefinition[] = [
     key: 'objectives',
     path: '/objectives',
     icon: 'paper-plane-tilt',
-    tabs: [{ value: 'all', path: '/objectives', icon: 'list-bullets', stage: '1.2' }],
+    visible: (user) => isOwner(user) || user?.role === 'read_only',
+    tabs: [
+      { value: 'all', path: '/objectives', icon: 'list-bullets', element: <ObjectivesPage /> },
+    ],
   },
   {
     key: 'tasks',
     path: '/tasks',
     icon: 'check',
     tabs: [
-      { value: 'mine', path: '/tasks', icon: 'user', stage: '1.2' },
-      { value: 'all', path: '/tasks/all', icon: 'list-bullets', stage: '1.2' },
-      { value: 'scheduled', path: '/tasks/scheduled', icon: 'calendar-blank', stage: '1.2' },
+      { value: 'mine', path: '/tasks', icon: 'user', element: <TasksPage view="mine" /> },
+      {
+        value: 'all',
+        path: '/tasks/all',
+        icon: 'list-bullets',
+        element: <TasksPage view="all" />,
+      },
+      {
+        value: 'scheduled',
+        path: '/tasks/scheduled',
+        icon: 'calendar-blank',
+        element: <SchedulesPage />,
+        visible: isOwner,
+      },
     ],
   },
   {
@@ -239,11 +257,22 @@ export const modules: ModuleDefinition[] = [
     key: 'automations',
     path: '/automations',
     icon: 'clock',
+    visible: isOwner,
     tabs: [
-      { value: 'scheduled', path: '/automations', icon: 'calendar-blank', stage: '1.2' },
-      { value: 'events', path: '/automations/events', icon: 'arrow-bend-down-right', stage: '1.2' },
-      { value: 'queue', path: '/automations/queue', icon: 'stack', stage: '1.2' },
-      { value: 'log', path: '/automations/log', icon: 'list', stage: '1.2' },
+      {
+        value: 'scheduled',
+        path: '/automations',
+        icon: 'calendar-blank',
+        element: <SchedulesPage />,
+      },
+      {
+        value: 'events',
+        path: '/automations/events',
+        icon: 'arrow-bend-down-right',
+        element: <TriggersPage />,
+      },
+      { value: 'queue', path: '/automations/queue', icon: 'stack', element: <RunsPage /> },
+      { value: 'log', path: '/automations/log', icon: 'list', element: <EventsPage /> },
     ],
   },
   {

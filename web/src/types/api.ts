@@ -472,3 +472,168 @@ export interface HandbookArticle extends HandbookArticleSummary {
   body_es: string;
   updated_at: string;
 }
+
+export type TaskStatus =
+  'todo' | 'in_progress' | 'blocked' | 'queued' | 'running' | 'done' | 'failed' | 'cancelled';
+export type ObjectiveStatus = 'draft' | 'proposed' | 'approved' | 'running' | 'done' | 'cancelled';
+export type RunStatus = 'running' | 'succeeded' | 'failed';
+
+export interface Evidence {
+  label: string;
+  url: string;
+}
+
+export interface TaskPermissions {
+  edit: boolean;
+  start: boolean;
+  block: boolean;
+  complete: boolean;
+  cancel: boolean;
+  retry: boolean;
+}
+
+export interface Task {
+  id: number;
+  title: string;
+  description: string;
+  objective: number | null;
+  objective_title: string | null;
+  department: string;
+  product: number | null;
+  product_name: string | null;
+  assignee: number | null;
+  assignee_name: string | null;
+  assignee_kind: PrincipalKind | null;
+  priority: string;
+  status: TaskStatus;
+  due_date: string | null;
+  depends_on: number[];
+  dependencies: { id: number; title: string; status: TaskStatus }[];
+  evidence: Evidence[];
+  automated: boolean;
+  action: string;
+  params: Record<string, unknown>;
+  result: unknown;
+  max_attempts: number;
+  attempts: number;
+  next_attempt_at: string | null;
+  schedule: number | null;
+  trigger: number | null;
+  event: number | null;
+  created_by_name: string | null;
+  created_at: string;
+  updated_at: string;
+  completed_at: string | null;
+  completed_by_name: string | null;
+  can: TaskPermissions;
+}
+
+export interface Run {
+  id: number;
+  task: number;
+  task_title: string;
+  attempt: number;
+  action: string;
+  status: RunStatus;
+  started_at: string;
+  finished_at: string | null;
+  duration_ms: number | null;
+  output: unknown;
+  error: string;
+}
+
+export interface TaskHistoryEntry {
+  id: number;
+  created_at: string;
+  actor_label: string;
+  actor_kind: PrincipalKind;
+  action: ChangeAction;
+  changes: Record<string, { before: unknown; after: unknown }>;
+  note: string;
+}
+
+export interface TaskDetail extends Task {
+  runs: Run[];
+  history: TaskHistoryEntry[];
+}
+
+export interface Objective {
+  id: number;
+  title: string;
+  description: string;
+  status: ObjectiveStatus;
+  product: number | null;
+  product_name: string | null;
+  created_by_name: string | null;
+  created_at: string;
+  updated_at: string;
+  completed_at: string | null;
+  task_total: number;
+  task_done: number;
+}
+
+/** The task a schedule or a trigger creates. */
+export interface TaskTemplate {
+  task_title: string;
+  task_description: string;
+  department: string;
+  product: number | null;
+  assignee: number | null;
+  priority: string;
+  action: string;
+  params: Record<string, unknown>;
+  max_attempts: number;
+}
+
+export interface Schedule extends TaskTemplate {
+  id: number;
+  name: string;
+  cron: string;
+  enabled: boolean;
+  next_run_at: string | null;
+  last_run_at: string | null;
+  created_at: string;
+  product_name: string | null;
+  assignee_name: string | null;
+}
+
+export interface Trigger extends TaskTemplate {
+  id: number;
+  name: string;
+  event_name: string;
+  product_filter: number | null;
+  product_filter_name: string | null;
+  enabled: boolean;
+  last_fired_at: string | null;
+  created_at: string;
+  product_name: string | null;
+  assignee_name: string | null;
+}
+
+export interface BusEvent {
+  id: number;
+  name: string;
+  source: string;
+  payload: Record<string, unknown>;
+  product: number | null;
+  product_name: string | null;
+  actor_name: string | null;
+  object_type: string;
+  object_id: number | null;
+  created_at: string;
+  dispatched_at: string | null;
+  task_count: number;
+}
+
+export interface WorkCatalog {
+  events: { name: string; description: string }[];
+  actions: {
+    name: string;
+    label: string;
+    description: string;
+    params: { name: string; kind: 'product' | 'int' | 'str'; label: string; required: boolean }[];
+  }[];
+  departments: { value: string; label: string }[];
+  priorities: { value: string; label: string }[];
+  assignees: { id: number; name: string; kind: PrincipalKind }[];
+}

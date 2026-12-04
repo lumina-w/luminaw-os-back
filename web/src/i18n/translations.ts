@@ -225,6 +225,8 @@ export const translations = {
     sales: {
       title: 'Sales',
       add: 'New opportunity',
+      editTitle: 'Edit opportunity',
+      saveError: 'Unable to save the opportunity. Try again.',
       addDescription: 'Enter the details of the sales opportunity.',
       party: 'Account / Lead',
       interest: 'Interest',
@@ -549,6 +551,8 @@ export const translations = {
     sales: {
       title: 'Ventas',
       add: 'Nueva oportunidad',
+      editTitle: 'Editar oportunidad',
+      saveError: 'No se pudo guardar la oportunidad. Vuelve a intentarlo.',
       addDescription: 'Ingresa los datos de la oportunidad de venta.',
       party: 'Cuenta / contacto potencial',
       interest: 'Interés',

@@ -15,10 +15,18 @@ import {
   StatusBadge,
   Text,
 } from '@lumina-w/w-ui';
+import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
 import type { Opportunity, Product, Service } from '../types/api';
+
+function today() {
+  const date = new Date();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
 
 export function OpportunitiesPage() {
   const { auth } = useAuth();
@@ -33,17 +41,14 @@ export function OpportunitiesPage() {
   const [revision, setRevision] = useState(0);
 
   const [showCreate, setShowCreate] = useState(false);
+  const [editing, setEditing] = useState<Opportunity | null>(null);
+  const [deleting, setDeleting] = useState<Opportunity | null>(null);
   const [partyName, setPartyName] = useState('');
   const [interestKey, setInterestKey] = useState('');
   const [nextAction, setNextAction] = useState('');
-  const [followUpDate, setFollowUpDate] = useState(() => {
-    const today = new Date();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    return `${today.getFullYear()}-${month}-${day}`;
-  });
+  const [followUpDate, setFollowUpDate] = useState(today);
   const [createError, setCreateError] = useState<
-    'noInterests' | 'invalidOpportunity' | 'createError' | null
+    'noInterests' | 'invalidOpportunity' | 'createError' | 'saveError' | null
   >(null);
 
   const [winning, setWinning] = useState<Opportunity | null>(null);
@@ -100,7 +105,23 @@ export function OpportunitiesPage() {
     partyName.trim() && interest && followUpDate && nextAction.trim(),
   );
 
-  async function handleCreate(event: FormEvent) {
+  function openForm(opportunity: Opportunity | null) {
+    setEditing(opportunity);
+    setPartyName(opportunity?.party_name ?? '');
+    setInterestKey(
+      opportunity?.product
+        ? `product:${opportunity.product}`
+        : opportunity?.service
+          ? `service:${opportunity.service}`
+          : '',
+    );
+    setNextAction(opportunity?.next_action ?? '');
+    setFollowUpDate(opportunity?.follow_up_date ?? today());
+    setCreateError(null);
+    setShowCreate(true);
+  }
+
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (pending || !canSubmitCreate) return;
     if (!interest) {
@@ -112,24 +133,30 @@ export function OpportunitiesPage() {
     setCreateError(null);
     setPending('create');
     try {
-      await apiRequest<Opportunity>('/api/v1/opportunities/', {
-        method: 'POST',
-        body: JSON.stringify({
-          party_name: partyName,
-          product: kind === 'product' ? Number(id) : null,
-          service: kind === 'service' ? Number(id) : null,
-          stage: 'new',
-          next_action: nextAction,
-          follow_up_date: followUpDate,
-        }),
-      });
-      setPartyName('');
-      setNextAction('');
+      const fields = {
+        party_name: partyName,
+        product: kind === 'product' ? Number(id) : null,
+        service: kind === 'service' ? Number(id) : null,
+        next_action: nextAction,
+        follow_up_date: followUpDate,
+      };
+      await apiRequest<Opportunity>(
+        editing ? `/api/v1/opportunities/${editing.id}/` : '/api/v1/opportunities/',
+        {
+          method: editing ? 'PATCH' : 'POST',
+          body: JSON.stringify(editing ? fields : { ...fields, stage: 'new' }),
+        },
+      );
       setShowCreate(false);
+      setEditing(null);
       reload();
     } catch (error) {
       setCreateError(
-        error instanceof ApiError && error.status === 400 ? 'invalidOpportunity' : 'createError',
+        error instanceof ApiError && error.status === 400
+          ? 'invalidOpportunity'
+          : editing
+            ? 'saveError'
+            : 'createError',
       );
     } finally {
       setPending(null);
@@ -190,7 +217,7 @@ export function OpportunitiesPage() {
             disabled={pending === 'create'}
             disabledReason={t.sales.saving}
             aria-expanded={showCreate}
-            onClick={() => setShowCreate(true)}
+            onClick={() => openForm(null)}
           >
             {t.sales.add}
           </Button>
@@ -203,13 +230,13 @@ export function OpportunitiesPage() {
           open={showCreate}
           title={
             <Text as="span" variant="heading-sm">
-              {t.sales.add}
+              {editing ? t.sales.editTitle : t.sales.add}
             </Text>
           }
           onClose={() => setShowCreate(false)}
         >
-          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleCreate}>
-            <Text tone="secondary">{t.sales.addDescription}</Text>
+          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleSubmit}>
+            {!editing && <Text tone="secondary">{t.sales.addDescription}</Text>}
             <div className="w-form-layout__fields">
               {createError && <Notice tone="danger">{t.sales[createError]}</Notice>}
               <div className="grid gap-(--w-space-4) sm:grid-cols-2">
@@ -376,18 +403,50 @@ export function OpportunitiesPage() {
                     </Heading>
                   }
                   actions={
-                    canEdit && opportunity.is_open ? (
-                      <Button
-                        type="button"
-                        size="compact"
-                        variant="secondary"
-                        icon="check"
-                        disabled={pending !== null}
-                        disabledReason={t.sales.saving}
-                        onClick={() => openWin(opportunity)}
-                      >
-                        {t.sales.markWon}
-                      </Button>
+                    canEdit ? (
+                      <div className="flex flex-wrap items-center gap-(--w-space-2)">
+                        {opportunity.is_open && (
+                          <Button
+                            type="button"
+                            size="compact"
+                            variant="secondary"
+                            icon="check"
+                            disabled={pending !== null}
+                            disabledReason={t.sales.saving}
+                            onClick={() => openWin(opportunity)}
+                          >
+                            {t.sales.markWon}
+                          </Button>
+                        )}
+                        <div
+                          className="flex gap-(--w-space-2)"
+                          role="group"
+                          aria-label={t.common.actions}
+                        >
+                          {opportunity.is_open && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="compact"
+                              icon="pencil-simple"
+                              aria-label={`${t.common.edit} ${opportunity.party_name}`}
+                              onClick={() => openForm(opportunity)}
+                            >
+                              {t.common.edit}
+                            </Button>
+                          )}
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="compact"
+                            icon="x"
+                            aria-label={`${t.common.delete} ${opportunity.party_name}`}
+                            onClick={() => setDeleting(opportunity)}
+                          >
+                            {t.common.delete}
+                          </Button>
+                        </div>
+                      </div>
                     ) : undefined
                   }
                 >
@@ -457,6 +516,12 @@ export function OpportunitiesPage() {
           </ul>
         </Card>
       )}
+      <DeleteRecordDialog
+        path={deleting ? `/api/v1/opportunities/${deleting.id}/` : null}
+        name={deleting?.party_name ?? ''}
+        onClose={() => setDeleting(null)}
+        onDeleted={reload}
+      />
     </div>
   );
 }

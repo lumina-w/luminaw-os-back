@@ -426,7 +426,8 @@ export function ProductDetailPage() {
                               type="button"
                               variant="ghost"
                               size="compact"
-                              icon="x"
+                              icon="trash"
+                              tone="danger"
                               aria-label={`${t.common.delete} ${localizeSeededText(link.name, locale)}`}
                               onClick={() => setDeletingLink(link)}
                             >

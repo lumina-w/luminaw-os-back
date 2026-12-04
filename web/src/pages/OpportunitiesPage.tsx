@@ -439,7 +439,8 @@ export function OpportunitiesPage() {
                             type="button"
                             variant="ghost"
                             size="compact"
-                            icon="x"
+                            icon="trash"
+                            tone="danger"
                             aria-label={`${t.common.delete} ${opportunity.party_name}`}
                             onClick={() => setDeleting(opportunity)}
                           >

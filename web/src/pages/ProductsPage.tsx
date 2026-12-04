@@ -230,7 +230,8 @@ export function ProductsPage() {
                     type="button"
                     variant="ghost"
                     size="compact"
-                    icon="x"
+                    icon="trash"
+                    tone="danger"
                     aria-label={`${t.common.delete} ${product.name}`}
                     onClick={() => setDeleting(product)}
                   >

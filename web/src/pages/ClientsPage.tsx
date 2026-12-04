@@ -232,7 +232,8 @@ export function ClientsPage() {
                           type="button"
                           variant="ghost"
                           size="compact"
-                          icon="x"
+                          icon="trash"
+                          tone="danger"
                           aria-label={`${t.common.delete} ${client.name}`}
                           onClick={() => setDeleting(client)}
                         >

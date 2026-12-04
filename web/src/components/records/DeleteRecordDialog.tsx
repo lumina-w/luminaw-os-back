@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { ConfirmDialog, Notice, Text } from '@lumina-w/w-ui';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../../lib/api';
@@ -13,7 +13,7 @@ type DeleteRecordDialogProps = {
 
 export function DeleteRecordDialog({ path, name, onClose, onDeleted }: DeleteRecordDialogProps) {
   const { t } = useLanguage();
-  const pending = useRef(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<'deleteProtected' | 'deleteError' | null>(null);
 
   function close() {
@@ -22,8 +22,8 @@ export function DeleteRecordDialog({ path, name, onClose, onDeleted }: DeleteRec
   }
 
   async function confirm() {
-    if (!path || pending.current) return;
-    pending.current = true;
+    if (!path || deleting) return;
+    setDeleting(true);
     setError(null);
     try {
       await apiRequest<void>(path, { method: 'DELETE' });
@@ -32,7 +32,7 @@ export function DeleteRecordDialog({ path, name, onClose, onDeleted }: DeleteRec
     } catch (err) {
       setError(err instanceof ApiError && err.status === 409 ? 'deleteProtected' : 'deleteError');
     } finally {
-      pending.current = false;
+      setDeleting(false);
     }
   }
 
@@ -45,6 +45,9 @@ export function DeleteRecordDialog({ path, name, onClose, onDeleted }: DeleteRec
           {t.common.deleteTitle}
         </Text>
       }
+      tone="danger"
+      loading={deleting}
+      loadingLabel={t.common.deleting}
       confirmLabel={t.common.delete}
       cancelLabel={t.common.cancel}
       onClose={close}

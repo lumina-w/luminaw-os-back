@@ -1,6 +1,8 @@
 import {
   Breadcrumbs,
   Logo,
+  ModuleSearch,
+  type ModuleSearchItem,
   Navbar,
   type NavbarLink,
   Sidebar,
@@ -128,7 +130,6 @@ export function AppShell() {
   const handbookLink: NavbarLink = {
     href: '/handbook',
     label: t.nav.handbook,
-    icon: 'article',
     current: section === 'handbook',
   };
   const navbarLinks: NavbarLink[] = sidebarVisible
@@ -137,10 +138,53 @@ export function AppShell() {
         ...groups.flatMap((group) =>
           group.items
             .filter((item) => !item.disabled)
-            .map(({ href, label, icon, current }) => ({ href, label, icon, current })),
+            .map(({ href, label, current }) => ({ href, label, current })),
         ),
         handbookLink,
       ];
+
+  const search = t.shell.search;
+  const searchItems: ModuleSearchItem[] = [
+    ...navigationGroups
+      .flatMap((group) => group.modules.map(moduleByKey))
+      .filter((module) => !module.plannedPhase && (!module.visible || module.visible(auth.user)))
+      .flatMap((module) => {
+        const copy = t.shell.modules[module.key];
+        return [
+          {
+            id: module.key,
+            label: copy.label,
+            category: search.module,
+            icon: module.icon,
+            href: module.path,
+            primary: true,
+          },
+          ...(module.tabs ?? []).map((tab) => ({
+            id: `${module.key}-${tab.value}`,
+            label: `${copy.label} > ${copy.tabs?.[tab.value]?.label ?? tab.value}`,
+            category: search.section,
+            icon: tab.icon,
+            href: tab.path,
+            keywords: copy.tabs?.[tab.value]?.description,
+          })),
+        ];
+      }),
+    {
+      id: 'handbook',
+      label: t.nav.handbook,
+      category: search.module,
+      icon: 'article',
+      href: '/handbook',
+      primary: true,
+    },
+    {
+      id: 'profile',
+      label: t.nav.profile,
+      category: search.account,
+      icon: 'user',
+      href: '/profile',
+    },
+  ];
 
   function handleNavClick(event: MouseEvent) {
     const destination = internalNavigation(event);
@@ -190,19 +234,29 @@ export function AppShell() {
             openLabel={t.topbar.openMenu}
             closeLabel={t.topbar.closeMenu}
             account={{
-              label: user ? user.full_name || user.username : t.nav.profile,
-              identity: user
-                ? {
-                    name: user.full_name || user.username,
-                    detail: t.profile.roles[user.role ?? 'user'],
-                    src: user.photo_url ?? undefined,
-                  }
-                : undefined,
+              label: t.topbar.accountMenu,
+              ...(user && {
+                identity: {
+                  name: user.full_name || user.username,
+                  detail: t.profile.roles[user.role ?? 'user'],
+                  src: user.photo_url ?? undefined,
+                },
+              }),
               items: [
-                { label: t.nav.profile, icon: 'user', href: '/profile' },
-                { label: t.nav.signOut, icon: 'sign-out', danger: true, onSelect: signOut },
+                { label: t.nav.profile, href: '/profile' },
+                { label: t.nav.signOut, danger: true, onSelect: signOut },
               ],
             }}
+            search={
+              <ModuleSearch
+                items={searchItems}
+                label={search.label}
+                placeholder={search.placeholder}
+                resultsLabel={search.results}
+                emptyTitle={(query) => search.empty.replace('{query}', query)}
+                emptyDescription={search.emptyHint}
+              />
+            }
             language={{ ...t.topbar.targetLanguage, onClick: () => changePreference(toggleLocale) }}
             theme={{
               value: theme,

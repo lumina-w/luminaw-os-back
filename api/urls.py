@@ -31,6 +31,7 @@ from .security import (
     policy,
     security_overview,
 )
+from .product_intel import RoadmapItemViewSet, product_intelligence, product_portfolio
 from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
 from .office import company_settings, executive_summary, office_overview, roles_matrix
 from .commercial import ContractViewSet, DemoViewSet, ProposalTemplateViewSet, ProposalViewSet, commercial_summary, draft_proposal
@@ -128,6 +129,7 @@ router.register("design/releases", DesignReleaseViewSet, basename="api-design-re
 router.register("design/token-changes", TokenChangeViewSet, basename="api-design-token-change")
 router.register("design/reviews", DesignReviewViewSet, basename="api-design-review")
 router.register("design/assets", BrandAssetViewSet, basename="api-design-asset")
+router.register("roadmap", RoadmapItemViewSet, basename="api-roadmap")
 router.register("handbook/sections", HandbookSectionViewSet, basename="api-handbook-section")
 router.register("handbook/articles", HandbookArticleViewSet, basename="api-handbook-article")
 
@@ -173,6 +175,8 @@ urlpatterns = [
     path("commercial/opportunities/<int:pk>/draft-proposal/", draft_proposal, name="api-commercial-draft-proposal"),
     path("design/catalog/", design_catalog, name="api-design-catalog"),
     path("engineering/history/", engineering_history, name="api-engineering-history"),
+    path("product-intel/", product_portfolio, name="api-product-portfolio"),
+    path("product-intel/<int:product_id>/", product_intelligence, name="api-product-intelligence"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),
     path("public-catalog/", views.public_catalog_overview, name="api-public-catalog"),
     path("integrations/", views.integrations_overview, name="api-integrations"),

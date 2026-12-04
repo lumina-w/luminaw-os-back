@@ -356,6 +356,22 @@ export function TaskDetailDialog({
                     {move.label}
                   </Button>
                 ))}
+              {task.can.edit &&
+                task.assignee_kind === 'agent' &&
+                !task.automated &&
+                !task.external_ref && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="compact"
+                    icon="paper-plane-tilt"
+                    disabled={busy}
+                    disabledReason={w.saving}
+                    onClick={() => void send('dispatch')}
+                  >
+                    {t.agents.dispatch}
+                  </Button>
+                )}
               {task.can.complete && (
                 <Button
                   type="button"

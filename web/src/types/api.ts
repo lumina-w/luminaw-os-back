@@ -436,7 +436,39 @@ export interface IssuedAgentToken extends AgentToken {
   token: string;
 }
 
-export interface Agent extends Grants {
+export type AgentRuntime = 'external' | 'github' | 'worker';
+
+/** The administrable specification of an agent (roadmap "Agent specification"). */
+export interface AgentSpec {
+  department: string;
+  runtime: AgentRuntime;
+  autonomy_level: number;
+  objectives: string;
+  instructions: string;
+  knowledge_sources: string[];
+  tools: string[];
+  approval_rules: string[];
+  model: string;
+  budget_per_run_usd: string | null;
+  budget_per_month_usd: string | null;
+  github_repository: string;
+  github_workflow: string;
+  github_label: string;
+}
+
+export interface AgentIndicators {
+  runs: number;
+  succeeded: number;
+  failed: number;
+  success_rate: number | null;
+  month_runs: number;
+  month_cost_usd: string;
+  total_cost_usd: string;
+  avg_duration_ms: number | null;
+  open_tasks: number;
+}
+
+export interface Agent extends Grants, AgentSpec {
   id: number;
   user: number;
   name: string;
@@ -444,6 +476,90 @@ export interface Agent extends Grants {
   status: AccountStatus;
   tokens: AgentToken[];
   created_at: string;
+  paused: boolean;
+  paused_at: string | null;
+  indicators: AgentIndicators;
+}
+
+export type IntegrationKind =
+  'product' | 'github' | 'vercel' | 'cloudflare' | 'hostinger' | 'anthropic' | 'email' | 'other';
+export type IntegrationHealth = 'unknown' | 'ok' | 'degraded' | 'down' | 'unconfigured';
+
+export interface HubIntegration {
+  id: number;
+  name: string;
+  kind: IntegrationKind;
+  product: number | null;
+  product_name: string | null;
+  product_source: number | null;
+  scopes: string[];
+  credential_ref: string;
+  enabled: boolean;
+  health: IntegrationHealth;
+  health_detail: string;
+  last_checked_at: string | null;
+  rate_limit_remaining: number | null;
+  rate_limit_reset_at: string | null;
+  notes: string;
+  created_at: string;
+}
+
+export interface IntegrationActivity {
+  id: number;
+  action: string;
+  ok: boolean;
+  detail: string;
+  created_at: string;
+}
+
+export type AlertSeverity = 'critical' | 'high' | 'medium' | 'low' | 'unknown';
+
+export interface SecurityAlert {
+  id: number;
+  repository: number;
+  repository_name: string;
+  product: number | null;
+  kind: 'dependabot' | 'code_scanning' | 'secret_scanning';
+  number: number;
+  severity: AlertSeverity;
+  summary: string;
+  url: string;
+  opened_at: string;
+}
+
+export interface Repository {
+  id: number;
+  full_name: string;
+  html_url: string;
+  default_branch: string;
+  private: boolean;
+  archived: boolean;
+  product: number | null;
+  product_name: string | null;
+  open_pr_count: number;
+  open_issue_count: number;
+  ci_status: 'success' | 'failure' | 'pending' | 'unknown';
+  ci_branch: string;
+  latest_release: string;
+  latest_release_at: string | null;
+  synced_at: string | null;
+  alert_counts: Partial<Record<AlertSeverity, number>>;
+}
+
+export interface RepositoryDetail extends Repository {
+  pull_requests: {
+    id: number;
+    number: number;
+    title: string;
+    author: string;
+    url: string;
+    draft: boolean;
+    base: string;
+    opened_at: string;
+    updated_at: string;
+  }[];
+  alerts: SecurityAlert[];
+  dependencies: { name: string; version: string; dev: boolean }[];
 }
 
 export interface HandbookArticleSummary {
@@ -476,7 +592,8 @@ export interface HandbookArticle extends HandbookArticleSummary {
 export type TaskStatus =
   'todo' | 'in_progress' | 'blocked' | 'queued' | 'running' | 'done' | 'failed' | 'cancelled';
 export type ObjectiveStatus = 'draft' | 'proposed' | 'approved' | 'running' | 'done' | 'cancelled';
-export type RunStatus = 'running' | 'succeeded' | 'failed';
+export type RunStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled';
+export type RunSource = 'queue' | 'github' | 'worker';
 
 export interface Evidence {
   label: string;
@@ -525,13 +642,27 @@ export interface Task {
   updated_at: string;
   completed_at: string | null;
   completed_by_name: string | null;
+  external_ref: string;
   can: TaskPermissions;
 }
 
 export interface Run {
   id: number;
-  task: number;
+  task: number | null;
   task_title: string;
+  agent: number | null;
+  agent_name: string | null;
+  source: RunSource;
+  model: string;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: string;
+  external_id: string;
+  url: string;
+  evidence: Evidence[];
+  logs: string;
+  interventions: { by: string; at: string; text: string }[];
+  cancel_requested: boolean;
   attempt: number;
   action: string;
   status: RunStatus;

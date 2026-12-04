@@ -24,9 +24,11 @@ export const OBJECTIVE_TONES: Record<ObjectiveStatus, StatusTone> = {
 };
 
 export const RUN_TONES: Record<RunStatus, StatusTone> = {
+  queued: 'neutral',
   running: 'info',
   succeeded: 'success',
   failed: 'danger',
+  cancelled: 'neutral',
 };
 
 /** The first message of a 400 or 409 answer, or the fallback. */

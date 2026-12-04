@@ -39,6 +39,19 @@ const failedRun: Run = {
   duration_ms: 1000,
   output: null,
   error: 'The producer answered network_error.',
+  agent: null,
+  agent_name: null,
+  source: 'queue',
+  model: '',
+  input_tokens: 0,
+  output_tokens: 0,
+  cost_usd: '0.0000',
+  external_id: '',
+  url: '',
+  evidence: [],
+  logs: '',
+  interventions: [],
+  cancel_requested: false,
 };
 
 const catalog: WorkCatalog = {
@@ -177,6 +190,6 @@ describe('Automations', () => {
     const calls = stubApi();
     renderWithProviders(<RunsPage />);
     expect(await screen.findByText('The producer answered network_error.')).toBeInTheDocument();
-    expect(calls.some((call) => call.url === '/api/v1/runs/?limit=200')).toBe(true);
+    expect(calls.some((call) => call.url === '/api/v1/runs/?limit=200&source=queue')).toBe(true);
   });
 });

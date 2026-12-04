@@ -256,6 +256,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description:
               'Each agent with department, runtime, autonomy level, status and monthly spend against budget, plus a global pause.',
           },
+          runs: {
+            label: 'Runs',
+            description:
+              'GitHub workflow runs and worker runs of every agent, with tokens and cost.',
+          },
         },
       },
       automations: {
@@ -294,6 +299,10 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
               'Each integration with provider, scopes, credential reference, health and rate limits.',
           },
           sources: { label: 'Product sources' },
+          github: {
+            label: 'GitHub',
+            description: 'Repositories with CI, open pull requests, releases and security alerts.',
+          },
           activity: { label: 'Activity', description: 'Activity log of every integration.' },
         },
       },
@@ -565,6 +574,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description:
               'Cada agente con departamento, runtime, nivel de autonomía, estado y gasto del mes frente al presupuesto, más una pausa global.',
           },
+          runs: {
+            label: 'Ejecuciones',
+            description:
+              'Ejecuciones de workflows de GitHub y del worker de cada agente, con tokens y costo.',
+          },
         },
       },
       automations: {
@@ -603,6 +617,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
               'Cada integración con proveedor, scopes, referencia a la credencial, salud y límites de uso.',
           },
           sources: { label: 'Fuentes de producto' },
+          github: {
+            label: 'GitHub',
+            description:
+              'Repositorios con CI, pull requests abiertos, versiones y alertas de seguridad.',
+          },
           activity: {
             label: 'Actividad',
             description: 'Registro de actividad de cada integración.',

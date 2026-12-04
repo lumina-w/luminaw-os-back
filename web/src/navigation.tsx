@@ -5,6 +5,7 @@ import { AgentsPage } from './pages/AgentsPage';
 import { ApprovalsPage } from './pages/ApprovalsPage';
 import { AuditLogPage } from './pages/AuditLogPage';
 import { EventsPage, RunsPage, SchedulesPage, TriggersPage } from './pages/AutomationsPages';
+import { HubIntegrationsPage, IntegrationActivityPage, RepositoriesPage } from './pages/HubPages';
 import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
@@ -251,7 +252,10 @@ export const modules: ModuleDefinition[] = [
     path: '/agents',
     icon: 'cpu',
     visible: isOwner,
-    tabs: [{ value: 'registry', path: '/agents', icon: 'list-bullets', element: <AgentsPage /> }],
+    tabs: [
+      { value: 'registry', path: '/agents', icon: 'list-bullets', element: <AgentsPage /> },
+      { value: 'runs', path: '/agents/runs', icon: 'cpu', element: <RunsPage agentRuns /> },
+    ],
   },
   {
     key: 'automations',
@@ -297,14 +301,26 @@ export const modules: ModuleDefinition[] = [
     icon: 'share-network',
     visible: (user) => Boolean(user?.permissions.can_view_integrations),
     tabs: [
-      { value: 'catalog', path: '/integrations', icon: 'link', stage: '1.3' },
+      { value: 'catalog', path: '/integrations', icon: 'link', element: <HubIntegrationsPage /> },
       {
         value: 'sources',
         path: '/integrations/sources',
         icon: 'share-network',
         element: <IntegrationsPage />,
       },
-      { value: 'activity', path: '/integrations/activity', icon: 'list', stage: '1.3' },
+      {
+        value: 'github',
+        path: '/integrations/github',
+        icon: 'logo-github',
+        element: <RepositoriesPage />,
+        visible: isOwner,
+      },
+      {
+        value: 'activity',
+        path: '/integrations/activity',
+        icon: 'list',
+        element: <IntegrationActivityPage />,
+      },
     ],
   },
   {

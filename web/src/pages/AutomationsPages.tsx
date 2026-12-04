@@ -16,6 +16,7 @@ import {
   Text,
 } from '@lumina-w/w-ui';
 import { LoadingPage } from '../components/layout/LoadingPage';
+import { RunDetailDialog } from '../components/work/RunDetailDialog';
 import { TaskDetailDialog } from '../components/work/TaskDetailDialog';
 import {
   TaskFields,
@@ -508,22 +509,45 @@ export function TriggersPage() {
   );
 }
 
-const RUN_FILTERS = ['', 'running', 'succeeded', 'failed'] as const;
+const RUN_FILTERS = ['', 'queued', 'running', 'succeeded', 'failed', 'cancelled'] as const;
+const AGENT_SOURCES = ['', 'github', 'worker'] as const;
 
 /** The queue: every attempt, newest first, with its task one click away. */
-export function RunsPage() {
+export function RunsPage({ agentRuns = false }: { agentRuns?: boolean }) {
   const { locale, t } = useLanguage();
   const w = t.work;
+  const g = t.agents;
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   const [status, setStatus] = useState('');
+  const [source, setSource] = useState(agentRuns ? '' : 'queue');
   const [openTask, setOpenTask] = useState<number | null>(null);
+  const [openRun, setOpenRun] = useState<number | null>(null);
   const query = new URLSearchParams({ limit: '200' });
   if (status) query.set('status', status);
+  if (source) query.set('source', source);
   const { items, loading, loadFailed, reload } = useList<Run>(`/api/v1/runs/?${query}`);
+  const shown = agentRuns ? items.filter((run) => run.source !== 'queue') : items;
 
   return (
     <div className="grid gap-(--w-space-6)">
-      <div className="flex flex-wrap justify-end">
+      <div className="flex flex-wrap justify-end gap-(--w-space-4)">
+        {agentRuns && (
+          <Field label={g.runtime}>
+            {(control) => (
+              <Select
+                {...control}
+                name="source"
+                options={AGENT_SOURCES.map((value) => ({
+                  value,
+                  label: value ? g.sources[value] : w.allStatuses,
+                }))}
+                emptyText={t.common.noOptions}
+                value={source}
+                onValueChange={setSource}
+              />
+            )}
+          </Field>
+        )}
         <Field label={w.filterStatus}>
           {(control) => (
             <Select
@@ -541,14 +565,15 @@ export function RunsPage() {
         </Field>
       </div>
       <TaskDetailDialog taskId={openTask} onClose={() => setOpenTask(null)} onChanged={reload} />
+      <RunDetailDialog runId={openRun} onClose={() => setOpenRun(null)} onChanged={reload} />
       <ListState
         loading={loading}
         loadFailed={loadFailed}
-        empty={items.length === 0}
-        emptyText={w.emptyRuns}
+        empty={shown.length === 0}
+        emptyText={agentRuns ? g.runsEmpty : w.emptyRuns}
       >
         <div className="grid gap-(--w-space-3)">
-          {items.map((run) => (
+          {shown.map((run) => (
             <Card key={run.id} className="grid min-w-0 gap-(--w-space-2) wrap-anywhere">
               <div className="flex flex-wrap items-center justify-between gap-(--w-space-2)">
                 <Heading level={2} variant="heading-xs">
@@ -558,25 +583,38 @@ export function RunsPage() {
               </div>
               <Text variant="caption" tone="secondary">
                 {[
-                  w.actions[run.action] ?? run.action,
+                  run.agent_name,
+                  run.action && (w.actions[run.action] ?? run.action),
                   dates.format(new Date(run.started_at)),
+                  Number(run.cost_usd) > 0 && g.cost.replace('{cost}', run.cost_usd),
                   run.duration_ms !== null && w.duration.replace('{ms}', String(run.duration_ms)),
                 ]
                   .filter(Boolean)
                   .join(' · ')}
               </Text>
               {run.error && <Text variant="body-sm">{run.error}</Text>}
-              <div>
+              <div className="flex flex-wrap gap-(--w-space-2)">
                 <Button
                   type="button"
                   size="compact"
                   variant="secondary"
                   icon="arrow-square-out"
-                  onClick={() => setOpenTask(run.task)}
+                  onClick={() => setOpenRun(run.id)}
                   aria-label={`${w.seeTask} ${run.task_title}`}
                 >
                   {w.seeTask}
                 </Button>
+                {run.task !== null && (
+                  <Button
+                    type="button"
+                    size="compact"
+                    variant="ghost"
+                    icon="check"
+                    onClick={() => setOpenTask(run.task)}
+                  >
+                    {w.tasksOf}
+                  </Button>
+                )}
               </div>
             </Card>
           ))}

@@ -45,6 +45,7 @@ const task: Task = {
   updated_at: '2026-12-04T15:00:00Z',
   completed_at: null,
   completed_by_name: null,
+  external_ref: '',
   can: { edit: false, start: false, block: true, complete: true, cancel: false, retry: false },
 };
 

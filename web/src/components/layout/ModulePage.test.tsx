@@ -126,6 +126,18 @@ describe('Phase 1 module navigation', () => {
     expect(screen.getByText('Phase 5')).toBeInTheDocument();
   });
 
+  it('shows planned modules in the sidebar as disabled with their phase', async () => {
+    mockSession('admin');
+    renderAt('/');
+    const sidebar = await screen.findByRole('navigation', { name: 'Sidebar' });
+    const marketing = within(sidebar).getByRole('link', { name: /Marketing/ });
+    expect(marketing).toHaveAttribute('aria-disabled', 'true');
+    expect(marketing).not.toHaveAttribute('href');
+    expect(marketing).toHaveTextContent('Planned');
+    expect(marketing).toHaveAccessibleDescription('Arrives in Phase 5');
+    expect(within(sidebar).getByRole('link', { name: 'CRM' })).toHaveAttribute('href', '/crm');
+  });
+
   it('redirects legacy paths into their module tab', async () => {
     mockSession('admin');
     renderAt('/opportunities');

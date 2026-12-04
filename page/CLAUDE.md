@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Marketing site for **Lúmina W S.A.S** (`luminaw.co`) — software-agency landing built on **Astro 6 + Tailwind v4 + TypeScript**, with React installed as a dependency but not registered or used. **Bilingual**: Spanish (Colombia, `es-CO`) is the default at `/`; English (`en`) is served under `/en/*`. Copy lives in `src/i18n/es.ts` + `src/i18n/en.ts` (every key must exist in both); locale/anchor helpers in `src/i18n/utils.ts`. Deploys to **Vercel** (`vercel.json` for headers and redirects, `api/contact.ts` for the contact form).
+Marketing site for **Lúmina W S.A.S** (`luminaw.co`) — software-agency landing built on **Astro 7 + Tailwind v4 + TypeScript**, with React installed as a dependency but not registered or used. **Bilingual**: Spanish (Colombia, `es-CO`) is the default at `/`; English (`en`) is served under `/en/*`. Copy lives in `src/i18n/es.ts` + `src/i18n/en.ts` (every key must exist in both); locale/anchor helpers in `src/i18n/utils.ts`. Deploys to **Vercel** (`vercel.json` for headers and redirects, `api/contact.ts` for the contact form).
 
 ## Commands
 

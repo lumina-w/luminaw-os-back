@@ -39,7 +39,15 @@ const STATUSES: TaskStatus[] = [
 ];
 
 /** "My tasks" for anyone; "All" lists every task the caller may see. An objective narrows it. */
-export function TasksPage({ view, objective }: { view: 'mine' | 'all'; objective?: Objective }) {
+export function TasksPage({
+  view,
+  objective,
+  department,
+}: {
+  view: 'mine' | 'all';
+  objective?: Objective;
+  department?: string;
+}) {
   const { locale, t } = useLanguage();
   const { auth } = useAuth();
   const w = t.work;
@@ -66,6 +74,7 @@ export function TasksPage({ view, objective }: { view: 'mine' | 'all'; objective
     const query = new URLSearchParams();
     if (view === 'mine') query.set('mine', '1');
     if (objective) query.set('objective', String(objective.id));
+    if (department) query.set('department', department);
     if (status === 'open') query.set('open', '1');
     else if (status) query.set('status', status);
     apiRequest<Task[]>(`/api/v1/tasks/?${query}`, { signal: request.signal })
@@ -79,7 +88,7 @@ export function TasksPage({ view, objective }: { view: 'mine' | 'all'; objective
         if (!request.signal.aborted) setLoading(false);
       });
     return () => request.abort();
-  }, [view, objective, status, revision]);
+  }, [view, objective, department, status, revision]);
 
   function reload() {
     setLoading(true);

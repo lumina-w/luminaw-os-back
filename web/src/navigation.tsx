@@ -10,6 +10,7 @@ import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
 import { ObjectivesPage } from './pages/ObjectivesPage';
+import { ContactsPage, PipelinePage, RolesMatrixPage } from './pages/CommercialPages';
 import { KnowledgePage } from './pages/OrchestrationPages';
 import {
   AiCostPage,
@@ -293,7 +294,7 @@ export const modules: ModuleDefinition[] = [
     visible: canSee('commercial'),
     tabs: [
       { value: 'companies', path: '/crm', icon: 'briefcase', element: <ClientsPage /> },
-      { value: 'contacts', path: '/crm/contacts', icon: 'user', stage: '1.7' },
+      { value: 'contacts', path: '/crm/contacts', icon: 'user', element: <ContactsPage /> },
     ],
   },
   {
@@ -308,8 +309,18 @@ export const modules: ModuleDefinition[] = [
         icon: 'list-bullets',
         element: <OpportunitiesPage />,
       },
-      { value: 'pipeline', path: '/sales/pipeline', icon: 'squares-four', stage: '1.7' },
-      { value: 'tasks', path: '/sales/tasks', icon: 'check', stage: '1.7' },
+      {
+        value: 'pipeline',
+        path: '/sales/pipeline',
+        icon: 'squares-four',
+        element: <PipelinePage />,
+      },
+      {
+        value: 'tasks',
+        path: '/sales/tasks',
+        icon: 'check',
+        element: <TasksPage view="mine" department="commercial" />,
+      },
     ],
   },
   {
@@ -425,7 +436,12 @@ export const modules: ModuleDefinition[] = [
         icon: 'envelope',
         element: <InvitationsPage />,
       },
-      { value: 'roles', path: '/admin/users/roles', icon: 'shield-check', stage: '1.1' },
+      {
+        value: 'roles',
+        path: '/admin/users/roles',
+        icon: 'shield-check',
+        element: <RolesMatrixPage />,
+      },
     ],
   },
   {

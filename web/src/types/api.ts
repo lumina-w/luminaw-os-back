@@ -237,6 +237,11 @@ export interface Opportunity {
   interest_name: string;
   stage: 'new' | 'conversation' | 'proposal' | 'won' | 'lost';
   is_open: boolean;
+  amount: string | null;
+  currency: string;
+  owner: number | null;
+  owner_name: string | null;
+  expected_close_date: string | null;
   next_action: string;
   follow_up_date: string;
   created_at: string;

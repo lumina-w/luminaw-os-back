@@ -136,12 +136,14 @@ describe('Phase 1 module navigation', () => {
     );
   });
 
-  it('shows a pending panel with its stage and switches tabs through the URL', async () => {
+  it('selects the tab from the URL and switches tabs through it', async () => {
     mockSession('owner');
     const user = userEvent.setup();
     renderAt('/crm/contacts');
-    expect(await screen.findByText('Contacts: Not connected yet')).toBeInTheDocument();
-    expect(screen.getByText('Stage 1.7')).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: 'Contacts' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     await user.click(screen.getByRole('tab', { name: 'Companies' }));
     expect(screen.getByRole('tab', { name: 'Companies' })).toHaveAttribute('aria-selected', 'true');
   });

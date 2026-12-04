@@ -176,6 +176,7 @@ export function RecordCards<T extends { id: number | null }>({
   filter,
   initial,
   revision = 0,
+  canCreate,
 }: {
   url: string;
   createUrl?: string;
@@ -187,10 +188,12 @@ export function RecordCards<T extends { id: number | null }>({
   filter?: (item: T) => boolean;
   initial?: Values;
   revision?: number;
+  /** Overrides the owner-only default, for collaborators who may request changes. */
+  canCreate?: boolean;
 }) {
   const { t } = useLanguage();
   const { auth } = useAuth();
-  const owner = auth.user?.role === 'owner';
+  const owner = canCreate ?? auth.user?.role === 'owner';
   const [items, setItems] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);

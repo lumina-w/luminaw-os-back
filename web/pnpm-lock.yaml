@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@lumina-w/w-ui':
-        specifier: 1.5.0
-        version: 1.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 2.0.0
+        version: 2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -612,8 +612,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lumina-w/w-ui@1.5.0':
-    resolution: {integrity: sha512-HApYcSw0/1eqEoZ6K1QNBszKpu2mwF6O7AHBFuL0W7pyFuydTu9/Xmb9wq12kymC6BdCAQqqPlCFsHOp9WIV+g==, tarball: https://npm.pkg.github.com/download/@lumina-w/w-ui/1.5.0/c145e3b0a04ba0e579959c44a1a232bd45b871e3}
+  '@lumina-w/w-ui@2.0.0':
+    resolution: {integrity: sha512-bNwgKw0SaOOkPqZS0u43CtwEOWY8R/C0PX8j+SdApWOdTvGMP2jzgVxXWV0KHnBiWjZUrN21l+v6zXTJK0wA6w==, tarball: https://npm.pkg.github.com/download/@lumina-w/w-ui/2.0.0/5324a922522c7e5c9fcfa0e4a84ce3417cb3ee8c}
     engines: {node: '>=24 <25'}
     peerDependencies:
       react: ^19.0.0
@@ -2221,7 +2221,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lumina-w/w-ui@1.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@lumina-w/w-ui@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

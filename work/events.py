@@ -21,6 +21,7 @@ CATALOG = {
     "agent.dispatched": "A task was dispatched to an agent.",
     "agent.run_finished": "An agent run finished (GitHub workflow or worker).",
     "github.pull_request_merged": "A pull request linked to a task was merged.",
+    "infra.alert_opened": "An operations alert opened (downtime, expiry, rotation, renewal, drift).",
 }
 
 

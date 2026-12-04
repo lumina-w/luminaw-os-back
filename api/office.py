@@ -15,6 +15,7 @@ from governance.audit import record
 from governance.models import Agent, AgentControl, Approval, ChangeRecord, CompanySettings, Membership
 from governance.roles import OSRole
 from hub.models import SecurityAlert
+from infra.selectors import open_alert_counts
 from os_ui.models import Product, PublishState
 from work.models import Department, Event, Objective, Run, Task
 
@@ -148,6 +149,7 @@ def executive_summary(request):
             },
             "alerts": {
                 "security": {row["severity"]: row["total"] for row in alerts},
+                "operations": open_alert_counts(),
             },
             "decisions": {
                 "approvals": Approval.objects.filter(status=Approval.Status.PENDING).count(),

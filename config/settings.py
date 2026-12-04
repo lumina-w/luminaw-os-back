@@ -23,7 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "drf_spectacular", "drf_spectacular_sidecar",
-    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "integrations", "public_api", "handbook", "api",
+    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "infra", "integrations", "public_api", "handbook", "api",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
@@ -191,6 +191,10 @@ SPECTACULAR_SETTINGS = {
         "TaskStatusEnum": "work.models.Task.Status",
         "ObjectiveStatusEnum": "work.models.Objective.Status",
         "RunStatusEnum": "work.models.Run.Status",
+        "PriorityEnum": "work.models.Priority",
+        "SecurityAlertSeverityEnum": "hub.models.SecurityAlert.Severity",
+        "OpsAlertSeverityEnum": "infra.models.Alert.Severity",
+        "IncidentSeverityEnum": "infra.models.Incident.Severity",
     },
 }
 

@@ -62,7 +62,7 @@ from .serializers import (
 
 logger = logging.getLogger(__name__)
 
-STATUS_KINDS = [SyncKind.EVENTS, SyncKind.INCREMENTAL, SyncKind.FULL, SyncKind.ACTIVITY, SyncKind.METRICS]
+STATUS_KINDS = [SyncKind.EVENTS, SyncKind.INCREMENTAL, SyncKind.FULL, SyncKind.ACTIVITY, SyncKind.METRICS, SyncKind.PROFILE, SyncKind.CATALOG]
 
 
 def _serialize_health(health):
@@ -95,25 +95,45 @@ def _serialize_profile(profile):
     }
 
 
+def _serialize_activity(day):
+    return {
+        "date": day.date.isoformat(),
+        "registered_users": day.registered_users,
+        "new_users": day.new_users,
+        "active_users_1d": day.active_users_1d,
+        "active_users_7d": day.active_users_7d,
+        "active_users_30d": day.active_users_30d,
+        "active_accounts_30d": day.active_accounts_30d,
+    }
+
+
+def _serialize_catalog(catalog):
+    """Producer-owned catalog replica (mikairo-back ADR 0016); None until synced or not offered."""
+    if catalog is None:
+        return None
+    return {
+        "product": catalog.product or None,
+        "features": catalog.features,
+        "plans": catalog.plans,
+        "faqs": catalog.faqs,
+        "updated_at": catalog.updated_at.isoformat() if catalog.updated_at else None,
+        "synced_at": catalog.synced_at.isoformat(),
+    }
+
+
 def _serialize_snapshot(snapshot):
     if snapshot is None:
         return None
     activity = snapshot["activity"]
-    activity_data = None
-    if activity is not None:
-        activity_data = {
-            "date": activity.date.isoformat(),
-            "dau": getattr(activity, "dau", None),
-            "wau": getattr(activity, "wau", None),
-            "mau": getattr(activity, "mau", None),
-            "new_accounts": getattr(activity, "new_accounts", None),
-        }
+    activity_data = _serialize_activity(activity) if activity is not None else None
     return {
         "source": snapshot["source"],
         "health": _serialize_health(snapshot["health"]),
         "accounts": snapshot["accounts"],
         "activity": activity_data,
+        "activity_trend": [_serialize_activity(day) for day in snapshot.get("activity_trend", [])],
         "profile": _serialize_profile(snapshot.get("profile")),
+        "catalog": _serialize_catalog(snapshot.get("catalog")),
         "unsupported": snapshot["unsupported"],
     }
 

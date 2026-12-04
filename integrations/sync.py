@@ -8,6 +8,8 @@
   list no longer returns; differences are corrected and counted as drift.
 - `sync_activity`: daily aggregates, never recomputed from raw events.
 - `sync_profile`: the product's commercial profile (contract 1.1.0), replaced whole.
+- `sync_catalog`: the product catalog (product copy, features, plans, FAQs) from the
+  producer's `/internal/catalog/v1` (mikairo-back ADR 0016), replaced whole.
 
 Every job records a `SyncRun` with what it read, created, updated and
 skipped. A malformed record fails its whole batch and the cursor stays put:
@@ -32,9 +34,13 @@ from django.utils.dateparse import parse_date, parse_datetime
 from os_ui.audit import record as audit
 from os_ui.models import AuditEvent
 
+from . import catalog as catalog_contract
 from .alerts import alert
 from .client import ProducerError
-from .models import AlertNotice, ActivityDaily, CommercialEvent, ExternalAccount, ProductProfile, ProductSource, SyncKind, SyncRun
+from .models import (
+    AlertNotice, ActivityDaily, CommercialEvent, ExternalAccount, ProductCatalog, ProductProfile, ProductSource, SyncKind, SyncRun,
+    destination_problem,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -513,6 +519,45 @@ def sync_profile(source, client):
         for name, value in fields.items():
             setattr(profile, name, value)
         profile.save()
+        count(run, UPDATED if changed else SKIPPED)
+
+
+def sync_catalog(source, client):
+    """Replace the catalog replica with the producer's product, features, plans and FAQs.
+
+    The catalog API is a sibling of the commercial one on the same private server and
+    trusts the same signing key; the client reaches it by absolute URL, checked against
+    the destination allowlist like the commercial base URL.
+    """
+    with tracked(source, SyncKind.CATALOG, client) as run:
+        base = source.catalog_base_url.rstrip("/")
+        problem = destination_problem(base) if base else "No catalog base URL."
+        if problem:
+            raise ProducerError("destination_not_allowed", detail=problem)
+
+        def read(path):
+            run.pages += 1
+            return client.get(f"{base}{path}", catalog_contract.SCOPE_CATALOG)
+
+        product = catalog_contract.parse_product(read("/product"), source.slug)
+        features = catalog_contract.ordered(catalog_contract.parse_feature(row) for row in catalog_contract.items(read("/features"), "features"))
+        plans = catalog_contract.ordered(catalog_contract.parse_plan(row) for row in catalog_contract.items(read("/plans"), "plans"))
+        faqs = catalog_contract.ordered(catalog_contract.parse_faq(row) for row in catalog_contract.items(read("/faqs"), "faqs"))
+        stamps = [product["updated_at"], *(row["updated_at"] for row in (*features, *plans, *faqs))]
+        fields = {
+            "product": product, "features": features, "plans": plans, "faqs": faqs,
+            "updated_at": max(parse_datetime(stamp) for stamp in stamps),
+        }
+        run.records = 1 + len(features) + len(plans) + len(faqs)
+        replica = ProductCatalog.objects.filter(source=source).first()
+        if replica is None:
+            ProductCatalog.objects.create(source=source, **fields)
+            count(run, CREATED)
+            return
+        changed = any(getattr(replica, name) != value for name, value in fields.items())
+        for name, value in fields.items():
+            setattr(replica, name, value)
+        replica.save()
         count(run, UPDATED if changed else SKIPPED)
 
 

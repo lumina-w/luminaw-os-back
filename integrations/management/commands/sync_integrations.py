@@ -4,7 +4,7 @@ from integrations.client import ProducerClient
 from integrations.metrics import compute_metrics
 from integrations.models import ProductSource
 from integrations.scheduler import run_due
-from integrations.sync import SourceBusy, enabled_sources, leased, reconcile_full, refresh_meta, sync_activity, sync_events, sync_incremental, sync_profile
+from integrations.sync import SourceBusy, enabled_sources, leased, reconcile_full, refresh_meta, sync_activity, sync_catalog, sync_events, sync_incremental, sync_profile
 
 JOBS = {
     "meta": refresh_meta,
@@ -13,6 +13,7 @@ JOBS = {
     "full": reconcile_full,
     "activity": sync_activity,
     "profile": sync_profile,
+    "catalog": sync_catalog,
 }
 
 

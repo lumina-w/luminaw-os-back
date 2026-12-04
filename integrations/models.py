@@ -52,6 +52,7 @@ class SyncKind(models.TextChoices):
     ACTIVITY = "activity", "Daily activity"
     METRICS = "metrics", "Metric computation"
     PROFILE = "profile", "Commercial profile"
+    CATALOG = "catalog", "Product catalog"
 
 
 class ProductSource(models.Model):
@@ -63,6 +64,12 @@ class ProductSource(models.Model):
     # CharField, not URLField: Django's URLValidator refuses single-label hosts such as
     # mikairo-production-nginx, the private network alias production uses (ADR-013).
     base_url = models.CharField(max_length=200, validators=[validate_https], help_text="Up to and including /internal/commercial/v1, without a trailing slash.")
+    # The producer's catalog API (mikairo-back ADR 0016) lives beside the commercial one and
+    # carries the product's public facts: copy, availability, plans, features and FAQs.
+    catalog_base_url = models.CharField(
+        max_length=200, blank=True, default="", db_default="", validators=[validate_https],
+        help_text="Up to and including /internal/catalog/v1, without a trailing slash. Blank: no catalog is pulled.",
+    )
     enabled = models.BooleanField(default=False, help_text="Only enabled sources are pulled by the scheduler.")
     environment = models.CharField(max_length=8, blank=True, editable=False)
     contract_version = models.CharField(max_length=20, blank=True, editable=False)
@@ -149,6 +156,25 @@ class ProductProfile(models.Model):
 
     def __str__(self):
         return f"{self.source} profile"
+
+
+class ProductCatalog(models.Model):
+    """The producer's product catalog as last read from `/internal/catalog/v1` (ADR 0016).
+
+    Producer-owned, like the profile: Lúmina OS shows it and never edits the replica;
+    a sync replaces every resource whole. Localized texts keep both languages.
+    """
+
+    source = models.OneToOneField(ProductSource, on_delete=models.CASCADE, related_name="catalog")
+    product = models.JSONField(default=dict, blank=True)
+    features = models.JSONField(default=list, blank=True)
+    plans = models.JSONField(default=list, blank=True)
+    faqs = models.JSONField(default=list, blank=True)
+    updated_at = models.DateTimeField(null=True, blank=True, help_text="Latest updated_at the producer reported across the resources.")
+    synced_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.source} catalog"
 
 
 class ExternalAccount(models.Model):

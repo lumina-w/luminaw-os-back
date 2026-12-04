@@ -42,9 +42,11 @@ function stubSignedInFetch() {
                 last_name: 'Ramirez',
                 full_name: 'Valentina Ramirez',
                 initials: 'VR',
-                role: 'admin',
+                role: 'owner',
                 is_staff: true,
                 is_superuser: false,
+                sections: ['catalog', 'commercial', 'technical'],
+                product_ids: null,
                 permissions: {
                   can_view: true,
                   can_edit_crm: true,

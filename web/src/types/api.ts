@@ -1,4 +1,6 @@
-export type RoleName = 'viewer' | 'analyst' | 'admin' | null;
+export type RoleName = 'owner' | 'development' | 'commercial' | 'read_only' | null;
+
+export type Section = 'catalog' | 'technical' | 'commercial';
 
 export interface UserPermissions {
   can_view: boolean;
@@ -18,6 +20,10 @@ export interface UserSummary {
   role: RoleName;
   is_staff: boolean;
   is_superuser: boolean;
+  /** Sections the user may read; client data and commercial modules need `commercial`. */
+  sections: Section[];
+  /** Assigned products, or null when every product is in scope. */
+  product_ids: number[] | null;
   permissions: UserPermissions;
 }
 
@@ -147,12 +153,14 @@ export interface Product {
   public_cta_label_en: string;
   public_url: string;
   docs_url: string;
-  client_count: number;
+  /** Absent without the commercial section. */
+  client_count?: number;
 }
 
 export interface ProductDetail extends Product {
   external_links: ExternalLink[];
-  clients: CommercialRelationship[];
+  /** Absent without the commercial section. */
+  clients?: CommercialRelationship[];
   snapshot: ProductSnapshot | null;
 }
 
@@ -180,12 +188,14 @@ export interface Service {
   public_cta_secondary_label_es: string;
   public_cta_secondary_label_en: string;
   public_cta_secondary_href: string;
-  client_count: number;
+  /** Absent without the commercial section. */
+  client_count?: number;
 }
 
 export interface ServiceDetail extends Service {
   external_links: ExternalLink[];
-  clients: CommercialRelationship[];
+  /** Absent without the commercial section. */
+  clients?: CommercialRelationship[];
 }
 
 export interface Client {

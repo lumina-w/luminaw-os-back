@@ -25,7 +25,7 @@ const emptyDashboard = {
   overdue_followups: [],
 };
 
-function mockSession(role: 'admin' | 'viewer') {
+function mockSession(role: 'owner' | 'read_only', sections: string[] = ['catalog']) {
   vi.stubGlobal(
     'fetch',
     vi.fn().mockImplementation(async (url: string) => {
@@ -47,13 +47,15 @@ function mockSession(role: 'admin' | 'viewer') {
                 full_name: 'Test User',
                 initials: 'TU',
                 role,
-                is_staff: role === 'admin',
+                is_staff: role === 'owner',
+                sections: role === 'owner' ? ['catalog', 'commercial', 'technical'] : sections,
+                product_ids: role === 'owner' ? null : [],
                 is_superuser: false,
                 permissions: {
                   can_view: true,
-                  can_edit_crm: role === 'admin',
-                  can_edit_catalog: role === 'admin',
-                  can_view_integrations: role === 'admin',
+                  can_edit_crm: role === 'owner',
+                  can_edit_catalog: role === 'owner',
+                  can_view_integrations: role === 'owner',
                 },
               },
             }),
@@ -102,7 +104,7 @@ describe('Phase 1 module navigation', () => {
   });
 
   it('groups the sidebar by area and shows administration to admins', async () => {
-    mockSession('admin');
+    mockSession('owner');
     renderAt('/office');
     const sidebar = await screen.findByRole('navigation', { name: 'Sidebar' });
     for (const group of ['Direction', 'Technology', 'Business', 'Operations', 'Administration']) {
@@ -115,11 +117,12 @@ describe('Phase 1 module navigation', () => {
   });
 
   it('hides admin modules from other roles and sends them home', async () => {
-    mockSession('viewer');
+    mockSession('read_only');
     renderAt('/admin/audit');
     const sidebar = await screen.findByRole('navigation', { name: 'Sidebar' });
     expect(within(sidebar).queryByText('Administration')).not.toBeInTheDocument();
     expect(within(sidebar).queryByRole('link', { name: 'Integrations' })).not.toBeInTheDocument();
+    expect(within(sidebar).queryByRole('link', { name: 'CRM' })).not.toBeInTheDocument();
     await waitFor(() =>
       expect(within(sidebar).getByRole('link', { name: 'Executive dashboard' })).toHaveAttribute(
         'aria-current',
@@ -129,7 +132,7 @@ describe('Phase 1 module navigation', () => {
   });
 
   it('shows a pending panel with its stage and switches tabs through the URL', async () => {
-    mockSession('admin');
+    mockSession('owner');
     const user = userEvent.setup();
     renderAt('/security');
     expect(await screen.findByText('Alerts: Not connected yet')).toBeInTheDocument();
@@ -140,14 +143,14 @@ describe('Phase 1 module navigation', () => {
   });
 
   it('marks planned modules with their phase', async () => {
-    mockSession('admin');
+    mockSession('owner');
     renderAt('/marketing');
     expect(await screen.findByText('Planned module: Marketing')).toBeInTheDocument();
     expect(screen.getByText('Phase 5')).toBeInTheDocument();
   });
 
   it('shows planned modules in the sidebar as disabled with their phase', async () => {
-    mockSession('admin');
+    mockSession('owner');
     renderAt('/');
     const sidebar = await screen.findByRole('navigation', { name: 'Sidebar' });
     const marketing = within(sidebar).getByRole('link', { name: /Marketing/ });
@@ -159,7 +162,7 @@ describe('Phase 1 module navigation', () => {
   });
 
   it('redirects legacy paths into their module tab', async () => {
-    mockSession('admin');
+    mockSession('owner');
     renderAt('/opportunities');
     expect(await screen.findByRole('tab', { name: 'Opportunities' })).toHaveAttribute(
       'aria-selected',

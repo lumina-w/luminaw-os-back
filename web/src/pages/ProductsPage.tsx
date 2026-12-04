@@ -209,9 +209,11 @@ export function ProductsPage() {
                 </Text>
                 <div className="flex flex-wrap items-center justify-between gap-(--w-space-2)">
                   <Badge>{t.products.commercialStatuses[product.commercial_status]}</Badge>
-                  <Text variant="caption" tone="secondary">
-                    {numbers.format(product.client_count)} {t.common.clientsCount}
-                  </Text>
+                  {product.client_count !== undefined && (
+                    <Text variant="caption" tone="secondary">
+                      {numbers.format(product.client_count)} {t.common.clientsCount}
+                    </Text>
+                  )}
                 </div>
               </Link>
               {canEdit && (

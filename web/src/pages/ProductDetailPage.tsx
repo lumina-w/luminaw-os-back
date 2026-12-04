@@ -362,7 +362,7 @@ export function ProductDetailPage() {
       icon: 'users',
       content: (
         <Card>
-          {product.clients.length === 0 ? (
+          {!product.clients?.length ? (
             <EmptyState title={t.common.empty} />
           ) : (
             <ul>
@@ -487,7 +487,7 @@ export function ProductDetailPage() {
       <ResponsiveTabs
         key={id}
         label={t.products.detailSections}
-        items={tabs}
+        items={product.clients ? tabs : tabs.filter((tab) => tab.value !== 'clients')}
         emptyText={t.common.noOptions}
         className="min-w-0"
       />

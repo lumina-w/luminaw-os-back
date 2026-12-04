@@ -332,7 +332,13 @@ export const translations = {
       signOutDesc: 'End your current session on this browser.',
       signingOut: 'Signing out...',
       signOutError: 'Unable to sign out. Try again.',
-      roles: { admin: 'Administrator', analyst: 'Analyst', viewer: 'Viewer', user: 'User' },
+      roles: {
+        owner: 'Owner',
+        development: 'Development',
+        commercial: 'Commercial',
+        read_only: 'Read only',
+        user: 'User',
+      },
     },
   },
   es: {
@@ -662,7 +668,13 @@ export const translations = {
       signOutDesc: 'Cierra tu sesión actual en este navegador.',
       signingOut: 'Cerrando sesión...',
       signOutError: 'No se pudo cerrar la sesión. Vuelve a intentarlo.',
-      roles: { admin: 'Administración', analyst: 'Análisis', viewer: 'Lectura', user: 'Usuario' },
+      roles: {
+        owner: 'Propietaria',
+        development: 'Desarrollo',
+        commercial: 'Comercial',
+        read_only: 'Solo lectura',
+        user: 'Usuario',
+      },
     },
   },
 } as const;

@@ -1,0 +1,31 @@
+name: Security
+
+# Separado de ci.yml a propósito: el escaneo de dependencias no depende del
+# pipeline de test ni del de deploy, y así ambos evolucionan sin pisarse.
+on:
+  push:
+    branches: [main, stg, dev]
+  pull_request:
+    branches: [main, stg, dev]
+  schedule:
+    # Lunes 6:00 UTC. Una vulnerabilidad publicada el miércoles no debería
+    # esperar al siguiente push para aparecer.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # pip-audit es bloqueante: sin él se podía mergear con CVEs abiertos, porque
+  # el escaneo por defecto de GitHub no corta nada. bandit (SAST del código
+  # propio) es informativo: el check queda en verde aunque encuentre algo, de
+  # eso se encarga la revisión humana. Tests, migraciones y entornos virtuales
+  # quedan fuera de bandit. Lógica en lumina-w/agents
+  # (shared-security-audit-python.yml).
+  audit:
+    uses: lumina-w/agents/.github/workflows/shared-security-audit-python.yml@v4
+    with:
+      runner-label: ubuntu-latest
+      python-version-file: .python-version
+      requirements-file: requirements.txt

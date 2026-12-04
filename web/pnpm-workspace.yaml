@@ -1,2 +1,6 @@
 allowBuilds:
   esbuild: true
+minimumReleaseAgeExclude:
+  - '@lumina-w/w-ui@1.0.0'
+patchedDependencies:
+  '@lumina-w/w-ui@1.0.0': patches/@lumina-w__w-ui@1.0.0.patch

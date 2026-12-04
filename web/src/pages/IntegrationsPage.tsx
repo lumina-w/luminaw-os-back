@@ -1,108 +1,170 @@
 import { useEffect, useState } from 'react';
-import { Badge } from '../components/ui/Badge';
-import { Card } from '../components/ui/Card';
+import {
+  Badge,
+  Card,
+  Code,
+  EmptyState,
+  Heading,
+  Notice,
+  PageIntro,
+  Row,
+  SectionHeader,
+  Spinner,
+  StatusBadge,
+  Text,
+} from '@lumina-w/w-ui';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
 import type { IntegrationsOverview } from '../types/api';
 
 export function IntegrationsPage() {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const [data, setData] = useState<IntegrationsOverview | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<'forbidden' | 'loadError' | null>(null);
 
   useEffect(() => {
-    let active = true;
-    apiRequest<IntegrationsOverview>('/api/v1/integrations/')
-      .then((res) => {
-        if (active) setData(res);
+    const request = new AbortController();
+    apiRequest<IntegrationsOverview>('/api/v1/integrations/', { signal: request.signal })
+      .then((result) => {
+        if (!request.signal.aborted) setData(result);
       })
       .catch((err) => {
-        if (active)
-          setError(err instanceof ApiError ? err.message : 'Unable to load integrations.');
+        if (!request.signal.aborted) {
+          setError(err instanceof ApiError && err.status === 403 ? 'forbidden' : 'loadError');
+        }
       });
-    return () => {
-      active = false;
-    };
+    return () => request.abort();
   }, []);
 
-  if (error) {
-    return <Card className="text-sm text-danger">{error}</Card>;
-  }
-  if (!data) {
-    return <p className="text-sm text-fg-muted">{t.common.loading}</p>;
-  }
+  const dates = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeStyle: 'long',
+    timeZone: 'UTC',
+  });
+  const healthLabels: Partial<Record<string, string>> = t.integrations.healthStates;
+  const kindLabels: Partial<Record<string, string>> = t.integrations.runKinds;
+  const statusLabels: Partial<Record<string, string>> = t.integrations.runStatuses;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-fg">{t.integrations.title}</h1>
-        <p className="mt-1 text-sm text-fg-muted">{t.integrations.subtitle}</p>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        {data.sources.map((src) => (
-          <Card key={src.id} className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="font-display text-base font-semibold text-fg">{src.name}</h2>
-                <p className="font-mono text-xs text-fg-muted">{src.slug}</p>
+    <div className="grid gap-(--w-space-6)">
+      <PageIntro title={t.integrations.title} variant="heading-lg">
+        <Text tone="secondary">{t.integrations.subtitle}</Text>
+      </PageIntro>
+      {error ? (
+        <Notice tone="danger">{t.integrations[error]}</Notice>
+      ) : !data ? (
+        <Spinner label={t.common.loading} />
+      ) : (
+        <>
+          <section className="grid gap-(--w-space-4)">
+            <SectionHeader title={t.integrations.sources} variant="heading-xs" />
+            {data.sources.length === 0 ? (
+              <EmptyState title={t.common.empty} level={3} />
+            ) : (
+              <div className="grid gap-(--w-space-4) sm:grid-cols-2">
+                {data.sources.map((source) => (
+                  <Card
+                    key={source.id}
+                    className="grid min-w-0 content-start gap-(--w-space-3) wrap-anywhere"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-(--w-space-2)">
+                      <div className="grid gap-(--w-space-2)">
+                        <Heading level={3} variant="heading-xs">
+                          {source.name}
+                        </Heading>
+                        <div>
+                          <Code>{source.slug}</Code>
+                        </div>
+                      </div>
+                      <StatusBadge
+                        tone={
+                          source.health.state === 'healthy'
+                            ? 'success'
+                            : source.circuit_open
+                              ? 'danger'
+                              : 'warning'
+                        }
+                      >
+                        {healthLabels[source.health.state] ?? source.health.state}
+                      </StatusBadge>
+                    </div>
+                    <ul
+                      className="flex flex-wrap gap-(--w-space-2)"
+                      aria-label={t.integrations.capabilities}
+                    >
+                      {source.health.capabilities.map((capability) => (
+                        <li key={capability}>
+                          <Badge>{capability}</Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                ))}
               </div>
-              <Badge
-                variant={
-                  src.health.state === 'healthy'
-                    ? 'success'
-                    : src.circuit_open
-                      ? 'danger'
-                      : 'warning'
-                }
-              >
-                {src.health.state}
-              </Badge>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {src.health.capabilities.map((cap) => (
-                <Badge key={cap}>{cap}</Badge>
-              ))}
-            </div>
-          </Card>
-        ))}
-      </div>
+            )}
+          </section>
 
-      <Card className="overflow-x-auto p-0">
-        <div className="border-b border-border px-4 py-3">
-          <h2 className="font-display text-sm font-semibold text-fg">
-            {t.integrations.recentRuns}
-          </h2>
-        </div>
-        {data.runs.length === 0 ? (
-          <p className="p-4 text-sm text-fg-muted">{t.common.empty}</p>
-        ) : (
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-border bg-subtle/50 uppercase text-fg-muted">
-              <tr>
-                <th className="px-4 py-2.5">Source</th>
-                <th className="px-4 py-2.5">Kind</th>
-                <th className="px-4 py-2.5">Status</th>
-                <th className="px-4 py-2.5">Started</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {data.runs.map((run) => (
-                <tr key={run.id}>
-                  <td className="px-4 py-2.5 font-mono text-fg">{run.source_slug}</td>
-                  <td className="px-4 py-2.5 text-fg-muted">{run.kind}</td>
-                  <td className="px-4 py-2.5">
-                    <Badge variant={run.status === 'succeeded' ? 'success' : 'danger'}>
-                      {run.status}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-2.5 text-fg-muted">{run.started_at}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </Card>
+          <Card as="section" className="grid min-w-0 gap-(--w-space-3)">
+            <SectionHeader title={t.integrations.recentRuns} variant="heading-xs" />
+            {data.runs.length === 0 ? (
+              <EmptyState title={t.common.empty} level={3} />
+            ) : (
+              <ul>
+                {data.runs.map((run) => (
+                  <li key={run.id}>
+                    <Row
+                      className="flex-wrap wrap-anywhere"
+                      label={<Code>{run.source_slug}</Code>}
+                      actions={
+                        <StatusBadge
+                          tone={
+                            run.status === 'succeeded'
+                              ? 'success'
+                              : run.status === 'failed'
+                                ? 'danger'
+                                : 'info'
+                          }
+                        >
+                          {statusLabels[run.status] ?? run.status}
+                        </StatusBadge>
+                      }
+                    >
+                      <dl className="flex flex-wrap gap-x-(--w-space-6) gap-y-(--w-space-2)">
+                        <div>
+                          <dt>
+                            <Text as="span" variant="caption" tone="secondary">
+                              {t.integrations.kind}
+                            </Text>
+                          </dt>
+                          <dd>
+                            <Text as="span" variant="body-sm">
+                              {kindLabels[run.kind] ?? run.kind}
+                            </Text>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>
+                            <Text as="span" variant="caption" tone="secondary">
+                              {t.integrations.startedAt}
+                            </Text>
+                          </dt>
+                          <dd>
+                            <Text as="span" variant="body-sm">
+                              <time dateTime={run.started_at}>
+                                {dates.format(new Date(run.started_at))}
+                              </time>
+                            </Text>
+                          </dd>
+                        </div>
+                      </dl>
+                    </Row>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </>
+      )}
     </div>
   );
 }

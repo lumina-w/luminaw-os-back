@@ -1,15 +1,26 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge } from '../components/ui/Badge';
-import { Card } from '../components/ui/Card';
+import {
+  Badge,
+  Card,
+  EmptyState,
+  Notice,
+  PageIntro,
+  Row,
+  SectionHeader,
+  Spinner,
+  Stat,
+  StatusBadge,
+  Text,
+} from '@lumina-w/w-ui';
 import { useLanguage } from '../contexts/LanguageContext';
 import { apiRequest } from '../lib/api';
 import type { DashboardPayload } from '../types/api';
 
 export function DashboardPage() {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const [data, setData] = useState<DashboardPayload | null>(null);
-  const [error, setError] = useState('');
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -17,123 +28,135 @@ export function DashboardPage() {
       .then((res) => {
         if (active) setData(res);
       })
-      .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Error loading dashboard');
+      .catch(() => {
+        if (active) setFailed(true);
       });
     return () => {
       active = false;
     };
   }, []);
 
-  if (error) {
-    return <Card className="text-sm text-danger">{error}</Card>;
+  if (failed) {
+    return <Notice tone="danger">{t.dashboard.loadError}</Notice>;
   }
   if (!data) {
-    return <p className="text-sm text-fg-muted">{t.common.loading}</p>;
+    return <Spinner label={t.common.loading} />;
   }
 
+  const numbers = new Intl.NumberFormat(locale);
+  const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
   const kpis = [
     { label: t.dashboard.activeProducts, value: data.kpis.active_products, to: '/products' },
     { label: t.dashboard.activeServices, value: data.kpis.active_services, to: '/services' },
     { label: t.dashboard.clients, value: data.kpis.total_clients, to: '/clients' },
     { label: t.dashboard.openSales, value: data.kpis.open_opportunities, to: '/opportunities' },
   ];
+  const followups = [
+    {
+      kind: 'overdue',
+      title: t.dashboard.overdueFollowups,
+      items: data.overdue_followups,
+    },
+    {
+      kind: 'today',
+      title: t.dashboard.todayFollowups,
+      items: data.today_followups,
+    },
+  ];
 
   return (
-    <div className="space-y-6">
-      <h1 className="font-display text-2xl font-bold text-fg">{t.dashboard.title}</h1>
+    <div className="grid gap-(--w-space-6)">
+      <PageIntro title={t.dashboard.title} variant="heading-lg" />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {kpis.map((item) => (
-          <Link
-            key={item.label}
-            to={item.to}
-            className="block transition-transform hover:-translate-y-0.5"
-          >
-            <Card>
-              <p className="text-xs font-medium text-fg-muted">{item.label}</p>
-              <p className="mt-2 font-display text-3xl font-bold text-fg">{item.value}</p>
+      <div className="grid gap-(--w-space-4) sm:grid-cols-2 xl:grid-cols-4">
+        {kpis.map(({ label, value, to }) => (
+          <Link key={to} to={to} className="grid min-w-0">
+            <Card as="div">
+              <Stat
+                label={
+                  <Text as="span" tone="link" variant="caption">
+                    {label}
+                  </Text>
+                }
+                value={numbers.format(value)}
+              />
             </Card>
           </Link>
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold text-fg">
-              {t.dashboard.overdueFollowups}
-            </h2>
-            <Badge variant={data.overdue_followups.length > 0 ? 'danger' : 'neutral'}>
-              {data.overdue_followups.length}
-            </Badge>
-          </div>
-          {data.overdue_followups.length === 0 ? (
-            <p className="text-sm text-fg-muted">{t.dashboard.noFollowups}</p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {data.overdue_followups.map((opp) => (
-                <li key={opp.id} className="flex items-center justify-between py-2.5 text-sm">
-                  <div>
-                    <p className="font-medium text-fg">{opp.party_name}</p>
-                    <p className="text-xs text-fg-muted">{opp.next_action}</p>
-                  </div>
-                  <Badge variant="danger">{opp.follow_up_date}</Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-base font-semibold text-fg">
-              {t.dashboard.todayFollowups}
-            </h2>
-            <Badge variant="accent">{data.today_followups.length}</Badge>
-          </div>
-          {data.today_followups.length === 0 ? (
-            <p className="text-sm text-fg-muted">{t.dashboard.noFollowups}</p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {data.today_followups.map((opp) => (
-                <li key={opp.id} className="flex items-center justify-between py-2.5 text-sm">
-                  <div>
-                    <p className="font-medium text-fg">{opp.party_name}</p>
-                    <p className="text-xs text-fg-muted">{opp.next_action}</p>
-                  </div>
-                  <Badge variant="accent">{opp.stage}</Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
+      <div className="grid gap-(--w-space-6) xl:grid-cols-2">
+        {followups.map(({ kind, title, items }) => (
+          <Card as="section" key={kind} className="grid content-start gap-(--w-space-3)">
+            <div className="flex flex-wrap items-center justify-between gap-(--w-space-2)">
+              <SectionHeader title={title} variant="heading-xs" />
+              {kind === 'overdue' && items.length > 0 ? (
+                <StatusBadge tone="danger">{numbers.format(items.length)}</StatusBadge>
+              ) : (
+                <Badge>{numbers.format(items.length)}</Badge>
+              )}
+            </div>
+            {items.length === 0 ? (
+              <EmptyState title={t.dashboard.noFollowups} level={3} />
+            ) : (
+              <ul>
+                {items.map((opportunity) => (
+                  <li key={opportunity.id}>
+                    <Row
+                      label={opportunity.party_name}
+                      className="flex-wrap wrap-anywhere"
+                      actions={
+                        kind === 'overdue' ? (
+                          <StatusBadge tone="danger">
+                            <time dateTime={opportunity.follow_up_date}>
+                              {dates.format(new Date(opportunity.follow_up_date))}
+                            </time>
+                          </StatusBadge>
+                        ) : (
+                          <StatusBadge tone="info">
+                            {t.sales.stages[opportunity.stage] ?? opportunity.stage}
+                          </StatusBadge>
+                        )
+                      }
+                    >
+                      <Text variant="body-sm">{opportunity.next_action}</Text>
+                    </Row>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        ))}
       </div>
 
-      <Card>
-        <h2 className="mb-3 font-display text-base font-semibold text-fg">
-          {t.dashboard.activeProducts}
-        </h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {data.active_products.map((product) => (
-            <Link
-              key={product.id}
-              to={`/products/${product.id}`}
-              className="rounded-lg border border-border bg-subtle/40 p-3.5 transition-colors hover:bg-subtle"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-fg">{product.name}</span>
-                <Badge variant={product.is_public ? 'success' : 'neutral'}>
-                  {product.is_public ? t.common.public : t.common.internal}
-                </Badge>
-              </div>
-              <p className="mt-1 line-clamp-2 text-xs text-fg-muted">{product.description}</p>
-              <p className="mt-2 text-xs font-medium text-fg-muted">
-                {product.client_count} {t.common.clientsCount}
-              </p>
-            </Link>
-          ))}
-        </div>
+      <Card as="section" className="grid gap-(--w-space-3)">
+        <SectionHeader title={t.dashboard.activeProducts} variant="heading-xs" />
+        {data.active_products.length === 0 ? (
+          <EmptyState title={t.common.empty} level={3} />
+        ) : (
+          <div className="grid gap-(--w-space-3) sm:grid-cols-2 xl:grid-cols-3">
+            {data.active_products.map((product) => (
+              <Link key={product.id} to={`/products/${product.id}`} className="grid min-w-0">
+                <Card as="div" className="grid content-start gap-(--w-space-2) wrap-anywhere">
+                  <div className="flex flex-wrap items-center justify-between gap-(--w-space-2)">
+                    <Text as="span" variant="label-md" tone="link">
+                      {product.name}
+                    </Text>
+                    <StatusBadge tone={product.is_public ? 'success' : 'neutral'}>
+                      {product.is_public ? t.common.public : t.common.internal}
+                    </StatusBadge>
+                  </div>
+                  <Text variant="body-sm" tone="secondary" className="line-clamp-2">
+                    {product.description}
+                  </Text>
+                  <Text variant="caption" tone="secondary">
+                    {numbers.format(product.client_count)} {t.common.clientsCount}
+                  </Text>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
       </Card>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@lumina-w/w-ui';
+import { Field, Form, Input } from '@lumina-w/w-ui';
+import { AuthLayout } from '../components/layout/AuthLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
@@ -12,12 +13,12 @@ export function MfaVerifyPage() {
   const navigate = useNavigate();
 
   const [token, setToken] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<'invalidCode' | 'verifyError' | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    setError('');
+    setError(null);
     setSubmitting(true);
     try {
       const next = await apiRequest<AuthState>('/api/v1/auth/mfa/verify/', {
@@ -27,54 +28,36 @@ export function MfaVerifyPage() {
       setAuthState(next);
       navigate('/', { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Invalid verification code.');
+      setError(err instanceof ApiError && err.status === 400 ? 'invalidCode' : 'verifyError');
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-surface p-6 shadow-sm">
-        <h1 className="font-display text-lg font-bold text-fg">{t.auth.mfaVerifyTitle}</h1>
-        <p className="mt-1 text-xs text-fg-muted">{t.auth.mfaVerifySubtitle}</p>
-
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-          {error && (
-            <div className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger">
-              {error}
-            </div>
-          )}
-
-          <div>
-            <label htmlFor="totp-verify" className="mb-1 block text-xs font-medium text-fg">
-              {t.auth.codeLabel}
-            </label>
-            <input
-              id="totp-verify"
-              type="text"
+    <AuthLayout title={t.auth.mfaVerifyTitle} description={t.auth.mfaVerifySubtitle}>
+      <Form
+        onSubmit={handleSubmit}
+        noValidate={false}
+        submitLabel={t.auth.verify}
+        pending={submitting}
+        pendingLabel={t.auth.verifying}
+      >
+        <Field label={t.auth.codeLabel} error={error ? t.auth[error] : undefined} required>
+          {(control) => (
+            <Input
+              {...control}
+              name="token"
               inputMode="numeric"
               autoComplete="one-time-code"
+              pattern="[0-9]{6}"
               maxLength={6}
-              required
               value={token}
-              onChange={(e) => setToken(e.target.value)}
-              className="os-input font-mono tracking-widest"
+              onChange={(event) => setToken(event.target.value)}
             />
-          </div>
-
-          <Button
-            type="submit"
-            variant="primary"
-            icon="shield-check"
-            loading={submitting}
-            loadingLabel={t.auth.verifying}
-            className="w-full justify-center"
-          >
-            {t.auth.verify}
-          </Button>
-        </form>
-      </div>
-    </div>
+          )}
+        </Field>
+      </Form>
+    </AuthLayout>
   );
 }

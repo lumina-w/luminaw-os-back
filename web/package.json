@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@12.5.1",
   "engines": {
-    "node": ">=24"
+    "node": ">=24 <25"
   },
   "scripts": {
     "dev": "vite",
@@ -19,8 +19,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@lumina-w/w-ui": "file:../w-ui",
-    "lucide-react": "^1.0.0",
+    "@lumina-w/w-ui": "1.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.6.0"

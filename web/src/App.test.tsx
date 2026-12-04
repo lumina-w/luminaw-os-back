@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -54,10 +54,10 @@ describe('Lúmina W OS frontend', () => {
     expect(await screen.findByText('Sign in to Lúmina W OS')).toBeInTheDocument();
 
     // Switch EN -> ES and back ES -> EN
-    await user.click(screen.getByRole('button', { name: /switch to spanish/i }));
+    await user.click(screen.getByRole('button', { name: /español/i }));
     expect(await screen.findByText('Inicia sesión en Lúmina W OS')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /cambiar a inglés/i }));
+    await user.click(screen.getByRole('button', { name: /english/i }));
     expect(await screen.findByText('Sign in to Lúmina W OS')).toBeInTheDocument();
 
     // Toggle theme light -> dark
@@ -65,7 +65,7 @@ describe('Lúmina W OS frontend', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 
-  it('renders authenticated shell with fixed sidebar, avatar dropdown, and no Component Catalog', async () => {
+  it('renders localized WUI navigation without duplicate navbar links', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockImplementation(async (url: string) => {
@@ -134,11 +134,33 @@ describe('Lúmina W OS frontend', () => {
     });
 
     expect(screen.queryByText(/component catalog/i)).not.toBeInTheDocument();
-    expect(screen.getByText('Integrations')).toBeInTheDocument();
+    const sidebar = screen.getByRole('navigation', { name: 'Sidebar' });
+    expect(within(sidebar).getByRole('link', { name: 'Integrations' })).toBeInTheDocument();
+    expect(within(sidebar).getByRole('link', { name: 'Home' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.queryByText('VR')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Account' })).not.toBeInTheDocument();
+    await user.click(within(sidebar).getByRole('button', { name: 'Collapse sidebar' }));
+    expect(within(sidebar).getByRole('link', { name: 'Products' })).toHaveAttribute(
+      'href',
+      '/products',
+    );
 
-    // Avatar menu opens Profile + Sign out
-    await user.click(screen.getByRole('button', { name: /account menu/i }));
-    expect(screen.getByRole('link', { name: 'Profile' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    const [languageToggle] = screen.getAllByRole('button', { name: /español/i });
+    await user.click(languageToggle);
+    const localizedSidebar = screen.getByRole('navigation', { name: 'Barra lateral' });
+    expect(within(localizedSidebar).getByRole('link', { name: 'Productos' })).toHaveAttribute(
+      'href',
+      '/products',
+    );
+
+    const [themeToggle] = screen.getAllByRole('button', { name: 'Cambiar tema' });
+    await user.click(themeToggle);
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+
+    expect(screen.queryByRole('button', { name: 'Cuenta' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Perfil' }).length).toBeGreaterThan(0);
   });
 });

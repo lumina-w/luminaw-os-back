@@ -1,196 +1,268 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ExternalLink as ExternalLinkIcon } from 'lucide-react';
-import { Badge } from '../components/ui/Badge';
-import { Card } from '../components/ui/Card';
+import { useNavigate, useParams } from 'react-router-dom';
+import {
+  Badge,
+  Card,
+  Code,
+  EmptyState,
+  Heading,
+  Icon,
+  Notice,
+  PageIntro,
+  Row,
+  Spinner,
+  Stat,
+  StatusBadge,
+  Tabs,
+  Text,
+  TextLink,
+  internalNavigation,
+  type TabItem,
+} from '@lumina-w/w-ui';
 import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
+import { ApiError, apiRequest } from '../lib/api';
 import type { ProductDetail } from '../types/api';
 
-type TabKey = 'overview' | 'metrics' | 'clients' | 'links' | 'public';
+type ProductResult =
+  { id: string; product: ProductDetail } | { id: string; error: 'detailError' | 'notFound' };
 
 export function ProductDetailPage() {
   const { id } = useParams();
-  const { t } = useLanguage();
-  const [product, setProduct] = useState<ProductDetail | null>(null);
-  const [tab, setTab] = useState<TabKey>('overview');
+  const { locale, t } = useLanguage();
+  const navigate = useNavigate();
+  const [result, setResult] = useState<ProductResult | null>(null);
 
   useEffect(() => {
     if (!id) return;
-    let active = true;
-    apiRequest<ProductDetail>(`/api/v1/products/${id}/`).then((data) => {
-      if (active) setProduct(data);
-    });
-    return () => {
-      active = false;
-    };
+    const request = new AbortController();
+    apiRequest<ProductDetail>(`/api/v1/products/${id}/`, { signal: request.signal })
+      .then((product) => {
+        if (!request.signal.aborted) setResult({ id, product });
+      })
+      .catch((error) => {
+        if (!request.signal.aborted) {
+          const notFound = error instanceof ApiError && error.status === 404;
+          setResult({ id, error: notFound ? 'notFound' : 'detailError' });
+        }
+      });
+    return () => request.abort();
   }, [id]);
 
-  if (!product) {
-    return <p className="text-sm text-fg-muted">{t.common.loading}</p>;
-  }
+  const backLink = (
+    <TextLink
+      href="/products"
+      onClick={(event) => {
+        const destination = internalNavigation(event);
+        if (destination) {
+          event.preventDefault();
+          navigate(destination.pathname);
+        }
+      }}
+    >
+      <Icon name="arrow-left" size="sm" /> {t.products.title}
+    </TextLink>
+  );
 
-  const tabs: { key: TabKey; label: string }[] = [
-    { key: 'overview', label: t.products.tabs.overview },
-    { key: 'metrics', label: t.products.tabs.metrics },
-    { key: 'clients', label: t.products.tabs.clients },
-    { key: 'links', label: t.products.tabs.links },
-    { key: 'public', label: t.products.tabs.public },
+  const current = result?.id === id ? result : null;
+  if (id && !current) {
+    return <Spinner label={t.common.loading} />;
+  }
+  if (!current || 'error' in current) {
+    return (
+      <div className="grid justify-items-start gap-(--w-space-4)">
+        {backLink}
+        <Notice tone="danger">{t.products[current?.error ?? 'notFound']}</Notice>
+      </div>
+    );
+  }
+  const { product } = current;
+  const { snapshot } = product;
+  const numbers = new Intl.NumberFormat(locale);
+  const healthLabels: Partial<Record<string, string>> = t.integrations.healthStates;
+  const overviewFields = [
+    {
+      label: t.products.commercialStatus,
+      value: t.products.commercialStatuses[product.commercial_status],
+    },
+    { label: t.products.publicUrl, value: product.public_url },
+    { label: t.products.docsUrl, value: product.docs_url },
+  ];
+  const publicContent = [
+    {
+      language: 'es',
+      label: t.products.spanish,
+      tagline: product.public_tagline_es,
+      description: product.public_description_es,
+    },
+    {
+      language: 'en',
+      label: t.products.english,
+      tagline: product.public_tagline_en,
+      description: product.public_description_en,
+    },
+  ];
+
+  const tabs: TabItem[] = [
+    {
+      value: 'overview',
+      label: t.products.tabs.overview,
+      icon: 'squares-four',
+      content: (
+        <Card className="grid gap-(--w-space-4) wrap-anywhere">
+          <Text>{product.description}</Text>
+          <dl className="grid gap-(--w-space-4) sm:grid-cols-3">
+            {overviewFields.map(({ label, value }) => (
+              <div key={label}>
+                <dt>
+                  <Text as="span" variant="caption" tone="secondary">
+                    {label}
+                  </Text>
+                </dt>
+                <dd>
+                  <Text as="span" variant="body-sm">
+                    {value || t.common.empty}
+                  </Text>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      ),
+    },
+    {
+      value: 'metrics',
+      label: t.products.tabs.metrics,
+      icon: 'chart-line-up',
+      content: (
+        <Card className="grid gap-(--w-space-4)">
+          {snapshot ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-(--w-space-2) wrap-anywhere">
+                <Code>{snapshot.source}</Code>
+                <StatusBadge tone={snapshot.health.state === 'healthy' ? 'success' : 'warning'}>
+                  {healthLabels[snapshot.health.state] ?? snapshot.health.state}
+                </StatusBadge>
+              </div>
+              {snapshot.accounts && (
+                <div className="grid gap-(--w-space-4) sm:grid-cols-2">
+                  <Stat
+                    label={t.products.accountsTotal}
+                    value={numbers.format(snapshot.accounts.total)}
+                  />
+                  <Stat
+                    label={t.products.accountsActive}
+                    value={numbers.format(snapshot.accounts.active)}
+                  />
+                </div>
+              )}
+            </>
+          ) : (
+            <EmptyState title={t.products.noSnapshot} />
+          )}
+        </Card>
+      ),
+    },
+    {
+      value: 'clients',
+      label: t.products.tabs.clients,
+      icon: 'users',
+      content: (
+        <Card>
+          {product.clients.length === 0 ? (
+            <EmptyState title={t.common.empty} />
+          ) : (
+            <ul>
+              {product.clients.map((relationship) => (
+                <li key={relationship.id}>
+                  <Row
+                    label={relationship.client_name}
+                    className="flex-wrap wrap-anywhere"
+                    actions={<Badge>{t.products.relationshipSources[relationship.source]}</Badge>}
+                  >
+                    <Text variant="body-sm">{relationship.client_email}</Text>
+                  </Row>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      ),
+    },
+    {
+      value: 'links',
+      label: t.products.tabs.links,
+      icon: 'link',
+      content: (
+        <Card>
+          {product.external_links.length === 0 ? (
+            <EmptyState title={t.common.empty} />
+          ) : (
+            <ul>
+              {product.external_links.map((link) => (
+                <li key={link.id}>
+                  <Row
+                    label={link.name}
+                    className="flex-wrap wrap-anywhere"
+                    actions={
+                      <TextLink
+                        href={link.url}
+                        external
+                        aria-label={`${t.common.openExternal} ${link.name}`}
+                      >
+                        {t.common.openExternal}
+                      </TextLink>
+                    }
+                  >
+                    <Text variant="body-sm">{link.description}</Text>
+                  </Row>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      ),
+    },
+    {
+      value: 'public',
+      label: t.products.tabs.public,
+      icon: 'globe',
+      content: (
+        <Card className="grid gap-(--w-space-4) wrap-anywhere sm:grid-cols-2">
+          {publicContent.map(({ language, label, tagline, description }) => (
+            <section key={language} className="grid content-start gap-(--w-space-2)">
+              <Heading level={2} variant="label-md">
+                {label}
+              </Heading>
+              <Text variant="body-sm" lang={tagline ? language : locale}>
+                {tagline || t.common.empty}
+              </Text>
+              <Text variant="body-sm" tone="secondary" lang={description ? language : locale}>
+                {description || t.common.empty}
+              </Text>
+            </section>
+          ))}
+        </Card>
+      ),
+    },
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link to="/products" className="text-xs text-fg-muted hover:text-fg">
-            ← {t.products.title}
-          </Link>
-          <h1 className="mt-1 font-display text-2xl font-bold text-fg">{product.name}</h1>
+    <div className="grid min-w-0 gap-(--w-space-4)">
+      <div className="flex flex-wrap items-end justify-between gap-(--w-space-3)">
+        <div className="grid min-w-0 justify-items-start gap-(--w-space-2) wrap-anywhere">
+          {backLink}
+          <PageIntro title={product.name} variant="heading-lg" />
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant={product.state === 'active' ? 'success' : 'warning'}>
-            {product.state}
-          </Badge>
-          <Badge variant={product.is_public ? 'accent' : 'neutral'}>
+        <div className="flex flex-wrap items-center gap-(--w-space-2)">
+          <StatusBadge tone={product.state === 'active' ? 'success' : 'warning'}>
+            {t.common[product.state]}
+          </StatusBadge>
+          <StatusBadge tone={product.is_public ? 'info' : 'neutral'}>
             {product.is_public ? t.common.public : t.common.internal}
-          </Badge>
+          </StatusBadge>
         </div>
       </div>
-
-      <div className="flex flex-wrap gap-1 border-b border-border pb-2">
-        {tabs.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() => setTab(item.key)}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-              tab === item.key
-                ? 'bg-accent-subtle text-accent-text'
-                : 'text-fg-muted hover:bg-subtle hover:text-fg'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-
-      {tab === 'overview' && (
-        <Card className="space-y-4">
-          <p className="text-sm text-fg">{product.description}</p>
-          <dl className="grid gap-4 text-sm sm:grid-cols-3">
-            <div>
-              <dt className="text-xs text-fg-muted">{t.products.commercialStatus}</dt>
-              <dd className="mt-0.5 font-medium text-fg">{product.commercial_status}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-fg-muted">{t.products.publicUrl}</dt>
-              <dd className="mt-0.5 font-medium text-fg">{product.public_url || '-'}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-fg-muted">{t.products.docsUrl}</dt>
-              <dd className="mt-0.5 font-medium text-fg">{product.docs_url || '-'}</dd>
-            </div>
-          </dl>
-        </Card>
-      )}
-
-      {tab === 'metrics' && (
-        <Card>
-          {!product.snapshot ? (
-            <p className="text-sm text-fg-muted">{t.products.noSnapshot}</p>
-          ) : (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-xs text-fg-muted">{product.snapshot.source}</span>
-                <Badge
-                  variant={product.snapshot.health.state === 'healthy' ? 'success' : 'warning'}
-                >
-                  {product.snapshot.health.state}
-                </Badge>
-              </div>
-              {product.snapshot.accounts && (
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="rounded-lg bg-subtle p-3">
-                    <p className="text-xs text-fg-muted">{t.products.accountsTotal}</p>
-                    <p className="mt-1 font-display text-2xl font-bold text-fg">
-                      {product.snapshot.accounts.total}
-                    </p>
-                  </div>
-                  <div className="rounded-lg bg-subtle p-3">
-                    <p className="text-xs text-fg-muted">{t.products.accountsActive}</p>
-                    <p className="mt-1 font-display text-2xl font-bold text-fg">
-                      {product.snapshot.accounts.active}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </Card>
-      )}
-
-      {tab === 'clients' && (
-        <Card>
-          {product.clients.length === 0 ? (
-            <p className="text-sm text-fg-muted">{t.common.empty}</p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {product.clients.map((rel) => (
-                <li key={rel.id} className="flex items-center justify-between py-2.5 text-sm">
-                  <div>
-                    <p className="font-medium text-fg">{rel.client_name}</p>
-                    <p className="text-xs text-fg-muted">{rel.client_email}</p>
-                  </div>
-                  <Badge>{rel.source}</Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      )}
-
-      {tab === 'links' && (
-        <Card>
-          {product.external_links.length === 0 ? (
-            <p className="text-sm text-fg-muted">{t.common.empty}</p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {product.external_links.map((link) => (
-                <li key={link.id} className="flex items-center justify-between py-2.5 text-sm">
-                  <div>
-                    <p className="font-medium text-fg">{link.name}</p>
-                    <p className="text-xs text-fg-muted">{link.description}</p>
-                  </div>
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-link hover:underline"
-                  >
-                    {t.common.openExternal}
-                    <ExternalLinkIcon className="h-3.5 w-3.5" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      )}
-
-      {tab === 'public' && (
-        <Card className="grid gap-4 text-sm sm:grid-cols-2">
-          <div>
-            <p className="text-xs font-semibold uppercase text-fg-muted">ES</p>
-            <p className="mt-1 font-medium text-fg">{product.public_tagline_es || '-'}</p>
-            <p className="mt-1 text-fg-muted">{product.public_description_es || '-'}</p>
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase text-fg-muted">EN</p>
-            <p className="mt-1 font-medium text-fg">{product.public_tagline_en || '-'}</p>
-            <p className="mt-1 text-fg-muted">{product.public_description_en || '-'}</p>
-          </div>
-        </Card>
-      )}
+      <Tabs key={id} label={t.products.detailSections} items={tabs} className="min-w-0" />
     </div>
   );
 }

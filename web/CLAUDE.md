@@ -18,7 +18,7 @@ pnpm build
 
 - `src/lib/api.ts`: typed `fetch` wrapper with in-memory CSRF token fetched from `GET /api/v1/auth/csrf/`, `credentials: "include"`, and `ApiError`.
 - `src/contexts/`: `AuthContext` (session + TOTP MFA bootstrap via `/api/v1/auth/me/`), `ThemeContext` (WUI `data-theme` on the document root), `LanguageContext` (EN/ES).
-- `src/components/layout/AppShell.tsx`: WUI sidebar, responsive navbar, avatar, and account menu. The app supplies localized labels, routes, role-based navigation, and light/dark and EN/ES state.
+- `src/components/layout/AppShell.tsx`: WUI sidebar and responsive navbar. The app supplies localized labels, routes, role-based navigation, and light/dark and EN/ES state.
 - `src/styles/app.css`: imports WUI fonts, tokens, theme, and compiled component styles. Tailwind compiles layout utilities.
 - `src/pages/`: Dashboard, Products (list + tabbed detail with live replica metrics), Services, Public catalog, Clients, Sales (with transactional Win flow), Integrations (admin-only), Processes, Tools, Profile, and Login/MFA flows.
 

@@ -127,10 +127,10 @@ describe('Breadcrumbs', () => {
     render(
       <Breadcrumbs
         items={[{ label: 'Home', href: '/' }, { label: 'Section' }, { label: 'Post', href: '/p' }]}
-        label="Ruta"
+        label="Breadcrumb"
       />,
     );
-    expect(screen.getByRole('navigation', { name: 'Ruta' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('link', { name: 'Home' })).toHaveClass('w-text-link--list');
     expect(screen.queryByRole('link', { name: 'Section' })).toBeNull();
@@ -213,16 +213,16 @@ describe('PageLoader', () => {
 
   it('uses the theme canvas and supports hiding the bar', () => {
     const { container } = render(
-      <PageLoader active label="Cargando" mark="/mark.png" progress={false} tone="canvas" />,
+      <PageLoader active label="Please wait" mark="/mark.png" progress={false} tone="canvas" />,
     );
     expect(container.querySelector('.w-page-loader')).not.toHaveAttribute('data-surface');
     expect(container.querySelector('.w-page-loader__bar')).toBeNull();
-    expect(screen.getByRole('status')).toHaveTextContent('Cargando');
+    expect(screen.getByRole('status')).toHaveTextContent('Please wait');
   });
 });
 
 describe('internalNavigation', () => {
-  const location = { href: 'https://wavival.dev/blog?page=1' };
+  const location = { href: 'https://example.com/blog?page=1' };
   function click(html: string, init: Partial<MouseEvent> = {}) {
     document.body.innerHTML = html;
     const target = document.body.querySelector('[data-target]') ?? document.body.firstChild;

@@ -13,7 +13,7 @@ function SurfacePreview({ args, surface }: { args: NavbarProps; surface: 'light'
   return <Navbar {...args} theme={{ ...args.theme, value: theme, onChange: setTheme }} />;
 }
 
-const lumina: NavbarProps = {
+const example: NavbarProps = {
   brand: <Logo brand="lumina-w" src={luminaWIcon} href="/" />,
   label: 'Main navigation',
   openLabel: 'Open menu',
@@ -26,8 +26,8 @@ const lumina: NavbarProps = {
     {
       label: 'Products',
       items: [
-        { href: '#terracore', label: 'TerraCore' },
-        { href: '#okroot', label: 'OKroot' },
+        { href: '#project-alpha', label: 'Project Alpha' },
+        { href: '#project-beta', label: 'Project Beta' },
       ],
     },
     { href: '#about', label: 'About' },
@@ -48,11 +48,11 @@ function preview(args: NavbarProps): Story {
   };
 }
 
-export const Default = preview(lumina);
+export const Default = preview(example);
 
-/** Signed-in app (OS): the account menu replaces the CTA with Profile and Sign out. */
+/** Signed-in app: the account menu replaces the CTA with Profile and Sign out. */
 export const SignedIn = preview({
-  ...lumina,
+  ...example,
   cta: undefined,
   links: [],
   account: {

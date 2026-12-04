@@ -238,12 +238,12 @@ describe('Toast', () => {
   it('keeps danger toasts until closed and announces them', async () => {
     const onClose = vi.fn();
     render(
-      <Toast closeLabel="Cerrar" onClose={onClose} title="Not sent" tone="danger">
+      <Toast closeLabel="Dismiss" onClose={onClose} title="Not sent" tone="danger">
         Try again.
       </Toast>,
     );
     expect(screen.getByRole('alert')).toHaveTextContent('Not sent');
-    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     await vi.waitFor(() => expect(onClose).toHaveBeenCalledOnce());
   });
 

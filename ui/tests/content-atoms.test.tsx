@@ -9,6 +9,7 @@ import {
   LanguageToggle,
   List,
   Logo,
+  brandNames,
   Marker,
   Meta,
   NavLink,
@@ -51,8 +52,8 @@ describe('ThemeToggle', () => {
     expect(button).toHaveAttribute('aria-pressed', 'false');
     await userEvent.click(button);
     expect(onThemeChange).toHaveBeenCalledWith('dark');
-    rerender(<ThemeToggle label="Tema oscuro" onThemeChange={onThemeChange} theme="dark" />);
-    expect(screen.getByRole('button', { name: 'Tema oscuro' })).toHaveAttribute(
+    rerender(<ThemeToggle label="Night mode" onThemeChange={onThemeChange} theme="dark" />);
+    expect(screen.getByRole('button', { name: 'Night mode' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -307,13 +308,13 @@ describe('ChoiceChip', () => {
 
 describe('Logo', () => {
   it('renders the brand wordmark with a decorative mark', () => {
-    const { container } = render(<Logo brand="lumina-w" product="Blog" src="/m.png" />);
-    expect(container.textContent).toBe('Lúmina W Blog');
+    const { container } = render(<Logo brand="lumina-w" product="Docs" src="/m.png" />);
+    expect(container.textContent).toBe(`${brandNames['lumina-w']} Docs`);
     expect(container.querySelector('img')).toHaveAttribute('alt', '');
   });
 
   it('links home', () => {
     render(<Logo brand="wavival" href="/" size="sm" src="/m.png" />);
-    expect(screen.getByRole('link', { name: 'wavival' })).toHaveClass('w-logo--sm');
+    expect(screen.getByRole('link', { name: brandNames.wavival })).toHaveClass('w-logo--sm');
   });
 });

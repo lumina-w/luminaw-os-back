@@ -10,7 +10,12 @@ type Story = StoryObj;
 export const Default: Story = {
   render: () => (
     <Modes>
-      <SectionHeader index={1} label="Services" title="Useful software" intro="Built for people." />
+      <SectionHeader
+        index={1}
+        label="Services"
+        title="Example section"
+        intro="A short introduction."
+      />
     </Modes>
   ),
 };
@@ -18,7 +23,7 @@ export const Default: Story = {
 export const WithoutIndex: Story = {
   render: () => (
     <Modes>
-      <SectionHeader label="Services" title="Useful software" />
+      <SectionHeader label="Services" title="Example section" />
     </Modes>
   ),
 };

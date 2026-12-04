@@ -9,7 +9,7 @@ export interface BreadcrumbItem {
 
 export interface BreadcrumbsProps {
   items: BreadcrumbItem[];
-  /** Landmark name; translate it with the page ("Ruta de navegación"). */
+  /** Landmark name; translate it with the page ("Breadcrumb"). */
   label?: string;
   className?: string;
 }

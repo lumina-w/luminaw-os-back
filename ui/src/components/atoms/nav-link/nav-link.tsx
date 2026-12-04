@@ -6,9 +6,9 @@ import { Icon } from '@/components/atoms/icon/icon';
 import { DisabledReason } from '@/components/atoms/tooltip/tooltip';
 
 /**
- * - bar: site header links (wavival.dev, Lúmina W page). An underline grows on hover and a
+ * - bar: site header links (marketing sites, landing pages). An underline grows on hover and a
  *   brand blue bar marks the current page.
- * - pill: app navigation (Lúmina W OS, Blog W panel). The current page gets a tinted fill.
+ * - pill: app navigation (dashboards, admin panels). The current page gets a tinted fill.
  */
 export type NavLinkVariant = 'bar' | 'pill';
 

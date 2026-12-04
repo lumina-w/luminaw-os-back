@@ -76,3 +76,55 @@ test('tab list never scrolls vertically', async ({ page }) => {
   expect(await list.evaluate((node) => node.scrollHeight <= node.clientHeight)).toBe(true);
   expect(await list.evaluate((node) => getComputedStyle(node).overflowY)).toBe('hidden');
 });
+
+test('sidebar icons sit on the text center and collapsed tooltips open to the right', async ({
+  page,
+}) => {
+  await page.goto('/iframe.html?id=organisms-sidebar--default&viewMode=story');
+  const sidebar = page.locator('.w-sidebar').first();
+  await sidebar.getByRole('button', { name: 'Team' }).click();
+  const link = sidebar.getByRole('link', { name: 'Members' });
+  await expect(link).toBeVisible();
+  const centers = await link.evaluate((node) => {
+    const center = (element: Element) => {
+      const box = element.getBoundingClientRect();
+      return box.top + box.height / 2;
+    };
+    const label = node.querySelector('.w-nav-link__label')!;
+    return { icon: center(label.querySelector('svg')!), label: center(label) };
+  });
+  expect(Math.abs(centers.icon - centers.label)).toBeLessThanOrEqual(1);
+
+  await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await expect.poll(() => sidebar.evaluate((node) => node.getAnimations().length)).toBe(0);
+  const collapsed = sidebar.getByRole('link', { name: 'Members' });
+  const icon = await collapsed.locator('svg').boundingBox();
+  const box = await collapsed.boundingBox();
+  expect(Math.abs(icon!.x + icon!.width / 2 - (box!.x + box!.width / 2))).toBeLessThanOrEqual(1);
+
+  await collapsed.hover();
+  const bubble = page.locator('body > .w-tooltip__bubble--right', { hasText: 'Members' });
+  await expect(bubble).toBeVisible();
+  const bubbleBox = await bubble.boundingBox();
+  expect(bubbleBox!.x).toBeGreaterThanOrEqual(box!.x + box!.width);
+
+  const planned = sidebar.getByRole('link', { name: /Forecasts/ });
+  const plannedIcon = await planned.locator('svg').boundingBox();
+  const plannedBox = await planned.boundingBox();
+  expect(
+    Math.abs(plannedIcon!.x + plannedIcon!.width / 2 - (plannedBox!.x + plannedBox!.width / 2)),
+  ).toBeLessThanOrEqual(1);
+  await planned.hover();
+  const reason = page.locator('.w-tooltip__bubble', { hasText: 'Coming in a later release' });
+  const shown = reason.filter({ visible: true });
+  await expect(shown).toHaveCount(1);
+  await expect(shown).toHaveClass(/w-tooltip__bubble--right/);
+});
+
+test('folded sidebar groups stack without extra space', async ({ page }) => {
+  await page.goto('/iframe.html?id=organisms-sidebar--default&viewMode=story');
+  const sidebar = page.locator('.w-sidebar').first();
+  const business = await sidebar.getByRole('button', { name: 'Team' }).boundingBox();
+  const operations = await sidebar.getByRole('button', { name: 'Reports' }).boundingBox();
+  expect(operations!.y - (business!.y + business!.height)).toBeLessThanOrEqual(4);
+});

@@ -30,11 +30,14 @@ export function CookieConsent({
 }: CookieConsentProps) {
   return (
     <section aria-label={label} className={cn('w-cookie-consent', className)}>
-      <div>{children}</div>
-      <div className="w-cookie-consent__actions">
+      {/* The preferences link continues the message; the buttons are the decision. */}
+      <div className="w-cookie-consent__text">
+        <span>{children}</span>
         {preferencesLabel && onPreferences && (
           <CookiePreferences label={preferencesLabel} onOpen={onPreferences} />
         )}
+      </div>
+      <div className="w-cookie-consent__actions">
         <Button icon="x" variant="secondary" size="md" onClick={onReject}>
           {rejectLabel}
         </Button>

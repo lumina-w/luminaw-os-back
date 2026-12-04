@@ -23,8 +23,8 @@ export const Pull = {
 export const Statement = {
   render: () => (
     <Modes>
-      <Quote attribution="Lúmina W" variant="statement">
-        Software for people.
+      <Quote attribution="Acme" variant="statement">
+        Make it simple.
       </Quote>
     </Modes>
   ),

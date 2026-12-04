@@ -26,7 +26,7 @@ import {
 } from '@/.';
 
 describe('section pieces', () => {
-  it.each(['Products', 'Productos'])(
+  it.each(['Products', 'Inventory'])(
     'keeps the sidebar link named %s when collapsed',
     async (label) => {
       const user = userEvent.setup();
@@ -86,16 +86,94 @@ describe('section pieces', () => {
     expect(planned).toHaveAccessibleDescription('Arrives in Phase 5');
     expect(screen.getByRole('link', { name: 'CRM' })).toHaveAttribute('href', '/crm');
     await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
-    expect(screen.getByRole('link', { name: 'Marketing, Planned' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
+    const collapsed = screen.getByRole('link', { name: 'Marketing, Planned' });
+    expect(collapsed).toHaveAttribute('aria-disabled', 'true');
+    expect(collapsed).toHaveAccessibleDescription('Marketing: Arrives in Phase 5');
+    expect(collapsed.closest('li')!.querySelectorAll('.w-tooltip')).toHaveLength(1);
+    expect(
+      [...document.querySelectorAll('.w-tooltip__bubble')].filter((bubble) =>
+        bubble.textContent?.includes('Arrives in Phase 5'),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('shows item icons beside the text and collapsed tooltips on the right', async () => {
+    const user = userEvent.setup();
+    render(
+      <Sidebar
+        label="Sidebar"
+        groups={[
+          { label: 'Catalog', items: [{ href: '/products', label: 'Products', icon: 'stack' }] },
+        ]}
+        collapseLabel="Collapse sidebar"
+        expandLabel="Expand sidebar"
+      />,
     );
+
+    const link = screen.getByRole('link', { name: 'Products' });
+    expect(link.querySelector('.w-nav-link__label svg')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    const bubble = document.body.querySelector(':scope > .w-tooltip__bubble--right');
+    expect(bubble).toHaveTextContent('Products');
+    expect(bubble).toHaveClass('w-tooltip__bubble--portal');
+  });
+
+  it('opens the first group by default and keeps only one group open', async () => {
+    const user = userEvent.setup();
+    render(
+      <Sidebar
+        label="Sidebar"
+        groups={[
+          { label: 'Direction', items: [{ href: '/', label: 'Home', icon: 'squares-four' }] },
+          { label: 'Business', items: [{ href: '/crm', label: 'CRM', icon: 'users' }] },
+          { label: 'Empty', items: [] },
+        ]}
+        collapseLabel="Collapse sidebar"
+        expandLabel="Expand sidebar"
+      />,
+    );
+
+    const direction = screen.getByRole('button', { name: 'Direction' });
+    const business = screen.getByRole('button', { name: 'Business' });
+    expect(direction).toHaveAttribute('aria-expanded', 'true');
+    expect(business).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('button', { name: 'Empty' })).toBeNull();
+
+    await user.click(business);
+    expect(business).toHaveAttribute('aria-expanded', 'true');
+    expect(direction).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('link', { name: 'CRM' })).toHaveAttribute('href', '/crm');
+
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    expect(screen.queryByRole('button', { name: 'Direction' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'CRM' })).toHaveAttribute('href', '/crm');
+  });
+
+  it('shows the ungrouped home item above the groups in both modes', async () => {
+    const user = userEvent.setup();
+    render(
+      <Sidebar
+        label="Sidebar"
+        home={{ href: '/', label: 'Home', icon: 'house', current: true }}
+        groups={[{ label: 'Team', items: [{ href: '/members', label: 'Members', icon: 'users' }] }]}
+        collapseLabel="Collapse sidebar"
+        expandLabel="Expand sidebar"
+      />,
+    );
+
+    const links = screen.getAllByRole('link');
+    expect(links[0]).toHaveAccessibleName('Home');
+    expect(links[0]).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('button', { name: 'Home' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('renders footer navigation with accessible links', () => {
     render(
       <Footer
-        brand={<a href="/">Lúmina W</a>}
+        brand={<a href="/">Acme</a>}
         groups={[{ title: 'Company', links: [{ href: '/about', label: 'About', current: true }] }]}
         bottom="Copyright"
       />,
@@ -344,24 +422,21 @@ describe('interactive molecules', () => {
         Choose cookies.
       </CookieConsent>,
     );
-    const buttons = screen.getByRole('region', { name: 'Cookies' }).querySelectorAll('button');
-    expect(Array.from(buttons, (button) => button.textContent)).toEqual([
-      'Cookie preferences',
-      'Reject',
-      'Accept',
-    ]);
+    const region = screen.getByRole('region', { name: 'Cookies' });
+    const text = region.querySelector('.w-cookie-consent__text')!;
+    expect(text).toHaveTextContent('Choose cookies.');
+    expect(text.querySelector('button')).toHaveTextContent('Cookie preferences');
+    const actions = region.querySelector('.w-cookie-consent__actions')!.querySelectorAll('button');
+    expect(Array.from(actions, (button) => button.textContent)).toEqual(['Reject', 'Accept']);
     await userEvent.click(screen.getByRole('button', { name: 'Cookie preferences' }));
     expect(preferences).toHaveBeenCalledOnce();
     await userEvent.click(screen.getByRole('button', { name: 'Reject' }));
     expect(reject).toHaveBeenCalledOnce();
     expect(accept).not.toHaveBeenCalled();
   });
-  it('exposes marquee items once and lets users pause the motion', async () => {
-    const { container } = render(<Marquee items={['Design', 'Code']} label="Topics" />);
+  it('exposes marquee items once and has no pause control', () => {
+    render(<Marquee items={['Design', 'Code']} label="Topics" />);
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
-    await userEvent.click(screen.getByRole('button', { name: 'Pause' }));
-    expect(container.querySelector('.w-marquee__track')).toHaveAttribute('data-paused');
-    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
-    expect(container.querySelector('.w-marquee__track')).not.toHaveAttribute('data-paused');
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

@@ -6,37 +6,51 @@ import { Sidebar, type SidebarProps } from '@/components/organisms/sidebar/sideb
 const meta = { title: 'Organisms/Sidebar', component: Sidebar } satisfies Meta<typeof Sidebar>;
 export default meta;
 type Story = StoryObj<typeof Sidebar>;
+const planned = { badge: 'Planned', disabled: true, disabledReason: 'Coming in a later release' };
+
 const sidebar: SidebarProps = {
-  label: 'Navegación principal',
-  collapseLabel: 'Colapsar menú',
-  expandLabel: 'Expandir menú',
-  profile: { name: 'Valentina Ramírez', meta: 'Administradora' },
-  brand: <Logo brand="lumina-w" product="OS" src={luminaIcon} href="/" />,
+  label: 'Sidebar',
+  collapseLabel: 'Collapse sidebar',
+  expandLabel: 'Expand sidebar',
+  brand: <Logo brand="lumina-w" product="App" src={luminaIcon} href="/" />,
+  home: { href: '#home', label: 'Home', current: true, icon: 'house' },
   groups: [
     {
-      label: 'General',
+      label: 'Workspace',
       items: [
-        { href: '#inicio', label: 'Inicio', current: true, icon: 'compass' },
-        { href: '#actividad', label: 'Actividad', icon: 'chart-line-up' },
+        { href: '#overview', label: 'Overview', icon: 'squares-four' },
+        { href: '#projects', label: 'Projects', icon: 'stack' },
+        { href: '#tasks', label: 'Tasks', icon: 'check' },
+        { href: '#calendar', label: 'Calendar', icon: 'calendar-blank' },
       ],
     },
     {
-      label: 'Administración',
+      label: 'Team',
       items: [
-        { href: '#equipo', label: 'Equipo', icon: 'users' },
-        { href: '#ajustes', label: 'Ajustes', icon: 'gear' },
-        {
-          href: '#marketing',
-          label: 'Marketing',
-          icon: 'rss',
-          badge: 'Planeado',
-          disabled: true,
-          disabledReason: 'Llega en la fase 5',
-        },
+        { href: '#members', label: 'Members', icon: 'users' },
+        { href: '#invitations', label: 'Invitations', icon: 'user-plus' },
+        { href: '#approvals', label: 'Approvals', icon: 'user-check' },
+      ],
+    },
+    {
+      label: 'Reports',
+      items: [
+        { href: '#activity', label: 'Activity', icon: 'chart-line-up' },
+        { href: '#revenue', label: 'Revenue', icon: 'coin' },
+        { href: '#forecasts', label: 'Forecasts', icon: 'cpu', ...planned },
+      ],
+    },
+    {
+      label: 'Settings',
+      items: [
+        { href: '#general', label: 'General', icon: 'gear' },
+        { href: '#integrations', label: 'Integrations', icon: 'share-network' },
+        { href: '#audit-log', label: 'Audit log', icon: 'list' },
       ],
     },
   ],
 };
+
 export const Default: Story = {
   render: () => (
     <div className="grid gap-4">

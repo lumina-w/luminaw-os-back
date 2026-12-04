@@ -11,7 +11,7 @@ export interface PageLoaderProps {
   tone?: PageLoaderTone;
   /** Draws the loading bar under the mark; enabled by default. */
   progress?: boolean;
-  /** Announced while active ("Loading page", "Cargando"). */
+  /** Announced while active ("Loading page"). */
   label?: string;
   className?: string;
 }

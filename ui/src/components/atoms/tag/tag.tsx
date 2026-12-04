@@ -12,7 +12,7 @@ export interface TagProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   current?: boolean;
 }
 
-/** Linked topic tag (Blog W post tags, tag index). A static label is `Badge`. */
+/** Linked topic tag (blog post tags, tag index). A static label is `Badge`. */
 export function Tag({
   variant = 'outline',
   current = false,

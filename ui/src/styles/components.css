@@ -1779,6 +1779,11 @@
     top: calc(100% + var(--w-space-2));
     translate: -50% calc(var(--w-space-1) * -1);
   }
+  .w-tooltip__bubble--right {
+    top: 50%;
+    left: calc(100% + var(--w-space-2));
+    translate: calc(var(--w-space-1) * -1) -50%;
+  }
   .w-tooltip__bubble--portal {
     position: fixed;
     bottom: auto;
@@ -1804,6 +1809,11 @@
       visibility 0s;
   }
 
+  .w-tooltip:is(:hover, :focus-within, [data-visible]):not([data-dismissed])
+    > .w-tooltip__bubble--right {
+    translate: 0 -50%;
+  }
+
   .w-tooltip[data-tooltip-kind='label']:has(.w-tooltip [aria-disabled='true'])
     > .w-tooltip__bubble {
     opacity: 0;
@@ -1827,6 +1837,15 @@
   .w-tooltip--fixed:is(:hover, :focus-within, [data-visible]):not([data-dismissed])
     > .w-tooltip__bubble--top {
     translate: -50% calc(-100% - var(--w-space-2));
+  }
+  .w-tooltip--fixed > .w-tooltip__bubble--right {
+    top: var(--_tooltip-y);
+    left: calc(var(--_tooltip-x) + var(--w-space-2));
+    translate: calc(var(--w-space-1) * -1) -50%;
+  }
+  .w-tooltip--fixed:is(:hover, :focus-within, [data-visible]):not([data-dismissed])
+    > .w-tooltip__bubble--right {
+    translate: 0 -50%;
   }
 
   .w-section-header,
@@ -2285,6 +2304,12 @@
     border: var(--w-border-width-thin) solid var(--w-color-border-default);
     background: var(--w-color-bg-surface);
   }
+  .w-cookie-consent__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--w-space-1) var(--w-space-2);
+  }
   .w-cookie-consent__actions {
     display: flex;
     flex-wrap: wrap;
@@ -2302,9 +2327,6 @@
     min-width: 200%;
     color: var(--w-color-text-link);
     animation: w-marquee-scroll 24s linear infinite;
-  }
-  .w-marquee__track[data-paused] {
-    animation-play-state: paused;
   }
   .w-marquee__track ul {
     width: 50%;
@@ -3275,6 +3297,41 @@
   width: 100%;
   box-sizing: border-box;
 }
+/* Group headers fold their list in place; they read as quiet labels, not section titles. */
+.w-sidebar__disclosure {
+  border: 0;
+}
+/* Folded groups stack tightly: the header's touch target is the only spacing between them. */
+.w-sidebar:not(.w-sidebar--collapsed) .w-sidebar__group {
+  padding-block: 0;
+}
+.w-sidebar__disclosure .w-disclosure__body {
+  padding-bottom: var(--w-space-2);
+}
+.w-sidebar__disclosure ul {
+  margin-top: 0;
+}
+.w-sidebar__disclosure .w-disclosure__trigger {
+  min-height: var(--w-size-touch-target);
+  padding-block: var(--w-space-1);
+  color: var(--w-color-text-secondary);
+  font-family: var(--w-font-label-sm-family);
+  font-size: var(--w-font-label-sm-size);
+  font-weight: var(--w-font-label-sm-weight);
+  letter-spacing: var(--w-font-label-sm-letter-spacing);
+  line-height: var(--w-font-label-sm-line-height);
+  text-transform: var(--w-font-label-sm-text-transform);
+}
+/* Icon and text share one line box, so the icon sits on the text's vertical center. */
+.w-sidebar__group .w-nav-link__label {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--w-space-2-5);
+}
+.w-sidebar__group .w-nav-link__label .w-icon {
+  flex: none;
+}
 .w-sidebar__footer {
   margin-top: auto;
 }
@@ -3361,8 +3418,7 @@
 }
 .w-sidebar--collapsed .w-sidebar__group h2,
 .w-sidebar--collapsed .w-sidebar__brand .w-logo__wordmark,
-.w-sidebar--collapsed .w-sidebar__brand .w-logo__product,
-.w-sidebar--collapsed .w-sidebar__footer .w-byline > div {
+.w-sidebar--collapsed .w-sidebar__brand .w-logo__product {
   display: none;
 }
 .w-sidebar--collapsed .w-sidebar__brand-content {

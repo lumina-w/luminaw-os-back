@@ -31,15 +31,15 @@ export const Logos: Story = {
     <Modes>
       <Usage
         title="logo"
-        use="Mark plus wordmark in headers and footers. Blog W and Lúmina W OS add their product after the divider."
+        use="Mark plus wordmark in headers and footers. Apps can add their product name after the divider."
       >
         <Logo brand="wavival" src={wavivalIcon} />
         <Logo brand="lumina-w" src={luminaWIcon} />
         <Logo
           brand="lumina-w"
           product={
-            <Button href="#blog" variant="tertiary">
-              Blog
+            <Button href="#docs" variant="tertiary">
+              Docs
             </Button>
           }
           size="sm"
@@ -48,8 +48,8 @@ export const Logos: Story = {
         <Logo
           brand="lumina-w"
           product={
-            <Button href="#os" variant="tertiary">
-              OS
+            <Button href="#app" variant="tertiary">
+              App
             </Button>
           }
           size="sm"
@@ -87,10 +87,10 @@ export const Figures: Story = {
         use="Image with an optional caption; blue bar for portraits and featured shots."
       >
         <div className="w-40">
-          <Figure accentBar alt="wavival mark" caption="Fig. 01" ratio="4/5" src={wavivalIcon} />
+          <Figure accentBar alt="Brand mark" caption="Fig. 01" ratio="4/5" src={wavivalIcon} />
         </div>
         <div className="w-56">
-          <Figure alt="Lúmina W mark" caption="Social card ratio" ratio="og" src={luminaWIcon} />
+          <Figure alt="Brand mark" caption="Social card ratio" ratio="og" src={luminaWIcon} />
         </div>
       </Usage>
     </Modes>
@@ -242,7 +242,7 @@ export const PageLoaders: Story = {
   render: () => (
     <Modes>
       <Usage
-        title="page loader: Lúmina W"
+        title="page loader"
         use="A breathing mark and loading bar on the current theme's background."
       >
         <LoaderFrame>
@@ -250,7 +250,7 @@ export const PageLoaders: Story = {
         </LoaderFrame>
       </Usage>
       <Usage
-        title="page loader: wavival"
+        title="page loader: second mark"
         use="A breathing mark and loading bar on the current theme's background."
       >
         <LoaderFrame>
@@ -266,7 +266,7 @@ export const DropdownMenus: Story = {
     <Modes>
       <Usage
         title="dropdown menu"
-        use="A button that opens a short list of actions: post actions in Blog W, the account menu, row actions in the OS. The list fades and slides in and out. Destructive items are red and go last."
+        use="A button that opens a short list of actions: post actions, the account menu, row actions in a table. The list fades and slides in and out. Destructive items are red and go last."
       >
         <DropdownMenu
           icon="pencil-simple"
@@ -356,21 +356,18 @@ export const Accordions: Story = {
           items={[
             {
               id: 'q1',
-              summary: 'How long does a typical build take?',
-              content:
-                'Most marketing sites ship in two to four weeks; product interfaces are scoped by milestone.',
+              summary: 'How long does setup take?',
+              content: 'Most example projects are ready in a few minutes; larger ones take longer.',
             },
             {
               id: 'q2',
-              summary: 'Do we keep ownership of the repository?',
-              content:
-                'Yes. Everything lives in your organization repository from day one with full commit history.',
+              summary: 'Can I export my data?',
+              content: 'Yes. You can download everything as a file at any time.',
             },
             {
               id: 'q3',
-              summary: 'Can we start with an audit first?',
-              content:
-                'We run a focused architecture and accessibility audit before committing to a full rebuild.',
+              summary: 'Is there a free trial?',
+              content: 'This is placeholder answer text for a frequently asked question.',
             },
           ]}
         />

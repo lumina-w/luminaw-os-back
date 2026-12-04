@@ -18,7 +18,6 @@ type Story = StoryObj<typeof meta>;
 const sets = [
   {
     name: 'wavival',
-    usedBy: 'wavival.dev',
     files: [
       ['logo.webp', wavivalLogo, 160],
       ['favicon.ico', wavivalFavicon, 48],
@@ -29,7 +28,6 @@ const sets = [
   },
   {
     name: 'lumina-w',
-    usedBy: 'Lúmina W page, Blog W, Lúmina W OS',
     files: [
       ['logo.webp', luminaWLogo, 160],
       ['favicon.ico', luminaWFavicon, 48],
@@ -45,8 +43,7 @@ export const Assets: Story = {
     <div className="flex flex-col gap-10">
       {sets.map((set) => (
         <section key={set.name}>
-          <h2 className="mb-1 font-display text-heading-sm">{set.name}</h2>
-          <p className="mb-4 text-caption text-fg-muted">Used by {set.usedBy}</p>
+          <h2 className="mb-4 font-display text-heading-sm">{set.name}</h2>
           <ul className="flex flex-wrap items-end gap-6">
             {set.files.map(([file, src, width]) => (
               <li className="flex w-48 flex-col items-center gap-2 text-caption" key={file}>

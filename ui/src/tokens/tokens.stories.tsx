@@ -91,7 +91,7 @@ export const Typography: Story = {
             </span>
           </div>
           <p className="text-caption text-fg-muted">{fontUsage[name]}</p>
-          <p className={`w-text--${name} text-fg`}>Lúmina W builds software that works</p>
+          <p className={`w-text--${name} text-fg`}>The quick brown fox jumps over the lazy dog</p>
         </section>
       ))}
     </div>

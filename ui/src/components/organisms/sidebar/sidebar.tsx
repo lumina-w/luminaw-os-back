@@ -1,10 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { IconButton } from '@/components/atoms/button/button';
-import { Avatar } from '@/components/atoms/avatar/avatar';
-import { Byline } from '@/components/molecules/byline/byline';
 import type { IconName } from '@/icons/icon-data';
 import { Icon } from '@/components/atoms/icon/icon';
-import { Heading } from '@/components/atoms/text/text';
+import { Disclosure } from '@/components/molecules/disclosure/disclosure';
 import { NavLink } from '@/components/atoms/nav-link/nav-link';
 import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 import { cn } from '@/lib/cn';
@@ -28,10 +26,11 @@ export interface SidebarGroup {
 }
 export interface SidebarProps {
   label: string;
+  /** Ungrouped entry above the groups (Home); mark it `current` while its page is open. */
+  home?: SidebarItem;
   groups: SidebarGroup[];
   brand?: ReactNode;
   footer?: ReactNode;
-  profile?: { name: string; src?: string; meta?: ReactNode; href?: string };
   collapseLabel: string;
   expandLabel: string;
   className?: string;
@@ -44,15 +43,72 @@ function state(item: SidebarItem): DisabledState {
 
 export function Sidebar({
   label,
+  home,
   groups,
   brand,
   footer,
-  profile,
   collapseLabel,
   expandLabel,
   className,
 }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const visible = groups.filter((group) => group.items.length > 0);
+  const [openGroup, setOpenGroup] = useState<string | null>(visible[0]?.label ?? null);
+
+  // Expanded, each group folds in place and only one stays open; the rail shows every icon.
+  function wrap(group: SidebarGroup, list: ReactNode) {
+    if (collapsed) return list;
+    return (
+      <Disclosure
+        className="w-sidebar__disclosure"
+        headingLevel={2}
+        summary={group.label}
+        open={openGroup === group.label}
+        onOpenChange={(open) => setOpenGroup(open ? group.label : null)}
+      >
+        {list}
+      </Disclosure>
+    );
+  }
+
+  function item(entry: SidebarItem) {
+    return (
+      <li key={entry.href}>
+        {collapsed ? (
+          <Tooltip
+            content={entry.disabled ? `${entry.label}: ${entry.disabledReason}` : entry.label}
+            kind={entry.disabled ? 'description' : 'label'}
+            placement="right"
+            strategy="fixed"
+          >
+            {/* The rail's one tooltip carries the reason: NavLink's own reason
+                bubble would stack a second one and push the icon off center. */}
+            <NavLink
+              {...(entry.disabled ? { disabled: true, disabledReason: '' } : { disabled: false })}
+              href={entry.href}
+              variant="pill"
+              current={entry.current}
+              aria-label={entry.badge ? `${entry.label}, ${entry.badge}` : entry.label}
+            >
+              {entry.icon ? <Icon name={entry.icon} /> : entry.label}
+            </NavLink>
+          </Tooltip>
+        ) : (
+          <NavLink
+            {...state(entry)}
+            href={entry.href}
+            variant="pill"
+            current={entry.current}
+            badge={entry.badge ? <Badge variant="subtle">{entry.badge}</Badge> : undefined}
+          >
+            {entry.icon && <Icon name={entry.icon} />}
+            {entry.label}
+          </NavLink>
+        )}
+      </li>
+    );
+  }
+
   return (
     <aside className={cn('w-sidebar', collapsed && 'w-sidebar--collapsed', className)}>
       <div className="w-sidebar__top">
@@ -66,65 +122,19 @@ export function Sidebar({
               onClick={() => setCollapsed(!collapsed)}
             />
           </div>
-          {groups
-            .filter((group) => group.items.length > 0)
-            .map((group) => (
-              <section className="w-sidebar__group" key={group.label}>
-                {!collapsed && (
-                  <Heading level={2} variant="label-sm">
-                    {group.label}
-                  </Heading>
-                )}
-                <ul>
-                  {group.items.map((item) => (
-                    <li key={item.href}>
-                      {collapsed ? (
-                        <Tooltip content={item.label} kind="label">
-                          <NavLink
-                            {...state(item)}
-                            href={item.href}
-                            variant="pill"
-                            current={item.current}
-                            aria-label={item.badge ? `${item.label}, ${item.badge}` : item.label}
-                          >
-                            {item.icon ? <Icon name={item.icon} /> : item.label}
-                          </NavLink>
-                        </Tooltip>
-                      ) : (
-                        <NavLink
-                          {...state(item)}
-                          href={item.href}
-                          variant="pill"
-                          current={item.current}
-                          badge={
-                            item.badge ? <Badge variant="subtle">{item.badge}</Badge> : undefined
-                          }
-                        >
-                          {item.label}
-                        </NavLink>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
+          {home && (
+            <section className="w-sidebar__group w-sidebar__home">
+              <ul>{item(home)}</ul>
+            </section>
+          )}
+          {visible.map((group) => (
+            <section className="w-sidebar__group" key={group.label}>
+              {wrap(group, <ul>{group.items.map(item)}</ul>)}
+            </section>
+          ))}
         </nav>
       </div>
-      {(profile || footer) && (
-        <div className="w-sidebar__footer">
-          {profile &&
-            (collapsed ? (
-              profile.src ? (
-                <Avatar name={profile.name} src={profile.src} alt={profile.name} size="lg" />
-              ) : (
-                <Avatar name={profile.name} size="lg" />
-              )
-            ) : (
-              <Byline {...profile} size="lg" />
-            ))}
-          {footer}
-        </div>
-      )}
+      {footer && <div className="w-sidebar__footer">{footer}</div>}
     </aside>
   );
 }

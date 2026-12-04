@@ -25,7 +25,11 @@ const emptyDashboard = {
   overdue_followups: [],
 };
 
-function mockSession(role: 'owner' | 'read_only', sections: string[] = ['catalog']) {
+function mockSession(
+  role: 'owner' | 'read_only',
+  sections: string[] = ['catalog'],
+  accountStatus = role === 'owner' ? 'owner' : 'active',
+) {
   vi.stubGlobal(
     'fetch',
     vi.fn().mockImplementation(async (url: string) => {
@@ -47,6 +51,7 @@ function mockSession(role: 'owner' | 'read_only', sections: string[] = ['catalog
                 full_name: 'Test User',
                 initials: 'TU',
                 role,
+                account_status: accountStatus,
                 is_staff: role === 'owner',
                 sections: role === 'owner' ? ['catalog', 'commercial', 'technical'] : sections,
                 product_ids: role === 'owner' ? null : [],
@@ -173,5 +178,12 @@ describe('Phase 1 module navigation', () => {
       'aria-current',
       'page',
     );
+  });
+
+  it('keeps a pending account out of the app until the owner approves it', async () => {
+    mockSession('read_only', ['catalog'], 'pending');
+    renderAt('/');
+    expect((await screen.findAllByText('Waiting for approval')).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('navigation', { name: 'Sidebar' })).not.toBeInTheDocument();
   });
 });

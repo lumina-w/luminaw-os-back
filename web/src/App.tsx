@@ -8,6 +8,8 @@ import { LanguageProvider } from './contexts/LanguageContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ModulePage } from './components/layout/ModulePage';
 import { legacyRedirects, modules } from './navigation';
+import { AccountStatusPage } from './pages/AccountStatusPage';
+import { InvitePage } from './pages/InvitePage';
 import { LoginPage } from './pages/LoginPage';
 import { MfaSetupPage } from './pages/MfaSetupPage';
 import { MfaVerifyPage } from './pages/MfaVerifyPage';
@@ -24,6 +26,10 @@ function ProtectedShell() {
   }
   if (!auth.mfa_verified) {
     return <Navigate to={auth.mfa_enrolled ? '/mfa/verify' : '/mfa/setup'} replace />;
+  }
+  const status = auth.user?.account_status;
+  if (status === 'pending' || status === 'rejected' || status === 'suspended') {
+    return <AccountStatusPage status={status} />;
   }
   return <AppShell />;
 }
@@ -51,6 +57,7 @@ export function AppRoutes() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/mfa/setup" element={<MfaSetupPage />} />
         <Route path="/mfa/verify" element={<MfaVerifyPage />} />
+        <Route path="/invite/:token" element={<InvitePage />} />
         <Route element={<ProtectedShell />}>
           {modules.flatMap((module) =>
             [module.path, ...(module.tabs ?? []).map((tab) => tab.path)]

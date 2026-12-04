@@ -5,7 +5,9 @@ import { ApprovalsPage } from './pages/ApprovalsPage';
 import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
+import { InvitationsPage } from './pages/InvitationsPage';
 import { OpportunitiesPage } from './pages/OpportunitiesPage';
+import { PeoplePage } from './pages/PeoplePage';
 import { ProcessesPage } from './pages/ProcessesPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { PublicCatalogPage } from './pages/PublicCatalogPage';
@@ -279,8 +281,13 @@ export const modules: ModuleDefinition[] = [
     icon: 'user-plus',
     visible: isOwner,
     tabs: [
-      { value: 'users', path: '/admin/users', icon: 'users', stage: '1.1' },
-      { value: 'invitations', path: '/admin/users/invitations', icon: 'envelope', stage: '1.1' },
+      { value: 'users', path: '/admin/users', icon: 'users', element: <PeoplePage /> },
+      {
+        value: 'invitations',
+        path: '/admin/users/invitations',
+        icon: 'envelope',
+        element: <InvitationsPage />,
+      },
       { value: 'roles', path: '/admin/users/roles', icon: 'shield-check', stage: '1.1' },
     ],
   },

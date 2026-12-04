@@ -27,7 +27,7 @@ from work import engine
 from work.engine import TaskStateError
 from work.models import Department
 
-from .errors import conflict
+from .errors import AGENT_FALLBACK, conflict, public_detail
 from .permissions import IsOwner, IsVerifiedOSUser
 from .views import scoped_clients, scoped_opportunities
 
@@ -447,4 +447,4 @@ def draft_proposal(request, pk):
         return Response({"task": task.pk, "queued": True}, status=status.HTTP_202_ACCEPTED)
     run = engine.execute(task.pk)
     task.refresh_from_db()
-    return Response({"task": task.pk, "queued": False, "status": task.status, "proposal": (task.result or {}).get("proposal"), "error": run.error if run else ""})
+    return Response({"task": task.pk, "queued": False, "status": task.status, "proposal": (task.result or {}).get("proposal"), "error": public_detail(run.error, AGENT_FALLBACK) if run and run.error else ""})

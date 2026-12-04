@@ -204,6 +204,9 @@ shift; set `loading="eager"` for an above-the-fold image that needs priority.
 - `NavLink`: `bar` for site headers (uppercase, an underline grows on hover, a brand blue bar
   marks `current`); `pill` for app navigation (the current page gets a blue tint).
   `external` opens a new tab with the icon first.
+  `badge` shows a short state after the label ("Planned"). `disabled` with its
+  `disabledReason` keeps the link focusable, drops the destination and explains why in a tooltip.
+  `Sidebar` items accept both, so an app can show sections that are not built yet.
 - `LanguageToggle`: shows the code of the other version ("EN") and leads to it; the
   accessible name is "English, EN".
 - `ThemeToggle`: moon in light, sun in dark, cross-fading; `aria-pressed` while dark. Pass its

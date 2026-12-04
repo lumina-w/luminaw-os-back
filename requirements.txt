@@ -9,3 +9,4 @@ qrcode>=8.2,<9.0
 httpx>=0.28,<1.0
 PyJWT[crypto]>=2.10,<3.0
 PyYAML>=6.0,<7.0
+procrastinate[django]>=3.12,<4.0

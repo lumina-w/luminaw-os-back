@@ -37,7 +37,12 @@ export function OpportunitiesPage() {
   const [partyName, setPartyName] = useState('');
   const [interestKey, setInterestKey] = useState('');
   const [nextAction, setNextAction] = useState('');
-  const [followUpDate, setFollowUpDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [followUpDate, setFollowUpDate] = useState(() => {
+    const today = new Date();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${today.getFullYear()}-${month}-${day}`;
+  });
   const [createError, setCreateError] = useState<
     'noInterests' | 'invalidOpportunity' | 'createError' | null
   >(null);

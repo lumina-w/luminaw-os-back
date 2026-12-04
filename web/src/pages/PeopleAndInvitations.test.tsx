@@ -30,6 +30,7 @@ const invitation: Invitation = {
 };
 const pendingPerson: Person = {
   id: 9,
+  kind: 'human',
   email: 'dana@example.com',
   full_name: 'Dana Dev',
   role: 'development',

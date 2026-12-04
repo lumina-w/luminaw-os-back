@@ -2,6 +2,8 @@ export type RoleName = 'owner' | 'development' | 'commercial' | 'read_only' | nu
 
 export type Section = 'catalog' | 'technical' | 'commercial';
 
+export type PrincipalKind = 'human' | 'agent';
+
 export type AccountStatus = 'owner' | 'active' | 'pending' | 'rejected' | 'suspended' | null;
 
 export type InvitableRole = 'development' | 'commercial' | 'read_only';
@@ -24,6 +26,7 @@ export interface UserSummary {
   role: RoleName;
   /** pending, rejected and suspended accounts have no access yet. */
   account_status: AccountStatus;
+  kind?: PrincipalKind;
   is_staff: boolean;
   is_superuser: boolean;
   /** Sections the user may read; client data and commercial modules need `commercial`. */
@@ -369,6 +372,7 @@ export interface IssuedInvitation extends Invitation {
 
 export interface Person {
   id: number;
+  kind: PrincipalKind;
   email: string;
   full_name: string;
   role: RoleName;
@@ -400,6 +404,7 @@ export interface ChangeRecord {
   created_at: string;
   actor: number | null;
   actor_label: string;
+  actor_kind: PrincipalKind;
   action: ChangeAction;
   object_type: string;
   object_id: number | null;
@@ -410,4 +415,29 @@ export interface ChangeRecord {
   changes: Record<string, { before: unknown; after: unknown }>;
   approval: number | null;
   note: string;
+}
+
+export interface AgentToken {
+  id: number;
+  label: string;
+  /** First characters of the token, to tell tokens apart. */
+  prefix: string;
+  created_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+}
+
+/** Returned once, when the owner issues the token. */
+export interface IssuedAgentToken extends AgentToken {
+  token: string;
+}
+
+export interface Agent extends Grants {
+  id: number;
+  user: number;
+  name: string;
+  description: string;
+  status: AccountStatus;
+  tokens: AgentToken[];
+  created_at: string;
 }

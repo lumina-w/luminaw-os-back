@@ -180,6 +180,7 @@ export function PeoplePage() {
                 {person.email}
               </Text>
               <div className="flex flex-wrap gap-(--w-space-2)">
+                {person.kind === 'agent' && <Badge>{t.agents.agentBadge}</Badge>}
                 <Badge>{t.profile.roles[person.role ?? 'user']}</Badge>
                 {productNames(person.products).map((name) => (
                   <Badge key={name}>{name}</Badge>
@@ -191,7 +192,7 @@ export function PeoplePage() {
                   {person.can_request_changes && `. ${p.canRequestChanges}`}
                 </Text>
               )}
-              {!person.mfa_enrolled && (
+              {person.kind !== 'agent' && !person.mfa_enrolled && (
                 <Text variant="caption" tone="secondary">
                   {p.noMfa}
                 </Text>

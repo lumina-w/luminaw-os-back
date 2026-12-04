@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-/** `solid` is wavival.dev's filled label, `outline` Blog W's tag, `subtle` a tinted label. */
+/** `solid` is a filled label for site headers, `outline` a blog post tag, `subtle` a tinted label. */
 export type BadgeVariant = 'solid' | 'outline' | 'subtle';
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {

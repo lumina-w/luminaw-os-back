@@ -18,7 +18,7 @@ export const Filled: Story = {
   render: () => (
     <Modes>
       <div className="flex flex-wrap items-center gap-4">
-        <A.Input aria-label="Name" defaultValue="Lúmina W" />
+        <A.Input aria-label="Name" defaultValue="Jane Smith" />
       </div>
     </Modes>
   ),

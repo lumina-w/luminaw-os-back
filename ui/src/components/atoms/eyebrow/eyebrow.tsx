@@ -5,9 +5,9 @@ export type EyebrowTone = 'link' | 'muted';
 
 export interface EyebrowProps extends HTMLAttributes<HTMLElement> {
   as?: 'span' | 'p' | 'div';
-  /** `link` is wavival.dev's blue label; `muted` the grey one of Lúmina W and Blog W. */
+  /** `link` is a blue label for site headers; `muted` a grey one for pages and blog posts. */
   tone?: EyebrowTone;
-  /** Short rule before the text (Lúmina W, Blog W). */
+  /** Short rule before the text. */
   rule?: boolean;
 }
 

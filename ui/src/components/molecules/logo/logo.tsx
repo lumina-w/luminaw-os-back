@@ -11,7 +11,7 @@ export interface LogoProps {
    * not bundled into JavaScript.
    */
   src: string;
-  /** Product after the brand, behind a divider ("Blog", "OS"). */
+  /** Product after the brand, behind a divider ("Docs", "App"). */
   product?: ReactNode;
   size?: LogoSize;
   /** Makes the lockup a link (home). */

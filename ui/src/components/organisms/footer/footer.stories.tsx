@@ -12,99 +12,79 @@ const meta = { title: 'Organisms/Footer', component: Footer } satisfies Meta<typ
 export default meta;
 type Story = StoryObj<typeof Footer>;
 
-const wavival: FooterProps = {
+const example: FooterProps = {
   variant: 'wavival',
   brand: (
-    <a href="/" aria-label="wavival.dev home">
+    <a href="/" aria-label="Home">
       <img src={wavivalLogo} alt="" width="64" height="48" style={{ objectFit: 'contain' }} />
     </a>
   ),
-  description:
-    'Desarrolladora de software y marketing digital. Herramientas que le ahorran tiempo a tu negocio y lo ayudan a vender.',
+  description: 'Acme builds example products. This is placeholder copy for the footer description.',
   social: (
     <SocialLinks
       label="Social profiles"
       links={[
         {
-          href: 'https://instagram.com/wavival_dev',
-          label: 'Instagram de Valentina Ramírez',
+          href: 'https://example.com/instagram',
+          label: 'Acme on Instagram',
           icon: 'logo-instagram',
         },
-        {
-          href: 'https://www.tiktok.com/@wavival_dev',
-          label: 'TikTok de Valentina Ramírez',
-          icon: 'logo-tiktok',
-        },
-        {
-          href: 'https://linkedin.com/in/wavival',
-          label: 'LinkedIn de Valentina Ramírez',
-          icon: 'logo-linkedin',
-        },
-        {
-          href: 'https://github.com/wavival',
-          label: 'GitHub de Valentina Ramírez',
-          icon: 'logo-github',
-        },
+        { href: 'https://example.com/tiktok', label: 'Acme on TikTok', icon: 'logo-tiktok' },
+        { href: 'https://example.com/linkedin', label: 'Acme on LinkedIn', icon: 'logo-linkedin' },
+        { href: 'https://example.com/github', label: 'Acme on GitHub', icon: 'logo-github' },
       ]}
     />
   ),
   groups: [
     {
-      title: 'Navegación',
+      title: 'Navigation',
       links: [
-        { href: '/projects', label: 'Proyectos' },
-        { href: '/services', label: 'Servicios' },
+        { href: '/projects', label: 'Projects' },
+        { href: '/services', label: 'Services' },
         { href: '/stack', label: 'Stack' },
-        { href: '/about', label: 'Sobre mí' },
-        { href: '/contact', label: 'Contacto' },
+        { href: '/about', label: 'About' },
+        { href: '/contact', label: 'Contact' },
       ],
     },
     {
-      title: 'Recursos',
+      title: 'Resources',
       links: [
-        {
-          href: 'https://github.com/wavival?tab=repositories',
-          label: 'Repositorios',
-          external: true,
-        },
-        { href: '/uses', label: 'Herramientas' },
-        { href: 'https://blog.luminaw.co', label: 'Blog W', external: true },
-        { href: '/privacy', label: 'Privacidad' },
+        { href: 'https://example.com/repositories', label: 'Repositories', external: true },
+        { href: '/uses', label: 'Tools' },
+        { href: 'https://example.com/blog', label: 'Blog', external: true },
+        { href: '/privacy', label: 'Privacy' },
       ],
     },
   ],
   feature: (
     <>
-      <Text variant="body-sm">
-        Software a medida, construido para durar. Y Lúmina W, mi empresa de software.
-      </Text>
-      <TextLink href="https://luminaw.co" target="_blank">
-        Descubrir Lúmina W
+      <Text variant="body-sm">A short feature blurb with a link to a related example site.</Text>
+      <TextLink href="https://example.com" target="_blank">
+        Visit example.com
       </TextLink>
     </>
   ),
   newsletter: (
     <form className="grid gap-3" onSubmit={(event) => event.preventDefault()}>
       <Text as="p" variant="heading-sm">
-        Recibe novedades por correo
+        Get updates by email
       </Text>
-      <Field label="Correo electrónico" required>
-        {(control) => <Input {...control} type="email" autoComplete="email" />}
+      <Field label="Email" required>
+        {(control) => (
+          <Input {...control} type="email" autoComplete="email" placeholder="you@example.com" />
+        )}
       </Field>
-      <IconButton type="submit" icon="paper-plane-tilt" label="Suscribirme" />
+      <IconButton type="submit" icon="paper-plane-tilt" label="Subscribe" />
     </form>
   ),
-  wordmark: 'wavival.dev',
+  wordmark: 'acme',
   bottom: (
     <>
       <Text as="span" variant="caption-sm" tone="secondary">
-        © {new Date().getFullYear()} Valentina Ramírez
+        © {new Date().getFullYear()} Acme
       </Text>
       <Text as="span" variant="caption-sm" tone="secondary">
-        Hecho en Colombia{' '}
-        <span role="img" aria-label="Colombia">
-          🇨🇴
-        </span>
+        Made with care
       </Text>
     </>
   ),
@@ -113,14 +93,10 @@ const wavival: FooterProps = {
 export const Default: Story = {
   render: () => (
     <div className="grid gap-4">
-      {[wavival].map((args) => (
-        <div className="grid gap-4" key="wavival">
-          {(['light', 'dark'] as const).map((surface) => (
-            <section key={surface} aria-label={`Wavival ${surface}`} data-surface={surface}>
-              <Footer {...args} />
-            </section>
-          ))}
-        </div>
+      {(['light', 'dark'] as const).map((surface) => (
+        <section key={surface} aria-label={`Footer ${surface}`} data-surface={surface}>
+          <Footer {...example} />
+        </section>
       ))}
     </div>
   ),

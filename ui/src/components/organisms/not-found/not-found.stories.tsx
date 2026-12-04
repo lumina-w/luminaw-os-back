@@ -8,10 +8,10 @@ type Story = StoryObj<typeof NotFound>;
 
 const example: NotFoundProps = {
   variant: 'lumina',
-  brand: <Text variant="display-md">Lúmina W</Text>,
-  title: 'No encontramos esta página',
-  description: 'Revisa el enlace o vuelve al inicio para seguir explorando.',
-  homeLabel: 'Ir al inicio',
+  brand: <Text variant="display-md">Acme</Text>,
+  title: 'We could not find this page',
+  description: 'Check the link or go back home to keep exploring.',
+  homeLabel: 'Go home',
 };
 
 export const Default: Story = {

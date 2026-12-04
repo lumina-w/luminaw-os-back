@@ -16,7 +16,7 @@ export interface StatTrend {
 export interface StatProps {
   value: ReactNode;
   label: ReactNode;
-  /** Muted source or period ("2025, Colombia"). */
+  /** Muted source or period ("2025, survey"). */
   note?: ReactNode;
   trend?: StatTrend;
   size?: StatSize;

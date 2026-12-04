@@ -43,7 +43,7 @@ export type FilterChipProps = Omit<
 const blockClick = (event: MouseEvent) => event.preventDefault();
 
 /**
- * Toggle chip for filters (Blog W tags, list views). Disabled uses `aria-disabled`, so it stays
+ * Toggle chip for filters (blog post tags, list views). Disabled uses `aria-disabled`, so it stays
  * focusable and shows `disabledReason` on hover and focus.
  */
 export function FilterChip({

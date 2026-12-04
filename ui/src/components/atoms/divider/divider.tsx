@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-/** `default` separates rows; `strong` opens a section (wavival.dev's ink rule). */
+/** `default` separates rows; `strong` opens a section (an ink rule). */
 export type DividerVariant = 'default' | 'strong';
 
 export interface DividerProps {
   variant?: DividerVariant;
-  /** Centered text between two rules (Blog W's "or"). */
+  /** Centered text between two rules (an "or" in a sign-in form). */
   children?: ReactNode;
   className?: string;
 }

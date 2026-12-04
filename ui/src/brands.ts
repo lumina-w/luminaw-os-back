@@ -1,5 +1,5 @@
 /**
- * Brands with their own mark. Blog W and Lúmina W OS use the lumina-w set.
+ * Brands with their own mark.
  * Files are published as package subpaths, not bundled into JavaScript:
  * `@lumina-w/w-ui/brands/<brand>/<file>`.
  */

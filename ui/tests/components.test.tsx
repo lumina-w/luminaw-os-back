@@ -625,7 +625,7 @@ describe('Select', () => {
 describe('Avatar', () => {
   it('derives initials', () => {
     expect(initials('ana maria torres')).toBe('AT');
-    expect(initials('Wavival')).toBe('W');
+    expect(initials('Acme')).toBe('A');
     expect(initials('  ')).toBe('');
   });
 

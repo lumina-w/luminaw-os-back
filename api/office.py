@@ -3,6 +3,7 @@ and the company profile of Settings."""
 
 from django.contrib.auth import get_user_model
 from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
@@ -14,11 +15,15 @@ from governance.access import access_for
 from governance.audit import record
 from governance.models import Agent, AgentControl, Approval, ChangeRecord, CompanySettings, Membership
 from governance.roles import OSRole
+from hub import office
+from hub.github import GitHubError
 from hub.models import SecurityAlert
 from infra.selectors import open_alert_counts
 from os_ui.models import Product, PublishState
+from work.engine import TaskStateError
 from work.models import Department, Event, Objective, Run, Task
 
+from .errors import conflict, github_failed
 from .permissions import IsOwner, IsVerifiedOSUser
 from .work import RunSerializer, person_name
 
@@ -208,3 +213,49 @@ def roles_matrix(request):
             }
         )
     return Response({"sections": list(Section.values), "roles": rows})
+
+
+class AgentMessageSerializer(serializers.Serializer):
+    text = serializers.CharField(max_length=4000, trim_whitespace=True)
+    repository = serializers.CharField(max_length=140, required=False, allow_blank=True, default="")
+
+
+class OfficeTalker(OfficeReader):
+    """Everyone who sees the office reads the conversation; only the owner talks to agents."""
+
+    def has_permission(self, request, view):
+        if request.method in ("GET", "HEAD", "OPTIONS"):
+            return super().has_permission(request, view)
+        return IsOwner().has_permission(request, view)
+
+
+@extend_schema(tags=["office"], responses=OpenApiTypes.OBJECT)
+@api_view(["GET"])
+@permission_classes([OfficeReader])
+def office_floor(request):
+    """The office floor: every agent at its desk with its state and current run, and the latest messages.
+
+    The front polls it every few seconds to animate the agents.
+    """
+    return Response(office.floor())
+
+
+@extend_schema(tags=["office"], request=AgentMessageSerializer, responses=OpenApiTypes.OBJECT)
+@api_view(["GET", "POST"])
+@permission_classes([OfficeTalker])
+def agent_messages(request, pk):
+    """The conversation with one agent. POST hands it a message: a new task, or an instruction for its run."""
+    agent = get_object_or_404(Agent.objects.select_related("user"), pk=pk)
+    if request.method == "GET":
+        messages = agent.messages.select_related("agent", "author")[:100]
+        return Response([office.serialize(message) for message in reversed(messages)])
+    body = AgentMessageSerializer(data=request.data)
+    body.is_valid(raise_exception=True)
+    try:
+        message = office.send(agent, request.user, body.validated_data["text"], body.validated_data["repository"])
+    except TaskStateError as exc:
+        return conflict(exc, "invalid_state")
+    except GitHubError as exc:
+        return github_failed(exc)
+    record(request.user, ChangeRecord.Action.CREATE, "office", instance=message, object_label=agent.name, note=message.text[:200])
+    return Response(office.serialize(message), status=201)

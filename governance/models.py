@@ -233,6 +233,8 @@ class Agent(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="os_agent")
     name = models.CharField(max_length=120, unique=True)
     description = models.TextField(blank=True)
+    job_title = models.CharField(max_length=80, blank=True, help_text="Role shown on its desk in the virtual office, for example QA engineer.")
+    avatar = models.CharField(max_length=20, blank=True, help_text="Avatar palette key in the virtual office; blank picks one from the name.")
     department = models.CharField(max_length=20, default="operations")
     runtime = models.CharField(max_length=10, choices=Runtime.choices, default=Runtime.EXTERNAL)
     capability = models.CharField(max_length=20, choices=Capability.choices, blank=True, help_text="Built-in worker job this agent performs.")
@@ -248,6 +250,14 @@ class Agent(models.Model):
     github_repository = models.CharField(max_length=140, blank=True, help_text="owner/name where its issues are opened.")
     github_workflow = models.CharField(max_length=120, blank=True, help_text="Workflow file whose runs are this agent's, for example dev-agent.yml.")
     github_label = models.CharField(max_length=50, blank=True, help_text="Label that dispatches work to it, for example dev-ft-ready.")
+    hands_off_to = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="handed_off_from",
+        help_text="Agent that takes over when a pull request of this agent is merged, for example QA after development.",
+    )
     paused = models.BooleanField(default=False)
     paused_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_agents")

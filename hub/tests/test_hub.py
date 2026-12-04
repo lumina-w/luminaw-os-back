@@ -38,7 +38,7 @@ class FakeGitHub:
     instances = []
 
     def __init__(self):
-        self.issues, self.labels, self.cancelled, self.dispatched = [], [], [], []
+        self.issues, self.labels, self.cancelled, self.dispatched, self.comments = [], [], [], [], []
         self.files = {}  # (repo, path) -> (text, sha)
         self.rate_remaining, self.rate_reset = 4990, timezone.now() + timedelta(hours=1)
         FakeGitHub.instances.append(self)
@@ -123,6 +123,10 @@ class FakeGitHub:
 
     def cancel_workflow_run(self, repo, run_id):
         self.cancelled.append((repo, run_id))
+
+    def create_comment(self, repo, number, body):
+        self.comments.append((repo, number, body))
+        return {"id": 1}
 
 
 def make_agent(owner, **fields):
@@ -272,7 +276,8 @@ class DispatchAndWebhookTests(TestCase):
         dispatched = dispatch.dispatch(self.task, self.owner, client_factory=FakeGitHub)
         self.post_hook("workflow_run", self.workflow("in_progress"))
         dispatched.refresh_from_db()
-        runs.intervene(dispatched, self.owner, "Use the existing CSV helper")
+        runs.intervene(dispatched, self.owner, "Use the existing CSV helper", client_factory=FakeGitHub)
+        self.assertEqual(FakeGitHub.instances[-1].comments[0][:2], ("lumina-w/okroot-back", 41))
         runs.cancel(dispatched, self.owner, client_factory=FakeGitHub)
         self.assertEqual(FakeGitHub.instances[-1].cancelled, [("lumina-w/okroot-back", "9001")])
         dispatched.refresh_from_db()

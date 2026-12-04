@@ -32,7 +32,7 @@ from .security import (
     security_overview,
 )
 from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
-from .office import company_settings, executive_summary, office_overview, roles_matrix
+from .office import agent_messages, company_settings, executive_summary, office_floor, office_overview, roles_matrix
 from .commercial import ContractViewSet, DemoViewSet, ProposalTemplateViewSet, ProposalViewSet, commercial_summary, draft_proposal
 from .projects import (
     ClientProjectViewSet,
@@ -158,6 +158,8 @@ urlpatterns = [
     path("knowledge/index/", refresh_knowledge, name="api-knowledge-index"),
     path("office/", office_overview, name="api-office"),
     path("office/executive/", executive_summary, name="api-office-executive"),
+    path("office/floor/", office_floor, name="api-office-floor"),
+    path("office/agents/<int:pk>/messages/", agent_messages, name="api-office-agent-messages"),
     path("settings/company/", company_settings, name="api-settings-company"),
     path("roles/", roles_matrix, name="api-roles"),
     path("hub/catalog/", integrations_catalog, name="api-hub-catalog"),

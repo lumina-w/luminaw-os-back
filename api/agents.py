@@ -28,6 +28,9 @@ User = get_user_model()
 
 
 SPEC_FIELDS = [
+    "job_title",
+    "avatar",
+    "hands_off_to",
     "department",
     "runtime",
     "capability",
@@ -144,6 +147,9 @@ class AgentSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if self.instance is None:
             _validate_grants(attrs["role"], attrs["sections"], attrs.get("can_request_changes", False))
+        successor = attrs.get("hands_off_to")
+        if successor is not None and self.instance is not None and successor.pk == self.instance.pk:
+            raise serializers.ValidationError({"hands_off_to": "An agent cannot hand off to itself."})
         runtime = attrs.get("runtime", getattr(self.instance, "runtime", Agent.Runtime.EXTERNAL))
         if runtime == Agent.Runtime.GITHUB and not attrs.get("github_workflow", getattr(self.instance, "github_workflow", "")):
             raise serializers.ValidationError({"github_workflow": "A GitHub agent needs the workflow file whose runs are its own."})

@@ -1,0 +1,611 @@
+import type { GroupKey, ModuleKey } from '../navigation';
+
+export interface ModuleCopy {
+  label: string;
+  /** Tab label and, for tabs without a backend yet, what the tab will show. */
+  tabs?: Record<string, { label: string; description?: string }>;
+  /** What a planned module will cover. */
+  description?: string;
+}
+
+export interface ShellCopy {
+  groups: Record<GroupKey, string>;
+  tabsLabel: string;
+  pendingTitle: string;
+  stage: string;
+  plannedTitle: string;
+  phase: string;
+  modules: Record<ModuleKey, ModuleCopy>;
+}
+
+export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
+  en: {
+    groups: {
+      direction: 'Direction',
+      technology: 'Technology',
+      business: 'Business',
+      operations: 'Operations',
+      administration: 'Administration',
+    },
+    tabsLabel: 'Module sections',
+    pendingTitle: 'Not connected yet',
+    stage: 'Stage',
+    plannedTitle: 'Planned module',
+    phase: 'Phase',
+    modules: {
+      dashboard: { label: 'Executive dashboard' },
+      office: {
+        label: 'Virtual office',
+        tabs: {
+          live: {
+            label: 'Live',
+            description:
+              'Active agents, tasks in progress, completed today, pending approvals and the live activity feed.',
+          },
+          departments: {
+            label: 'Departments',
+            description: 'Each department with its agents, people, tasks in progress and activity.',
+          },
+          runs: {
+            label: 'Runs',
+            description:
+              'Every agent and automation run with model, tokens, cost, duration, logs and evidence. Intervene, cancel, approve or reject from here.',
+          },
+        },
+      },
+      objectives: {
+        label: 'Objectives',
+        tabs: {
+          all: {
+            label: 'Objectives',
+            description:
+              'Objectives by status (draft, plan proposed, approved, running, done), each with its plan, tasks, runs and activity.',
+          },
+        },
+      },
+      tasks: {
+        label: 'Tasks',
+        tabs: {
+          mine: {
+            label: 'My tasks',
+            description: 'Tasks assigned to you, with dependencies, due date and evidence.',
+          },
+          all: {
+            label: 'All',
+            description: 'Every task as a list or a board by status, for people and agents.',
+          },
+          scheduled: {
+            label: 'Scheduled',
+            description: 'Recurring tasks with their next run and history.',
+          },
+        },
+      },
+      approvals: {
+        label: 'Approvals',
+        tabs: {
+          pending: {
+            label: 'Pending',
+            description:
+              'Requests from people and agents with context and a before and after diff, to approve or reject with a comment.',
+          },
+          mine: { label: 'My requests', description: 'Changes you requested and their status.' },
+          history: {
+            label: 'History',
+            description: 'Every decision taken, with its author and comment.',
+          },
+        },
+      },
+      products: {
+        label: 'Products',
+        tabs: {
+          products: { label: 'Products' },
+          services: { label: 'Services' },
+          publicCatalog: { label: 'Public catalog' },
+        },
+      },
+      engineering: {
+        label: 'Engineering',
+        tabs: {
+          repositories: {
+            label: 'Repositories',
+            description:
+              'Each repository with its product, open pull requests, CI on dev, latest release and dev-standards version.',
+          },
+          pullRequests: {
+            label: 'Pull requests',
+            description: 'Open pull requests across repositories, by a person or by an agent.',
+          },
+          ci: { label: 'CI', description: 'Failed workflow runs per repository.' },
+        },
+      },
+      design: {
+        label: 'Design',
+        tabs: {
+          systems: {
+            label: 'Design systems',
+            description: 'w-ui and kairo-ui with their current version and releases.',
+          },
+          adoption: {
+            label: 'Adoption',
+            description:
+              'Which design system version each repository consumes, with an alert when a product falls behind.',
+          },
+          standards: {
+            label: 'Standards',
+            description: 'The engineering and design standards from dev-standards.',
+          },
+        },
+      },
+      infrastructure: {
+        label: 'Infrastructure',
+        tabs: {
+          inventory: {
+            label: 'Inventory',
+            description:
+              'Per product and environment: provider, service, domain, DNS, database and backups.',
+          },
+          status: {
+            label: 'Status',
+            description: 'Live status from Vercel, Cloudflare and the VPS, plus uptime checks.',
+          },
+          domains: {
+            label: 'Domains and certificates',
+            description: 'Domain and certificate expiry dates.',
+          },
+          alerts: { label: 'Alerts', description: 'Open infrastructure alerts and their tasks.' },
+        },
+      },
+      security: {
+        label: 'Security',
+        tabs: {
+          alerts: {
+            label: 'Alerts',
+            description:
+              'Dependabot, CodeQL and secret scanning alerts per repository and severity.',
+          },
+          checklist: {
+            label: 'Checklist',
+            description:
+              'Minimum controls per product: branch protection, MFA, verified backup and secret rotation dates.',
+          },
+          incidents: { label: 'Incidents', description: 'Incident register.' },
+        },
+      },
+      crm: {
+        label: 'CRM',
+        tabs: {
+          companies: { label: 'Companies' },
+          contacts: {
+            label: 'Contacts',
+            description: 'People at each company, separate from the company record.',
+          },
+        },
+      },
+      sales: {
+        label: 'Sales',
+        tabs: {
+          opportunities: { label: 'Opportunities' },
+          pipeline: {
+            label: 'Pipeline',
+            description:
+              'Opportunities by stage with amount, currency, owner and expected close date.',
+          },
+          tasks: {
+            label: 'My commercial tasks',
+            description: 'Commercial tasks assigned to you within your products.',
+          },
+        },
+      },
+      finance: {
+        label: 'Finance',
+        tabs: {
+          summary: {
+            label: 'Monthly summary',
+            description: 'Operating cost by category and product, with its trend.',
+          },
+          providers: {
+            label: 'Providers and subscriptions',
+            description: 'Providers and subscriptions with cost and renewal date.',
+          },
+          aiCost: { label: 'AI cost', description: 'AI cost per agent, from the run log.' },
+        },
+      },
+      clientProjects: {
+        label: 'Client projects',
+        description: 'Client projects run with Scrum: backlog, sprints, deliverables and reports.',
+      },
+      marketing: {
+        label: 'Marketing',
+        description: 'Campaigns, editorial calendar, content, SEO and social media.',
+      },
+      customerSuccess: {
+        label: 'Customer success',
+        description: 'Tickets, onboarding, satisfaction and churn risk.',
+      },
+      agents: {
+        label: 'AI agents',
+        tabs: {
+          registry: {
+            label: 'Agents',
+            description:
+              'Each agent with department, runtime, autonomy level, status and monthly spend against budget, plus a global pause.',
+          },
+        },
+      },
+      automations: {
+        label: 'Automations',
+        tabs: {
+          scheduled: { label: 'Scheduled', description: 'Scheduled processes and their next run.' },
+          events: {
+            label: 'Event-triggered',
+            description: 'Which event starts which process.',
+          },
+          queue: {
+            label: 'Queue',
+            description: 'Pending, running and failed jobs with their retries.',
+          },
+          log: { label: 'Events', description: 'The event bus log.' },
+        },
+      },
+      knowledge: {
+        label: 'Knowledge',
+        tabs: {
+          sources: {
+            label: 'Indexed sources',
+            description:
+              'The docs repositories, dev-standards and CLAUDE.md files indexed as agent context, with their indexing status.',
+          },
+          procedures: { label: 'Procedures' },
+          tools: { label: 'Tools' },
+        },
+      },
+      integrations: {
+        label: 'Integrations',
+        tabs: {
+          catalog: {
+            label: 'Integrations',
+            description:
+              'Each integration with provider, scopes, credential reference, health and rate limits.',
+          },
+          sources: { label: 'Product sources' },
+          activity: { label: 'Activity', description: 'Activity log of every integration.' },
+        },
+      },
+      users: {
+        label: 'Users and roles',
+        tabs: {
+          users: {
+            label: 'Users',
+            description:
+              'People and agents with role, assigned products and status (pending, active, suspended).',
+          },
+          invitations: {
+            label: 'Invitations',
+            description: 'Single-use, expiring invitations by link and QR code.',
+          },
+          roles: { label: 'Roles', description: 'What each role can see and change.' },
+        },
+      },
+      audit: {
+        label: 'Audit',
+        tabs: {
+          log: {
+            label: 'Audit log',
+            description:
+              'Every write and decision by people and agents, with the before and after of each change.',
+          },
+        },
+      },
+      settings: {
+        label: 'Settings',
+        tabs: {
+          company: { label: 'Company', description: 'Company details used across Lúmina OS.' },
+          departments: {
+            label: 'Departments',
+            description: 'Departments of the virtual office and who belongs to each.',
+          },
+        },
+      },
+    },
+  },
+  es: {
+    groups: {
+      direction: 'Dirección',
+      technology: 'Tecnología',
+      business: 'Negocio',
+      operations: 'Operaciones',
+      administration: 'Administración',
+    },
+    tabsLabel: 'Secciones del módulo',
+    pendingTitle: 'Aún no conectado',
+    stage: 'Etapa',
+    plannedTitle: 'Módulo planeado',
+    phase: 'Fase',
+    modules: {
+      dashboard: { label: 'Panel ejecutivo' },
+      office: {
+        label: 'Oficina virtual',
+        tabs: {
+          live: {
+            label: 'En vivo',
+            description:
+              'Agentes activos, tareas en curso, completadas hoy, aprobaciones pendientes y el feed de actividad en vivo.',
+          },
+          departments: {
+            label: 'Departamentos',
+            description:
+              'Cada departamento con sus agentes, personas, tareas en curso y actividad.',
+          },
+          runs: {
+            label: 'Ejecuciones',
+            description:
+              'Cada ejecución de agentes y automatizaciones con modelo, tokens, costo, duración, logs y evidencia. Desde aquí se interviene, cancela, aprueba o rechaza.',
+          },
+        },
+      },
+      objectives: {
+        label: 'Objetivos',
+        tabs: {
+          all: {
+            label: 'Objetivos',
+            description:
+              'Objetivos por estado (borrador, plan propuesto, aprobado, en ejecución, hecho), cada uno con su plan, tareas, ejecuciones y actividad.',
+          },
+        },
+      },
+      tasks: {
+        label: 'Tareas',
+        tabs: {
+          mine: {
+            label: 'Mis tareas',
+            description: 'Tareas asignadas a ti, con dependencias, vencimiento y evidencia.',
+          },
+          all: {
+            label: 'Todas',
+            description: 'Todas las tareas en lista o tablero por estado, de personas y agentes.',
+          },
+          scheduled: {
+            label: 'Programadas',
+            description: 'Tareas recurrentes con su próxima ejecución e historial.',
+          },
+        },
+      },
+      approvals: {
+        label: 'Aprobaciones',
+        tabs: {
+          pending: {
+            label: 'Pendientes',
+            description:
+              'Solicitudes de personas y agentes con contexto y diff antes y después, para aprobar o rechazar con comentario.',
+          },
+          mine: { label: 'Mis solicitudes', description: 'Cambios que solicitaste y su estado.' },
+          history: {
+            label: 'Historial',
+            description: 'Cada decisión tomada, con su autor y comentario.',
+          },
+        },
+      },
+      products: {
+        label: 'Productos',
+        tabs: {
+          products: { label: 'Productos' },
+          services: { label: 'Servicios' },
+          publicCatalog: { label: 'Catálogo público' },
+        },
+      },
+      engineering: {
+        label: 'Ingeniería',
+        tabs: {
+          repositories: {
+            label: 'Repositorios',
+            description:
+              'Cada repositorio con su producto, pull requests abiertos, CI en dev, último release y versión de dev-standards.',
+          },
+          pullRequests: {
+            label: 'Pull requests',
+            description:
+              'Pull requests abiertos en todos los repositorios, de personas o de agentes.',
+          },
+          ci: { label: 'CI', description: 'Workflows fallidos por repositorio.' },
+        },
+      },
+      design: {
+        label: 'Diseño',
+        tabs: {
+          systems: {
+            label: 'Sistemas de diseño',
+            description: 'w-ui y kairo-ui con su versión actual y sus releases.',
+          },
+          adoption: {
+            label: 'Adopción',
+            description:
+              'Qué versión del sistema de diseño consume cada repositorio, con alerta cuando un producto se queda atrás.',
+          },
+          standards: {
+            label: 'Estándares',
+            description: 'Los estándares de ingeniería y diseño de dev-standards.',
+          },
+        },
+      },
+      infrastructure: {
+        label: 'Infraestructura',
+        tabs: {
+          inventory: {
+            label: 'Inventario',
+            description:
+              'Por producto y entorno: proveedor, servicio, dominio, DNS, base de datos y backups.',
+          },
+          status: {
+            label: 'Estado',
+            description: 'Estado en vivo desde Vercel, Cloudflare y el VPS, más uptime.',
+          },
+          domains: {
+            label: 'Dominios y certificados',
+            description: 'Vencimientos de dominios y certificados.',
+          },
+          alerts: {
+            label: 'Alertas',
+            description: 'Alertas de infraestructura abiertas y sus tareas.',
+          },
+        },
+      },
+      security: {
+        label: 'Seguridad',
+        tabs: {
+          alerts: {
+            label: 'Alertas',
+            description:
+              'Alertas de Dependabot, CodeQL y secret scanning por repositorio y severidad.',
+          },
+          checklist: {
+            label: 'Checklist',
+            description:
+              'Controles mínimos por producto: branch protection, MFA, backup verificado y fechas de rotación de secretos.',
+          },
+          incidents: { label: 'Incidentes', description: 'Registro de incidentes.' },
+        },
+      },
+      crm: {
+        label: 'CRM',
+        tabs: {
+          companies: { label: 'Empresas' },
+          contacts: {
+            label: 'Contactos',
+            description: 'Las personas de cada empresa, separadas del registro de la empresa.',
+          },
+        },
+      },
+      sales: {
+        label: 'Ventas',
+        tabs: {
+          opportunities: { label: 'Oportunidades' },
+          pipeline: {
+            label: 'Pipeline',
+            description:
+              'Oportunidades por etapa con monto, moneda, responsable y fecha de cierre esperada.',
+          },
+          tasks: {
+            label: 'Mis tareas comerciales',
+            description: 'Tareas comerciales asignadas a ti dentro de tus productos.',
+          },
+        },
+      },
+      finance: {
+        label: 'Finanzas',
+        tabs: {
+          summary: {
+            label: 'Resumen mensual',
+            description: 'Costo operativo por categoría y producto, con su tendencia.',
+          },
+          providers: {
+            label: 'Proveedores y suscripciones',
+            description: 'Proveedores y suscripciones con costo y fecha de renovación.',
+          },
+          aiCost: {
+            label: 'Costo IA',
+            description: 'Costo de IA por agente, desde el registro de ejecuciones.',
+          },
+        },
+      },
+      clientProjects: {
+        label: 'Proyectos de clientes',
+        description: 'Proyectos de clientes con Scrum: backlog, sprints, entregables y reportes.',
+      },
+      marketing: {
+        label: 'Marketing',
+        description: 'Campañas, calendario editorial, contenido, SEO y redes sociales.',
+      },
+      customerSuccess: {
+        label: 'Customer success',
+        description: 'Tickets, onboarding, satisfacción y riesgo de cancelación.',
+      },
+      agents: {
+        label: 'Agentes IA',
+        tabs: {
+          registry: {
+            label: 'Agentes',
+            description:
+              'Cada agente con departamento, runtime, nivel de autonomía, estado y gasto del mes frente al presupuesto, más una pausa global.',
+          },
+        },
+      },
+      automations: {
+        label: 'Automatizaciones',
+        tabs: {
+          scheduled: {
+            label: 'Programadas',
+            description: 'Procesos programados y su próxima ejecución.',
+          },
+          events: { label: 'Por evento', description: 'Qué evento dispara qué proceso.' },
+          queue: {
+            label: 'Cola',
+            description: 'Trabajos pendientes, en curso y fallidos, con sus reintentos.',
+          },
+          log: { label: 'Eventos', description: 'El log del bus de eventos.' },
+        },
+      },
+      knowledge: {
+        label: 'Conocimiento',
+        tabs: {
+          sources: {
+            label: 'Fuentes indexadas',
+            description:
+              'Los repositorios de docs, dev-standards y los CLAUDE.md indexados como contexto de agentes, con su estado de indexación.',
+          },
+          procedures: { label: 'Procedimientos' },
+          tools: { label: 'Herramientas' },
+        },
+      },
+      integrations: {
+        label: 'Integraciones',
+        tabs: {
+          catalog: {
+            label: 'Integraciones',
+            description:
+              'Cada integración con proveedor, scopes, referencia a la credencial, salud y límites de uso.',
+          },
+          sources: { label: 'Fuentes de producto' },
+          activity: {
+            label: 'Actividad',
+            description: 'Registro de actividad de cada integración.',
+          },
+        },
+      },
+      users: {
+        label: 'Usuarios y roles',
+        tabs: {
+          users: {
+            label: 'Usuarios',
+            description:
+              'Personas y agentes con rol, productos asignados y estado (pendiente, activo, suspendido).',
+          },
+          invitations: {
+            label: 'Invitaciones',
+            description: 'Invitaciones de un solo uso que vencen, por enlace y código QR.',
+          },
+          roles: { label: 'Roles', description: 'Qué puede ver y cambiar cada rol.' },
+        },
+      },
+      audit: {
+        label: 'Auditoría',
+        tabs: {
+          log: {
+            label: 'Registro de auditoría',
+            description:
+              'Cada escritura y decisión de personas y agentes, con el antes y después de cada cambio.',
+          },
+        },
+      },
+      settings: {
+        label: 'Configuración',
+        tabs: {
+          company: { label: 'Empresa', description: 'Datos de la empresa usados en Lúmina OS.' },
+          departments: {
+            label: 'Departamentos',
+            description: 'Departamentos de la oficina virtual y quién pertenece a cada uno.',
+          },
+        },
+      },
+    },
+  },
+};

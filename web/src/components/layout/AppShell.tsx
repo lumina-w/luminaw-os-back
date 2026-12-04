@@ -9,11 +9,12 @@ import {
 } from '@lumina-w/w-ui';
 import brandMark from '@lumina-w/w-ui/brands/lumina-w/icon-192.png';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { matchPath, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { apiRequest } from '../../lib/api';
+import { moduleByKey, moduleForPath, navigationGroups } from '../../navigation';
 import { LoadingPage } from './LoadingPage';
 
 export function AppShell() {
@@ -55,64 +56,53 @@ export function AppShell() {
     return () => request.abort();
   }, [pathname, section, slug]);
 
-  const labels: Record<string, string> = {
-    products: t.nav.products,
-    services: t.nav.services,
-    'public-catalog': t.nav.publicCatalog,
-    clients: t.nav.clients,
-    opportunities: t.nav.sales,
-    integrations: t.nav.integrations,
-    processes: t.nav.processes,
-    tools: t.nav.tools,
-    profile: t.nav.profile,
-  };
-  const breadcrumbs = section
-    ? [
+  const currentModule = moduleForPath(pathname);
+  const isHome = pathname === '/';
+  const detailCrumb = slug && (section === 'products' || section === 'services');
+  const breadcrumbs = isHome
+    ? [{ label: t.nav.home }]
+    : [
         { label: t.nav.home, href: '/' },
-        { label: labels[section] ?? section, ...(slug ? { href: `/${section}` } : {}) },
-        ...(slug
+        ...(currentModule
+          ? [
+              {
+                label: t.shell.modules[currentModule.key].label,
+                ...(pathname !== currentModule.path ? { href: currentModule.path } : {}),
+              },
+            ]
+          : section === 'profile'
+            ? [{ label: t.nav.profile }]
+            : []),
+        ...(detailCrumb
           ? [{ label: detail?.path === pathname ? detail.name : slug.replaceAll('-', ' ') }]
           : []),
-      ]
-    : [{ label: t.nav.home }];
+      ];
 
-  function navItem(href: string, label: string, icon: SidebarItem['icon']): SidebarItem {
-    return {
-      href,
-      label,
-      icon,
-      current: Boolean(matchPath({ path: href, end: href === '/' }, pathname)),
-    };
+  function navItem(
+    href: string,
+    label: string,
+    icon: SidebarItem['icon'],
+    current: boolean,
+  ): SidebarItem {
+    return { href, label, icon, current };
   }
 
-  const operations = [
-    navItem('/processes', t.nav.processes, 'file-text'),
-    navItem('/tools', t.nav.tools, 'calculator'),
-  ];
-  if (auth.user?.permissions.can_view_integrations) {
-    operations.unshift(navItem('/integrations', t.nav.integrations, 'share-network'));
-  }
-
-  const home = navItem('/', t.nav.home, 'squares-four');
-  const groups: SidebarGroup[] = [
-    { label: t.nav.overview, items: [home] },
-    {
-      label: t.nav.portfolio,
-      items: [
-        navItem('/products', t.nav.products, 'stack'),
-        navItem('/services', t.nav.services, 'briefcase'),
-        navItem('/public-catalog', t.nav.publicCatalog, 'list-bullets'),
-      ],
-    },
-    {
-      label: t.nav.commercial,
-      items: [
-        navItem('/clients', t.nav.clients, 'users'),
-        navItem('/opportunities', t.nav.sales, 'chart-line-up'),
-      ],
-    },
-    { label: t.nav.operations, items: operations },
-  ];
+  const groups: SidebarGroup[] = navigationGroups
+    .map((group) => ({
+      label: t.shell.groups[group.key],
+      items: group.modules
+        .map(moduleByKey)
+        .filter((module) => !module.visible || module.visible(auth.user))
+        .map((module) =>
+          navItem(
+            module.path,
+            t.shell.modules[module.key].label,
+            module.icon,
+            currentModule?.key === module.key,
+          ),
+        ),
+    }))
+    .filter((group) => group.items.length > 0);
 
   function handleNavClick(event: MouseEvent) {
     const destination = internalNavigation(event);

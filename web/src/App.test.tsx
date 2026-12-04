@@ -142,7 +142,7 @@ describe('Lúmina W OS frontend', () => {
     expect(screen.queryByText(/component catalog/i)).not.toBeInTheDocument();
     const sidebar = screen.getByRole('navigation', { name: 'Sidebar' });
     expect(within(sidebar).getByRole('link', { name: 'Integrations' })).toBeInTheDocument();
-    expect(within(sidebar).getByRole('link', { name: 'Home' })).toHaveAttribute(
+    expect(within(sidebar).getByRole('link', { name: 'Executive dashboard' })).toHaveAttribute(
       'aria-current',
       'page',
     );

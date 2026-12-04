@@ -25,6 +25,12 @@ const profile: ProductProfile = {
       docs_url: null,
       api_url: 'https://api.example.test',
     },
+    {
+      name: 'stg',
+      app_url: 'https://stg.example.test',
+      docs_url: 'https://stg.example.test/api/v1/docs/',
+      api_url: null,
+    },
   ],
   clients: [{ name: 'Client A', url: null, segment: 'pilot' }],
   links: [{ kind: 'repository', label: 'API repository', url: 'https://git.example.test/api' }],
@@ -131,7 +137,11 @@ describe('ProductDetailPage commercial profile', () => {
       'href',
       'https://app.example.test',
     );
-    expect(within(panel).queryByRole('link', { name: 'Docs Production' })).toBeNull();
+    expect(within(panel).queryByRole('link', { name: 'API documentation Production' })).toBeNull();
+    expect(within(panel).getByRole('link', { name: 'API documentation Staging' })).toHaveAttribute(
+      'href',
+      'https://stg.example.test/api/v1/docs/',
+    );
     expect(within(panel).getByText('Client A')).toBeInTheDocument();
     expect(within(panel).getByText('Repository')).toBeInTheDocument();
   });

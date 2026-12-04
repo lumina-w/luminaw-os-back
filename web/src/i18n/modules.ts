@@ -253,6 +253,29 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description: 'Providers and subscriptions with cost and renewal date.',
           },
           aiCost: { label: 'AI cost', description: 'AI cost per agent, from the run log.' },
+          overview: {
+            label: 'Overview',
+            description: 'Income, costs and net of the month in COP, receivables and cash flow.',
+          },
+          revenue: {
+            label: 'Subscription revenue',
+            description:
+              "MRR, ARR, churn and collections per product, from each product's commercial data.",
+          },
+          profitability: {
+            label: 'Profitability',
+            description: 'Margin per product and per client project, including AI cost.',
+          },
+          invoices: { label: 'Invoices' },
+          expenses: {
+            label: 'Expenses',
+            description: 'Anyone requests an expense; the owner approves it before it is paid.',
+          },
+          rates: {
+            label: 'Exchange rates',
+            description: 'The daily TRM and rates entered by hand.',
+          },
+          reports: { label: 'Monthly reports' },
         },
       },
       clientProjects: {
@@ -605,6 +628,30 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'Costo IA',
             description: 'Costo de IA por agente, desde el registro de ejecuciones.',
           },
+          overview: {
+            label: 'Resumen',
+            description:
+              'Ingresos, costos y neto del mes en COP, cuentas por cobrar y flujo de caja.',
+          },
+          revenue: {
+            label: 'Ingresos por suscripción',
+            description:
+              'MRR, ARR, churn y cobros por producto, desde los datos comerciales de cada producto.',
+          },
+          profitability: {
+            label: 'Rentabilidad',
+            description: 'Margen por producto y por proyecto de cliente, incluido el costo de IA.',
+          },
+          invoices: { label: 'Facturas' },
+          expenses: {
+            label: 'Gastos',
+            description: 'Cualquiera solicita un gasto; la dueña lo aprueba antes de pagarlo.',
+          },
+          rates: {
+            label: 'Tasas de cambio',
+            description: 'La TRM diaria y tasas ingresadas a mano.',
+          },
+          reports: { label: 'Informes mensuales' },
         },
       },
       clientProjects: {

@@ -159,14 +159,16 @@ export function AppShell() {
             href: module.path,
             primary: true,
           },
-          ...(module.tabs ?? []).map((tab) => ({
-            id: `${module.key}-${tab.value}`,
-            label: `${copy.label} > ${copy.tabs?.[tab.value]?.label ?? tab.value}`,
-            category: search.section,
-            icon: tab.icon,
-            href: tab.path,
-            keywords: copy.tabs?.[tab.value]?.description,
-          })),
+          ...(module.tabs ?? [])
+            .filter((tab) => !tab.visible || tab.visible(auth.user))
+            .map((tab) => ({
+              id: `${module.key}-${tab.value}`,
+              label: `${copy.label} > ${copy.tabs?.[tab.value]?.label ?? tab.value}`,
+              category: search.section,
+              icon: tab.icon,
+              href: tab.path,
+              keywords: copy.tabs?.[tab.value]?.description,
+            })),
         ];
       }),
     {

@@ -5,6 +5,15 @@ import { AgentsPage } from './pages/AgentsPage';
 import { ApprovalsPage } from './pages/ApprovalsPage';
 import { AuditLogPage } from './pages/AuditLogPage';
 import { EventsPage, RunsPage, SchedulesPage, TriggersPage } from './pages/AutomationsPages';
+import {
+  ExchangeRatesPage,
+  ExpensesPage,
+  FinanceOverviewPage,
+  FinanceReportsPage,
+  InvoicesPage,
+  ProfitabilityPage,
+  SubscriptionRevenuePage,
+} from './pages/FinancePages';
 import { HubIntegrationsPage, IntegrationActivityPage, RepositoriesPage } from './pages/HubPages';
 import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -366,16 +375,77 @@ export const modules: ModuleDefinition[] = [
     key: 'finance',
     path: '/finance',
     icon: 'coin',
-    visible: readsAll,
+    visible: (user) => user !== null,
     tabs: [
-      { value: 'summary', path: '/finance', icon: 'chart-line-up', element: <CostSummaryPage /> },
+      {
+        value: 'overview',
+        path: '/finance',
+        icon: 'chart-line-up',
+        visible: readsAll,
+        element: <FinanceOverviewPage />,
+      },
+      {
+        value: 'revenue',
+        path: '/finance/revenue',
+        icon: 'coin',
+        visible: readsAll,
+        element: <SubscriptionRevenuePage />,
+      },
+      {
+        value: 'profitability',
+        path: '/finance/profitability',
+        icon: 'calculator',
+        visible: readsAll,
+        element: <ProfitabilityPage />,
+      },
+      {
+        value: 'invoices',
+        path: '/finance/invoices',
+        icon: 'file-text',
+        visible: readsAll,
+        element: <InvoicesPage />,
+      },
+      {
+        value: 'expenses',
+        path: '/finance/expenses',
+        icon: 'list-bullets',
+        element: <ExpensesPage />,
+      },
+      {
+        value: 'summary',
+        path: '/finance/costs',
+        icon: 'stack',
+        visible: readsAll,
+        element: <CostSummaryPage />,
+      },
       {
         value: 'providers',
         path: '/finance/providers',
         icon: 'briefcase',
+        visible: readsAll,
         element: <SubscriptionsPage />,
       },
-      { value: 'aiCost', path: '/finance/ai-cost', icon: 'cpu', element: <AiCostPage /> },
+      {
+        value: 'aiCost',
+        path: '/finance/ai-cost',
+        icon: 'cpu',
+        visible: readsAll,
+        element: <AiCostPage />,
+      },
+      {
+        value: 'rates',
+        path: '/finance/rates',
+        icon: 'globe',
+        visible: readsAll,
+        element: <ExchangeRatesPage />,
+      },
+      {
+        value: 'reports',
+        path: '/finance/reports',
+        icon: 'article',
+        visible: readsAll,
+        element: <FinanceReportsPage />,
+      },
     ],
   },
   {

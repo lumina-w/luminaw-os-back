@@ -584,6 +584,137 @@ export interface Milestone {
   reached: boolean;
 }
 
+export interface MoneyTotals {
+  cop: string;
+  by_currency: Record<string, string>;
+  unconverted: string[];
+}
+
+export interface FinanceOverview {
+  month: string;
+  income: { invoices: MoneyTotals; subscriptions: MoneyTotals; cop: string };
+  costs: { expenses: MoneyTotals; operating: MoneyTotals; cop: string };
+  net_cop: string;
+  receivable: MoneyTotals;
+  overdue: MoneyTotals;
+  expenses_waiting_approval: number;
+  usd_rate: string | null;
+}
+
+export interface CashFlowMonth {
+  month: string;
+  in_cop: string;
+  out_cop: string;
+  net_cop: string;
+}
+
+export interface SubscriptionRevenue {
+  month: string;
+  products: {
+    product: string;
+    product_id: number | null;
+    active_subscriptions: number;
+    unpriced_subscriptions: number;
+    mrr: MoneyTotals;
+    arr_cop: string;
+    collected: MoneyTotals;
+    churned: number;
+    churn_rate: number | null;
+  }[];
+}
+
+export interface Profitability {
+  month: string;
+  products: {
+    product: string;
+    product_id: number;
+    revenue: MoneyTotals;
+    cost: MoneyTotals;
+    margin_cop: string;
+  }[];
+  projects: {
+    project: string;
+    project_id: number;
+    client: string;
+    status: string;
+    budget: MoneyTotals;
+    invoiced: MoneyTotals;
+    collected: MoneyTotals;
+    cost: MoneyTotals;
+    margin_cop: string;
+    hours: { estimated: string; actual: string };
+    ai_cost_usd: string;
+  }[];
+}
+
+export interface Invoice {
+  id: number;
+  number: string;
+  client: number;
+  client_name: string;
+  project: number | null;
+  project_name: string | null;
+  contract: number | null;
+  product: number | null;
+  concept: string;
+  issue_date: string;
+  due_date: string;
+  amount: string;
+  currency: string;
+  status: 'draft' | 'issued' | 'paid' | 'void';
+  paid_on: string | null;
+  overdue: boolean;
+  notes: string;
+}
+
+export type ExpenseCategory =
+  | 'infrastructure'
+  | 'software'
+  | 'ai'
+  | 'payroll'
+  | 'contractors'
+  | 'marketing'
+  | 'taxes'
+  | 'office'
+  | 'other';
+
+export interface Expense {
+  id: number;
+  date: string;
+  description: string;
+  category: ExpenseCategory;
+  provider: string;
+  amount: string;
+  currency: string;
+  product: number | null;
+  product_name: string | null;
+  project: number | null;
+  project_name: string | null;
+  status: 'requested' | 'approved' | 'paid' | 'rejected';
+  requested_by_name: string | null;
+  approved_by_name: string | null;
+  approved_at: string | null;
+  paid_on: string | null;
+  notes: string;
+}
+
+export interface ExchangeRate {
+  id: number;
+  date: string;
+  currency: string;
+  cop_per_unit: string;
+  source: string;
+}
+
+export interface FinanceReport {
+  id: number;
+  month: string;
+  body: string;
+  anomalies: string[];
+  written_by_agent: boolean;
+  created_at: string;
+}
+
 export interface ToolLink {
   id: number;
   name: string;

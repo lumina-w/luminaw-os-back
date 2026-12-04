@@ -141,6 +141,17 @@ def _finish(run, status, code="", detail=""):
     if run.client is not None:
         run.retries = run.client.retries - run.retries_before
     run.save()
+    if status == SyncRun.Status.FAILED:
+        from work.events import publish
+
+        publish(
+            "integrations.sync_failed",
+            source="integrations",
+            instance=run,
+            object_type="sync_run",
+            product=run.source.product_id,
+            payload={"source": run.source.slug, "kind": run.kind, "error_code": code},
+        )
 
 
 def record_tick(source, succeeded):

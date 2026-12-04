@@ -25,6 +25,21 @@ def sync_due(timestamp: int):
     run_due()
 
 
+def pull(source):
+    """Pull every capability of one source now. Raises SourceBusy, ProducerError or OSError."""
+    with leased(source), ProducerClient(source) as client:
+        if source.meta_checked_at is None:
+            refresh_meta(source, client)
+        for capability, job in (
+            ("events", sync_events),
+            ("accounts", sync_incremental),
+            ("activity", sync_activity),
+            ("profile", sync_profile),
+        ):
+            if source.supports(capability):
+                job(source, client)
+
+
 @app.task(name="integrations.refresh_source", queue=SYNC_QUEUE)
 def refresh_source(source_id: int):
     """On-demand pull of one source (product page refresh). A busy or failing source is left to the next tick."""
@@ -32,17 +47,7 @@ def refresh_source(source_id: int):
     if source is None:
         return
     try:
-        with leased(source), ProducerClient(source) as client:
-            if source.meta_checked_at is None:
-                refresh_meta(source, client)
-            for capability, job in (
-                ("events", sync_events),
-                ("accounts", sync_incremental),
-                ("activity", sync_activity),
-                ("profile", sync_profile),
-            ):
-                if source.supports(capability):
-                    job(source, client)
+        pull(source)
     except SourceBusy:
         logger.info("integrations.refresh skipped source=%s reason=busy", source.slug)
     except (ProducerError, OSError):

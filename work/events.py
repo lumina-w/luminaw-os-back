@@ -1,0 +1,61 @@
+"""The event bus. Modules publish here; the queue dispatches each stored event to the enabled triggers.
+
+Events are written in the caller's transaction and dispatched later by `work.tick` (outbox), so publishing
+never reaches the queue from a request and a rolled-back write publishes nothing.
+"""
+
+from django.utils import timezone
+
+from .models import Event
+
+# Every event a module may publish, with what it means. Triggers can only subscribe to these.
+CATALOG = {
+    "task.completed": "A task was marked done.",
+    "task.failed": "An automated task failed after its last attempt.",
+    "task.overdue": "An open task passed its due date.",
+    "objective.completed": "Every task of an objective is done.",
+    "approval.requested": "A collaborator or agent requested a change.",
+    "approval.approved": "The owner approved a requested change.",
+    "approval.rejected": "The owner rejected a requested change.",
+    "integrations.sync_failed": "A pull from a product source failed.",
+}
+
+
+class UnknownEvent(ValueError):
+    pass
+
+
+def publish(name, *, source, payload=None, product=None, actor=None, instance=None, object_type=""):
+    if name not in CATALOG:
+        raise UnknownEvent(name)
+    return Event.objects.create(
+        name=name,
+        source=source,
+        payload=payload or {},
+        product_id=getattr(product, "pk", product),
+        actor=actor if getattr(actor, "is_authenticated", False) else None,
+        object_type=object_type or (instance._meta.model_name if instance is not None else ""),
+        object_id=getattr(instance, "pk", None),
+    )
+
+
+def dispatch(event, now=None):
+    """Create one task per matching enabled trigger, then mark the event dispatched."""
+    from .engine import spawn
+    from .models import Trigger
+
+    now = now or timezone.now()
+    triggers = Trigger.objects.filter(enabled=True, event_name=event.name)
+    created = []
+    for trigger in triggers:
+        if trigger.product_filter_id and trigger.product_filter_id != event.product_id:
+            continue
+        fields = trigger.task_fields()
+        if fields["product"] is None:
+            fields["product"] = event.product
+        created.append(spawn(trigger=trigger, event=event, now=now, **fields))
+        trigger.last_fired_at = now
+        trigger.save(update_fields=["last_fired_at"])
+    event.dispatched_at = now
+    event.save(update_fields=["dispatched_at"])
+    return created

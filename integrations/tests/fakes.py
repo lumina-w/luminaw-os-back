@@ -50,6 +50,14 @@ class FakeProducer:
             "capabilities": ["accounts", "events", "activity"], "reporting_timezone": "America/Bogota",
             "event_retention_days": 90, "server_time": stamp(30),
         }
+        self.profile = {
+            "product": slug, "display_name": "Mi Kairo", "summary": "Habit tracking.", "value_proposition": "Build habits that last.",
+            "commercial_status": "beta", "in_production": False, "launched_on": None,
+            "environments": [{"name": "prod", "app_url": "https://app.mikairo.test", "docs_url": "https://docs.mikairo.test", "api_url": None}],
+            "clients": [{"name": "Pilot Co", "url": None, "segment": "pilot"}],
+            "links": [{"kind": "repository", "label": "API", "url": "https://git.mikairo.test/api"}],
+            "generated_at": stamp(30),
+        }
 
     # Producer-side state changes, each written to the outbox like Mikairo does.
     def emit(self, event_type, account_id, data):
@@ -90,6 +98,10 @@ class FakeProducer:
         params = dict(request.url.params)
         if path == "/meta":
             return self.ok(self.meta, "/meta")
+        if path == "/profile":
+            if "profile" not in self.meta["capabilities"]:
+                return self.problem(404, "capability_not_supported")
+            return self.ok(self.profile, "/profile")
         if path == "/accounts":
             return self.page(self.account_list(params), params, "/accounts")
         if path.startswith("/accounts/"):

@@ -1,6 +1,6 @@
 # Product integrations: technical reference
 
-How Lúmina OS consumes each product's internal commercial API. The requirements live in the engineering standards repo (LW-STD-IPI 1.2.0, contract 1.0.2, `commercial-model.md`, `data-governance.md`); this file documents how this repo meets them. Summary in `docs/architecture.md`, runbooks in `docs/operations.md`.
+How Lúmina OS consumes each product's internal commercial API. The requirements live in the engineering standards repo (LW-STD-IPI 1.3.0, contract 1.1.0, `commercial-model.md`, `data-governance.md`); this file documents how this repo meets them. Summary in `docs/architecture.md`, runbooks in `docs/operations.md`.
 
 ## Module layout
 
@@ -53,6 +53,7 @@ All replica tables are keyed by `source` plus the producer's identifier; email i
 | | | `synced_at` (last write), `last_seen_at` (last listed by a full reconciliation) | Lúmina OS |
 | `CommercialEvent` | `(source, event_id)` | `sequence`, `type`, `occurred_at`, `account_id`, `subject_id`, `data` | Producer, immutable; `data` emptied on erasure |
 | `ActivityDaily` | `(source, date)` | Daily aggregates as reported | Producer (IPI-DATA-10) |
+| `ProductProfile` | `source` | `display_name`, `summary`, `value_proposition`, `commercial_status`, `in_production`, `launched_on`, `environments` (app, docs and API URLs per environment), `clients` (reference organizations), `links` (repositories and other product links), `generated_at` | Producer (`/profile`, capability `profile`, set from the product's environment variables); replaced whole on every pull, never edited here |
 | `MetricSnapshot` | `(source, metric, date)` | `value`, `definition_version`, `inputs_hash` | Lúmina OS, derived (IPI-LOS-05) |
 | `SyncRun` | id | kind, status, pages, `records` (read), `created`, `updated`, `skipped`, `retries`, `drift_count`, `error_code`, `detail` | Lúmina OS |
 | `AlertNotice` | `(source, kind)` | Last alert sent | Lúmina OS |
@@ -69,6 +70,7 @@ Not stored: contact data, display names, passwords, user tokens, producer creden
 | `full` | `full_every_hours`, or when requested or checkpointed | Walk every account, then look up the local accounts the walk did not list |
 | `activity` | 6 h | Daily aggregates: 90-day backfill, then the last 7 days on every run |
 | `metrics` | 6 h | Derived indicators from the replica |
+| `profile` | 6 h, only when `/meta` declares `profile` | Commercial profile; a value off contract (unknown status or environment, a non-http(s) URL, another product) fails the run and keeps the previous replica |
 
 Initial load: the first tick of a new source runs `meta`, `events` (the producer's synthetic events describe every existing account, IPI-DATA-06), `incremental`, `full`, `activity` and `metrics`. The first full reconciliation counts no drift.
 
@@ -93,7 +95,7 @@ Errors: retries with backoff and jitter on network errors, `408`, `429` and `5xx
 `integrations.selectors` is the only API the rest of Lúmina OS uses to read the replica:
 
 - `source_health(source)`: technical state, `data_as_of` (last successful data pull), `lag`, `stale`, contract version and capabilities.
-- `product_commercial_snapshot(product)`: per product, the health, account counts (`None` until the first successful pull, never zero), latest activity row, and the resources the producer does not offer (`unsupported`: unknown, not zero).
+- `product_commercial_snapshot(product)`: per product, the health, account counts (`None` until the first successful pull, never zero), latest activity row, commercial profile (`None` until pulled or when not offered), and the resources the producer does not offer (`unsupported`: unknown, not zero).
 
 They do not authorize: a view that uses them applies the role rules of IPI-LOS-02 (account-level data is `analyst` or above). Account counts are commercial aggregates for the purposes authorized in `data-governance.md`; no other use is allowed.
 

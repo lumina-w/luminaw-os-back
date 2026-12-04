@@ -9,6 +9,7 @@ import {
 import { NavLink } from '@/components/atoms/nav-link/nav-link';
 import {
   DropdownMenu,
+  type DropdownMenuIdentity,
   type DropdownMenuItem,
 } from '@/components/molecules/dropdown-menu/dropdown-menu';
 import type { IconName } from '@/icons/icon-data';
@@ -30,11 +31,13 @@ export interface NavbarGroup {
 
 /**
  * Signed-in account menu in place of the CTA: a button with the account label that opens its
- * actions (profile, sign out). Put the exit action last with `danger`.
+ * actions (profile, sign out). Put the exit action last with `danger`. With `identity` the
+ * trigger shows the person (avatar, name, role) instead of the button.
  */
 export interface NavbarAccount {
   label: string;
   icon?: IconName;
+  identity?: DropdownMenuIdentity;
   items: DropdownMenuItem[];
 }
 
@@ -92,6 +95,7 @@ export function Navbar({
         align="end"
         className="w-navbar__account"
         icon={account.icon ?? 'user'}
+        identity={account.identity}
         items={
           mobile
             ? account.items.map((item) => ({

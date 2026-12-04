@@ -64,6 +64,10 @@ PUBLIC_MESSAGES = frozenset(
         "Only a draft invoice can be issued.",
         "Only an issued invoice can be marked paid.",
         "A paid invoice cannot be voided; record a credit instead.",
+        # engineering/services.py, api/engineering.py
+        "This debt item is already planned or closed.",
+        "Only a draft proposal can be decided.",
+        "A decided proposal cannot be redrafted.",
         # orchestration/claude.py and governance.Agent.dispatch_block
         "The per-run budget is too small for a useful answer.",
         "No worker agent has this capability yet. Register one in AI agents.",

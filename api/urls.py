@@ -33,6 +33,15 @@ from .projects import (
     team_candidates,
 )
 from .finance import ExchangeRateViewSet, ExpenseViewSet, FinanceReportViewSet, InvoiceViewSet, cash_flow, overview, profitability, subscriptions
+from .engineering import (
+    ArchitectureProposalViewSet,
+    DeploymentViewSet,
+    ReleaseViewSet,
+    StandardsResultViewSet,
+    StandardsRuleViewSet,
+    TechDebtViewSet,
+    engineering_history,
+)
 from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook
 from .handbook import HandbookArticleViewSet, HandbookSectionViewSet
 from .people import InvitationViewSet, PersonViewSet, accept_invitation
@@ -83,6 +92,12 @@ router.register("finance/rates", ExchangeRateViewSet, basename="api-finance-rate
 router.register("finance/invoices", InvoiceViewSet, basename="api-finance-invoice")
 router.register("finance/expenses", ExpenseViewSet, basename="api-finance-expense")
 router.register("finance/reports", FinanceReportViewSet, basename="api-finance-report")
+router.register("engineering/releases", ReleaseViewSet, basename="api-engineering-release")
+router.register("engineering/deployments", DeploymentViewSet, basename="api-engineering-deployment")
+router.register("engineering/debt", TechDebtViewSet, basename="api-engineering-debt")
+router.register("engineering/standards-rules", StandardsRuleViewSet, basename="api-engineering-standards-rule")
+router.register("engineering/standards-results", StandardsResultViewSet, basename="api-engineering-standards-result")
+router.register("engineering/proposals", ArchitectureProposalViewSet, basename="api-engineering-proposal")
 router.register("handbook/sections", HandbookSectionViewSet, basename="api-handbook-section")
 router.register("handbook/articles", HandbookArticleViewSet, basename="api-handbook-article")
 
@@ -122,6 +137,7 @@ urlpatterns = [
     path("projects/repository-templates/", repository_templates, name="api-project-repository-templates"),
     path("projects/team-candidates/", team_candidates, name="api-project-team-candidates"),
     path("commercial/opportunities/<int:pk>/draft-proposal/", draft_proposal, name="api-commercial-draft-proposal"),
+    path("engineering/history/", engineering_history, name="api-engineering-history"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),
     path("public-catalog/", views.public_catalog_overview, name="api-public-catalog"),
     path("integrations/", views.integrations_overview, name="api-integrations"),

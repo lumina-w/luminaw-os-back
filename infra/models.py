@@ -76,6 +76,11 @@ class Alert(models.Model):
         DESIGN = "design", "Design system behind"
         DEPLOYMENT = "deployment", "Deployment failed"
         SECURITY = "security", "Security alert"
+        STANDARDS = "standards", "Standards drift"
+        BACKUP = "backup", "Backup or restore drill overdue"
+        VULNERABILITY = "vulnerability", "Vulnerability past its deadline"
+        COMPLIANCE = "compliance", "Compliance review due"
+        CONSUMPTION = "consumption", "Integration near its limit"
 
     class Severity(models.TextChoices):
         CRITICAL = "critical", "Critical"
@@ -84,7 +89,7 @@ class Alert(models.Model):
         LOW = "low", "Low"
 
     key = models.CharField(max_length=200, help_text="Identifies the condition, so it opens once.")
-    kind = models.CharField(max_length=12, choices=Kind.choices)
+    kind = models.CharField(max_length=14, choices=Kind.choices)
     severity = models.CharField(max_length=10, choices=Severity.choices, default=Severity.MEDIUM)
     title = models.CharField(max_length=200)
     detail = models.CharField(max_length=500, blank=True)

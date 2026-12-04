@@ -17,11 +17,12 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { apiRequest } from '../../lib/api';
 import { moduleByKey, moduleForPath, navigationGroups } from '../../navigation';
+import type { HandbookArticle } from '../../types/api';
 import { LoadingPage } from './LoadingPage';
 
 export function AppShell() {
   const { auth, logout } = useAuth();
-  const { t, toggleLocale } = useLanguage();
+  const { t, locale, toggleLocale } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -59,9 +60,22 @@ export function AppShell() {
     return () => request.abort();
   }, [pathname, section, slug]);
 
+  useEffect(() => {
+    if (!slug || section !== 'handbook') return;
+    const request = new AbortController();
+    apiRequest<HandbookArticle>(`/api/v1/handbook/articles/${slug}/`, { signal: request.signal })
+      .then((article) => {
+        if (request.signal.aborted) return;
+        const name = locale === 'es' ? article.title_es : article.title_en;
+        setDetail({ path: pathname, name });
+      })
+      .catch(() => {});
+    return () => request.abort();
+  }, [pathname, section, slug, locale]);
+
   const currentModule = moduleForPath(pathname);
   const isHome = pathname === '/';
-  const detailCrumb = slug && (section === 'products' || section === 'services');
+  const detailCrumb = slug && ['products', 'services', 'handbook'].includes(section);
   const breadcrumbs = isHome
     ? [{ label: t.nav.home }]
     : [
@@ -75,7 +89,9 @@ export function AppShell() {
             ]
           : section === 'profile'
             ? [{ label: t.nav.profile }]
-            : []),
+            : section === 'handbook'
+              ? [{ label: t.nav.handbook, ...(slug ? { href: '/handbook' } : {}) }]
+              : []),
         ...(detailCrumb
           ? [{ label: detail?.path === pathname ? detail.name : slug.replaceAll('-', ' ') }]
           : []),
@@ -108,14 +124,23 @@ export function AppShell() {
         }),
     }))
     .filter((group) => group.items.length > 0);
-  // Below `lg` the sidebar is hidden, so the navbar menu carries the same routes.
-  const mobileLinks: NavbarLink[] = sidebarVisible
-    ? []
-    : groups.flatMap((group) =>
-        group.items
-          .filter((item) => !item.disabled)
-          .map(({ href, label, icon, current }) => ({ href, label, icon, current })),
-      );
+  // The handbook is always in the navbar; below `lg` the sidebar is hidden, so the menu also carries its routes.
+  const handbookLink: NavbarLink = {
+    href: '/handbook',
+    label: t.nav.handbook,
+    icon: 'article',
+    current: section === 'handbook',
+  };
+  const navbarLinks: NavbarLink[] = sidebarVisible
+    ? [handbookLink]
+    : [
+        ...groups.flatMap((group) =>
+          group.items
+            .filter((item) => !item.disabled)
+            .map(({ href, label, icon, current }) => ({ href, label, icon, current })),
+        ),
+        handbookLink,
+      ];
 
   function handleNavClick(event: MouseEvent) {
     const destination = internalNavigation(event);
@@ -160,7 +185,7 @@ export function AppShell() {
         <div className="sticky top-0 z-(--w-z-index-header)" onClick={handleNavClick}>
           <Navbar
             brand={<div className="lg:hidden">{brand}</div>}
-            links={mobileLinks}
+            links={navbarLinks}
             label={t.topbar.navigation}
             openLabel={t.topbar.openMenu}
             closeLabel={t.topbar.closeMenu}

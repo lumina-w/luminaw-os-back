@@ -1,8 +1,11 @@
-import { Card, EmptyState, StatusBadge, Tabs, type TabItem } from '@lumina-w/w-ui';
+import { Card, EmptyState, StatusBadge, Tabs, TextLink, type TabItem } from '@lumina-w/w-ui';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { apiRequest } from '../../lib/api';
 import { activeTab, moduleByKey, type ModuleKey } from '../../navigation';
+import type { HandbookArticleSummary } from '../../types/api';
 
 function PendingPanel({
   title,
@@ -29,6 +32,7 @@ export function ModulePage({ moduleKey }: { moduleKey: ModuleKey }) {
   const navigate = useNavigate();
   const module = moduleByKey(moduleKey);
   const copy = t.shell.modules[moduleKey];
+  const help = useModuleHelp(moduleKey);
 
   if (module.visible && !module.visible(auth.user)) return <Navigate to="/" replace />;
   if (module.plannedPhase) {
@@ -40,7 +44,7 @@ export function ModulePage({ moduleKey }: { moduleKey: ModuleKey }) {
       />
     );
   }
-  if (!module.tabs) return <>{module.element}</>;
+  if (!module.tabs) return <WithHelp help={help}>{module.element}</WithHelp>;
 
   const current = activeTab(module.tabs, pathname);
   const items: TabItem[] = module.tabs.map((tab) => {
@@ -64,15 +68,61 @@ export function ModulePage({ moduleKey }: { moduleKey: ModuleKey }) {
   });
 
   return (
-    <Tabs
-      label={`${copy.label}: ${t.shell.tabsLabel}`}
-      items={items}
-      value={current.value}
-      onValueChange={(value) => {
-        const target = module.tabs?.find((tab) => tab.value === value);
-        if (target && target.path !== pathname) navigate(target.path);
-      }}
-      className="min-w-0"
-    />
+    <WithHelp help={help}>
+      <Tabs
+        label={`${copy.label}: ${t.shell.tabsLabel}`}
+        items={items}
+        value={current.value}
+        onValueChange={(value) => {
+          const target = module.tabs?.find((tab) => tab.value === value);
+          if (target && target.path !== pathname) navigate(target.path);
+        }}
+        className="min-w-0"
+      />
+    </WithHelp>
+  );
+}
+
+/** The handbook articles the owner tied to this module, for its help links. */
+function useModuleHelp(moduleKey: ModuleKey) {
+  const [articles, setArticles] = useState<HandbookArticleSummary[]>([]);
+  useEffect(() => {
+    const request = new AbortController();
+    apiRequest<HandbookArticleSummary[]>(`/api/v1/handbook/articles/?module=${moduleKey}`, {
+      signal: request.signal,
+    })
+      .then((data) => {
+        if (!request.signal.aborted) setArticles(data);
+      })
+      .catch(() => {
+        if (!request.signal.aborted) setArticles([]);
+      });
+    return () => request.abort();
+  }, [moduleKey]);
+  return articles;
+}
+
+function WithHelp({ help, children }: { help: HandbookArticleSummary[]; children: ReactNode }) {
+  const { t, locale } = useLanguage();
+  const navigate = useNavigate();
+  if (help.length === 0) return <>{children}</>;
+  return (
+    <div className="grid gap-(--w-space-4)">
+      <nav aria-label={t.handbook.help} className="flex flex-wrap justify-end gap-(--w-space-4)">
+        {help.map((article) => (
+          <TextLink
+            key={article.id}
+            href={`/handbook/${article.slug}`}
+            onClick={(event) => {
+              event.preventDefault();
+              navigate(`/handbook/${article.slug}`);
+            }}
+          >
+            {`${t.handbook.help}: ${locale === 'es' ? article.title_es : article.title_en}`}
+          </TextLink>
+        ))}
+      </nav>
+      {children}
+    </div>
   );
 }

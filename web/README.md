@@ -4,7 +4,7 @@ Private React SPA for **Lúmina W OS**, consuming the Django REST Framework API 
 
 ## Stack
 
-- React 19, TypeScript, Vite 7, Tailwind CSS v4
+- React 19, TypeScript, and Vite 7. Tailwind CSS v4 compiles layout utilities and the WUI theme.
 - Design system: `@lumina-w/w-ui` is the sole source of truth for components, styles, tokens, variables, icons, fonts, and brand assets. Use its published exports without local substitutes, visual overrides, or hardcoded design values.
 - Routing: `react-router-dom` v7
 - Testing: Vitest + Testing Library

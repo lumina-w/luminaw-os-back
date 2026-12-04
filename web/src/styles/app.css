@@ -5,30 +5,3 @@
 @import '@lumina-w/w-ui/tokens.css' layer(base);
 @import '@lumina-w/w-ui/theme.css';
 @import '@lumina-w/w-ui/styles.css' layer(wui);
-@source '../../node_modules/@lumina-w/w-ui/dist';
-
-@layer base {
-  html,
-  body,
-  #root {
-    min-height: 100%;
-  }
-}
-
-.os-input {
-  width: 100%;
-  border-radius: 0.5rem;
-  border: 1px solid var(--w-color-border-default);
-  background-color: var(--w-color-bg-surface);
-  color: var(--w-color-text-primary);
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  outline: none;
-  transition: border-color 150ms ease;
-}
-
-.os-input:focus {
-  border-color: var(--w-color-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--w-color-accent) 20%, transparent);
-}

@@ -1,3 +1,4 @@
+import { Spinner } from '@lumina-w/w-ui';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -24,8 +25,8 @@ function ProtectedShell() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas text-sm text-fg-muted">
-        {t.common.loading}
+      <div className="grid min-h-dvh place-items-center">
+        <Spinner label={t.common.loading} />
       </div>
     );
   }

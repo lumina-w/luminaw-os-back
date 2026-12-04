@@ -20,6 +20,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
 import { isPendingApproval, writeAccess } from '../lib/approvals';
+import { useWorkOptions } from '../lib/work';
 import type { Opportunity, Product, Service } from '../types/api';
 
 function today() {
@@ -49,6 +50,12 @@ export function OpportunitiesPage() {
   const [partyName, setPartyName] = useState('');
   const [interestKey, setInterestKey] = useState('');
   const [nextAction, setNextAction] = useState('');
+  const [amount, setAmount] = useState('');
+  const [currency, setCurrency] = useState('');
+  const [ownerId, setOwnerId] = useState('');
+  const [closeDate, setCloseDate] = useState('');
+  const { catalog } = useWorkOptions();
+  const isOwnerRole = auth.user?.role === 'owner';
   const [followUpDate, setFollowUpDate] = useState(today);
   const [createError, setCreateError] = useState<
     'noInterests' | 'invalidOpportunity' | 'createError' | 'saveError' | null
@@ -120,6 +127,12 @@ export function OpportunitiesPage() {
     );
     setNextAction(opportunity?.next_action ?? '');
     setFollowUpDate(opportunity?.follow_up_date ?? today());
+    setAmount(opportunity?.amount ?? '');
+    setCurrency(opportunity?.currency ?? '');
+    setOwnerId(
+      opportunity?.owner ? String(opportunity.owner) : auth.user ? String(auth.user.id) : '',
+    );
+    setCloseDate(opportunity?.expected_close_date ?? '');
     setCreateError(null);
     setShowCreate(true);
   }
@@ -142,6 +155,10 @@ export function OpportunitiesPage() {
         service: kind === 'service' ? Number(id) : null,
         next_action: nextAction,
         follow_up_date: followUpDate,
+        amount: amount || null,
+        currency: currency.trim().toUpperCase(),
+        owner: ownerId ? Number(ownerId) : null,
+        expected_close_date: closeDate || null,
       };
       const saved = await apiRequest<unknown>(
         editing ? `/api/v1/opportunities/${editing.id}/` : '/api/v1/opportunities/',
@@ -289,6 +306,60 @@ export function OpportunitiesPage() {
                     />
                   )}
                 </Field>
+                <Field label={t.sales.amount}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="amount"
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      value={amount}
+                      onChange={(event) => setAmount(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label={t.sales.currency} required={Boolean(amount)}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="currency"
+                      maxLength={3}
+                      value={currency}
+                      onChange={(event) => setCurrency(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label={t.sales.expectedClose}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="expected_close_date"
+                      type="date"
+                      value={closeDate}
+                      onChange={(event) => setCloseDate(event.target.value)}
+                    />
+                  )}
+                </Field>
+                {isOwnerRole && (
+                  <Field label={t.sales.owner}>
+                    {(control) => (
+                      <Select
+                        {...control}
+                        name="owner"
+                        options={[
+                          { value: '', label: t.work.unassigned },
+                          ...(catalog?.assignees ?? [])
+                            .filter((item) => item.kind === 'human')
+                            .map((item) => ({ value: String(item.id), label: item.name })),
+                        ]}
+                        emptyText={t.common.noOptions}
+                        value={ownerId}
+                        onValueChange={setOwnerId}
+                      />
+                    )}
+                  </Field>
+                )}
               </div>
             </div>
             <div className="flex flex-nowrap justify-center gap-(--w-space-3)">
@@ -515,6 +586,52 @@ export function OpportunitiesPage() {
                         </Text>
                       </dd>
                     </div>
+                    {opportunity.amount && (
+                      <div>
+                        <dt>
+                          <Text as="span" variant="caption" tone="secondary">
+                            {t.sales.amount}
+                          </Text>
+                        </dt>
+                        <dd>
+                          <Text as="span" variant="body-sm">
+                            {`${opportunity.amount} ${opportunity.currency}`}
+                          </Text>
+                        </dd>
+                      </div>
+                    )}
+                    {opportunity.owner_name && (
+                      <div>
+                        <dt>
+                          <Text as="span" variant="caption" tone="secondary">
+                            {t.sales.owner}
+                          </Text>
+                        </dt>
+                        <dd>
+                          <Text as="span" variant="body-sm">
+                            {opportunity.owner_name}
+                          </Text>
+                        </dd>
+                      </div>
+                    )}
+                    {opportunity.expected_close_date && (
+                      <div>
+                        <dt>
+                          <Text as="span" variant="caption" tone="secondary">
+                            {t.sales.expectedClose}
+                          </Text>
+                        </dt>
+                        <dd>
+                          <Text as="span" variant="body-sm">
+                            <time dateTime={opportunity.expected_close_date}>
+                              {dates.format(
+                                new Date(`${opportunity.expected_close_date}T00:00:00`),
+                              )}
+                            </time>
+                          </Text>
+                        </dd>
+                      </div>
+                    )}
                   </dl>
                 </Row>
               </li>

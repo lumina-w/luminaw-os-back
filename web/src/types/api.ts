@@ -344,6 +344,11 @@ export interface Opportunity {
   interest_name: string;
   stage: 'new' | 'conversation' | 'proposal' | 'won' | 'lost';
   is_open: boolean;
+  amount: string | null;
+  currency: string;
+  owner: number | null;
+  owner_name: string | null;
+  expected_close_date: string | null;
   next_action: string;
   follow_up_date: string;
   created_at: string;
@@ -492,6 +497,7 @@ export interface Person {
   products: number[] | null;
   sections: Section[] | null;
   can_request_changes: boolean;
+  department: string;
   mfa_enrolled: boolean;
   last_login: string | null;
   date_joined: string;
@@ -543,7 +549,40 @@ export interface IssuedAgentToken extends AgentToken {
   token: string;
 }
 
-export interface Agent extends Grants {
+export type AgentRuntime = 'external' | 'github' | 'worker';
+
+/** The administrable specification of an agent (roadmap "Agent specification"). */
+export interface AgentSpec {
+  department: string;
+  runtime: AgentRuntime;
+  capability: string;
+  autonomy_level: number;
+  objectives: string;
+  instructions: string;
+  knowledge_sources: string[];
+  tools: string[];
+  approval_rules: string[];
+  model: string;
+  budget_per_run_usd: string | null;
+  budget_per_month_usd: string | null;
+  github_repository: string;
+  github_workflow: string;
+  github_label: string;
+}
+
+export interface AgentIndicators {
+  runs: number;
+  succeeded: number;
+  failed: number;
+  success_rate: number | null;
+  month_runs: number;
+  month_cost_usd: string;
+  total_cost_usd: string;
+  avg_duration_ms: number | null;
+  open_tasks: number;
+}
+
+export interface Agent extends Grants, AgentSpec {
   id: number;
   user: number;
   name: string;
@@ -551,6 +590,90 @@ export interface Agent extends Grants {
   status: AccountStatus;
   tokens: AgentToken[];
   created_at: string;
+  paused: boolean;
+  paused_at: string | null;
+  indicators: AgentIndicators;
+}
+
+export type IntegrationKind =
+  'product' | 'github' | 'vercel' | 'cloudflare' | 'hostinger' | 'anthropic' | 'email' | 'other';
+export type IntegrationHealth = 'unknown' | 'ok' | 'degraded' | 'down' | 'unconfigured';
+
+export interface HubIntegration {
+  id: number;
+  name: string;
+  kind: IntegrationKind;
+  product: number | null;
+  product_name: string | null;
+  product_source: number | null;
+  scopes: string[];
+  credential_ref: string;
+  enabled: boolean;
+  health: IntegrationHealth;
+  health_detail: string;
+  last_checked_at: string | null;
+  rate_limit_remaining: number | null;
+  rate_limit_reset_at: string | null;
+  notes: string;
+  created_at: string;
+}
+
+export interface IntegrationActivity {
+  id: number;
+  action: string;
+  ok: boolean;
+  detail: string;
+  created_at: string;
+}
+
+export type AlertSeverity = 'critical' | 'high' | 'medium' | 'low' | 'unknown';
+
+export interface SecurityAlert {
+  id: number;
+  repository: number;
+  repository_name: string;
+  product: number | null;
+  kind: 'dependabot' | 'code_scanning' | 'secret_scanning';
+  number: number;
+  severity: AlertSeverity;
+  summary: string;
+  url: string;
+  opened_at: string;
+}
+
+export interface Repository {
+  id: number;
+  full_name: string;
+  html_url: string;
+  default_branch: string;
+  private: boolean;
+  archived: boolean;
+  product: number | null;
+  product_name: string | null;
+  open_pr_count: number;
+  open_issue_count: number;
+  ci_status: 'success' | 'failure' | 'pending' | 'unknown';
+  ci_branch: string;
+  latest_release: string;
+  latest_release_at: string | null;
+  synced_at: string | null;
+  alert_counts: Partial<Record<AlertSeverity, number>>;
+}
+
+export interface RepositoryDetail extends Repository {
+  pull_requests: {
+    id: number;
+    number: number;
+    title: string;
+    author: string;
+    url: string;
+    draft: boolean;
+    base: string;
+    opened_at: string;
+    updated_at: string;
+  }[];
+  alerts: SecurityAlert[];
+  dependencies: { name: string; version: string; dev: boolean }[];
 }
 
 export interface HandbookArticleSummary {
@@ -578,4 +701,421 @@ export interface HandbookArticle extends HandbookArticleSummary {
   body_en: string;
   body_es: string;
   updated_at: string;
+}
+
+export type TaskStatus =
+  'todo' | 'in_progress' | 'blocked' | 'queued' | 'running' | 'done' | 'failed' | 'cancelled';
+export type ObjectiveStatus = 'draft' | 'proposed' | 'approved' | 'running' | 'done' | 'cancelled';
+export type RunStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled';
+export type RunSource = 'queue' | 'github' | 'worker';
+
+export interface Evidence {
+  label: string;
+  url: string;
+}
+
+export interface TaskPermissions {
+  edit: boolean;
+  start: boolean;
+  block: boolean;
+  complete: boolean;
+  cancel: boolean;
+  retry: boolean;
+}
+
+export interface Task {
+  id: number;
+  title: string;
+  description: string;
+  objective: number | null;
+  objective_title: string | null;
+  department: string;
+  product: number | null;
+  product_name: string | null;
+  assignee: number | null;
+  assignee_name: string | null;
+  assignee_kind: PrincipalKind | null;
+  priority: string;
+  status: TaskStatus;
+  due_date: string | null;
+  depends_on: number[];
+  dependencies: { id: number; title: string; status: TaskStatus }[];
+  evidence: Evidence[];
+  automated: boolean;
+  action: string;
+  params: Record<string, unknown>;
+  result: unknown;
+  max_attempts: number;
+  attempts: number;
+  next_attempt_at: string | null;
+  schedule: number | null;
+  trigger: number | null;
+  event: number | null;
+  created_by_name: string | null;
+  created_at: string;
+  updated_at: string;
+  completed_at: string | null;
+  completed_by_name: string | null;
+  external_ref: string;
+  can: TaskPermissions;
+}
+
+export interface Run {
+  id: number;
+  task: number | null;
+  task_title: string;
+  agent: number | null;
+  agent_name: string | null;
+  source: RunSource;
+  model: string;
+  input_tokens: number;
+  output_tokens: number;
+  cost_usd: string;
+  external_id: string;
+  url: string;
+  evidence: Evidence[];
+  logs: string;
+  interventions: { by: string; at: string; text: string }[];
+  cancel_requested: boolean;
+  attempt: number;
+  action: string;
+  status: RunStatus;
+  started_at: string;
+  finished_at: string | null;
+  duration_ms: number | null;
+  output: unknown;
+  error: string;
+}
+
+export interface TaskHistoryEntry {
+  id: number;
+  created_at: string;
+  actor_label: string;
+  actor_kind: PrincipalKind;
+  action: ChangeAction;
+  changes: Record<string, { before: unknown; after: unknown }>;
+  note: string;
+}
+
+export interface TaskDetail extends Task {
+  runs: Run[];
+  history: TaskHistoryEntry[];
+}
+
+export interface Objective {
+  id: number;
+  title: string;
+  description: string;
+  status: ObjectiveStatus;
+  product: number | null;
+  product_name: string | null;
+  created_by_name: string | null;
+  created_at: string;
+  updated_at: string;
+  completed_at: string | null;
+  task_total: number;
+  task_done: number;
+  plan: ObjectivePlan | null;
+  plan_run: number | null;
+  report: string;
+}
+
+export interface ObjectivePlan {
+  summary: string;
+  tasks: {
+    key: string;
+    title: string;
+    description: string;
+    department: string;
+    agent: string | null;
+    acceptance_criteria: string[];
+    depends_on: string[];
+  }[];
+}
+
+export interface Briefing {
+  id: number;
+  date: string;
+  summary: string;
+  facts: Record<string, unknown>;
+  emailed_to: string[];
+  written_by_agent: boolean;
+  created_at: string;
+}
+
+export interface KnowledgeSource {
+  repository: string;
+  kind: 'docs' | 'standards' | 'guide';
+  documents: number;
+  indexed_at: string;
+}
+
+export interface KnowledgeHit {
+  repository: string;
+  path: string;
+  kind: string;
+  title: string;
+  snippet: string;
+}
+
+/** The task a schedule or a trigger creates. */
+export interface TaskTemplate {
+  task_title: string;
+  task_description: string;
+  department: string;
+  product: number | null;
+  assignee: number | null;
+  priority: string;
+  action: string;
+  params: Record<string, unknown>;
+  max_attempts: number;
+}
+
+export interface Schedule extends TaskTemplate {
+  id: number;
+  name: string;
+  cron: string;
+  enabled: boolean;
+  next_run_at: string | null;
+  last_run_at: string | null;
+  created_at: string;
+  product_name: string | null;
+  assignee_name: string | null;
+}
+
+export interface Trigger extends TaskTemplate {
+  id: number;
+  name: string;
+  event_name: string;
+  product_filter: number | null;
+  product_filter_name: string | null;
+  enabled: boolean;
+  last_fired_at: string | null;
+  created_at: string;
+  product_name: string | null;
+  assignee_name: string | null;
+}
+
+export interface BusEvent {
+  id: number;
+  name: string;
+  source: string;
+  payload: Record<string, unknown>;
+  product: number | null;
+  product_name: string | null;
+  actor_name: string | null;
+  object_type: string;
+  object_id: number | null;
+  created_at: string;
+  dispatched_at: string | null;
+  task_count: number;
+}
+
+export interface WorkCatalog {
+  events: { name: string; description: string }[];
+  actions: {
+    name: string;
+    label: string;
+    description: string;
+    params: { name: string; kind: 'product' | 'int' | 'str'; label: string; required: boolean }[];
+  }[];
+  departments: { value: string; label: string }[];
+  priorities: { value: string; label: string }[];
+  assignees: { id: number; name: string; kind: PrincipalKind }[];
+}
+
+export interface OfficeDepartment {
+  key: string;
+  label: string;
+  agents: { id: number; name: string; paused: boolean; working: boolean; autonomy_level: number }[];
+  people: { id: number; name: string }[];
+  tasks_in_progress: number;
+  tasks_open: number;
+  completed_today: number;
+}
+
+export interface FeedItem {
+  id: string;
+  kind: 'event' | 'run';
+  name: string;
+  at: string;
+  actor: string | null;
+  product: string | null;
+  payload: Record<string, unknown>;
+}
+
+export interface OfficeOverview {
+  generated_at: string;
+  agents_paused: boolean;
+  counters: {
+    active_agents: number;
+    tasks_in_progress: number;
+    completed_today: number;
+    pending_approvals: number;
+  };
+  active_runs: Run[];
+  departments: OfficeDepartment[];
+  feed: FeedItem[];
+}
+
+export interface ExecutiveSummary {
+  products: { active: number; total: number };
+  work: {
+    objectives_running: number;
+    tasks_open: number;
+    tasks_failed: number;
+    runs_active: number;
+  };
+  alerts: {
+    security: Partial<Record<AlertSeverity, number>>;
+    operations?: Partial<Record<string, number>>;
+  };
+  decisions: { approvals: number; plans: number };
+}
+
+export interface CompanyProfile {
+  name: string;
+  legal_name: string;
+  tax_id: string;
+  country: string;
+  default_currency: string;
+  website: string;
+  updated_at: string;
+}
+
+export type ResourceStatus = 'unknown' | 'up' | 'degraded' | 'down';
+
+export interface InfraResource {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  environment: string;
+  kind: string;
+  provider: string;
+  name: string;
+  url: string;
+  identifier: string;
+  monitored: boolean;
+  notes: string;
+  status: ResourceStatus;
+  status_detail: string;
+  response_ms: number | null;
+  checked_at: string | null;
+  certificate_expires_at: string | null;
+  domain_expires_at: string | null;
+  created_at: string;
+}
+
+export interface OpsAlert {
+  id: number;
+  key: string;
+  kind: string;
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  title: string;
+  detail: string;
+  product: number | null;
+  product_name: string | null;
+  resource: number | null;
+  resource_name: string | null;
+  task: number | null;
+  opened_at: string;
+  resolved_at: string | null;
+}
+
+export interface ChecklistRow {
+  id: number | null;
+  product: number;
+  key: string;
+  label: string;
+  status: 'unknown' | 'pass' | 'fail';
+  evidence_url: string;
+  notes: string;
+  checked_at: string | null;
+  checked_by_name: string | null;
+}
+
+export interface Incident {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  title: string;
+  severity: 'sev1' | 'sev2' | 'sev3';
+  status: 'open' | 'mitigated' | 'resolved';
+  summary: string;
+  postmortem_url: string;
+  started_at: string;
+  resolved_at: string | null;
+}
+
+export interface CredentialRecord {
+  id: number;
+  name: string;
+  location: string;
+  scope: string;
+  owner: number | null;
+  owner_name: string | null;
+  product: number | null;
+  product_name: string | null;
+  rotated_at: string | null;
+  rotate_every_days: number;
+  rotation_due: string | null;
+}
+
+export interface DesignSystemRecord {
+  id: number;
+  name: string;
+  kind: 'design' | 'standards';
+  package: string;
+  repository: string;
+  docs_url: string;
+  latest_version: string;
+  released_at: string | null;
+  checked_at: string | null;
+  consumers: { repository: string; product: string | null; version: string; behind: boolean }[];
+}
+
+export interface SubscriptionRecord {
+  id: number;
+  provider: string;
+  service: string;
+  product: number | null;
+  product_name: string | null;
+  category: string;
+  amount: string;
+  currency: string;
+  period: 'monthly' | 'yearly' | 'usage';
+  renewal_date: string | null;
+  active: boolean;
+  notes: string;
+}
+
+export interface CostSummary {
+  month: string;
+  subscriptions_monthly: Record<string, string>;
+  by_category: Record<string, Record<string, string>>;
+  by_product: Record<string, Record<string, string>>;
+  ai_cost_usd: string;
+  ai_by_agent: { agent: string; runs: number; cost_usd: string }[];
+}
+
+export interface EngineeringRow {
+  id: number;
+  repository: string;
+  url: string;
+  product: string | null;
+  product_id: number | null;
+  open_prs: number;
+  ci_status: Repository['ci_status'];
+  ci_branch: string;
+  latest_release: string;
+  packages: { name: string; kind: string; version: string; latest: string; behind: boolean }[];
+}
+
+export interface ProductPlatform {
+  resources: InfraResource[];
+  alerts: OpsAlert[];
+  repositories: Repository[];
+  security_alerts: SecurityAlert[];
+  incidents: Incident[];
+  subscriptions: SubscriptionRecord[];
 }

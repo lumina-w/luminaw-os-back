@@ -22,6 +22,7 @@ import { EditLinkDialog } from '../components/records/EditLinkDialog';
 import { ResponsiveTabs } from '../components/layout/ResponsiveTabs';
 import { producerTabs } from '../components/products/producerTabs';
 import { useAuth } from '../contexts/AuthContext';
+import { ProductPlatformPanel } from './PlatformPages';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
 import { writeAccess } from '../lib/approvals';
@@ -491,13 +492,23 @@ export function ProductDetailPage() {
       <ResponsiveTabs
         key={id}
         label={t.products.detailSections}
-        items={
-          snapshot
+        items={[
+          ...(snapshot
             ? producerTabs({ snapshot, t, locale })
             : product.clients
               ? tabs
-              : tabs.filter((tab) => tab.value !== 'clients')
-        }
+              : tabs.filter((tab) => tab.value !== 'clients')),
+          ...(auth.user?.role === 'owner' || auth.user?.role === 'read_only'
+            ? [
+                {
+                  value: 'operations',
+                  label: t.products.tabs.operations,
+                  icon: 'stack' as const,
+                  content: <ProductPlatformPanel productId={product.id} />,
+                },
+              ]
+            : []),
+        ]}
         emptyText={t.common.noOptions}
         className="min-w-0"
       />

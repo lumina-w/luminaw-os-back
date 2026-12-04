@@ -5,8 +5,10 @@ import {
   Card,
   Dialog,
   EmptyState,
+  Field,
   Heading,
   Notice,
+  Select,
   StatusBadge,
   Text,
 } from '@lumina-w/w-ui';
@@ -14,6 +16,7 @@ import { GrantsFields } from '../components/people/GrantsFields';
 import { LoadingPage } from '../components/layout/LoadingPage';
 import { useLanguage } from '../contexts/LanguageContext';
 import { apiRequest } from '../lib/api';
+import { useWorkOptions } from '../lib/work';
 import type { AccountStatus, Grants, InvitableRole, Person, Product } from '../types/api';
 
 const STATUS_TONES: Record<
@@ -44,6 +47,7 @@ export function PeoplePage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  const { catalog } = useWorkOptions();
   const [revision, setRevision] = useState(0);
   const [editing, setEditing] = useState<Person | null>(null);
   const [grants, setGrants] = useState<Grants | null>(null);
@@ -74,6 +78,19 @@ export function PeoplePage() {
   function reload() {
     setLoading(true);
     setRevision((previous) => previous + 1);
+  }
+
+  async function setDepartment(person: Person, department: string) {
+    setActionError(false);
+    try {
+      await apiRequest(`/api/v1/people/${person.id}/`, {
+        method: 'PATCH',
+        body: JSON.stringify({ department }),
+      });
+      reload();
+    } catch {
+      setActionError(true);
+    }
   }
 
   async function transition(person: Person, change: Transition) {
@@ -191,6 +208,26 @@ export function PeoplePage() {
                   {person.sections.map((section) => p.sectionNames[section]).join(', ')}
                   {person.can_request_changes && `. ${p.canRequestChanges}`}
                 </Text>
+              )}
+              {person.status !== 'owner' && person.kind !== 'agent' && (
+                <Field label={t.office.department}>
+                  {(control) => (
+                    <Select
+                      {...control}
+                      name={`department-${person.id}`}
+                      options={[
+                        { value: '', label: t.office.noDepartment },
+                        ...(catalog?.departments ?? []).map((item) => ({
+                          value: item.value,
+                          label: t.work.departments[item.value] ?? item.label,
+                        })),
+                      ]}
+                      emptyText={t.common.noOptions}
+                      value={person.department ?? ''}
+                      onValueChange={(next) => void setDepartment(person, next)}
+                    />
+                  )}
+                </Field>
               )}
               {person.kind !== 'agent' && !person.mfa_enrolled && (
                 <Text variant="caption" tone="secondary">

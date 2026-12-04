@@ -6,6 +6,9 @@ from django.contrib.auth.models import Group
 from django.test import TestCase
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from integrations.client import ProducerError
+from integrations.models import ProductSource
+
 from os_ui.models import AuditEvent, Client, CommercialRelationship, Opportunity, ProcessGuide, Product, PublishState, Service
 
 User = get_user_model()
@@ -52,6 +55,15 @@ class InternalAPITests(TestCase):
             session.save()
         return user
 
+    def test_product_refresh_returns_replica_when_source_is_unavailable(self):
+        self._make_user("refresh_viewer", "os-viewer")
+        ProductSource.objects.create(slug="terracore", name="TerraCore", product=self.product, enabled=True, base_url="https://example.test")
+        with patch("api.views.ProducerClient", side_effect=ProducerError("network_error")):
+            response = self.client.post(f"/api/v1/products/{self.product.pk}/refresh/")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["refreshed"])
+        self.assertEqual(self.client.get(f"/api/v1/products/{self.product.pk}/").status_code, 200)
+
     def test_auth_csrf_and_unauthenticated_me(self):
         csrf_res = self.client.get("/api/v1/auth/csrf/")
         self.assertEqual(csrf_res.status_code, 200)
@@ -65,7 +77,7 @@ class InternalAPITests(TestCase):
         user = self._make_user("mfa_user", "os-viewer", verified=False)
         login_res = self.client.post(
             "/api/v1/auth/login/",
-            data={"username": user.username, "password": self.pw},
+            data={"email": user.email, "password": self.pw},
             content_type="application/json",
         )
         self.assertEqual(login_res.status_code, 200)
@@ -100,6 +112,18 @@ class InternalAPITests(TestCase):
 
         # Auth POSTs were not logged as WRITE events
         self.assertFalse(AuditEvent.objects.filter(action=AuditEvent.Action.WRITE, path="/api/v1/auth/login/").exists())
+
+    def test_login_requires_unique_email_and_never_accepts_username_alone(self):
+        user = self._make_user("mail_user", "os-viewer", verified=False)
+        endpoint = "/api/v1/auth/login/"
+        for payload in (
+            {"username": user.username, "password": self.pw},
+            {"email": "invalid", "password": self.pw},
+            {"email": user.email, "password": "incorrect"},
+        ):
+            self.assertEqual(self.client.post(endpoint, payload, content_type="application/json").status_code, 400)
+        User.objects.create_user(username="duplicate", email=user.email.upper(), password=self.pw)
+        self.assertEqual(self.client.post(endpoint, {"email": user.email, "password": self.pw}, content_type="application/json").status_code, 400)
 
     def test_viewer_read_only_and_no_integrations(self):
         self._make_user("viewer1", "os-viewer")

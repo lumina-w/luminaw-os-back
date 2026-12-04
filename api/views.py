@@ -2,7 +2,9 @@ import logging
 from base64 import b32encode
 from datetime import date
 
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.db.models import Count
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
@@ -15,7 +17,9 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
+from integrations.client import ProducerClient, ProducerError
 from integrations.models import ProductSource, SyncKind, SyncRun
+from integrations.sync import SourceBusy, leased, refresh_meta, sync_activity, sync_events, sync_incremental
 from integrations.scheduler import last_run
 from integrations.selectors import Health, product_commercial_snapshot, source_health
 from os_ui.models import (
@@ -120,13 +124,19 @@ def auth_me(request):
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def auth_login(request):
-    username = (request.data.get("username") or "").strip()
+    email = (request.data.get("email") or "").strip()
     password = request.data.get("password") or ""
-    if not username or not password:
-        return Response({"detail": "Username and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+    try:
+        validate_email(email)
+    except ValidationError:
+        return Response({"detail": "A valid email and password are required."}, status=status.HTTP_400_BAD_REQUEST)
+    if not password:
+        return Response({"detail": "A valid email and password are required."}, status=status.HTTP_400_BAD_REQUEST)
 
+    matches = list(get_user_model().objects.filter(email__iexact=email)[:2])
+    username = matches[0].get_username() if len(matches) == 1 else email
     user = authenticate(request=request, username=username, password=password)
-    if user is None:
+    if user is None or len(matches) != 1:
         return Response({"detail": "Invalid credentials."}, status=status.HTTP_400_BAD_REQUEST)
 
     login(request, user)
@@ -350,6 +360,32 @@ class ProductViewSet(viewsets.ModelViewSet):
         data = self.get_serializer(product).data
         data["snapshot"] = _serialize_snapshot(product_commercial_snapshot(product))
         return Response(data)
+
+    @action(detail=True, methods=["post"], url_path="refresh", permission_classes=[IsVerifiedOSUser])
+    def refresh(self, request, pk=None):
+        if role_of(request.user) is None or role_of(request.user) < Role.VIEWER:
+            return Response({"detail": "Viewer role required."}, status=status.HTTP_403_FORBIDDEN)
+        product = self.get_object()
+        source = ProductSource.objects.filter(product=product, enabled=True).first()
+        if source is None:
+            return Response({"refreshed": False})
+        try:
+            with leased(source), ProducerClient(source, sleep=lambda _: None) as client:
+                client.http.timeout = 2.0
+                if source.meta_checked_at is None:
+                    refresh_meta(source, client)
+                if source.supports("events"):
+                    sync_events(source, client)
+                if source.supports("accounts"):
+                    sync_incremental(source, client)
+                if source.supports("activity"):
+                    sync_activity(source, client)
+        except SourceBusy:
+            return Response({"refreshed": False})
+        except (ProducerError, OSError):
+            logger.warning("Product integration refresh failed for %s", source.slug)
+            return Response({"refreshed": False})
+        return Response({"refreshed": True})
 
     @action(detail=True, methods=["post"], url_path="clients", permission_classes=[IsVerifiedOSUser])
     def add_client(self, request, pk=None):

@@ -31,7 +31,10 @@ import {
   StandardsPage,
   TechDebtPage,
 } from './pages/EngineeringPages';
+import { DecisionsPage, ExecutiveDashboardPage, KPIsPage } from './pages/ExecutivePages';
 import { IntegrationLimitsPage } from './pages/GovernancePages';
+import { ProductIntelligencePage, RoadmapPage } from './pages/IntelligencePages';
+import { KnowledgeAskPage, KnowledgeLibraryPage } from './pages/KnowledgeBasePages';
 import {
   AvailabilityPage,
   BackupsPage,
@@ -159,6 +162,14 @@ export const modules: ModuleDefinition[] = [
         element: <DepartmentsPage />,
       },
       { value: 'runs', path: '/office/runs', icon: 'cpu', element: <RunsPage scope="all" /> },
+      {
+        value: 'executive',
+        path: '/office/executive',
+        icon: 'chart-line-up',
+        element: <ExecutiveDashboardPage />,
+      },
+      { value: 'kpis', path: '/office/kpis', icon: 'hash', element: <KPIsPage /> },
+      { value: 'decisions', path: '/office/decisions', icon: 'check', element: <DecisionsPage /> },
     ],
   },
   {
@@ -229,6 +240,20 @@ export const modules: ModuleDefinition[] = [
         path: '/public-catalog',
         icon: 'list-bullets',
         element: <PublicCatalogPage />,
+      },
+      {
+        value: 'intelligence',
+        path: '/product-intelligence',
+        icon: 'chart-line-up',
+        element: <ProductIntelligencePage />,
+        visible: (user) => readsAll(user) || Boolean(user?.sections.includes('catalog')),
+      },
+      {
+        value: 'roadmap',
+        path: '/roadmap',
+        icon: 'arrow-right',
+        element: <RoadmapPage />,
+        visible: (user) => readsAll(user) || Boolean(user?.sections.includes('catalog')),
       },
     ],
   },
@@ -654,6 +679,19 @@ export const modules: ModuleDefinition[] = [
         element: <ProcessesPage />,
       },
       { value: 'tools', path: '/knowledge/tools', icon: 'calculator', element: <ToolsPage /> },
+      {
+        value: 'library',
+        path: '/knowledge/library',
+        icon: 'article',
+        element: <KnowledgeLibraryPage />,
+      },
+      { value: 'ask', path: '/knowledge/ask', icon: 'chat-circle', element: <KnowledgeAskPage /> },
+      {
+        value: 'freshness',
+        path: '/knowledge/freshness',
+        icon: 'clock',
+        element: <KnowledgeLibraryPage stale />,
+      },
     ],
   },
   {

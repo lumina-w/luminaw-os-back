@@ -14,6 +14,7 @@ import { LoginPage } from './pages/LoginPage';
 import { MfaSetupPage } from './pages/MfaSetupPage';
 import { MfaVerifyPage } from './pages/MfaVerifyPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
+import { HandbookPage } from './pages/HandbookPage';
 import { ProfilePage } from './pages/ProfilePage';
 
 function ProtectedShell() {
@@ -76,6 +77,8 @@ export function AppRoutes() {
             <Route key={from} path={from} element={<Navigate to={to} replace />} />
           ))}
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/handbook" element={<HandbookPage />} />
+          <Route path="/handbook/:slug" element={<HandbookPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -83,6 +83,9 @@ function stubSignedInFetch() {
       if (url === '/api/v1/auth/csrf/') {
         return { ok: true, status: 200, json: async () => ({ csrfToken: 'test-csrf' }) };
       }
+      if (url.startsWith('/api/v1/handbook/')) {
+        return { ok: true, status: 200, text: async () => '[]' };
+      }
       return { ok: true, status: 200, text: async () => '{}' };
     }),
   );
@@ -161,6 +164,10 @@ describe('Lúmina W OS frontend', () => {
     expect(screen.queryByText(/component catalog/i)).not.toBeInTheDocument();
     const topbar = screen.getByRole('navigation', { name: 'Main navigation' });
     expect(within(topbar).queryByRole('link', { name: 'Products' })).toBeNull();
+    expect(within(topbar).getByRole('link', { name: 'Handbook' })).toHaveAttribute(
+      'href',
+      '/handbook',
+    );
     const sidebar = screen.getByRole('navigation', { name: 'Sidebar' });
     expect(within(sidebar).getByRole('link', { name: 'Integrations' })).toBeInTheDocument();
     expect(within(sidebar).getByRole('link', { name: 'Executive dashboard' })).toHaveAttribute(

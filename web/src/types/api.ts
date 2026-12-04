@@ -441,3 +441,30 @@ export interface Agent extends Grants {
   tokens: AgentToken[];
   created_at: string;
 }
+
+export interface HandbookArticleSummary {
+  id: number;
+  slug: string;
+  title_en: string;
+  title_es: string;
+  summary_en: string;
+  summary_es: string;
+  module: string;
+  position: number;
+}
+
+export interface HandbookSection {
+  id: number;
+  slug: string;
+  title_en: string;
+  title_es: string;
+  position: number;
+  articles: HandbookArticleSummary[];
+}
+
+export interface HandbookArticle extends HandbookArticleSummary {
+  section: number;
+  body_en: string;
+  body_es: string;
+  updated_at: string;
+}

@@ -9,8 +9,10 @@ services:
     networks:
       mikairo: {}
 
-  # Product pulls: runs the due jobs every 5 minutes. A failed tick is logged
-  # and the next one runs anyway; the circuit breaker lives in the app.
+  # Job queue worker (procrastinate, tables in the same PostgreSQL). It defers
+  # the periodic `integrations.sync_due` every 5 minutes and runs it with
+  # retries; job history lives in the procrastinate tables and in Django admin.
+  # The circuit breaker per source lives in the app.
   sync:
     image: ghcr.io/lumina-w/luminaw-os-back@${IMAGE_DIGEST:?set IMAGE_DIGEST}
     init: true
@@ -24,10 +26,7 @@ services:
     networks:
       default: {}
       mikairo: {}
-    command:
-      - sh
-      - -c
-      - "while :; do python manage.py sync_integrations due || echo 'sync_integrations due failed' >&2; sleep 300; done"
+    command: ["python", "manage.py", "procrastinate", "worker", "--queues", "sync"]
 
 networks:
   mikairo:

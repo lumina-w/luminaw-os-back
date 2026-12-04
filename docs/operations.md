@@ -13,7 +13,7 @@ Lúmina OS runs on the shared Hostinger VPS (the same machine as TerraCore, Mika
 | Hostname | `os.luminaw.co` | none: not published on the edge. `DJANGO_ALLOWED_HOSTS=os-stg.luminaw.co` only names the host the health check sends |
 | Edge alias of `web` | `luminaw-os-production-web` | `luminaw-os-staging-web` |
 
-Services: `db` (PostgreSQL 18, the major of the Railway database it replaces; volume `luminaw-os-<staging|production>_postgres_data`), `web` (Gunicorn on 8000; the entrypoint applies migrations; WhiteNoise serves static files) and, in production only, `sync` (`sync_integrations due` every 5 minutes, see "Product integrations"; `deploy/app/compose.production.yml`). Nothing publishes a host port: the edge reaches `web` over the `luminaw-os-edge` network. The VPS never builds the image.
+Services: `db` (PostgreSQL 18, the major of the Railway database it replaces; volume `luminaw-os-<staging|production>_postgres_data`), `web` (Gunicorn on 8000; the entrypoint applies migrations; WhiteNoise serves static files) and, in production only, `sync` (the procrastinate job queue worker, which runs the periodic `integrations.sync_due` task every 5 minutes, see "Product integrations"; `deploy/app/compose.production.yml`). Nothing publishes a host port: the edge reaches `web` over the `luminaw-os-edge` network. The VPS never builds the image.
 
 CD (`.github/workflows/cd.yml`), on push to `stg` or `main`: builds the image, scans it with Trivy (critical, fixed vulnerabilities fail the run), pushes it to GHCR, then over SSH checks out the built commit in the environment's checkout and runs `deploy/scripts/deploy-app.sh <env> <digest>`. That script pulls the image by digest, brings the stack up, waits for the `web` health check (`/login/` with the first allowed host) and, if it fails, redeploys the previous digest (`deploy/.deployed-digest.<env>`).
 
@@ -73,7 +73,7 @@ Do not use `load_portfolio_data` in production. Do not store credentials in Tool
 
 ## Product integrations
 
-Production only (LW-STD-IPI 1.1.0, ADR-013): staging has no integrations and no `sync` service. The pulls run in the `sync` service of the production Compose project (`deploy/app/compose.production.yml`, same image), which runs `python manage.py sync_integrations due` every 5 minutes; a failed tick is logged and the next one runs anyway.
+Production only (LW-STD-IPI 1.1.0, ADR-013): staging has no integrations and no `sync` service. The pulls run in the `sync` service of the production Compose project (`deploy/app/compose.production.yml`, same image), which runs the procrastinate worker (`python manage.py procrastinate worker --queues sync`). The worker defers the periodic task `integrations.sync_due` every 5 minutes and runs it with up to 3 attempts; a queueing lock keeps at most one pending tick. The job queue tables live in the same PostgreSQL (created by `migrate`) and the job history is in Django admin under Procrastinate. To run the due pulls by hand: `python manage.py sync_integrations due`.
 
 The call never leaves the VPS. Each product has a private network, `luminaw-os-<product>`, joined only by production `web` and `sync` and by that product's production proxy, which allows `/internal/` only from the subnet; the edge answers `404` to `/internal/` on every public hostname. No Cloudflare Access.
 

@@ -12,14 +12,14 @@ from django.utils import timezone
 from django_otp import login as otp_login
 from django_otp import match_token, user_has_device
 from django_otp.plugins.otp_totp.models import TOTPDevice
+from procrastinate.exceptions import AlreadyEnqueued
 from rest_framework import status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from integrations.client import ProducerClient, ProducerError
 from integrations.models import ProductSource, SyncKind, SyncRun
-from integrations.sync import SourceBusy, leased, refresh_meta, sync_activity, sync_events, sync_incremental, sync_profile
+from integrations.tasks import refresh_source
 from integrations.scheduler import last_run
 from integrations.selectors import Health, product_commercial_snapshot, source_health
 from os_ui.models import (
@@ -383,31 +383,18 @@ class ProductViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"], url_path="refresh", permission_classes=[IsVerifiedOSUser])
     def refresh(self, request, pk=None):
-        if role_of(request.user) is None or role_of(request.user) < Role.VIEWER:
-            return Response({"detail": "Viewer role required."}, status=status.HTTP_403_FORBIDDEN)
+        """Queue a pull of the product's source; the page keeps reading the replica and never waits on a producer."""
+        if role_of(request.user) is None or role_of(request.user) < Role.ADMIN:
+            return Response({"detail": "Admin role required."}, status=status.HTTP_403_FORBIDDEN)
         product = self.get_object()
         source = ProductSource.objects.filter(product=product, enabled=True).first()
         if source is None:
-            return Response({"refreshed": False})
+            return Response({"queued": False})
         try:
-            with leased(source), ProducerClient(source, sleep=lambda _: None) as client:
-                client.http.timeout = 2.0
-                if source.meta_checked_at is None:
-                    refresh_meta(source, client)
-                if source.supports("events"):
-                    sync_events(source, client)
-                if source.supports("accounts"):
-                    sync_incremental(source, client)
-                if source.supports("activity"):
-                    sync_activity(source, client)
-                if source.supports("profile"):
-                    sync_profile(source, client)
-        except SourceBusy:
-            return Response({"refreshed": False})
-        except (ProducerError, OSError):
-            logger.warning("Product integration refresh failed for %s", source.slug)
-            return Response({"refreshed": False})
-        return Response({"refreshed": True})
+            refresh_source.configure(queueing_lock=f"integrations-refresh-{source.pk}").defer(source_id=source.pk)
+        except AlreadyEnqueued:
+            pass
+        return Response({"queued": True}, status=status.HTTP_202_ACCEPTED)
 
     @action(detail=True, methods=["post"], url_path="clients", permission_classes=[IsVerifiedOSUser])
     def add_client(self, request, pk=None):

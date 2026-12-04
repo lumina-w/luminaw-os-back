@@ -22,7 +22,7 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
-    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "os_ui", "integrations", "public_api", "api",
+    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "integrations", "public_api", "api",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
@@ -47,6 +47,9 @@ elif DEBUG:
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 else:
     raise ImproperlyConfigured("DATABASE_URL is required when DJANGO_DEBUG is false.")
+if DATABASES["default"]["ENGINE"].endswith("sqlite3"):
+    # The job queue schema is PL/pgSQL; on SQLite the queue is only reachable through procrastinate's in-memory connector.
+    MIGRATION_MODULES = {"procrastinate": None}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -152,6 +155,7 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": [
         "rest_framework.parsers.JSONParser",
     ],
+    "EXCEPTION_HANDLER": "api.exceptions.exception_handler",
 }
 
 # Outgoing email: the Brevo SMTP relay in production, with a key used by Lúmina OS only. Console when unset.

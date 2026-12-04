@@ -150,6 +150,7 @@ export const translations = {
       publishedServices: 'Published services',
       internalServices: 'Internal or paused services',
       endpoints: 'Public API endpoints',
+      loadError: 'Unable to load the public catalog. Reload the page to try again.',
     },
     clients: {
       title: 'Clients',
@@ -359,12 +360,13 @@ export const translations = {
     },
     publicCatalog: {
       title: 'Catálogo público',
-      subtitle: 'Allowlist de solo lectura expuesto a luminaw-page y blog-w en /api/public/v1/.',
+      subtitle: 'Catálogo de solo lectura para luminaw-page y blog-w a través de /api/public/v1/.',
       publishedProducts: 'Productos publicados',
       internalProducts: 'Productos internos o pausados',
       publishedServices: 'Servicios publicados',
       internalServices: 'Servicios internos o pausados',
       endpoints: 'Endpoints de la API pública',
+      loadError: 'No se pudo cargar el catálogo público. Recarga la página para reintentar.',
     },
     clients: {
       title: 'Clientes',

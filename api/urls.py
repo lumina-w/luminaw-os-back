@@ -21,6 +21,17 @@ from .platform import (
 from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
 from .office import company_settings, executive_summary, office_overview, roles_matrix
 from .commercial import ContractViewSet, DemoViewSet, ProposalTemplateViewSet, ProposalViewSet, commercial_summary, draft_proposal
+from .projects import (
+    ClientProjectViewSet,
+    DeliverableViewSet,
+    MemberViewSet,
+    MilestoneViewSet,
+    SprintReportViewSet,
+    SprintViewSet,
+    StoryViewSet,
+    repository_templates,
+    team_candidates,
+)
 from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook
 from .handbook import HandbookArticleViewSet, HandbookSectionViewSet
 from .people import InvitationViewSet, PersonViewSet, accept_invitation
@@ -60,6 +71,13 @@ router.register("commercial/templates", ProposalTemplateViewSet, basename="api-c
 router.register("commercial/proposals", ProposalViewSet, basename="api-commercial-proposal")
 router.register("commercial/contracts", ContractViewSet, basename="api-commercial-contract")
 router.register("commercial/demos", DemoViewSet, basename="api-commercial-demo")
+router.register("projects", ClientProjectViewSet, basename="api-project")
+router.register("project-members", MemberViewSet, basename="api-project-member")
+router.register("project-stories", StoryViewSet, basename="api-project-story")
+router.register("project-sprints", SprintViewSet, basename="api-project-sprint")
+router.register("project-deliverables", DeliverableViewSet, basename="api-project-deliverable")
+router.register("project-milestones", MilestoneViewSet, basename="api-project-milestone")
+router.register("sprint-reports", SprintReportViewSet, basename="api-sprint-report")
 router.register("handbook/sections", HandbookSectionViewSet, basename="api-handbook-section")
 router.register("handbook/articles", HandbookArticleViewSet, basename="api-handbook-article")
 
@@ -92,6 +110,8 @@ urlpatterns = [
     path("hooks/github/", github_webhook, name="api-hook-github"),
     path("work/catalog/", work_catalog, name="api-work-catalog"),
     path("commercial/summary/", commercial_summary, name="api-commercial-summary"),
+    path("projects/repository-templates/", repository_templates, name="api-project-repository-templates"),
+    path("projects/team-candidates/", team_candidates, name="api-project-team-candidates"),
     path("commercial/opportunities/<int:pk>/draft-proposal/", draft_proposal, name="api-commercial-draft-proposal"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),
     path("public-catalog/", views.public_catalog_overview, name="api-public-catalog"),

@@ -583,7 +583,13 @@ class OpportunityViewSet(GovernedViewSet):
         opportunity.refresh_from_db()
         after = OpportunitySerializer(opportunity).data
         record(request.user, ChangeRecord.Action.UPDATE, "opportunities", instance=opportunity, before=before, after=after, product_id=opportunity.product_id, note="Marked won")
-        return Response(after)
+        from work.events import publish
+
+        from .projects import win_hook
+
+        project = win_hook(opportunity, request.user)
+        publish("opportunity.won", source="commercial", actor=request.user, instance=opportunity, object_type="opportunities", product=opportunity.product, payload={"project": project.pk if project else None})
+        return Response({**after, "project": project.pk if project else None})
 
 
 class ContactViewSet(GovernedViewSet):

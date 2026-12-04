@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -65,7 +65,7 @@ describe('Lúmina W OS frontend', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 
-  it('renders authenticated shell with fixed sidebar, avatar dropdown, and no Component Catalog', async () => {
+  it('renders localized WUI navigation and account actions', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockImplementation(async (url: string) => {
@@ -134,11 +134,24 @@ describe('Lúmina W OS frontend', () => {
     });
 
     expect(screen.queryByText(/component catalog/i)).not.toBeInTheDocument();
-    expect(screen.getByText('Integrations')).toBeInTheDocument();
+    const sidebar = screen.getByRole('navigation', { name: 'Sidebar' });
+    expect(within(sidebar).getByRole('link', { name: 'Integrations' })).toBeInTheDocument();
+    expect(within(sidebar).getByRole('link', { name: 'Home' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByText('VR')).toBeInTheDocument();
 
-    // Avatar menu opens Profile + Sign out
-    await user.click(screen.getByRole('button', { name: /account menu/i }));
-    expect(screen.getByRole('link', { name: 'Profile' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    const [languageToggle] = screen.getAllByRole('button', { name: /español/i });
+    await user.click(languageToggle);
+    expect(screen.getByRole('navigation', { name: 'Barra lateral' })).toBeInTheDocument();
+
+    const [themeToggle] = screen.getAllByRole('button', { name: 'Cambiar tema' });
+    await user.click(themeToggle);
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+
+    await user.click(screen.getByRole('button', { name: 'Cuenta' }));
+    expect(screen.getByRole('menuitem', { name: 'Cerrar sesión' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Perfil' }).length).toBeGreaterThan(0);
   });
 });

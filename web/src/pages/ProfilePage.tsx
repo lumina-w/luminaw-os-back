@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@lumina-w/w-ui';
+import { Avatar, Button } from '@lumina-w/w-ui';
 import { Badge } from '../components/ui/Badge';
 import { Card } from '../components/ui/Card';
 import { useAuth } from '../contexts/AuthContext';
@@ -24,9 +24,7 @@ export function ProfilePage() {
 
       <Card className="space-y-6">
         <div className="flex items-center gap-4">
-          <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-action font-display text-xl font-bold text-on-action">
-            {user.initials}
-          </div>
+          <Avatar name={user.full_name || user.username} size="xl" />
           <div>
             <h2 className="font-display text-lg font-bold text-fg">{user.full_name}</h2>
             <p className="text-sm text-fg-muted">{user.email || user.username}</p>

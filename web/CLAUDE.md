@@ -18,13 +18,13 @@ pnpm build
 
 - `src/lib/api.ts`: typed `fetch` wrapper with in-memory CSRF token fetched from `GET /api/v1/auth/csrf/`, `credentials: "include"`, and `ApiError`.
 - `src/contexts/`: `AuthContext` (session + TOTP MFA bootstrap via `/api/v1/auth/me/`), `ThemeContext` (`data-theme="dark"` + `.dark` for `@lumina-w/w-ui`), `LanguageContext` (EN/ES).
-- `src/components/layout/AppShell.tsx`: fixed non-scrolling light/dark sidebar, grouped navigation (role-gated `Integrations`, no Component Catalog), topbar with theme toggle, EN/ES toggle, and initials avatar menu.
+- `src/components/layout/AppShell.tsx`: WUI sidebar, responsive navbar, avatar, and account menu. The app supplies localized labels, routes, role-based navigation, and light/dark and EN/ES state.
 - `src/pages/`: Dashboard, Products (list + tabbed detail with live replica metrics), Services, Public catalog, Clients, Sales (with transactional Win flow), Integrations (admin-only), Processes, Tools, Profile, and Login/MFA flows.
 
 ## Conventions
 
 - Code, commits, PRs, and docs in English. UI supports English and Spanish (`src/i18n/translations.ts`).
-- Use `@lumina-w/w-ui` semantic tokens (`bg-canvas`, `bg-surface`, `text-fg`, `border-border`, `bg-action`) rather than raw hex colors.
+- `@lumina-w/w-ui` is the sole source of truth for components, styles, tokens, variables, icons, fonts, and brand assets. Never create local substitutes, visual overrides, or hardcoded design values. Add missing design primitives upstream in WUI. The app owns layout composition, routes, and translations.
 - Never push directly to `dev`, `stg`, or `main`; open PRs against `dev`.
 
 <!-- shared-git-flow:start -->

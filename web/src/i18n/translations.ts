@@ -3,7 +3,11 @@ export type Locale = 'en' | 'es';
 export const translations = {
   en: {
     brand: 'Lúmina W OS',
+    productName: 'OS',
     nav: {
+      sidebar: 'Sidebar',
+      collapseSidebar: 'Collapse sidebar',
+      expandSidebar: 'Expand sidebar',
       overview: 'Overview',
       portfolio: 'Portfolio',
       commercial: 'Commercial',
@@ -23,8 +27,11 @@ export const translations = {
     topbar: {
       toggleTheme: 'Toggle theme',
       switchLanguage: 'Switch to Spanish',
-      accountMenu: 'Account menu',
+      accountMenu: 'Account',
+      navigation: 'Main navigation',
       openMenu: 'Open navigation',
+      closeMenu: 'Close navigation',
+      targetLanguage: { code: 'ES', language: 'Español', lang: 'es' },
     },
     auth: {
       signInTitle: 'Sign in to Lúmina W OS',
@@ -161,7 +168,11 @@ export const translations = {
   },
   es: {
     brand: 'Lúmina W OS',
+    productName: 'OS',
     nav: {
+      sidebar: 'Barra lateral',
+      collapseSidebar: 'Contraer barra lateral',
+      expandSidebar: 'Expandir barra lateral',
       overview: 'Resumen',
       portfolio: 'Portafolio',
       commercial: 'Comercial',
@@ -181,8 +192,11 @@ export const translations = {
     topbar: {
       toggleTheme: 'Cambiar tema',
       switchLanguage: 'Cambiar a inglés',
-      accountMenu: 'Menú de cuenta',
+      accountMenu: 'Cuenta',
+      navigation: 'Navegación principal',
       openMenu: 'Abrir navegación',
+      closeMenu: 'Cerrar navegación',
+      targetLanguage: { code: 'EN', language: 'English', lang: 'en' },
     },
     auth: {
       signInTitle: 'Inicia sesión en Lúmina W OS',

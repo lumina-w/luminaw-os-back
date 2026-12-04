@@ -24,7 +24,10 @@ v4, and `@lumina-w/w-ui`.
 1. English in all code, comments, commits, PRs, and docs; user-facing UI strings
    must be translated in both `en` and `es` (`src/i18n/translations.ts`).
 2. Never use em dashes (U+2014).
-3. Use `@lumina-w/w-ui` semantic tokens and components instead of raw colors.
+3. `@lumina-w/w-ui` is the sole source of truth for components, styles, tokens,
+   variables, icons, fonts, and brand assets. Never create local substitutes,
+   visual overrides, or hardcoded design values. Add missing design primitives
+   upstream in WUI. The app owns layout composition, routes, and translations.
 4. Keep session cookies HttpOnly; always fetch CSRF from `/api/v1/auth/csrf/`
    and send `X-CSRFToken` on mutating requests. Never store auth tokens in
    `localStorage` or `sessionStorage`.

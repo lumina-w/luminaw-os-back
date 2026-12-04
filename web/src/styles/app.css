@@ -1,7 +1,10 @@
+@layer theme, base, components, wui, utilities;
+
 @import 'tailwindcss';
 @import '@lumina-w/w-ui/fonts.css';
 @import '@lumina-w/w-ui/tokens.css' layer(base);
 @import '@lumina-w/w-ui/theme.css';
+@import '@lumina-w/w-ui/styles.css' layer(wui);
 @source '../../node_modules/@lumina-w/w-ui/dist';
 
 @layer base {

@@ -31,4 +31,4 @@ jobs:
       prerelease: ${{ inputs.prerelease }}
       dry-run: ${{ inputs.dry-run }}
       changelog-path: docs/CHANGELOG.md
-      runner-label: '["self-hosted", "build", "lumina-w"]'
+      runner-label: ubuntu-latest

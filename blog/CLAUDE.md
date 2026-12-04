@@ -91,24 +91,15 @@ Vercel genera además un preview por cada PR abierto.
 
 ### Runner de CI
 
-Los jobs de CI y automatización corren en runners efímeros JIT de la org
-`lumina-w` sobre el build VPS, con la etiqueta `[self-hosted, build, lumina-w]`:
-un runner de un solo uso por job, en un contenedor sin el socket de Docker del
-host, y un job a la vez para toda la org. Los workflows compartidos de
-`lumina-w/agents` lo reciben por su input `runner-label`.
+Todos los jobs de CI y automatización corren en `ubuntu-latest`, los runners de
+GitHub. El repo es público: esos runners son gratis y no dependen de la
+facturación de la org. Los workflows compartidos de `lumina-w/agents` reciben
+`runner-label: ubuntu-latest`.
 
-| Workflow | Job | Runner |
-|---|---|---|
-| `ci.yml` | `build` (Lint & build) | `[self-hosted, build, lumina-w]` |
-| `ci.yml` | `gitleaks` | `[self-hosted, build, lumina-w]` |
-| `pr-title.yml`, `validate-pr-base.yml`, `commit-lint.yml` | los tres | `[self-hosted, build, lumina-w]` |
-| `promote-dev-to-stg.yml`, `automerge-dev.yml`, `delete-merged-branches.yml` | los tres | `[self-hosted, build, lumina-w]` |
-| `claude.yml`, `claude-code-review.yml` | los dos | `[self-hosted, build, lumina-w]` |
-| `release.yml` | `release` (manual, ver [`docs/RELEASING.md`](docs/RELEASING.md)) | `[self-hosted, build, lumina-w]` |
-
-Ningún job sigue en `ubuntu-latest`. Un job solo puede ir al runner efímero si
-no necesita daemon Docker (`services:`, `container:`, `docker run`, builds de
-imagen) ni `sudo`/`apt-get`.
+No vuelvas a `[self-hosted, build, lumina-w]`: ese runner está en el grupo
+Default de la org, que no acepta repos públicos, así que los jobs quedan en
+cola para siempre. Abrir el grupo a repos públicos dejaría que un PR desde un
+fork ejecute código en el build VPS.
 
 ## Seguridad
 

@@ -14,6 +14,7 @@ from django.utils.dateparse import parse_datetime
 from .client import ProducerError
 
 SCOPE_CATALOG = "catalog:read"
+SCOPE_CATALOG_WRITE = "catalog:write"
 MAX_ITEMS = 200
 MAX_TEXT = 4000
 CODE = re.compile(r"^[a-z0-9]+(?:_[a-z0-9]+)*$")
@@ -251,3 +252,114 @@ def parse_faq(value):
 
 def ordered(rows):
     return sorted(rows, key=lambda row: (row["sort_order"], row["code"]))
+
+
+COMMERCIAL_STATUSES = ("internal", "beta", "presale", "live", "paused", "discontinued")
+ENVIRONMENTS = ("prod", "stg", "dev", "local")
+SURFACE_KINDS = ("landing", "app", "api", "api_docs", "docs", "storybook", "admin", "other")
+PROVIDERS = ("vercel", "vps", "cloudflare", "github", "other")
+REPOSITORY_ROLES = ("backend", "frontend", "landing", "docs", "design_system", "infrastructure", "other")
+STACK_LAYERS = ("backend", "frontend", "landing", "docs", "design_system", "infrastructure", "tooling")
+STACK_CATEGORIES = (
+    "language", "framework", "library", "component_library", "database", "cache", "queue", "hosting",
+    "ci", "monitoring", "analytics", "email", "payments", "design", "testing", "other",
+)
+LINK_KINDS = ("repository", "documentation", "design", "dashboard", "monitoring", "status", "support", "legal", "marketing", "other")
+RUNTIME_KEYS = ("python", "django", "djangorestframework", "postgresql")
+
+
+def _nullable(parse, value, *args):
+    return None if value is None else parse(value, *args)
+
+
+def _port(value, where):
+    if value is None:
+        return None
+    if not isinstance(value, int) or isinstance(value, bool) or not 1 <= value <= 65535:
+        raise _bad(where)
+    return value
+
+
+def _surface(value, where):
+    value = _object(value, where)
+    return {
+        "code": _code(value.get("code"), f"{where}.code"),
+        "environment": _enum(value.get("environment"), ENVIRONMENTS, f"{where}.environment"),
+        "kind": _enum(value.get("kind"), SURFACE_KINDS, f"{where}.kind"),
+        "label": _text(value.get("label"), f"{where}.label", max_length=120),
+        "url": _url(value.get("url"), f"{where}.url"),
+        "provider": _nullable(_enum, value.get("provider"), PROVIDERS, f"{where}.provider"),
+        "service": _text(value.get("service"), f"{where}.service", nullable=True, max_length=120),
+        "internal_port": _port(value.get("internal_port"), f"{where}.internal_port"),
+        "health_url": _url(value.get("health_url"), f"{where}.health_url", nullable=True),
+        "repository": _nullable(_code, value.get("repository"), f"{where}.repository"),
+    }
+
+
+def _repository(value, where):
+    value = _object(value, where)
+    return {
+        "code": _code(value.get("code"), f"{where}.code"),
+        "name": _text(value.get("name"), f"{where}.name", max_length=140),
+        "role": _enum(value.get("role"), REPOSITORY_ROLES, f"{where}.role"),
+        "url": _url(value.get("url"), f"{where}.url"),
+        "default_branch": _text(value.get("default_branch"), f"{where}.default_branch", nullable=True, max_length=100),
+        "description": _text(value.get("description"), f"{where}.description", nullable=True, max_length=500),
+    }
+
+
+def _stack_item(value, where):
+    value = _object(value, where)
+    return {
+        "code": _code(value.get("code"), f"{where}.code"),
+        "layer": _enum(value.get("layer"), STACK_LAYERS, f"{where}.layer"),
+        "category": _enum(value.get("category"), STACK_CATEGORIES, f"{where}.category"),
+        "name": _text(value.get("name"), f"{where}.name", max_length=120),
+        "version": _text(value.get("version"), f"{where}.version", nullable=True, max_length=40),
+        "url": _url(value.get("url"), f"{where}.url", nullable=True),
+        "repository": _nullable(_code, value.get("repository"), f"{where}.repository"),
+    }
+
+
+def _client(value, where):
+    value = _object(value, where)
+    return {
+        "name": _text(value.get("name"), f"{where}.name", max_length=160),
+        "url": _url(value.get("url"), f"{where}.url", nullable=True),
+        "segment": _text(value.get("segment"), f"{where}.segment", nullable=True, max_length=80),
+    }
+
+
+def _link(value, where):
+    value = _object(value, where)
+    return {
+        "kind": _enum(value.get("kind"), LINK_KINDS, f"{where}.kind"),
+        "label": _text(value.get("label"), f"{where}.label", max_length=120),
+        "url": _url(value.get("url"), f"{where}.url"),
+    }
+
+
+def _rows(body, key, parse):
+    return [parse(row, f"technical.{key}[{index}]") for index, row in enumerate(_list(body.get(key), f"technical.{key}"))]
+
+
+def parse_technical(body):
+    """The producer's commercial status and technical map (`TechnicalProfile`, mikairo-back ADR 0017)."""
+    body = _object(body, "technical")
+    runtime = _object(body.get("runtime"), "technical.runtime")
+    launched_on = _text(body.get("launched_on"), "technical.launched_on", nullable=True, max_length=10)
+    if launched_on is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", launched_on):
+        raise _bad("technical.launched_on")
+    in_production = body.get("in_production")
+    return {
+        "commercial_status": _nullable(_enum, body.get("commercial_status"), COMMERCIAL_STATUSES, "technical.commercial_status"),
+        "in_production": None if in_production is None else _bool(in_production, "technical.in_production"),
+        "launched_on": launched_on,
+        "surfaces": _rows(body, "surfaces", _surface),
+        "repositories": _rows(body, "repositories", _repository),
+        "stack": _rows(body, "stack", _stack_item),
+        "clients": _rows(body, "clients", _client),
+        "links": _rows(body, "links", _link),
+        "runtime": {key: _text(runtime.get(key), f"technical.runtime.{key}", nullable=True, max_length=40) for key in RUNTIME_KEYS},
+        "updated_at": _instant(body.get("updated_at"), "technical.updated_at"),
+    }

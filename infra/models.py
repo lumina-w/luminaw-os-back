@@ -47,6 +47,7 @@ class Resource(models.Model):
     name = models.CharField(max_length=160)
     url = models.URLField(max_length=300, blank=True, help_text="Checked for uptime and its TLS certificate when monitored.")
     identifier = models.CharField(max_length=120, blank=True, help_text="Provider id: Vercel project, Cloudflare zone or Hostinger VM.")
+    catalog_key = models.CharField(max_length=80, blank=True, db_index=True, editable=False, help_text="Surface code when the product's technical profile created it; synced, not edited here.")
     monitored = models.BooleanField(default=True)
     notes = models.TextField(blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.UNKNOWN)

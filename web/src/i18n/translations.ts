@@ -155,6 +155,10 @@ export const translations = {
     clients: {
       title: 'Clients',
       add: 'Add client',
+      saving: 'Saving...',
+      loadError: 'Unable to load clients. Reload the page to try again.',
+      saveError: 'Unable to save the client. Try again.',
+      invalidClient: 'Check the contact details. The client name must be unique.',
       name: 'Client name',
       contact: 'Contact',
       email: 'Email',
@@ -371,6 +375,10 @@ export const translations = {
     clients: {
       title: 'Clientes',
       add: 'Agregar cliente',
+      saving: 'Guardando...',
+      loadError: 'No se pudieron cargar los clientes. Recarga la página para reintentar.',
+      saveError: 'No se pudo guardar el cliente. Vuelve a intentarlo.',
+      invalidClient: 'Revisa los datos de contacto. El nombre del cliente debe ser único.',
       name: 'Nombre del cliente',
       contact: 'Contacto',
       email: 'Correo',

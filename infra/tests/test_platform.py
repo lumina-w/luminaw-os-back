@@ -155,3 +155,15 @@ class PlatformAPITests(APITestCaseBase):
         self._make_user("viewer-platform", "os-read-only")
         self.assertEqual(self.client.get("/api/v1/platform/resources/").status_code, 200)
         self.assertEqual(self.client.post("/api/v1/platform/resources/", {"kind": "service", "name": "x"}, content_type=JSON).status_code, 403)
+
+
+class CertificateProbeTests(TestCase):
+    def test_the_certificate_probe_refuses_tls_below_1_2(self):
+        import ssl
+
+        context = mock.MagicMock()
+        context.wrap_socket.return_value.__enter__.return_value.getpeercert.return_value = {"notAfter": "Jan  1 00:00:00 2030 GMT"}
+        with mock.patch.object(probes.ssl, "create_default_context", return_value=context), mock.patch.object(probes.socket, "create_connection"):
+            expires = probes.certificate_expiry("https://example.test/")
+        self.assertEqual(context.minimum_version, ssl.TLSVersion.TLSv1_2)
+        self.assertEqual(expires.year, 2030)

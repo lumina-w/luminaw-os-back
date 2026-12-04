@@ -1,0 +1,71 @@
+"""Error answers that never echo exception text.
+
+Domain errors (`TaskStateError`, `AgentRunError`) carry sentences written for people. The API only
+returns a sentence when it is one of the catalogued ones below; anything else (a formatted message,
+an upstream error) gets a fixed fallback, and the detail stays in the log or on the run.
+`api/tests_errors.py` fails when a raise site uses a literal message missing from the catalog.
+"""
+
+import logging
+
+from rest_framework import status
+from rest_framework.response import Response
+
+logger = logging.getLogger(__name__)
+
+PUBLIC_MESSAGES = frozenset(
+    {
+        # work/engine.py
+        "Only a task to do or blocked can be started.",
+        "Only an open task can be blocked.",
+        "This task is already closed.",
+        "A running attempt cannot be cancelled; wait for it to finish.",
+        "Only a failed automated task can be retried.",
+        "The queue runs this task; it cannot be moved by hand.",
+        "This task waits for its dependencies.",
+        # hub/dispatch.py, hub/runs.py
+        "Assign the task to an agent first.",
+        "Only an open task for a person or agent can be dispatched.",
+        "This task was already dispatched.",
+        "Only GitHub agents take dispatched issues; worker agents run from the queue.",
+        "Set the agent's repository and label first.",
+        "The GitHub App is not configured.",
+        "This run already finished.",
+        "A queue attempt that is running cannot be interrupted; it finishes on its own.",
+        # orchestration/orchestrator.py
+        "Only a draft objective, or one whose plan was not approved yet, can be planned.",
+        "There is no proposed plan to approve.",
+        # orchestration/claude.py and governance.Agent.dispatch_block
+        "The per-run budget is too small for a useful answer.",
+        "No worker agent has this capability yet. Register one in AI agents.",
+        "ANTHROPIC_API_KEY is not set.",
+        "The agent reached its monthly budget.",
+        "All agents are paused.",
+        "This agent is paused.",
+        "This agent is suspended.",
+        "The Claude API could not be reached.",
+        "Claude declined the request.",
+        "The answer was cut off or did not match the expected format.",
+    }
+)
+
+STATE_FALLBACK = "This action is not allowed in the current state."
+AGENT_FALLBACK = "The agent could not run. The run log has the details."
+GITHUB_FAILED = "GitHub did not accept the request. The GitHub App activity has the details."
+
+
+def public_detail(exc, fallback):
+    text = str(exc)
+    for message in PUBLIC_MESSAGES:
+        if message == text:
+            return message
+    return fallback
+
+
+def conflict(exc, code, fallback=STATE_FALLBACK):
+    return Response({"detail": public_detail(exc, fallback), "code": code}, status=status.HTTP_409_CONFLICT)
+
+
+def github_failed(exc):
+    logger.warning("GitHub request failed: %s", exc)
+    return Response({"detail": GITHUB_FAILED, "code": "github_error"}, status=status.HTTP_502_BAD_GATEWAY)

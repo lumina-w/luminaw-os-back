@@ -35,6 +35,15 @@ PUBLIC_MESSAGES = frozenset(
         # orchestration/orchestrator.py
         "Only a draft objective, or one whose plan was not approved yet, can be planned.",
         "There is no proposed plan to approve.",
+        # commercial/services.py
+        "A proposal that was sent or decided cannot be revised; create a new one.",
+        "Only a draft proposal can be submitted for approval.",
+        "Only a proposal waiting for approval can be approved.",
+        "Only a proposal waiting for approval or approved can go back to draft.",
+        "Only an approved proposal can be sent.",
+        "Only a sent proposal can be accepted or rejected.",
+        "This proposal is already closed.",
+        "Only an active contract with a renewal date can be renewed.",
         # orchestration/claude.py and governance.Agent.dispatch_block
         "The per-run budget is too small for a useful answer.",
         "No worker agent has this capability yet. Register one in AI agents.",

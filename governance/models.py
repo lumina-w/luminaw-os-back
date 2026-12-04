@@ -215,6 +215,7 @@ class Agent(models.Model):
         PRODUCT = "product", "Product"
         OPERATIONS = "operations", "Operations"
         APPSEC = "appsec", "AppSec"
+        COMMERCIAL = "commercial", "Commercial"
 
     class Autonomy(models.IntegerChoices):
         OBSERVATION = 0, "Observation"

@@ -24,6 +24,11 @@ CATALOG = {
     "objective.plan_proposed": "The orchestrator proposed a plan that waits for approval.",
     "briefing.published": "The operations agent published the daily briefing.",
     "infra.alert_opened": "An operations alert opened (downtime, expiry, rotation, renewal, drift).",
+    "proposal.submitted": "A proposal waits for the owner's approval before it is sent.",
+    "proposal.approved": "The owner approved a proposal; it may be sent.",
+    "proposal.accepted": "A client accepted a proposal.",
+    "contract.renewal_due": "An active contract reached its renewal notice window.",
+    "opportunity.won": "An opportunity was won.",
 }
 
 

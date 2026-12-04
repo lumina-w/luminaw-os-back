@@ -244,6 +244,8 @@ class OpportunitySerializer(serializers.ModelSerializer):
             "owner",
             "owner_name",
             "expected_close_date",
+            "kind",
+            "contract",
             "next_action",
             "follow_up_date",
             "created_at",

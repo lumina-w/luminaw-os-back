@@ -8,6 +8,7 @@ from procrastinate import testing
 from procrastinate.contrib.django import app as procrastinate_app
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from governance.models import Membership
 from integrations.client import ProducerError
 from integrations.models import ProductSource
 
@@ -16,7 +17,7 @@ from os_ui.models import AuditEvent, Client, CommercialRelationship, Opportunity
 User = get_user_model()
 
 
-class InternalAPITests(TestCase):
+class APITestCaseBase(TestCase):
     def setUp(self):
         self.pw = "Valid-Pass-" + "123456"
         self.product = Product.objects.create(
@@ -45,10 +46,13 @@ class InternalAPITests(TestCase):
             follow_up_date=date.today() + timedelta(days=1),
         )
 
-    def _make_user(self, username, group_name, verified=True):
+    def _make_user(self, username, group_name, verified=True, products=None, sections=None):
         user = User.objects.create_user(username=username, email=f"{username}@example.com", password=self.pw, first_name="Alex", last_name="Rivera")
         group, _ = Group.objects.get_or_create(name=group_name)
         user.groups.add(group)
+        if group_name != "os-owner":
+            membership = Membership.objects.create(user=user, sections=sections if sections is not None else ["catalog", "technical", "commercial"])
+            membership.products.set(products if products is not None else Product.objects.all())
         if verified:
             device = TOTPDevice.objects.create(user=user, name="Auth", confirmed=True)
             self.client.force_login(user)
@@ -57,8 +61,10 @@ class InternalAPITests(TestCase):
             session.save()
         return user
 
-    def test_product_refresh_is_admin_only(self):
-        self._make_user("refresh_analyst", "os-analyst")
+
+class InternalAPITests(APITestCaseBase):
+    def test_product_refresh_is_owner_only(self):
+        self._make_user("refresh_reader", "os-read-only")
         ProductSource.objects.create(slug="terracore", name="TerraCore", product=self.product, enabled=True, base_url="https://example.test")
         connector = testing.InMemoryConnector()
         with procrastinate_app.replace_connector(connector):
@@ -67,7 +73,7 @@ class InternalAPITests(TestCase):
         self.assertEqual(connector.jobs, {})
 
     def test_product_refresh_queues_one_job_and_never_calls_the_producer(self):
-        self._make_user("refresh_admin", "os-admin")
+        self._make_user("refresh_admin", "os-owner")
         source = ProductSource.objects.create(slug="terracore", name="TerraCore", product=self.product, enabled=True, base_url="https://example.test")
         connector = testing.InMemoryConnector()
         with procrastinate_app.replace_connector(connector), patch("integrations.tasks.ProducerClient") as producer:
@@ -81,27 +87,36 @@ class InternalAPITests(TestCase):
         self.assertEqual(self.client.get(f"/api/v1/products/{self.product.pk}/").status_code, 200)
 
     def test_product_refresh_without_source_queues_nothing(self):
-        self._make_user("refresh_admin_nosource", "os-admin")
+        self._make_user("refresh_admin_nosource", "os-owner")
         response = self.client.post(f"/api/v1/products/{self.product.pk}/refresh/")
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()["queued"])
 
     def test_deleting_a_product_with_opportunities_answers_409(self):
-        self._make_user("delete_admin", "os-admin")
+        self._make_user("delete_admin", "os-owner")
         Opportunity.objects.create(party_name="Pilot", product=self.product, follow_up_date=date.today())
         response = self.client.delete(f"/api/v1/products/{self.product.pk}/")
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.json()["code"], "protected")
         self.assertTrue(Product.objects.filter(pk=self.product.pk).exists())
 
-    def test_analyst_edits_and_deletes_a_tool_but_not_a_product(self):
-        self._make_user("delete_analyst", "os-analyst")
+    def test_owner_edits_and_deletes_a_tool(self):
+        self._make_user("delete_owner", "os-owner")
         tool = ToolLink.objects.create(name="Sentry", url="https://sentry.io", purpose="Errors")
         response = self.client.patch(f"/api/v1/tools/{tool.pk}/", {"purpose": "Error tracking"}, content_type="application/json")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.client.delete(f"/api/v1/tools/{tool.pk}/").status_code, 204)
         self.assertFalse(ToolLink.objects.filter(pk=tool.pk).exists())
-        self.assertEqual(self.client.delete(f"/api/v1/products/{self.product.pk}/").status_code, 403)
+
+    def test_collaborators_cannot_write_until_approval_requests_exist(self):
+        tool = ToolLink.objects.create(name="Sentry", url="https://sentry.io", purpose="Errors")
+        for group in ("os-development", "os-commercial", "os-read-only"):
+            with self.subTest(group=group):
+                self._make_user(f"writer-{group}", group)
+                self.assertEqual(self.client.patch(f"/api/v1/tools/{tool.pk}/", {"purpose": "x"}, content_type="application/json").status_code, 403)
+                self.assertEqual(self.client.delete(f"/api/v1/products/{self.product.pk}/").status_code, 403)
+                self.assertEqual(self.client.post(f"/api/v1/opportunities/{self.opportunity.pk}/win/", {"new_client_name": "X"}, content_type="application/json").status_code, 403)
+        self.assertTrue(ToolLink.objects.filter(pk=tool.pk, purpose="Errors").exists())
 
     def test_auth_csrf_and_unauthenticated_me(self):
         csrf_res = self.client.get("/api/v1/auth/csrf/")
@@ -113,7 +128,7 @@ class InternalAPITests(TestCase):
         self.assertFalse(me_res.json()["authenticated"])
 
     def test_login_mfa_required_returns_json_403_until_verified(self):
-        user = self._make_user("mfa_user", "os-viewer", verified=False)
+        user = self._make_user("mfa_user", "os-read-only", verified=False)
         login_res = self.client.post(
             "/api/v1/auth/login/",
             data={"email": user.email, "password": self.pw},
@@ -153,7 +168,7 @@ class InternalAPITests(TestCase):
         self.assertFalse(AuditEvent.objects.filter(action=AuditEvent.Action.WRITE, path="/api/v1/auth/login/").exists())
 
     def test_login_requires_unique_email_and_never_accepts_username_alone(self):
-        user = self._make_user("mail_user", "os-viewer", verified=False)
+        user = self._make_user("mail_user", "os-read-only", verified=False)
         endpoint = "/api/v1/auth/login/"
         for payload in (
             {"username": user.username, "password": self.pw},
@@ -164,8 +179,8 @@ class InternalAPITests(TestCase):
         User.objects.create_user(username="duplicate", email=user.email.upper(), password=self.pw)
         self.assertEqual(self.client.post(endpoint, {"email": user.email, "password": self.pw}, content_type="application/json").status_code, 400)
 
-    def test_viewer_read_only_and_no_integrations(self):
-        self._make_user("viewer1", "os-viewer")
+    def test_read_only_with_every_section_reads_but_cannot_write(self):
+        self._make_user("viewer1", "os-read-only")
         for url in (
             "/api/v1/dashboard/",
             "/api/v1/products/",
@@ -190,19 +205,8 @@ class InternalAPITests(TestCase):
             403,
         )
 
-    def test_analyst_crm_and_processes_writes_and_catalog_blocked(self):
-        self._make_user("analyst1", "os-analyst")
-
-        # Blocked on catalog writes and integrations
-        self.assertEqual(
-            self.client.post(
-                "/api/v1/products/",
-                data={"name": "Nope", "description": "Blocked"},
-                content_type="application/json",
-            ).status_code,
-            403,
-        )
-        self.assertEqual(self.client.get("/api/v1/integrations/").status_code, 403)
+    def test_owner_crm_and_process_writes(self):
+        self._make_user("owner-crm", "os-owner")
 
         # Allowed: link client to product
         rel_res = self.client.post(
@@ -242,8 +246,8 @@ class InternalAPITests(TestCase):
         self.assertEqual(guide_res.status_code, 201)
         self.assertEqual(ProcessGuide.objects.get(title="Onboarding Checklist").steps.count(), 2)
 
-    def test_admin_catalog_writes_and_integrations_read(self):
-        self._make_user("admin1", "os-admin")
+    def test_owner_catalog_writes_and_integrations_read(self):
+        self._make_user("admin1", "os-owner")
         prod_res = self.client.post(
             "/api/v1/products/",
             data={"name": "OKroot", "description": "Nutrition app", "state": "active", "is_public": True},
@@ -258,12 +262,69 @@ class InternalAPITests(TestCase):
         self.assertIn("runs", integ_res.json())
 
 
-class APIReferenceTests(TestCase):
-    setUp = InternalAPITests.setUp
-    _make_user = InternalAPITests._make_user
+class GovernanceScopeTests(APITestCaseBase):
+    """Collaborators see only their products and sections (docs/roles-and-permissions.md)."""
 
+    def setUp(self):
+        super().setUp()
+        CommercialRelationship.objects.create(client=self.client_obj, product=self.product)
+        self.other = Product.objects.create(name="OKroot", description="Nutrition")
+        self.other_client = Client.objects.create(name="Hidden SAS", contact_name="H", email="h@example.com")
+        CommercialRelationship.objects.create(client=self.other_client, product=self.other)
+        Opportunity.objects.create(party_name="Hidden deal", product=self.other, follow_up_date=date.today())
+        ToolLink.objects.create(name="Other tool", url="https://other.example", purpose="x", product=self.other)
+        ToolLink.objects.create(name="Shared tool", url="https://shared.example", purpose="x")
+
+    def names(self, url, key="name"):
+        return sorted(item[key] for item in self.client.get(url).json())
+
+    def test_development_sees_assigned_products_and_technical_sections_only(self):
+        self._make_user("dev1", "os-development", products=[self.product], sections=["catalog", "technical"])
+        self.assertEqual(self.names("/api/v1/products/"), [self.product.name])
+        self.assertEqual(self.client.get(f"/api/v1/products/{self.other.pk}/").status_code, 404)
+        self.assertEqual(self.names("/api/v1/tools/"), ["Shared tool"])
+        self.assertEqual(self.client.get("/api/v1/clients/").status_code, 403)
+        self.assertEqual(self.client.get("/api/v1/opportunities/").status_code, 403)
+        detail = self.client.get(f"/api/v1/products/{self.product.pk}/").json()
+        self.assertNotIn("clients", detail)
+        self.assertNotIn("client_count", detail)
+        self.assertIsNone(detail["snapshot"])
+        dashboard = self.client.get("/api/v1/dashboard/").json()
+        self.assertEqual((dashboard["kpis"]["open_opportunities"], dashboard["kpis"]["total_clients"]), (0, 0))
+        self.assertEqual(self.client.get("/api/v1/integrations/").status_code, 403)
+
+    def test_commercial_sees_clients_and_opportunities_of_assigned_products_only(self):
+        self._make_user("sales1", "os-commercial", products=[self.product], sections=["catalog", "commercial"])
+        self.assertEqual(self.names("/api/v1/clients/"), [self.client_obj.name])
+        self.assertEqual(self.names("/api/v1/opportunities/", key="party_name"), ["Agro Sur"])
+        self.assertEqual(self.client.get("/api/v1/tools/").status_code, 403)
+        self.assertEqual(self.client.get("/api/v1/dashboard/").json()["kpis"]["open_opportunities"], 1)
+
+    def test_sections_outside_the_role_are_never_granted(self):
+        user = self._make_user("sales2", "os-commercial", products=[self.product], sections=["catalog", "technical"])
+        self.assertEqual(self.client.get("/api/v1/tools/").status_code, 403)
+        from django.core.exceptions import ValidationError
+
+        with self.assertRaises(ValidationError):
+            user.os_membership.full_clean()
+
+    def test_collaborator_without_membership_sees_nothing(self):
+        user = self._make_user("bare", "os-read-only")
+        user.os_membership.delete()
+        self.assertEqual(self.client.get("/api/v1/products/").status_code, 403)
+
+    def test_me_reports_role_sections_and_products(self):
+        self._make_user("dev2", "os-development", products=[self.product], sections=["catalog", "technical"])
+        user = self.client.get("/api/v1/auth/me/").json()["user"]
+        self.assertEqual(user["role"], "development")
+        self.assertEqual(user["sections"], ["catalog", "technical"])
+        self.assertEqual(user["product_ids"], [self.product.pk])
+        self.assertFalse(user["permissions"]["can_edit_crm"])
+
+
+class APIReferenceTests(APITestCaseBase):
     def _developer(self, staff=True, verified=True):
-        user = self._make_user("dev", "os-viewer", verified=verified)
+        user = self._make_user("dev", "os-read-only", verified=verified)
         user.is_staff = staff
         user.save()
         return user

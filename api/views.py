@@ -5,7 +5,7 @@ from datetime import date
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.db.models import Count
+from django.db.models import Count, Prefetch, Q
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -35,10 +35,11 @@ from os_ui.models import (
     Service,
     ToolLink,
 )
-from os_ui.roles import Role, role_of
+from governance.access import access_for
+from governance.roles import Section
 from os_ui.security import qr_code_svg
 
-from .permissions import IsVerifiedOSUser, RoleBasedPermission
+from .permissions import IsOwner, IsVerifiedOSUser, SectionPermission
 from .serializers import (
     ClientSerializer,
     CommercialRelationshipSerializer,
@@ -121,13 +122,13 @@ def _auth_payload(request):
             "mfa_enrolled": False,
             "user": None,
         }
-    role = role_of(user)
+    access = access_for(user)
     is_verified_fn = getattr(user, "is_verified", None)
     return {
         "authenticated": True,
         "mfa_verified": bool(is_verified_fn()) if callable(is_verified_fn) else False,
         "mfa_enrolled": bool(user_has_device(user, confirmed=True)),
-        "user": serialize_user_summary(user, role),
+        "user": serialize_user_summary(user, access),
     }
 
 
@@ -245,15 +246,39 @@ def auth_mfa_verify(request):
     )
 
 
+def scoped_clients(access):
+    """Clients tied to a product in scope or to a service; services are not product-scoped."""
+    clients = Client.objects.all()
+    if access.product_ids is None:
+        return clients
+    visible = Client.objects.filter(
+        Q(commercial_relationships__product__in=access.product_ids)
+        | Q(commercial_relationships__service__isnull=False)
+        | Q(opportunities__product__in=access.product_ids)
+    ).values("pk")
+    # A subquery keeps the scope joins away from later annotations on the same relations.
+    return clients.filter(pk__in=visible)
+
+
+def scoped_opportunities(access):
+    if not access.can_see(Section.COMMERCIAL):
+        return Opportunity.objects.none()
+    return access.scope(Opportunity.objects.all(), field="product", include_unassigned=True)
+
+
+
 @extend_schema(tags=["dashboard"], responses=_OBJECT)
 @api_view(["GET"])
 @permission_classes([IsVerifiedOSUser])
 def dashboard_overview(request):
+    access = access_for(request.user)
+    show_commercial = access.can_see(Section.COMMERCIAL)
     today = date.today()
-    open_opportunities = Opportunity.objects.select_related("product", "service", "client").exclude(
+    open_opportunities = scoped_opportunities(access).select_related("product", "service", "client").exclude(
         stage__in=[Opportunity.Stage.WON, Opportunity.Stage.LOST]
     )
-    active_products = Product.objects.filter(state=PublishState.ACTIVE).annotate(
+    products = access.scope(Product.objects.all())
+    active_products = products.filter(state=PublishState.ACTIVE).annotate(
         client_count=Count("commercial_relationships", distinct=True)
     )
     active_services = Service.objects.filter(state=PublishState.ACTIVE).annotate(
@@ -267,15 +292,15 @@ def dashboard_overview(request):
             "kpis": {
                 "active_products": active_products.count(),
                 "active_services": active_services.count(),
-                "total_clients": Client.objects.count(),
+                "total_clients": scoped_clients(access).count() if show_commercial else 0,
                 "open_opportunities": open_opportunities.count(),
                 "today_followups": today_followups.count(),
                 "overdue_followups": overdue_followups.count(),
-                "public_products": Product.objects.filter(state=PublishState.ACTIVE, is_public=True).count(),
+                "public_products": products.filter(state=PublishState.ACTIVE, is_public=True).count(),
                 "public_services": Service.objects.filter(state=PublishState.ACTIVE, is_public=True).count(),
             },
-            "active_products": ProductListSerializer(active_products, many=True).data,
-            "active_services": ServiceListSerializer(active_services, many=True).data,
+            "active_products": ProductListSerializer(active_products, many=True, context={"show_commercial": show_commercial}).data,
+            "active_services": ServiceListSerializer(active_services, many=True, context={"show_commercial": show_commercial}).data,
             "today_followups": OpportunitySerializer(today_followups, many=True).data,
             "overdue_followups": OpportunitySerializer(overdue_followups, many=True).data,
         }
@@ -286,8 +311,10 @@ def dashboard_overview(request):
 @api_view(["GET"])
 @permission_classes([IsVerifiedOSUser])
 def public_catalog_overview(request):
-    published_products = Product.objects.filter(state=PublishState.ACTIVE, is_public=True)
-    internal_products = Product.objects.exclude(state=PublishState.ACTIVE, is_public=True)
+    access = access_for(request.user)
+    products = access.scope(Product.objects.all())
+    published_products = products.filter(state=PublishState.ACTIVE, is_public=True)
+    internal_products = products.exclude(state=PublishState.ACTIVE, is_public=True)
     published_services = Service.objects.filter(state=PublishState.ACTIVE, is_public=True)
     internal_services = Service.objects.exclude(state=PublishState.ACTIVE, is_public=True)
     return Response(
@@ -297,21 +324,19 @@ def public_catalog_overview(request):
                 "products": "/api/public/v1/products/?lang=es",
                 "services": "/api/public/v1/services/?lang=es",
             },
-            "published_products": ProductListSerializer(published_products, many=True).data,
-            "internal_products": ProductListSerializer(internal_products, many=True).data,
-            "published_services": ServiceListSerializer(published_services, many=True).data,
-            "internal_services": ServiceListSerializer(internal_services, many=True).data,
+            "published_products": ProductListSerializer(published_products, many=True, context=_commercial_context(access)).data,
+            "internal_products": ProductListSerializer(internal_products, many=True, context=_commercial_context(access)).data,
+            "published_services": ServiceListSerializer(published_services, many=True, context=_commercial_context(access)).data,
+            "internal_services": ServiceListSerializer(internal_services, many=True, context=_commercial_context(access)).data,
         }
     )
 
 
 @extend_schema(tags=["integrations"], responses=_OBJECT)
 @api_view(["GET"])
-@permission_classes([IsVerifiedOSUser])
+@permission_classes([IsOwner])
 def integrations_overview(request):
     """Read-only operational view over the replica. Never calls a producer (IPI-SYNC-05)."""
-    if role_of(request.user) < Role.ADMIN:
-        return Response({"detail": "Admin role required."}, status=status.HTTP_403_FORBIDDEN)
 
     now = timezone.now()
     sources = []
@@ -377,13 +402,30 @@ def integrations_overview(request):
     return Response({"sources": sources, "runs": runs})
 
 
-class ProductViewSet(viewsets.ModelViewSet):
-    permission_classes = [RoleBasedPermission]
-    read_role = Role.VIEWER
-    write_role = Role.ADMIN
+def _commercial_context(access):
+    return {"show_commercial": access.can_see(Section.COMMERCIAL)}
 
+
+class GovernedViewSet(viewsets.ModelViewSet):
+    """Section-gated, product-scoped model API."""
+
+    permission_classes = [SectionPermission]
+    section = Section.CATALOG
+
+    @property
+    def access(self):
+        return access_for(self.request.user)
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if self.request is not None and self.request.user.is_authenticated:
+            context.update(_commercial_context(self.access))
+        return context
+
+
+class ProductViewSet(GovernedViewSet):
     def get_queryset(self):
-        return Product.objects.annotate(client_count=Count("commercial_relationships", distinct=True)).prefetch_related(
+        return self.access.scope(Product.objects.all()).annotate(client_count=Count("commercial_relationships", distinct=True)).prefetch_related(
             "external_links", "commercial_relationships__client"
         )
 
@@ -395,14 +437,15 @@ class ProductViewSet(viewsets.ModelViewSet):
     def retrieve(self, request, *args, **kwargs):
         product = self.get_object()
         data = self.get_serializer(product).data
-        data["snapshot"] = _serialize_snapshot(product_commercial_snapshot(product))
+        if self.access.can_see(Section.COMMERCIAL):
+            data["snapshot"] = _serialize_snapshot(product_commercial_snapshot(product))
+        else:
+            data["snapshot"] = None
         return Response(data)
 
-    @action(detail=True, methods=["post"], url_path="refresh", permission_classes=[IsVerifiedOSUser])
+    @action(detail=True, methods=["post"], url_path="refresh", permission_classes=[IsOwner])
     def refresh(self, request, pk=None):
         """Queue a pull of the product's source; the page keeps reading the replica and never waits on a producer."""
-        if role_of(request.user) is None or role_of(request.user) < Role.ADMIN:
-            return Response({"detail": "Admin role required."}, status=status.HTTP_403_FORBIDDEN)
         product = self.get_object()
         source = ProductSource.objects.filter(product=product, enabled=True).first()
         if source is None:
@@ -413,10 +456,8 @@ class ProductViewSet(viewsets.ModelViewSet):
             pass
         return Response({"queued": True}, status=status.HTTP_202_ACCEPTED)
 
-    @action(detail=True, methods=["post"], url_path="clients", permission_classes=[IsVerifiedOSUser])
+    @action(detail=True, methods=["post"], url_path="clients", permission_classes=[IsOwner])
     def add_client(self, request, pk=None):
-        if role_of(request.user) < Role.ANALYST:
-            return Response({"detail": "Analyst role required."}, status=status.HTTP_403_FORBIDDEN)
         product = self.get_object()
         client_id = request.data.get("client")
         terra_url = (request.data.get("terra_account_url") or "").strip()
@@ -435,11 +476,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         )
 
 
-class ServiceViewSet(viewsets.ModelViewSet):
-    permission_classes = [RoleBasedPermission]
-    read_role = Role.VIEWER
-    write_role = Role.ADMIN
-
+class ServiceViewSet(GovernedViewSet):
     def get_queryset(self):
         return Service.objects.annotate(client_count=Count("commercial_relationships", distinct=True)).prefetch_related(
             "external_links", "commercial_relationships__client"
@@ -451,32 +488,34 @@ class ServiceViewSet(viewsets.ModelViewSet):
         return ServiceListSerializer
 
 
-class ExternalLinkViewSet(viewsets.ModelViewSet):
-    queryset = ExternalLink.objects.select_related("product", "service").all()
+class ExternalLinkViewSet(GovernedViewSet):
     serializer_class = ExternalLinkSerializer
-    permission_classes = [RoleBasedPermission]
-    read_role = Role.VIEWER
-    write_role = Role.ANALYST
-
-
-class ClientViewSet(viewsets.ModelViewSet):
-    serializer_class = ClientSerializer
-    permission_classes = [RoleBasedPermission]
-    read_role = Role.VIEWER
-    write_role = Role.ANALYST
+    section = Section.TECHNICAL
 
     def get_queryset(self):
-        return Client.objects.annotate(relationship_count=Count("commercial_relationships", distinct=True)).prefetch_related(
-            "commercial_relationships__product", "commercial_relationships__service"
+        links = ExternalLink.objects.select_related("product", "service").all()
+        return self.access.scope(links, field="product", include_unassigned=True)
+
+
+class ClientViewSet(GovernedViewSet):
+    serializer_class = ClientSerializer
+    section = Section.COMMERCIAL
+
+    def get_queryset(self):
+        relationships = self.access.scope(
+            CommercialRelationship.objects.select_related("product", "service"), field="product", include_unassigned=True
         )
+        return scoped_clients(self.access).annotate(
+            relationship_count=Count("commercial_relationships", distinct=True)
+        ).prefetch_related(Prefetch("commercial_relationships", queryset=relationships))
 
 
-class OpportunityViewSet(viewsets.ModelViewSet):
-    queryset = Opportunity.objects.select_related("product", "service", "client").all()
+class OpportunityViewSet(GovernedViewSet):
     serializer_class = OpportunitySerializer
-    permission_classes = [RoleBasedPermission]
-    read_role = Role.VIEWER
-    write_role = Role.ANALYST
+    section = Section.COMMERCIAL
+
+    def get_queryset(self):
+        return scoped_opportunities(self.access).select_related("product", "service", "client")
 
     @action(detail=True, methods=["post"], url_path="win")
     def win(self, request, pk=None):
@@ -488,17 +527,15 @@ class OpportunityViewSet(viewsets.ModelViewSet):
         return Response(OpportunitySerializer(opportunity).data)
 
 
-class ToolLinkViewSet(viewsets.ModelViewSet):
-    queryset = ToolLink.objects.select_related("product").all()
+class ToolLinkViewSet(GovernedViewSet):
     serializer_class = ToolLinkSerializer
-    permission_classes = [RoleBasedPermission]
-    read_role = Role.VIEWER
-    write_role = Role.ANALYST
+    section = Section.TECHNICAL
+
+    def get_queryset(self):
+        return self.access.scope(ToolLink.objects.select_related("product").all(), field="product", include_unassigned=True)
 
 
-class ProcessGuideViewSet(viewsets.ModelViewSet):
+class ProcessGuideViewSet(GovernedViewSet):
     queryset = ProcessGuide.objects.prefetch_related("steps").all()
     serializer_class = ProcessGuideSerializer
-    permission_classes = [RoleBasedPermission]
-    read_role = Role.VIEWER
-    write_role = Role.ANALYST
+    section = Section.TECHNICAL

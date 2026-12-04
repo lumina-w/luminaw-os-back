@@ -14,7 +14,7 @@ from os_ui.models import (
 )
 
 
-def serialize_user_summary(user, role):
+def serialize_user_summary(user, access):
     full_name = user.get_full_name().strip()
     parts = [p for p in full_name.split() if p]
     if len(parts) >= 2:
@@ -24,7 +24,7 @@ def serialize_user_summary(user, role):
     else:
         initials = (user.get_username()[:2] or "OS").upper()
 
-    role_name = role.name.lower() if role is not None else None
+    is_owner = access is not None and access.is_owner
     return {
         "id": user.pk,
         "username": user.get_username(),
@@ -33,14 +33,16 @@ def serialize_user_summary(user, role):
         "last_name": user.last_name,
         "full_name": full_name or user.get_username(),
         "initials": initials,
-        "role": role_name,
+        "role": access.role.value if access is not None else None,
         "is_staff": user.is_staff,
         "is_superuser": user.is_superuser,
+        "sections": sorted(access.sections) if access is not None else [],
+        "product_ids": None if access is None or access.product_ids is None else sorted(access.product_ids),
         "permissions": {
-            "can_view": role is not None and role >= 1,
-            "can_edit_crm": role is not None and role >= 2,
-            "can_edit_catalog": role is not None and role >= 3,
-            "can_view_integrations": role is not None and role >= 3,
+            "can_view": access is not None,
+            "can_edit_crm": is_owner,
+            "can_edit_catalog": is_owner,
+            "can_view_integrations": is_owner,
         },
     }
 
@@ -84,7 +86,20 @@ class CommercialRelationshipSerializer(serializers.ModelSerializer):
         read_only_fields = ["source", "created_at"]
 
 
-class ProductListSerializer(serializers.ModelSerializer):
+class CommercialFieldsMixin:
+    """Drop client data when the reader lacks the commercial section (context show_commercial=False)."""
+
+    commercial_fields = ("client_count", "clients")
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if self.context.get("show_commercial") is False:
+            for field in self.commercial_fields:
+                data.pop(field, None)
+        return data
+
+
+class ProductListSerializer(CommercialFieldsMixin, serializers.ModelSerializer):
     client_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
@@ -131,7 +146,7 @@ class ProductDetailSerializer(ProductListSerializer):
         fields = ProductListSerializer.Meta.fields + ["external_links", "clients"]
 
 
-class ServiceListSerializer(serializers.ModelSerializer):
+class ServiceListSerializer(CommercialFieldsMixin, serializers.ModelSerializer):
     client_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:

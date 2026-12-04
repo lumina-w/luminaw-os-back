@@ -4,6 +4,8 @@ from functools import wraps
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 
+from governance.access import access_for
+
 
 class Role(IntEnum):
     """Ordered access levels: each role can do everything the roles below it can."""
@@ -13,17 +15,10 @@ class Role(IntEnum):
     ADMIN = 3  # also edits the product and service catalogue and uses Django admin when staff
 
 
-ROLE_GROUPS = {"os-viewer": Role.VIEWER, "os-analyst": Role.ANALYST, "os-admin": Role.ADMIN}
-
-
 def role_of(user):
-    """The highest role granted by the user's groups; superusers are admins. None means no access."""
-    if not user.is_authenticated or not user.is_active:
-        return None
-    if user.is_superuser:
-        return Role.ADMIN
-    roles = [ROLE_GROUPS[name] for name in user.groups.filter(name__in=ROLE_GROUPS).values_list("name", flat=True)]
-    return max(roles, default=None)
+    """The panel's access level. The panel is frozen and serves the owner only (governance roles); others use the React front."""
+    access = access_for(user)
+    return Role.ADMIN if access is not None and access.is_owner else None
 
 
 def role_required(minimum):

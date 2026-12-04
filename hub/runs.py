@@ -35,10 +35,22 @@ def cancel(run, user, client_factory=github.GitHubClient):
     return run
 
 
-def intervene(run, user, text):
+def intervene(run, user, text, client_factory=None):
+    """Record the instruction and, for a GitHub run, post it where the agent reads it.
+
+    The dev agent listens to `@claude` comments on its pull request, so the comment goes to the pull request
+    once there is one and to the dispatched issue before that.
+    """
     if run.status in Run.FINISHED:
         raise engine.TaskStateError("This run already finished.")
     name = user.get_full_name().strip() or user.email or user.get_username()
-    run.interventions = list(run.interventions) + [{"by": name, "at": timezone.now().isoformat(), "text": text}]
+    entry = {"by": name, "at": timezone.now().isoformat(), "text": text}
+    output = run.output or {}
+    repo, number = output.get("repository", ""), output.get("pull_request") or output.get("issue")
+    if run.source == Run.Source.GITHUB and repo and number and github.configured():
+        with (client_factory or github.GitHubClient)() as client:
+            client.create_comment(repo, number, f"@claude {text}\n\n_Sent from Lúmina OS by {name}._")
+        entry["posted_to"] = f"{repo}#{number}"
+    run.interventions = list(run.interventions) + [entry]
     run.save(update_fields=["interventions"])
     return run

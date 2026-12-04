@@ -12,9 +12,9 @@ from django.utils import timezone
 from governance.models import Agent
 from work import engine
 from work.events import publish
-from work.models import Run, Task
+from work.models import AgentMessage, Run, Task
 
-from . import github
+from . import github, office
 from .sync import github_integration, log
 
 CLOSING = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", re.IGNORECASE)
@@ -35,6 +35,8 @@ def handle(event, payload):
         return workflow_run(payload)
     if event == "pull_request":
         return pull_request(payload)
+    if event == "issues":
+        return issues(payload)
     return {"ignored": event}
 
 
@@ -61,6 +63,10 @@ def workflow_run(payload):
                 .order_by("started_at")
                 .first()
             ) or Run(source=Run.Source.GITHUB, agent=agent, output={"repository": repo})
+        if run.pk is None and data.get("conclusion") == "skipped":
+            # The caller's job filter skipped it (a comment or label not meant for the agent): no work happened.
+            return {"ignored": "skipped workflow run"}
+        previous = run.status if run.pk else None
         was_finished = run.status in Run.FINISHED
         run.external_id = external_id
         run.agent = agent
@@ -71,10 +77,30 @@ def workflow_run(payload):
         run.finished_at = github.parse_time(data.get("updated_at")) if status in Run.FINISHED else None
         run.output = {**(run.output or {}), "repository": repo, "workflow": data.get("name", ""), "conclusion": data.get("conclusion")}
         run.save()
+        if status != previous:
+            _announce(agent, run, status)
         if status in Run.FINISHED and not was_finished:
             publish("agent.run_finished", source="github", instance=run, object_type="run", payload={"agent": agent.name, "status": status, "url": run.url})
     log(github_integration(), "webhook workflow_run", detail=f"{repo} {agent.name} {status}")
     return {"run": run.pk, "status": status}
+
+
+ANNOUNCE = {
+    Run.Status.RUNNING: AgentMessage.Kind.STARTED,
+    Run.Status.SUCCEEDED: AgentMessage.Kind.SUCCEEDED,
+    Run.Status.FAILED: AgentMessage.Kind.FAILED,
+    Run.Status.CANCELLED: AgentMessage.Kind.CANCELLED,
+}
+
+
+def _announce(agent, run, status):
+    kind = ANNOUNCE.get(status)
+    if kind:
+        office.say(agent, kind, task=run.task, run=run, url=run.url, title=run.label)
+
+
+def _agent_of(task):
+    return getattr(task.assignee, "os_agent", None) if task.assignee_id else None
 
 
 def pull_request(payload):
@@ -87,12 +113,42 @@ def pull_request(payload):
         return {"ignored": "no linked task"}
     link = {"label": f"PR #{pr.get('number')}", "url": pr.get("html_url", "")}
     for task in tasks:
+        agent = _agent_of(task)
         if link not in task.evidence:
             task.evidence = list(task.evidence) + [link]
             task.save(update_fields=["evidence", "updated_at"])
+            if agent and action in ("opened", "ready_for_review", "edited", "reopened"):
+                office.say(agent, AgentMessage.Kind.PR_OPENED, task=task, url=link["url"], number=pr.get("number"))
+                _link_run(task, pr.get("number"))
         if action == "closed" and pr.get("merged") and task.status not in Task.CLOSED:
             with transaction.atomic():
                 engine.complete(task, task.assignee)
                 publish("github.pull_request_merged", source="github", instance=task, product=task.product_id, payload={"pull_request": link["url"], "base": (pr.get("base") or {}).get("ref", "")})
+            if agent:
+                office.say(agent, AgentMessage.Kind.PR_MERGED, task=task, url=link["url"], number=pr.get("number"))
+                office.hand_off(task, agent, link["url"], repo)
     log(github_integration(), f"webhook pull_request {action}", detail=f"{repo} #{pr.get('number')}")
     return {"tasks": [task.pk for task in tasks]}
+
+
+def _link_run(task, number):
+    """Interventions on this task's run go to its pull request from now on."""
+    run = task.runs.filter(source=Run.Source.GITHUB).order_by("-started_at").first()
+    if run is not None and number:
+        run.output = {**(run.output or {}), "pull_request": number}
+        run.save(update_fields=["output"])
+
+
+def issues(payload):
+    """An agent that closes its dispatched issue as completed (QA that passed) closes the task."""
+    issue = payload.get("issue") or {}
+    repo = (payload.get("repository") or {}).get("full_name", "")
+    if payload.get("action") != "closed" or issue.get("state_reason") != "completed" or issue.get("pull_request"):
+        return {"ignored": "not a completed issue"}
+    task = Task.objects.filter(external_ref=f"{repo}#{issue.get('number')}").select_related("assignee").first()
+    if task is None or task.status in Task.CLOSED or task.automated:
+        return {"ignored": "no open linked task"}
+    with transaction.atomic():
+        engine.complete(task, task.assignee)
+    log(github_integration(), "webhook issues closed", detail=f"{repo} #{issue.get('number')}")
+    return {"task": task.pk}

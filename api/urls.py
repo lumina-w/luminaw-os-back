@@ -6,6 +6,7 @@ from . import profile, views
 from .agents import AgentViewSet
 from .approvals import ApprovalViewSet
 from .audit import ChangeRecordViewSet
+from .office import company_settings, executive_summary, office_overview
 from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook
 from .handbook import HandbookArticleViewSet, HandbookSectionViewSet
 from .people import InvitationViewSet, PersonViewSet, accept_invitation
@@ -48,6 +49,9 @@ urlpatterns = [
     path("profile/password/", profile.profile_password, name="api-profile-password"),
     path("profile/photo/", profile.profile_photo, name="api-profile-photo"),
     path("users/<int:pk>/photo/", profile.user_photo, name="api-user-photo"),
+    path("office/", office_overview, name="api-office"),
+    path("office/executive/", executive_summary, name="api-office-executive"),
+    path("settings/company/", company_settings, name="api-settings-company"),
     path("hooks/github/", github_webhook, name="api-hook-github"),
     path("work/catalog/", work_catalog, name="api-work-catalog"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),

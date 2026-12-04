@@ -21,6 +21,7 @@ class Membership(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="os_membership")
     products = models.ManyToManyField("os_ui.Product", blank=True, related_name="memberships")
     sections = models.JSONField(default=list, blank=True, help_text="Sections granted within the limits of the role.")
+    department = models.CharField(max_length=20, blank=True, help_text="Virtual office department (work.models.Department).")
     can_request_changes = models.BooleanField(
         default=False, help_text="Development and Commercial may request changes in their sections; the owner approves each one."
     )
@@ -310,6 +311,22 @@ class AgentControl(models.Model):
     paused = models.BooleanField(default=False)
     changed_at = models.DateTimeField(null=True, blank=True)
     changed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+
+    @classmethod
+    def current(cls):
+        return cls.objects.get_or_create(pk=1)[0]
+
+
+class CompanySettings(models.Model):
+    """Singleton company profile shown in Settings and used by reports."""
+
+    name = models.CharField(max_length=120, blank=True)
+    legal_name = models.CharField(max_length=200, blank=True)
+    tax_id = models.CharField(max_length=40, blank=True)
+    country = models.CharField(max_length=2, blank=True, help_text="ISO 3166-1 alpha-2.")
+    default_currency = models.CharField(max_length=3, blank=True, help_text="ISO 4217.")
+    website = models.URLField(blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     @classmethod
     def current(cls):

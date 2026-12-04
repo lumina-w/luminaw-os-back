@@ -1,5 +1,7 @@
 # Roadmap
 
+The phased plan of the business operating system (governance, virtual office, AI agents, and the 16 modules) is in [business-os-roadmap.md](business-os-roadmap.md).
+
 - [ ] Implement the [roles, permissions, invitations and approvals](roles-and-permissions.md).
 
 ## Product data synchronization

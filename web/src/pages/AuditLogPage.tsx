@@ -92,7 +92,10 @@ export function AuditLogPage() {
                       .replace('{action}', a.actions[entry.action])
                       .replace('{object}', a.objects[entry.object_type] ?? entry.object_type)}
                   </Heading>
-                  {entry.product_name && <Badge>{entry.product_name}</Badge>}
+                  <div className="flex flex-wrap gap-(--w-space-2)">
+                    {entry.actor_kind === 'agent' && <Badge>{t.agents.agentBadge}</Badge>}
+                    {entry.product_name && <Badge>{entry.product_name}</Badge>}
+                  </div>
                 </div>
                 {entry.object_label && <Text variant="body-sm">{entry.object_label}</Text>}
                 <Text variant="caption" tone="secondary">

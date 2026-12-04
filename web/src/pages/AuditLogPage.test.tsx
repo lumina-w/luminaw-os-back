@@ -10,6 +10,7 @@ const entry: ChangeRecord = {
   created_at: '2026-12-04T15:00:00Z',
   actor: 1,
   actor_label: 'owner@example.com',
+  actor_kind: 'human',
   action: 'approve',
   object_type: 'tools',
   object_id: 3,

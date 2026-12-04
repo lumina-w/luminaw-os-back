@@ -1,6 +1,7 @@
 import type { IconName } from '@lumina-w/w-ui';
 import type { ReactNode } from 'react';
 import { matchPath } from 'react-router-dom';
+import { AgentsPage } from './pages/AgentsPage';
 import { ApprovalsPage } from './pages/ApprovalsPage';
 import { AuditLogPage } from './pages/AuditLogPage';
 import { ClientsPage } from './pages/ClientsPage';
@@ -231,7 +232,8 @@ export const modules: ModuleDefinition[] = [
     key: 'agents',
     path: '/agents',
     icon: 'cpu',
-    tabs: [{ value: 'registry', path: '/agents', icon: 'list-bullets', stage: '1.3' }],
+    visible: isOwner,
+    tabs: [{ value: 'registry', path: '/agents', icon: 'list-bullets', element: <AgentsPage /> }],
   },
   {
     key: 'automations',

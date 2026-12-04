@@ -8,6 +8,23 @@ import { LanguageProvider } from '../../contexts/LanguageContext';
 import { ThemeProvider } from '../../contexts/ThemeContext';
 import { activeTab, moduleByKey, moduleForPath } from '../../navigation';
 
+const emptyDashboard = {
+  kpis: {
+    active_products: 0,
+    active_services: 0,
+    total_clients: 0,
+    open_opportunities: 0,
+    today_followups: 0,
+    overdue_followups: 0,
+    public_products: 0,
+    public_services: 0,
+  },
+  active_products: [],
+  active_services: [],
+  today_followups: [],
+  overdue_followups: [],
+};
+
 function mockSession(role: 'admin' | 'viewer') {
   vi.stubGlobal(
     'fetch',
@@ -41,6 +58,9 @@ function mockSession(role: 'admin' | 'viewer') {
               },
             }),
         };
+      }
+      if (url === '/api/v1/dashboard/') {
+        return { ok: true, status: 200, text: async () => JSON.stringify(emptyDashboard) };
       }
       return { ok: true, status: 200, text: async () => '[]' };
     }),

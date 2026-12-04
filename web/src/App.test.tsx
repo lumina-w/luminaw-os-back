@@ -84,6 +84,18 @@ function stubSignedInFetch() {
       if (url === '/api/v1/auth/csrf/') {
         return { ok: true, status: 200, json: async () => ({ csrfToken: 'test-csrf' }) };
       }
+      if (url === '/api/v1/office/executive/') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            products: { active: 1, total: 1 },
+            work: { objectives_running: 0, tasks_open: 0, tasks_failed: 0, runs_active: 0 },
+            alerts: { security: {}, operations: {} },
+            decisions: { approvals: 0, plans: 0 },
+          }),
+        };
+      }
       if (url.startsWith('/api/v1/handbook/')) {
         return { ok: true, status: 200, text: async () => '[]' };
       }

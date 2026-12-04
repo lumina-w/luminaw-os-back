@@ -385,6 +385,7 @@ export interface Person {
   products: number[] | null;
   sections: Section[] | null;
   can_request_changes: boolean;
+  department: string;
   mfa_enrolled: boolean;
   last_login: string | null;
   date_joined: string;
@@ -767,4 +768,63 @@ export interface WorkCatalog {
   departments: { value: string; label: string }[];
   priorities: { value: string; label: string }[];
   assignees: { id: number; name: string; kind: PrincipalKind }[];
+}
+
+export interface OfficeDepartment {
+  key: string;
+  label: string;
+  agents: { id: number; name: string; paused: boolean; working: boolean; autonomy_level: number }[];
+  people: { id: number; name: string }[];
+  tasks_in_progress: number;
+  tasks_open: number;
+  completed_today: number;
+}
+
+export interface FeedItem {
+  id: string;
+  kind: 'event' | 'run';
+  name: string;
+  at: string;
+  actor: string | null;
+  product: string | null;
+  payload: Record<string, unknown>;
+}
+
+export interface OfficeOverview {
+  generated_at: string;
+  agents_paused: boolean;
+  counters: {
+    active_agents: number;
+    tasks_in_progress: number;
+    completed_today: number;
+    pending_approvals: number;
+  };
+  active_runs: Run[];
+  departments: OfficeDepartment[];
+  feed: FeedItem[];
+}
+
+export interface ExecutiveSummary {
+  products: { active: number; total: number };
+  work: {
+    objectives_running: number;
+    tasks_open: number;
+    tasks_failed: number;
+    runs_active: number;
+  };
+  alerts: {
+    security: Partial<Record<AlertSeverity, number>>;
+    operations?: Partial<Record<string, number>>;
+  };
+  decisions: { approvals: number; plans: number };
+}
+
+export interface CompanyProfile {
+  name: string;
+  legal_name: string;
+  tax_id: string;
+  country: string;
+  default_currency: string;
+  website: string;
+  updated_at: string;
 }

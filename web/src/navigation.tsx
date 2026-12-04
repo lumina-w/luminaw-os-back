@@ -10,6 +10,7 @@ import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
 import { ObjectivesPage } from './pages/ObjectivesPage';
+import { CompanySettingsPage, DepartmentsPage, OfficeLivePage } from './pages/OfficePages';
 import { InvitationsPage } from './pages/InvitationsPage';
 import { OpportunitiesPage } from './pages/OpportunitiesPage';
 import { PeoplePage } from './pages/PeoplePage';
@@ -85,10 +86,16 @@ export const modules: ModuleDefinition[] = [
     key: 'office',
     path: '/office',
     icon: 'compass',
+    visible: (user) => isOwner(user) || user?.role === 'read_only',
     tabs: [
-      { value: 'live', path: '/office', icon: 'clock', stage: '1.4' },
-      { value: 'departments', path: '/office/departments', icon: 'users', stage: '1.4' },
-      { value: 'runs', path: '/office/runs', icon: 'cpu', stage: '1.4' },
+      { value: 'live', path: '/office', icon: 'clock', element: <OfficeLivePage /> },
+      {
+        value: 'departments',
+        path: '/office/departments',
+        icon: 'users',
+        element: <DepartmentsPage />,
+      },
+      { value: 'runs', path: '/office/runs', icon: 'cpu', element: <RunsPage scope="all" /> },
     ],
   },
   {
@@ -254,7 +261,7 @@ export const modules: ModuleDefinition[] = [
     visible: isOwner,
     tabs: [
       { value: 'registry', path: '/agents', icon: 'list-bullets', element: <AgentsPage /> },
-      { value: 'runs', path: '/agents/runs', icon: 'cpu', element: <RunsPage agentRuns /> },
+      { value: 'runs', path: '/agents/runs', icon: 'cpu', element: <RunsPage scope="agents" /> },
     ],
   },
   {
@@ -352,8 +359,18 @@ export const modules: ModuleDefinition[] = [
     icon: 'gear',
     visible: isOwner,
     tabs: [
-      { value: 'company', path: '/admin/settings', icon: 'briefcase', stage: '1.4' },
-      { value: 'departments', path: '/admin/settings/departments', icon: 'users', stage: '1.4' },
+      {
+        value: 'company',
+        path: '/admin/settings',
+        icon: 'briefcase',
+        element: <CompanySettingsPage />,
+      },
+      {
+        value: 'departments',
+        path: '/admin/settings/departments',
+        icon: 'users',
+        element: <DepartmentsPage />,
+      },
     ],
   },
 ];

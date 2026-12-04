@@ -511,15 +511,17 @@ export function TriggersPage() {
 
 const RUN_FILTERS = ['', 'queued', 'running', 'succeeded', 'failed', 'cancelled'] as const;
 const AGENT_SOURCES = ['', 'github', 'worker'] as const;
+const ALL_SOURCES = ['', 'queue', 'github', 'worker'] as const;
 
 /** The queue: every attempt, newest first, with its task one click away. */
-export function RunsPage({ agentRuns = false }: { agentRuns?: boolean }) {
+export function RunsPage({ scope = 'queue' }: { scope?: 'queue' | 'agents' | 'all' }) {
+  const agentRuns = scope === 'agents';
   const { locale, t } = useLanguage();
   const w = t.work;
   const g = t.agents;
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   const [status, setStatus] = useState('');
-  const [source, setSource] = useState(agentRuns ? '' : 'queue');
+  const [source, setSource] = useState(scope === 'queue' ? 'queue' : '');
   const [openTask, setOpenTask] = useState<number | null>(null);
   const [openRun, setOpenRun] = useState<number | null>(null);
   const query = new URLSearchParams({ limit: '200' });
@@ -531,13 +533,13 @@ export function RunsPage({ agentRuns = false }: { agentRuns?: boolean }) {
   return (
     <div className="grid gap-(--w-space-6)">
       <div className="flex flex-wrap justify-end gap-(--w-space-4)">
-        {agentRuns && (
+        {scope !== 'queue' && (
           <Field label={g.runtime}>
             {(control) => (
               <Select
                 {...control}
                 name="source"
-                options={AGENT_SOURCES.map((value) => ({
+                options={(scope === 'all' ? ALL_SOURCES : AGENT_SOURCES).map((value) => ({
                   value,
                   label: value ? g.sources[value] : w.allStatuses,
                 }))}

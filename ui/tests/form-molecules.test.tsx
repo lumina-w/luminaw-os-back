@@ -7,6 +7,7 @@ import {
   Disclosure,
   DropdownMenu,
   Field,
+  Navbar,
   Input,
   SearchField,
   SegmentedFilter,
@@ -432,5 +433,52 @@ describe('Disclosure and Accordion', () => {
     expect(gamma).toHaveFocus();
     await userEvent.keyboard('{Home}');
     expect(alpha).toHaveFocus();
+  });
+});
+
+describe('Navbar account menu', () => {
+  const props = {
+    brand: <span>Brand</span>,
+    links: [],
+    label: 'Main',
+    openLabel: 'Open menu',
+    closeLabel: 'Close menu',
+    language: { code: 'ES', language: 'Español', lang: 'es', onClick: () => {} },
+    theme: { value: 'light' as const, label: 'Theme', onChange: () => {} },
+  };
+
+  it('replaces the CTA with a menu of profile and sign out', async () => {
+    const signOut = vi.fn();
+    render(
+      <Navbar
+        {...props}
+        cta={{ href: '/contact', label: 'Contact', icon: 'envelope' }}
+        account={{
+          label: 'Alex Rivera',
+          items: [
+            { label: 'Profile', icon: 'user', href: '/profile' },
+            { label: 'Sign out', icon: 'sign-out', danger: true, onSelect: signOut },
+          ],
+        }}
+      />,
+    );
+    expect(screen.queryByRole('link', { name: 'Contact' })).toBeNull();
+    const trigger = screen.getAllByRole('button', { name: 'Alex Rivera' })[0] as HTMLElement;
+    await userEvent.click(trigger);
+    const menu = screen.getAllByRole('menu', { name: 'Alex Rivera' })[0];
+    expect(menu).toHaveClass('w-menu__list--end');
+    expect(screen.getAllByRole('menuitem', { name: 'Profile' })[0]).toHaveAttribute(
+      'href',
+      '/profile',
+    );
+    const exit = screen.getAllByRole('menuitem', { name: 'Sign out' })[0] as HTMLElement;
+    expect(exit).toHaveClass('w-menu__item--danger');
+    await userEvent.click(exit);
+    expect(signOut).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the CTA when there is no account', () => {
+    render(<Navbar {...props} cta={{ href: '/contact', label: 'Contact', icon: 'envelope' }} />);
+    expect(screen.getAllByRole('link', { name: 'Contact' }).length).toBeGreaterThan(0);
   });
 });

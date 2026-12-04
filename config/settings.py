@@ -146,6 +146,7 @@ PUBLIC_CATALOG_TOKEN = os.environ.get("PUBLIC_CATALOG_TOKEN", "").strip()
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
+        "api.authentication.AgentTokenAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "api.permissions.IsVerifiedOSUser",

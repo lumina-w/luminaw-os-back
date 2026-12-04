@@ -1,7 +1,7 @@
 from django.db import transaction
 from rest_framework import serializers
 
-from governance.access import account_status
+from governance.access import account_status, is_agent
 
 from os_ui.models import (
     Client,
@@ -37,6 +37,7 @@ def serialize_user_summary(user, access):
         "initials": initials,
         "role": access.role.value if access is not None else None,
         "account_status": account_status(user),
+        "kind": "agent" if is_agent(user) else "human",
         "is_staff": user.is_staff,
         "is_superuser": user.is_superuser,
         "sections": sorted(access.sections) if access is not None else [],

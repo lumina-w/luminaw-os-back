@@ -20,6 +20,7 @@ class ChangeRecordSerializer(serializers.ModelSerializer):
             "created_at",
             "actor",
             "actor_label",
+            "actor_kind",
             "action",
             "object_type",
             "object_id",
@@ -40,6 +41,7 @@ class ChangeRecordSerializer(serializers.ModelSerializer):
         OpenApiParameter("object_type", str),
         OpenApiParameter("product", int),
         OpenApiParameter("actor", int),
+        OpenApiParameter("actor_kind", str, enum=["human", "agent"]),
         OpenApiParameter("limit", int, description=f"Newest first, at most {MAX_RESULTS}."),
     ],
 )
@@ -54,6 +56,8 @@ class ChangeRecordViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
             records = records.filter(action=params["action"])
         if params.get("object_type"):
             records = records.filter(object_type=params["object_type"])
+        if params.get("actor_kind") in ("human", "agent"):
+            records = records.filter(actor_kind=params["actor_kind"])
         for field in ("product", "actor"):
             if (params.get(field) or "").isdigit():
                 records = records.filter(**{f"{field}_id": int(params[field])})

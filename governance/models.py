@@ -178,6 +178,7 @@ class ChangeRecord(models.Model):
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="change_records")
     actor_label = models.CharField(max_length=254, help_text="Who acted, kept when the account is deleted.")
+    actor_kind = models.CharField(max_length=10, choices=[("human", "Person"), ("agent", "Agent")], default="human")
     action = models.CharField(max_length=12, choices=Action.choices)
     object_type = models.CharField(max_length=40, help_text="API resource, for example tools, people or approvals.")
     object_id = models.PositiveBigIntegerField(null=True, blank=True)
@@ -193,3 +194,61 @@ class ChangeRecord(models.Model):
 
     def __str__(self):
         return f"{self.actor_label} {self.action} {self.object_type} {self.object_id or ''}".strip()
+
+
+class Agent(models.Model):
+    """A non-human principal: a user without a password, with a role, product scope and its own audit trail.
+
+    Its role and grants live in the user's group and Membership like a person's, so every access rule applies
+    unchanged. It is never an owner, so its writes go through approval.
+    """
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="os_agent")
+    name = models.CharField(max_length=120, unique=True)
+    description = models.TextField(blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_agents")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class AgentTokenQuerySet(models.QuerySet):
+    def usable(self):
+        return self.filter(revoked_at__isnull=True, agent__user__is_active=True)
+
+
+class AgentToken(models.Model):
+    """API credential of an agent. Only its hash and a short prefix are stored; the token is shown once."""
+
+    PREFIX = "los_"
+
+    agent = models.ForeignKey(Agent, on_delete=models.CASCADE, related_name="tokens")
+    label = models.CharField(max_length=120)
+    prefix = models.CharField(max_length=12, help_text="First characters, to tell tokens apart.")
+    token_hash = models.CharField(max_length=64, unique=True, editable=False)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="issued_agent_tokens")
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    objects = AgentTokenQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self):
+        return f"{self.agent} {self.label} ({self.prefix}...)"
+
+    @classmethod
+    def issue(cls, agent, label, created_by):
+        token = cls.PREFIX + secrets.token_urlsafe(32)
+        instance = cls.objects.create(agent=agent, label=label, prefix=token[:12], token_hash=_hash(token), created_by=created_by)
+        return instance, token
+
+    @classmethod
+    def find_usable(cls, token):
+        return cls.objects.usable().select_related("agent__user").filter(token_hash=_hash(token or "")).first()

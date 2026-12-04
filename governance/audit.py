@@ -2,6 +2,7 @@
 
 from django.utils.functional import Promise
 
+from .access import is_agent
 from .models import ChangeRecord
 
 # Derived or bookkeeping fields that change on their own and are not decisions.
@@ -42,6 +43,7 @@ def record(user, action, object_type, *, instance=None, object_id=None, object_l
     return ChangeRecord.objects.create(
         actor=user if getattr(user, "is_authenticated", False) else None,
         actor_label=actor_label(user)[:254],
+        actor_kind="agent" if is_agent(user) else "human",
         action=action,
         object_type=object_type,
         object_id=object_id if object_id is not None else getattr(instance, "pk", None),

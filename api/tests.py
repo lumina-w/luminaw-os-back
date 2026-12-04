@@ -8,7 +8,7 @@ from procrastinate import testing
 from procrastinate.contrib.django import app as procrastinate_app
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
-from governance.models import Approval, ChangeRecord, Invitation, Membership
+from governance.models import Agent, AgentToken, Approval, ChangeRecord, Invitation, Membership
 from integrations.client import ProducerError
 from integrations.models import ProductSource
 
@@ -632,3 +632,79 @@ class ChangeLogTests(APITestCaseBase):
         self.assertFalse(model_admin.has_add_permission(None))
         self.assertFalse(model_admin.has_change_permission(None))
         self.assertFalse(model_admin.has_delete_permission(None))
+
+
+class AgentPrincipalTests(APITestCaseBase):
+    """An agent is a non-human identity with a role, product scope and its own audit trail."""
+
+    def setUp(self):
+        super().setUp()
+        self.other = Product.objects.create(name="OKroot", description="Nutrition")
+        self.tool = ToolLink.objects.create(name="Sentry", url="https://sentry.io", purpose="Errors", product=self.product)
+        ToolLink.objects.create(name="Hidden", url="https://hidden.example", purpose="x", product=self.other)
+        self.owner = self._make_user("owner-agents", "os-owner")
+
+    def create_agent(self, **overrides):
+        payload = {"name": "Docs bot", "description": "Keeps tools tidy", "role": "development", "products": [self.product.pk], "sections": ["catalog", "technical"], "can_request_changes": True}
+        payload.update(overrides)
+        return self.client.post("/api/v1/agents/", payload, content_type="application/json")
+
+    def issue(self, agent_id):
+        return self.client.post(f"/api/v1/agents/{agent_id}/tokens/", {"label": "ci"}, content_type="application/json").json()
+
+    def as_agent(self, token):
+        from django.test import Client
+
+        return Client(HTTP_AUTHORIZATION=f"Bearer {token}", enforce_csrf_checks=True)
+
+    def test_owner_registers_an_agent_with_role_and_scope(self):
+        response = self.create_agent()
+        self.assertEqual(response.status_code, 201)
+        body = response.json()
+        self.assertEqual((body["role"], body["products"], body["status"], body["tokens"]), ("development", [self.product.pk], "active", []))
+        agent = Agent.objects.get()
+        self.assertFalse(agent.user.has_usable_password())
+        person = next(p for p in self.client.get("/api/v1/people/").json() if p["id"] == agent.user_id)
+        self.assertEqual(person["kind"], "agent")
+        self.assertEqual(self.create_agent(name="Seller", role="commercial", sections=["technical"]).status_code, 400)
+        self.assertEqual(self.create_agent(name="Boss", role="owner").status_code, 400)
+
+    def test_an_agent_reads_its_scope_and_its_writes_wait_for_approval(self):
+        agent_id = self.create_agent().json()["id"]
+        issued = self.issue(agent_id)
+        self.assertTrue(issued["token"].startswith("los_"))
+        self.assertFalse(AgentToken.objects.filter(token_hash=issued["token"]).exists(), "only the hash is stored")
+        self.assertNotIn("token", self.client.get(f"/api/v1/agents/{agent_id}/").json()["tokens"][0])
+
+        bot = self.as_agent(issued["token"])
+        self.assertEqual([t["name"] for t in bot.get("/api/v1/tools/").json()], ["Sentry"])
+        self.assertEqual(bot.get("/api/v1/auth/me/").json()["user"]["kind"], "agent")
+        response = bot.patch(f"/api/v1/tools/{self.tool.pk}/", {"purpose": "Tracing"}, content_type="application/json")
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual(Approval.objects.get().requested_by, Agent.objects.get().user)
+        logged = ChangeRecord.objects.get(action="request")
+        self.assertEqual((logged.actor_kind, logged.actor_label), ("agent", "agent-docs-bot"))
+        self.assertEqual([r["action"] for r in self.client.get("/api/v1/audit/?actor_kind=agent").json()], ["request"])
+        self.assertIsNotNone(AgentToken.objects.get().last_used_at)
+
+    def test_agents_cannot_administer_or_sign_in(self):
+        agent_id = self.create_agent().json()["id"]
+        bot = self.as_agent(self.issue(agent_id)["token"])
+        for url in ("/api/v1/people/", "/api/v1/agents/", "/api/v1/audit/", "/api/v1/invitations/"):
+            self.assertEqual(bot.get(url).status_code, 403, url)
+        self.client.logout()
+        self.assertEqual(self.client.post("/api/v1/auth/login/", {"email": "agent-docs-bot", "password": "x"}, content_type="application/json").status_code, 400)
+
+    def test_revoked_tokens_and_suspended_agents_are_refused(self):
+        agent = self.create_agent().json()
+        first, second = self.issue(agent["id"]), self.issue(agent["id"])
+        # Session authentication comes first, so DRF answers a failed token with 403, like any refused request.
+        self.client.post(f"/api/v1/agents/{agent['id']}/tokens/{first['id']}/revoke/", {}, content_type="application/json")
+        self.assertEqual(self.as_agent(first["token"]).get("/api/v1/tools/").status_code, 403)
+        self.assertEqual(self.as_agent(second["token"]).get("/api/v1/tools/").status_code, 200)
+        self.client.post(f"/api/v1/people/{agent['user']}/suspend/", {}, content_type="application/json")
+        self.assertEqual(self.as_agent(second["token"]).get("/api/v1/tools/").status_code, 403)
+        self.assertEqual(self.as_agent("los_not-a-real-token").get("/api/v1/tools/").status_code, 403)
+        actions = list(ChangeRecord.objects.filter(object_type__in=["agents", "agent-tokens"]).order_by("pk").values_list("action", "object_type"))
+        self.assertEqual(actions, [("create", "agents"), ("create", "agent-tokens"), ("create", "agent-tokens"), ("revoke", "agent-tokens")])
+        self.assertNotIn(first["token"], str(list(ChangeRecord.objects.values_list("changes", flat=True))))

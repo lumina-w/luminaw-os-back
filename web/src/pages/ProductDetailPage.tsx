@@ -21,13 +21,13 @@ import {
 } from '@lumina-w/w-ui';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
-import type { ProductDetail, ProductProfile } from '../types/api';
+import type { Product, ProductDetail, ProductProfile } from '../types/api';
 
 type ProductResult =
   { id: string; product: ProductDetail } | { id: string; error: 'detailError' | 'notFound' };
 
 export function ProductDetailPage() {
-  const { id } = useParams();
+  const { slug: id } = useParams();
   const { locale, t } = useLanguage();
   const navigate = useNavigate();
   const [result, setResult] = useState<ProductResult | null>(null);
@@ -35,7 +35,14 @@ export function ProductDetailPage() {
   useEffect(() => {
     if (!id) return;
     const request = new AbortController();
-    apiRequest<ProductDetail>(`/api/v1/products/${id}/`, { signal: request.signal })
+    apiRequest<Product[]>('/api/v1/products/', { signal: request.signal })
+      .then((products) => {
+        const product = products.find((item) => item.slug === id);
+        if (!product) throw new ApiError('Not found', 404);
+        return apiRequest<ProductDetail>(`/api/v1/products/${product.id}/`, {
+          signal: request.signal,
+        });
+      })
       .then((product) => {
         if (!request.signal.aborted) setResult({ id, product });
       })

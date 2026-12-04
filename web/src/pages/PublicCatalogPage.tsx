@@ -91,24 +91,18 @@ export function PublicCatalogPage() {
                         <Row
                           className="wrap-anywhere"
                           label={
-                            key === 'products' ? (
-                              <TextLink
-                                href={`/products/${id}`}
-                                onClick={(event) => {
-                                  const destination = internalNavigation(event);
-                                  if (destination) {
-                                    event.preventDefault();
-                                    navigate(destination.pathname);
-                                  }
-                                }}
-                              >
-                                {name}
-                              </TextLink>
-                            ) : (
-                              <Text as="span" variant="label-md">
-                                {name}
-                              </Text>
-                            )
+                            <TextLink
+                              href={`/${key}/${slug}`}
+                              onClick={(event) => {
+                                const destination = internalNavigation(event);
+                                if (destination) {
+                                  event.preventDefault();
+                                  navigate(destination.pathname);
+                                }
+                              }}
+                            >
+                              {name}
+                            </TextLink>
                           }
                         >
                           <Code>{slug}</Code>

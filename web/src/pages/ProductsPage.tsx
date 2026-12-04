@@ -155,7 +155,7 @@ export function ProductsPage() {
       ) : (
         <div className="grid gap-(--w-space-4) sm:grid-cols-2 xl:grid-cols-3">
           {items.map((product) => (
-            <Link key={product.id} to={`/products/${product.id}`} className="grid min-w-0">
+            <Link key={product.id} to={`/products/${product.slug}`} className="grid min-w-0">
               <Card as="div" className="grid content-start gap-(--w-space-3) wrap-anywhere">
                 <div className="flex flex-wrap items-start justify-between gap-(--w-space-2)">
                   <Heading level={2} variant="heading-xs" tone="link">

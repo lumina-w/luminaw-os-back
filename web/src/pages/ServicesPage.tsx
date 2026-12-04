@@ -1,3 +1,4 @@
+import { Link, useParams } from 'react-router-dom';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   Button,
@@ -21,6 +22,7 @@ import { ApiError, apiRequest } from '../lib/api';
 import type { Service } from '../types/api';
 
 export function ServicesPage() {
+  const { slug } = useParams();
   const { auth } = useAuth();
   const { t } = useLanguage();
   const canEdit = Boolean(auth.user?.permissions.can_edit_catalog);
@@ -86,11 +88,13 @@ export function ServicesPage() {
     }
   }
 
+  const visibleItems = slug ? items.filter((item) => item.slug === slug) : items;
+
   return (
     <div className="grid gap-(--w-space-6)">
       <div className="flex flex-wrap items-center justify-between gap-(--w-space-4)">
         <PageIntro title={t.services.title} variant="heading-lg" />
-        {canEdit && (
+        {canEdit && !slug && (
           <Button
             type="button"
             variant={showForm ? 'secondary' : 'primary'}
@@ -172,18 +176,18 @@ export function ServicesPage() {
         <Spinner label={t.common.loading} />
       ) : loadFailed ? (
         <Notice tone="danger">{t.services.loadError}</Notice>
-      ) : items.length === 0 ? (
+      ) : visibleItems.length === 0 ? (
         <EmptyState title={t.common.empty} />
       ) : (
         <div className="grid gap-(--w-space-4) sm:grid-cols-2">
-          {items.map((service) => (
+          {visibleItems.map((service) => (
             <Card
               key={service.id}
               className="grid min-w-0 content-start gap-(--w-space-3) wrap-anywhere"
             >
               <div className="flex flex-wrap items-center justify-between gap-(--w-space-2)">
                 <Heading level={2} variant="heading-xs">
-                  {service.name}
+                  <Link to={`/services/${service.slug}`}>{service.name}</Link>
                 </Heading>
                 <StatusBadge tone={service.is_public ? 'success' : 'neutral'}>
                   {service.is_public ? t.common.public : t.common.internal}

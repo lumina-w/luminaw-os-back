@@ -136,7 +136,7 @@ export function DashboardPage() {
         ) : (
           <div className="grid gap-(--w-space-3) sm:grid-cols-2 xl:grid-cols-3">
             {data.active_products.map((product) => (
-              <Link key={product.id} to={`/products/${product.id}`} className="grid min-w-0">
+              <Link key={product.id} to={`/products/${product.slug}`} className="grid min-w-0">
                 <Card as="div" className="grid content-start gap-(--w-space-2) wrap-anywhere">
                   <div className="flex flex-wrap items-center justify-between gap-(--w-space-2)">
                     <Text as="span" variant="label-md" tone="link">

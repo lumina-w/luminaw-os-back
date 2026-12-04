@@ -48,8 +48,9 @@ export function AppRoutes() {
       <Route element={<ProtectedShell />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/products" element={<ProductsPage />} />
-        <Route path="/products/:id" element={<ProductDetailPage />} />
+        <Route path="/products/:slug" element={<ProductDetailPage />} />
         <Route path="/services" element={<ServicesPage />} />
+        <Route path="/services/:slug" element={<ServicesPage />} />
         <Route path="/public-catalog" element={<PublicCatalogPage />} />
         <Route path="/clients" element={<ClientsPage />} />
         <Route path="/opportunities" element={<OpportunitiesPage />} />

@@ -235,8 +235,15 @@ export const translations = {
     tools: {
       title: 'Tools',
       add: 'Add tool',
+      name: 'Name',
       purpose: 'Purpose',
       url: 'URL',
+      product: 'Product',
+      noProduct: 'No associated product',
+      saving: 'Saving...',
+      loadError: 'Unable to load tools. Reload the page to try again.',
+      saveError: 'Unable to save the tool. Try again.',
+      invalidTool: 'Check the name, URL, and purpose. The tool name must be unique.',
     },
     profile: {
       title: 'Profile',
@@ -483,8 +490,16 @@ export const translations = {
     tools: {
       title: 'Herramientas',
       add: 'Agregar herramienta',
+      name: 'Nombre',
       purpose: 'Propósito',
       url: 'URL',
+      product: 'Producto',
+      noProduct: 'Sin producto asociado',
+      saving: 'Guardando...',
+      loadError: 'No se pudieron cargar las herramientas. Recarga la página para reintentar.',
+      saveError: 'No se pudo guardar la herramienta. Vuelve a intentarlo.',
+      invalidTool:
+        'Revisa el nombre, la URL y el propósito. El nombre de la herramienta debe ser único.',
     },
     profile: {
       title: 'Perfil',

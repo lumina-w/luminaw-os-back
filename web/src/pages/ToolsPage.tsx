@@ -1,8 +1,20 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Button } from '@lumina-w/w-ui';
-import { ExternalLink } from 'lucide-react';
-import { Badge } from '../components/ui/Badge';
-import { Card } from '../components/ui/Card';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Field,
+  Form,
+  Heading,
+  Input,
+  Notice,
+  PageIntro,
+  Select,
+  Spinner,
+  Text,
+  TextLink,
+} from '@lumina-w/w-ui';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
@@ -16,34 +28,42 @@ export function ToolsPage() {
   const [items, setItems] = useState<ToolLink[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [revision, setRevision] = useState(0);
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [purpose, setPurpose] = useState('');
   const [productId, setProductId] = useState('');
-  const [error, setError] = useState('');
-
-  async function load() {
-    setLoading(true);
-    try {
-      const [tools, prods] = await Promise.all([
-        apiRequest<ToolLink[]>('/api/v1/tools/'),
-        apiRequest<Product[]>('/api/v1/products/'),
-      ]);
-      setItems(tools);
-      setProducts(prods);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<'invalidTool' | 'saveError' | null>(null);
 
   useEffect(() => {
-    void load();
-  }, []);
+    const request = new AbortController();
+    const options = { signal: request.signal };
+    Promise.all([
+      apiRequest<ToolLink[]>('/api/v1/tools/', options),
+      apiRequest<Product[]>('/api/v1/products/', options),
+    ])
+      .then(([tools, catalogProducts]) => {
+        if (request.signal.aborted) return;
+        setItems(tools);
+        setProducts(catalogProducts);
+      })
+      .catch(() => {
+        if (!request.signal.aborted) setLoadFailed(true);
+      })
+      .finally(() => {
+        if (!request.signal.aborted) setLoading(false);
+      });
+    return () => request.abort();
+  }, [revision]);
 
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
-    setError('');
+    if (submitting) return;
+    setError(null);
+    setSubmitting(true);
     try {
       await apiRequest<ToolLink>('/api/v1/tools/', {
         method: 'POST',
@@ -59,22 +79,34 @@ export function ToolsPage() {
       setPurpose('');
       setProductId('');
       setShowForm(false);
-      await load();
+      setLoadFailed(false);
+      setLoading(true);
+      setRevision((previous) => previous + 1);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to save tool.');
+      setError(err instanceof ApiError && err.status === 400 ? 'invalidTool' : 'saveError');
+    } finally {
+      setSubmitting(false);
     }
   }
 
+  const productOptions = [
+    { value: '', label: t.tools.noProduct },
+    ...products.map((product) => ({ value: String(product.id), label: product.name })),
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-2xl font-bold text-fg">{t.tools.title}</h1>
+    <div className="grid gap-(--w-space-6)">
+      <div className="flex flex-wrap items-center justify-between gap-(--w-space-4)">
+        <PageIntro title={t.tools.title} variant="heading-lg" />
         {canEdit && (
           <Button
             type="button"
-            variant="primary"
-            icon="plus"
-            onClick={() => setShowForm((v) => !v)}
+            variant={showForm ? 'secondary' : 'primary'}
+            icon={showForm ? 'x' : 'plus'}
+            disabled={submitting}
+            disabledReason={t.tools.saving}
+            aria-expanded={showForm}
+            onClick={() => setShowForm((open) => !open)}
           >
             {showForm ? t.common.cancel : t.tools.add}
           </Button>
@@ -83,84 +115,95 @@ export function ToolsPage() {
 
       {showForm && canEdit && (
         <Card>
-          <form onSubmit={handleCreate} className="grid gap-4 sm:grid-cols-2">
-            {error && <p className="text-xs text-danger sm:col-span-2">{error}</p>}
-            <div>
-              <label className="mb-1 block text-xs font-medium text-fg">Name</label>
-              <input
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="os-input"
-              />
+          <Form
+            onSubmit={handleCreate}
+            noValidate={false}
+            submitLabel={t.common.save}
+            pending={submitting}
+            pendingLabel={t.tools.saving}
+          >
+            {error && <Notice tone="danger">{t.tools[error]}</Notice>}
+            <div className="grid gap-(--w-space-4) sm:grid-cols-2">
+              <Field label={t.tools.name} required>
+                {(control) => (
+                  <Input
+                    {...control}
+                    name="name"
+                    maxLength={120}
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                  />
+                )}
+              </Field>
+              <Field label={t.tools.url} required>
+                {(control) => (
+                  <Input
+                    {...control}
+                    name="url"
+                    type="url"
+                    value={url}
+                    onChange={(event) => setUrl(event.target.value)}
+                  />
+                )}
+              </Field>
+              <Field label={t.tools.purpose} required>
+                {(control) => (
+                  <Input
+                    {...control}
+                    name="purpose"
+                    value={purpose}
+                    onChange={(event) => setPurpose(event.target.value)}
+                  />
+                )}
+              </Field>
+              <Field label={t.tools.product}>
+                {(control) => (
+                  <Select
+                    {...control}
+                    name="product"
+                    options={productOptions}
+                    emptyText={t.tools.noProduct}
+                    value={productId}
+                    onValueChange={setProductId}
+                  />
+                )}
+              </Field>
             </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-fg">{t.tools.url}</label>
-              <input
-                type="url"
-                required
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                className="os-input"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-fg">{t.tools.purpose}</label>
-              <input
-                required
-                value={purpose}
-                onChange={(e) => setPurpose(e.target.value)}
-                className="os-input"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-fg">{t.products.title}</label>
-              <select
-                value={productId}
-                onChange={(e) => setProductId(e.target.value)}
-                className="os-input"
-              >
-                <option value="">-</option>
-                {products.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="sm:col-span-2">
-              <Button type="submit" variant="primary" icon="check">
-                {t.common.save}
-              </Button>
-            </div>
-          </form>
+          </Form>
         </Card>
       )}
 
       {loading ? (
-        <p className="text-sm text-fg-muted">{t.common.loading}</p>
+        <Spinner label={t.common.loading} />
+      ) : loadFailed ? (
+        <Notice tone="danger">{t.tools.loadError}</Notice>
       ) : items.length === 0 ? (
-        <Card className="text-sm text-fg-muted">{t.common.empty}</Card>
+        <EmptyState title={t.common.empty} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-(--w-space-4) sm:grid-cols-2 xl:grid-cols-3">
           {items.map((tool) => (
-            <Card key={tool.id} className="flex flex-col justify-between gap-3">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-display text-base font-semibold text-fg">{tool.name}</h2>
+            <Card
+              key={tool.id}
+              className="flex min-w-0 flex-col items-start justify-between gap-(--w-space-3) wrap-anywhere"
+            >
+              <div className="grid w-full gap-(--w-space-2)">
+                <div className="flex flex-wrap items-center justify-between gap-(--w-space-2)">
+                  <Heading level={2} variant="heading-xs">
+                    {tool.name}
+                  </Heading>
                   {tool.product_name && <Badge>{tool.product_name}</Badge>}
                 </div>
-                <p className="mt-1.5 text-sm text-fg-muted">{tool.purpose}</p>
+                <Text variant="body-sm" tone="secondary">
+                  {tool.purpose}
+                </Text>
               </div>
-              <a
+              <TextLink
                 href={tool.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-link hover:underline"
+                external
+                aria-label={`${t.common.openExternal} ${tool.name}`}
               >
                 {t.common.openExternal}
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+              </TextLink>
             </Card>
           ))}
         </div>

@@ -8,6 +8,7 @@ from integrations.client import ProducerError
 from integrations.models import ProductProfile, SyncKind, SyncRun
 from integrations.scheduler import run_due
 from integrations.sync import sync_profile
+from integrations.tasks import refresh_source
 from os_ui.models import Product
 from os_ui.tests import make_user, sign_in_verified
 
@@ -98,8 +99,6 @@ class ProfileSyncTests(ProducerTestCase):
         self.source.save()
         run_due(client_factory=lambda source: self.make_client(source))
         self.producer.profile["commercial_status"] = "live"
-        http = HttpClient()
-        sign_in_verified(http, make_user("refresher", "os-viewer"))
-        with patch("api.views.ProducerClient", side_effect=lambda source, **kwargs: self.make_client(source)):
-            self.assertTrue(http.post(f"/api/v1/products/{product.pk}/refresh/").json()["refreshed"])
+        with patch("integrations.tasks.ProducerClient", side_effect=lambda source, **kwargs: self.make_client(source)):
+            refresh_source(source_id=self.source.pk)
         self.assertEqual(ProductProfile.objects.get(source=self.source).commercial_status, "live")

@@ -1319,6 +1319,56 @@ export interface OfficeOverview {
   feed: FeedItem[];
 }
 
+export type FloorAgentState = 'idle' | 'queued' | 'working' | 'paused';
+
+export interface FloorAgent {
+  id: number;
+  name: string;
+  job_title: string;
+  avatar: string;
+  department: string;
+  runtime: string;
+  hands_off_to: number | null;
+  default_repository: string;
+  state: FloorAgentState;
+  run: { id: number; title: string; url: string; status: string; started_at: string } | null;
+}
+
+export type AgentMessageKind =
+  | 'text'
+  | 'accepted'
+  | 'started'
+  | 'succeeded'
+  | 'failed'
+  | 'cancelled'
+  | 'pr_opened'
+  | 'pr_merged'
+  | 'handed_off'
+  | 'undelivered';
+
+export interface AgentMessage {
+  id: number;
+  agent: number;
+  agent_name: string;
+  direction: 'to_agent' | 'from_agent';
+  kind: AgentMessageKind;
+  text: string;
+  params: Record<string, string | number | null>;
+  author: string | null;
+  task: number | null;
+  run: number | null;
+  url: string;
+  created_at: string;
+}
+
+export interface OfficeFloor {
+  generated_at: string;
+  agents_paused: boolean;
+  agents: FloorAgent[];
+  messages: AgentMessage[];
+  repositories: string[];
+}
+
 export interface ExecutiveSummary {
   products: { active: number; total: number };
   work: {

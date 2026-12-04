@@ -68,6 +68,7 @@ import {
   SubscriptionsPage,
 } from './pages/PlatformPages';
 import { CompanySettingsPage, DepartmentsPage, OfficeLivePage } from './pages/OfficePages';
+import { OfficeFloorPage } from './pages/OfficeFloorPage';
 import { InvitationsPage } from './pages/InvitationsPage';
 import { OpportunitiesPage } from './pages/OpportunitiesPage';
 import { PeoplePage } from './pages/PeoplePage';
@@ -154,7 +155,8 @@ export const modules: ModuleDefinition[] = [
     icon: 'compass',
     visible: (user) => isOwner(user) || user?.role === 'read_only',
     tabs: [
-      { value: 'live', path: '/office', icon: 'clock', element: <OfficeLivePage /> },
+      { value: 'floor', path: '/office', icon: 'house', element: <OfficeFloorPage /> },
+      { value: 'live', path: '/office/live', icon: 'clock', element: <OfficeLivePage /> },
       {
         value: 'departments',
         path: '/office/departments',

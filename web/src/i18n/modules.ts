@@ -195,6 +195,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
               'Minimum controls per product: branch protection, MFA, verified backup and secret rotation dates.',
           },
           incidents: { label: 'Incidents', description: 'Incident register.' },
+          credentials: {
+            label: 'Credentials',
+            description:
+              'Credential references with owner, scope and rotation date; never the values.',
+          },
         },
       },
       crm: {
@@ -510,6 +515,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
               'Controles mínimos por producto: branch protection, MFA, backup verificado y fechas de rotación de secretos.',
           },
           incidents: { label: 'Incidentes', description: 'Registro de incidentes.' },
+          credentials: {
+            label: 'Credenciales',
+            description:
+              'Referencias de credenciales con responsable, alcance y fecha de rotación; nunca los valores.',
+          },
         },
       },
       crm: {

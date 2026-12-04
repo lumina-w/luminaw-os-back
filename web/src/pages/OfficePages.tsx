@@ -246,7 +246,7 @@ export function ExecutiveSummaryPanel() {
     return () => request.abort();
   }, []);
 
-  if (!data) return null;
+  if (!data?.products || !data.work || !data.decisions) return null;
   const sum = (values: Partial<Record<string, number>> | undefined) =>
     Object.values(values ?? {}).reduce<number>((total, value) => total + (value ?? 0), 0);
   const tiles = [

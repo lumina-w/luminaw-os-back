@@ -828,3 +828,140 @@ export interface CompanyProfile {
   website: string;
   updated_at: string;
 }
+
+export type ResourceStatus = 'unknown' | 'up' | 'degraded' | 'down';
+
+export interface InfraResource {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  environment: string;
+  kind: string;
+  provider: string;
+  name: string;
+  url: string;
+  identifier: string;
+  monitored: boolean;
+  notes: string;
+  status: ResourceStatus;
+  status_detail: string;
+  response_ms: number | null;
+  checked_at: string | null;
+  certificate_expires_at: string | null;
+  domain_expires_at: string | null;
+  created_at: string;
+}
+
+export interface OpsAlert {
+  id: number;
+  key: string;
+  kind: string;
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  title: string;
+  detail: string;
+  product: number | null;
+  product_name: string | null;
+  resource: number | null;
+  resource_name: string | null;
+  task: number | null;
+  opened_at: string;
+  resolved_at: string | null;
+}
+
+export interface ChecklistRow {
+  id: number | null;
+  product: number;
+  key: string;
+  label: string;
+  status: 'unknown' | 'pass' | 'fail';
+  evidence_url: string;
+  notes: string;
+  checked_at: string | null;
+  checked_by_name: string | null;
+}
+
+export interface Incident {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  title: string;
+  severity: 'sev1' | 'sev2' | 'sev3';
+  status: 'open' | 'mitigated' | 'resolved';
+  summary: string;
+  postmortem_url: string;
+  started_at: string;
+  resolved_at: string | null;
+}
+
+export interface CredentialRecord {
+  id: number;
+  name: string;
+  location: string;
+  scope: string;
+  owner: number | null;
+  owner_name: string | null;
+  product: number | null;
+  product_name: string | null;
+  rotated_at: string | null;
+  rotate_every_days: number;
+  rotation_due: string | null;
+}
+
+export interface DesignSystemRecord {
+  id: number;
+  name: string;
+  kind: 'design' | 'standards';
+  package: string;
+  repository: string;
+  docs_url: string;
+  latest_version: string;
+  released_at: string | null;
+  checked_at: string | null;
+  consumers: { repository: string; product: string | null; version: string; behind: boolean }[];
+}
+
+export interface SubscriptionRecord {
+  id: number;
+  provider: string;
+  service: string;
+  product: number | null;
+  product_name: string | null;
+  category: string;
+  amount: string;
+  currency: string;
+  period: 'monthly' | 'yearly' | 'usage';
+  renewal_date: string | null;
+  active: boolean;
+  notes: string;
+}
+
+export interface CostSummary {
+  month: string;
+  subscriptions_monthly: Record<string, string>;
+  by_category: Record<string, Record<string, string>>;
+  by_product: Record<string, Record<string, string>>;
+  ai_cost_usd: string;
+  ai_by_agent: { agent: string; runs: number; cost_usd: string }[];
+}
+
+export interface EngineeringRow {
+  id: number;
+  repository: string;
+  url: string;
+  product: string | null;
+  product_id: number | null;
+  open_prs: number;
+  ci_status: Repository['ci_status'];
+  ci_branch: string;
+  latest_release: string;
+  packages: { name: string; kind: string; version: string; latest: string; behind: boolean }[];
+}
+
+export interface ProductPlatform {
+  resources: InfraResource[];
+  alerts: OpsAlert[];
+  repositories: Repository[];
+  security_alerts: SecurityAlert[];
+  incidents: Incident[];
+  subscriptions: SubscriptionRecord[];
+}

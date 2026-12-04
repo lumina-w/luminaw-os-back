@@ -10,6 +10,19 @@ import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
 import { ObjectivesPage } from './pages/ObjectivesPage';
+import {
+  AiCostPage,
+  ChecklistPage,
+  CostSummaryPage,
+  CredentialsPage,
+  DesignSystemsPage,
+  EngineeringPage,
+  IncidentsPage,
+  OpsAlertsPage,
+  ResourcesPage,
+  SecurityAlertsPage,
+  SubscriptionsPage,
+} from './pages/PlatformPages';
 import { CompanySettingsPage, DepartmentsPage, OfficeLivePage } from './pages/OfficePages';
 import { InvitationsPage } from './pages/InvitationsPage';
 import { OpportunitiesPage } from './pages/OpportunitiesPage';
@@ -77,6 +90,7 @@ export interface ModuleDefinition {
 }
 
 const isOwner = (user: UserSummary | null) => user?.role === 'owner';
+const readsAll = (user: UserSummary | null) => isOwner(user) || user?.role === 'read_only';
 const canSee = (section: Section) => (user: UserSummary | null) =>
   isOwner(user) || Boolean(user?.sections.includes(section));
 
@@ -173,46 +187,102 @@ export const modules: ModuleDefinition[] = [
     key: 'engineering',
     path: '/engineering',
     icon: 'hash',
+    visible: readsAll,
     tabs: [
-      { value: 'repositories', path: '/engineering', icon: 'logo-github', stage: '1.5' },
+      {
+        value: 'repositories',
+        path: '/engineering',
+        icon: 'logo-github',
+        element: <EngineeringPage />,
+      },
       {
         value: 'pullRequests',
         path: '/engineering/pull-requests',
         icon: 'arrow-bend-down-right',
-        stage: '1.5',
+        element: <RepositoriesPage />,
+        visible: isOwner,
       },
-      { value: 'ci', path: '/engineering/ci', icon: 'check', stage: '1.5' },
+      { value: 'ci', path: '/engineering/ci', icon: 'check', element: <EngineeringPage ciFirst /> },
     ],
   },
   {
     key: 'design',
     path: '/design',
     icon: 'pencil-simple',
+    visible: readsAll,
     tabs: [
-      { value: 'systems', path: '/design', icon: 'squares-four', stage: '1.5' },
-      { value: 'adoption', path: '/design/adoption', icon: 'chart-line-up', stage: '1.5' },
-      { value: 'standards', path: '/design/standards', icon: 'file-text', stage: '1.5' },
+      {
+        value: 'systems',
+        path: '/design',
+        icon: 'squares-four',
+        element: <DesignSystemsPage kind="design" />,
+      },
+      {
+        value: 'adoption',
+        path: '/design/adoption',
+        icon: 'chart-line-up',
+        element: <DesignSystemsPage adoption />,
+      },
+      {
+        value: 'standards',
+        path: '/design/standards',
+        icon: 'file-text',
+        element: <DesignSystemsPage kind="standards" />,
+      },
     ],
   },
   {
     key: 'infrastructure',
     path: '/infrastructure',
     icon: 'globe',
+    visible: readsAll,
     tabs: [
-      { value: 'inventory', path: '/infrastructure', icon: 'stack', stage: '1.5' },
-      { value: 'status', path: '/infrastructure/status', icon: 'chart-line-up', stage: '1.5' },
-      { value: 'domains', path: '/infrastructure/domains', icon: 'globe', stage: '1.5' },
-      { value: 'alerts', path: '/infrastructure/alerts', icon: 'bell', stage: '1.5' },
+      {
+        value: 'inventory',
+        path: '/infrastructure',
+        icon: 'stack',
+        element: <ResourcesPage view="inventory" />,
+      },
+      {
+        value: 'status',
+        path: '/infrastructure/status',
+        icon: 'chart-line-up',
+        element: <ResourcesPage view="status" />,
+      },
+      {
+        value: 'domains',
+        path: '/infrastructure/domains',
+        icon: 'globe',
+        element: <ResourcesPage view="domains" />,
+      },
+      { value: 'alerts', path: '/infrastructure/alerts', icon: 'bell', element: <OpsAlertsPage /> },
     ],
   },
   {
     key: 'security',
     path: '/security',
     icon: 'shield-check',
+    visible: readsAll,
     tabs: [
-      { value: 'alerts', path: '/security', icon: 'bell', stage: '1.5' },
-      { value: 'checklist', path: '/security/checklist', icon: 'check', stage: '1.5' },
-      { value: 'incidents', path: '/security/incidents', icon: 'file-text', stage: '1.5' },
+      { value: 'alerts', path: '/security', icon: 'bell', element: <SecurityAlertsPage /> },
+      {
+        value: 'checklist',
+        path: '/security/checklist',
+        icon: 'check',
+        element: <ChecklistPage />,
+      },
+      {
+        value: 'incidents',
+        path: '/security/incidents',
+        icon: 'file-text',
+        element: <IncidentsPage />,
+      },
+      {
+        value: 'credentials',
+        path: '/security/credentials',
+        icon: 'shield-check',
+        element: <CredentialsPage />,
+      },
     ],
   },
   {
@@ -245,10 +315,16 @@ export const modules: ModuleDefinition[] = [
     key: 'finance',
     path: '/finance',
     icon: 'coin',
+    visible: readsAll,
     tabs: [
-      { value: 'summary', path: '/finance', icon: 'chart-line-up', stage: '1.5' },
-      { value: 'providers', path: '/finance/providers', icon: 'briefcase', stage: '1.5' },
-      { value: 'aiCost', path: '/finance/ai-cost', icon: 'cpu', stage: '1.5' },
+      { value: 'summary', path: '/finance', icon: 'chart-line-up', element: <CostSummaryPage /> },
+      {
+        value: 'providers',
+        path: '/finance/providers',
+        icon: 'briefcase',
+        element: <SubscriptionsPage />,
+      },
+      { value: 'aiCost', path: '/finance/ai-cost', icon: 'cpu', element: <AiCostPage /> },
     ],
   },
   { key: 'clientProjects', path: '/client-projects', icon: 'briefcase', plannedPhase: 2 },

@@ -1,22 +1,20 @@
+import { localizeSeededText } from '../i18n/translations';
+import { LoadingPage } from '../components/layout/LoadingPage';
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   Badge,
   Card,
   Code,
   EmptyState,
   Heading,
-  Icon,
   Notice,
-  PageIntro,
   Row,
-  Spinner,
   Stat,
   StatusBadge,
   Tabs,
   Text,
   TextLink,
-  internalNavigation,
   type TabItem,
 } from '@lumina-w/w-ui';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -29,55 +27,62 @@ type ProductResult =
 export function ProductDetailPage() {
   const { slug: id } = useParams();
   const { locale, t } = useLanguage();
-  const navigate = useNavigate();
   const [result, setResult] = useState<ProductResult | null>(null);
 
   useEffect(() => {
     if (!id) return;
-    const request = new AbortController();
-    apiRequest<Product[]>('/api/v1/products/', { signal: request.signal })
-      .then((products) => {
-        const product = products.find((item) => item.slug === id);
-        if (!product) throw new ApiError('Not found', 404);
-        return apiRequest<ProductDetail>(`/api/v1/products/${product.id}/`, {
-          signal: request.signal,
+    let request: AbortController | undefined;
+    function refresh() {
+      request?.abort();
+      const currentRequest = new AbortController();
+      request = currentRequest;
+      apiRequest<Product[]>('/api/v1/products/', { signal: currentRequest.signal })
+        .then((products) => {
+          const product = products.find((item) => item.slug === id);
+          if (!product) throw new ApiError('Not found', 404);
+          return apiRequest(`/api/v1/products/${product.id}/refresh/`, {
+            method: 'POST',
+            signal: currentRequest.signal,
+          })
+            .catch(() => undefined)
+            .then(() =>
+              apiRequest<ProductDetail>(`/api/v1/products/${product.id}/`, {
+                signal: currentRequest.signal,
+              }),
+            );
+        })
+        .then((product) => {
+          if (!currentRequest.signal.aborted) setResult({ id: id!, product });
+        })
+        .catch((error) => {
+          if (!currentRequest.signal.aborted) {
+            const notFound = error instanceof ApiError && error.status === 404;
+            setResult((previous) =>
+              !notFound && previous !== null && previous.id === id && 'product' in previous
+                ? previous
+                : { id: id!, error: notFound ? 'notFound' : 'detailError' },
+            );
+          }
         });
-      })
-      .then((product) => {
-        if (!request.signal.aborted) setResult({ id, product });
-      })
-      .catch((error) => {
-        if (!request.signal.aborted) {
-          const notFound = error instanceof ApiError && error.status === 404;
-          setResult({ id, error: notFound ? 'notFound' : 'detailError' });
-        }
-      });
-    return () => request.abort();
+    }
+    function onVisibilityChange() {
+      if (document.visibilityState === 'visible') refresh();
+    }
+    refresh();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      request?.abort();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, [id]);
-
-  const backLink = (
-    <TextLink
-      href="/products"
-      onClick={(event) => {
-        const destination = internalNavigation(event);
-        if (destination) {
-          event.preventDefault();
-          navigate(destination.pathname);
-        }
-      }}
-    >
-      <Icon name="arrow-left" size="sm" /> {t.products.title}
-    </TextLink>
-  );
 
   const current = result?.id === id ? result : null;
   if (id && !current) {
-    return <Spinner label={t.common.loading} />;
+    return <LoadingPage />;
   }
   if (!current || 'error' in current) {
     return (
       <div className="grid justify-items-start gap-(--w-space-4)">
-        {backLink}
         <Notice tone="danger">{t.products[current?.error ?? 'notFound']}</Notice>
       </div>
     );
@@ -118,7 +123,7 @@ export function ProductDetailPage() {
       icon: 'squares-four',
       content: (
         <Card className="grid gap-(--w-space-4) wrap-anywhere">
-          <Text>{product.description}</Text>
+          <Text>{localizeSeededText(product.description, locale)}</Text>
           <dl className="grid gap-(--w-space-4) sm:grid-cols-3">
             {overviewFields.map(({ label, value }) => (
               <div key={label}>
@@ -368,19 +373,19 @@ export function ProductDetailPage() {
               {product.external_links.map((link) => (
                 <li key={link.id}>
                   <Row
-                    label={link.name}
+                    label={localizeSeededText(link.name, locale)}
                     className="flex-wrap wrap-anywhere"
                     actions={
                       <TextLink
                         href={link.url}
                         external
-                        aria-label={`${t.common.openExternal} ${link.name}`}
+                        aria-label={`${t.common.openExternal} ${localizeSeededText(link.name, locale)}`}
                       >
                         {t.common.openExternal}
                       </TextLink>
                     }
                   >
-                    <Text variant="body-sm">{link.description}</Text>
+                    <Text variant="body-sm">{localizeSeededText(link.description, locale)}</Text>
                   </Row>
                 </li>
               ))}
@@ -416,10 +421,7 @@ export function ProductDetailPage() {
   return (
     <div className="grid min-w-0 gap-(--w-space-4)">
       <div className="flex flex-wrap items-end justify-between gap-(--w-space-3)">
-        <div className="grid min-w-0 justify-items-start gap-(--w-space-2) wrap-anywhere">
-          {backLink}
-          <PageIntro title={product.name} variant="heading-lg" />
-        </div>
+        <div className="grid min-w-0 justify-items-start gap-(--w-space-2) wrap-anywhere"></div>
         <div className="flex flex-wrap items-center gap-(--w-space-2)">
           <StatusBadge tone={product.state === 'active' ? 'success' : 'warning'}>
             {t.common[product.state]}

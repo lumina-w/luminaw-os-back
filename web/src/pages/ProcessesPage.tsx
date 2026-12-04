@@ -1,17 +1,16 @@
+import { LoadingPage } from '../components/layout/LoadingPage';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   Button,
   Card,
+  Dialog,
   Code,
   EmptyState,
   Field,
-  Form,
   Heading,
   Input,
   Notice,
-  PageIntro,
   Row,
-  Spinner,
   StatusBadge,
   Text,
   Textarea,
@@ -52,9 +51,11 @@ export function ProcessesPage() {
     return () => request.abort();
   }, [revision]);
 
+  const canSubmitCreate = Boolean(title.trim() && whenToUse.trim());
+
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || !canSubmitCreate) return;
     setError(null);
     setSubmitting(true);
     const steps = stepsText
@@ -91,72 +92,92 @@ export function ProcessesPage() {
 
   return (
     <div className="grid gap-(--w-space-6)">
-      <div className="flex flex-wrap items-center justify-between gap-(--w-space-4)">
-        <PageIntro title={t.processes.title} variant="heading-lg" />
+      <div className="flex flex-wrap items-center justify-end gap-(--w-space-4)">
         {canEdit && (
           <Button
             type="button"
-            variant={showForm ? 'secondary' : 'primary'}
-            icon={showForm ? 'x' : 'plus'}
+            variant="secondary"
+            icon="plus"
             disabled={submitting}
             disabledReason={t.processes.saving}
             aria-expanded={showForm}
-            onClick={() => setShowForm((open) => !open)}
+            onClick={() => setShowForm(true)}
           >
-            {showForm ? t.common.cancel : t.processes.add}
+            {t.processes.add}
           </Button>
         )}
       </div>
 
-      {showForm && canEdit && (
-        <Card>
-          <Form
-            onSubmit={handleCreate}
-            noValidate={false}
-            submitLabel={t.common.save}
-            pending={submitting}
-            pendingLabel={t.processes.saving}
-          >
-            {error && <Notice tone="danger">{t.processes[error]}</Notice>}
-            <Field label={t.processes.guideTitle} required>
-              {(control) => (
-                <Input
-                  {...control}
-                  name="title"
-                  maxLength={160}
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
-                />
-              )}
-            </Field>
-            <Field label={t.processes.whenToUse} required>
-              {(control) => (
-                <Textarea
-                  {...control}
-                  name="when_to_use"
-                  rows={2}
-                  value={whenToUse}
-                  onChange={(event) => setWhenToUse(event.target.value)}
-                />
-              )}
-            </Field>
-            <Field label={t.processes.steps} helper={t.processes.stepsHelp}>
-              {(control) => (
-                <Textarea
-                  {...control}
-                  name="steps"
-                  rows={4}
-                  value={stepsText}
-                  onChange={(event) => setStepsText(event.target.value)}
-                />
-              )}
-            </Field>
-          </Form>
-        </Card>
+      {canEdit && (
+        <Dialog
+          className="m-auto"
+          open={showForm}
+          title={
+            <Text as="span" variant="heading-sm">
+              {t.processes.add}
+            </Text>
+          }
+          onClose={() => setShowForm(false)}
+        >
+          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleCreate}>
+            <Text tone="secondary">{t.processes.addDescription}</Text>
+            <div className="w-form-layout__fields">
+              {error && <Notice tone="danger">{t.processes[error]}</Notice>}
+              <Field label={t.processes.guideTitle} required>
+                {(control) => (
+                  <Input
+                    {...control}
+                    name="title"
+                    maxLength={160}
+                    value={title}
+                    onChange={(event) => setTitle(event.target.value)}
+                  />
+                )}
+              </Field>
+              <Field label={t.processes.whenToUse} required>
+                {(control) => (
+                  <Textarea
+                    {...control}
+                    name="when_to_use"
+                    rows={2}
+                    value={whenToUse}
+                    onChange={(event) => setWhenToUse(event.target.value)}
+                  />
+                )}
+              </Field>
+              <Field label={t.processes.steps} helper={t.processes.stepsHelp}>
+                {(control) => (
+                  <Textarea
+                    {...control}
+                    name="steps"
+                    rows={4}
+                    value={stepsText}
+                    onChange={(event) => setStepsText(event.target.value)}
+                  />
+                )}
+              </Field>
+            </div>
+            <div className="flex flex-nowrap justify-center gap-(--w-space-3)">
+              <Button type="button" variant="secondary" icon="x" onClick={() => setShowForm(false)}>
+                {t.common.cancel}
+              </Button>
+              <Button
+                type="submit"
+                icon="check"
+                disabled={!canSubmitCreate}
+                disabledReason={t.common.completeFields}
+                loading={submitting}
+                loadingLabel={t.processes.saving}
+              >
+                {t.common.save}
+              </Button>
+            </div>
+          </form>
+        </Dialog>
       )}
 
       {loading ? (
-        <Spinner label={t.common.loading} />
+        <LoadingPage />
       ) : loadFailed ? (
         <Notice tone="danger">{t.processes.loadError}</Notice>
       ) : items.length === 0 ? (

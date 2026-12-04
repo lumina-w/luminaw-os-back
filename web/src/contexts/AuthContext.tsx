@@ -6,7 +6,7 @@ interface AuthContextValue {
   auth: AuthState;
   loading: boolean;
   refreshAuth: () => Promise<AuthState>;
-  login: (username: string, password: string) => Promise<AuthState>;
+  login: (email: string, password: string) => Promise<AuthState>;
   logout: () => Promise<void>;
   setAuthState: (next: AuthState) => void;
 }
@@ -41,10 +41,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void refreshAuth();
   }, [refreshAuth]);
 
-  const login = useCallback(async (username: string, password: string) => {
+  const login = useCallback(async (email: string, password: string) => {
     const data = await apiRequest<AuthState>('/api/v1/auth/login/', {
       method: 'POST',
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify({ email, password }),
     });
     // Django rotates the CSRF cookie on login. Fetch a matching token before MFA.
     clearCsrfToken();

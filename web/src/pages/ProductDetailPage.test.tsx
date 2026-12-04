@@ -81,16 +81,25 @@ function product(withProfile: ProductProfile | null): ProductDetail {
 }
 
 function renderDetail(body: ProductDetail) {
+  const respond = (payload: unknown) => ({
+    ok: true,
+    status: 200,
+    text: async () => JSON.stringify(payload),
+  });
   vi.stubGlobal(
     'fetch',
-    vi.fn().mockResolvedValue({ ok: true, status: 200, text: async () => JSON.stringify(body) }),
+    vi.fn().mockImplementation(async (url: string) => {
+      if (url === '/api/v1/products/') return respond([body]);
+      if (url.endsWith('/refresh/')) return respond({ refreshed: false });
+      return respond(body);
+    }),
   );
   return render(
     <ThemeProvider>
       <LanguageProvider>
-        <MemoryRouter initialEntries={['/products/7']}>
+        <MemoryRouter initialEntries={['/products/example-product']}>
           <Routes>
-            <Route path="/products/:id" element={<ProductDetailPage />} />
+            <Route path="/products/:slug" element={<ProductDetailPage />} />
           </Routes>
         </MemoryRouter>
       </LanguageProvider>

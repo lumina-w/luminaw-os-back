@@ -1,3 +1,5 @@
+import { localizeSeededText } from '../i18n/translations';
+import { LoadingPage } from '../components/layout/LoadingPage';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -5,10 +7,8 @@ import {
   Card,
   EmptyState,
   Notice,
-  PageIntro,
   Row,
   SectionHeader,
-  Spinner,
   Stat,
   StatusBadge,
   Text,
@@ -40,11 +40,11 @@ export function DashboardPage() {
     return <Notice tone="danger">{t.dashboard.loadError}</Notice>;
   }
   if (!data) {
-    return <Spinner label={t.common.loading} />;
+    return <LoadingPage />;
   }
 
   const numbers = new Intl.NumberFormat(locale);
-  const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
+  const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
   const kpis = [
     { label: t.dashboard.activeProducts, value: data.kpis.active_products, to: '/products' },
     { label: t.dashboard.activeServices, value: data.kpis.active_services, to: '/services' },
@@ -66,8 +66,6 @@ export function DashboardPage() {
 
   return (
     <div className="grid gap-(--w-space-6)">
-      <PageIntro title={t.dashboard.title} variant="heading-lg" />
-
       <div className="grid gap-(--w-space-4) sm:grid-cols-2 xl:grid-cols-4">
         {kpis.map(({ label, value, to }) => (
           <Link key={to} to={to} className="grid min-w-0">
@@ -109,7 +107,7 @@ export function DashboardPage() {
                         kind === 'overdue' ? (
                           <StatusBadge tone="danger">
                             <time dateTime={opportunity.follow_up_date}>
-                              {dates.format(new Date(opportunity.follow_up_date))}
+                              {dates.format(new Date(`${opportunity.follow_up_date}T00:00:00`))}
                             </time>
                           </StatusBadge>
                         ) : (
@@ -147,7 +145,7 @@ export function DashboardPage() {
                     </StatusBadge>
                   </div>
                   <Text variant="body-sm" tone="secondary" className="line-clamp-2">
-                    {product.description}
+                    {localizeSeededText(product.description, locale)}
                   </Text>
                   <Text variant="caption" tone="secondary">
                     {numbers.format(product.client_count)} {t.common.clientsCount}

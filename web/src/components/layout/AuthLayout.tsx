@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { Card, Heading, LanguageToggle, Logo, Text, ThemeToggle } from '@lumina-w/w-ui';
+import { Breadcrumbs, Card, LanguageToggle, Logo, Text, ThemeToggle } from '@lumina-w/w-ui';
 import brandMark from '@lumina-w/w-ui/brands/lumina-w/icon-192.png';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useTheme } from '../../contexts/ThemeContext';
 
 interface AuthLayoutProps {
-  title: string;
+  title: ReactNode;
   description: string;
   children: ReactNode;
 }
@@ -28,9 +28,11 @@ export function AuthLayout({ title, description, children }: AuthLayoutProps) {
           </div>
         </header>
         <div className="grid gap-(--w-space-2)">
-          <Heading level={1} variant="heading-md">
-            {title}
-          </Heading>
+          <Breadcrumbs
+            items={[{ label: typeof title === 'string' ? title : t.auth.signIn }]}
+            label={t.nav.breadcrumbs}
+          />
+          <h1 className="w-sr-only">{title}</h1>
           <Text tone="secondary">{description}</Text>
         </div>
         {children}

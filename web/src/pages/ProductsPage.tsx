@@ -1,18 +1,18 @@
+import { localizeSeededText } from '../i18n/translations';
+import { LoadingPage } from '../components/layout/LoadingPage';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Badge,
   Button,
   Card,
+  Dialog,
   Checkbox,
   EmptyState,
   Field,
-  Form,
   Heading,
   Input,
   Notice,
-  PageIntro,
-  Spinner,
   StatusBadge,
   Text,
   Textarea,
@@ -54,9 +54,11 @@ export function ProductsPage() {
     return () => request.abort();
   }, [revision]);
 
+  const canSubmitCreate = Boolean(name.trim() && description.trim());
+
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || !canSubmitCreate) return;
     setError(null);
     setSubmitting(true);
     try {
@@ -86,68 +88,88 @@ export function ProductsPage() {
 
   return (
     <div className="grid gap-(--w-space-6)">
-      <div className="flex flex-wrap items-center justify-between gap-(--w-space-4)">
-        <PageIntro title={t.products.title} variant="heading-lg" />
+      <div className="flex flex-wrap items-center justify-end gap-(--w-space-4)">
         {canEdit && (
           <Button
             type="button"
-            variant={showForm ? 'secondary' : 'primary'}
-            icon={showForm ? 'x' : 'plus'}
+            variant="secondary"
+            icon="plus"
             disabled={submitting}
             disabledReason={t.products.saving}
             aria-expanded={showForm}
-            onClick={() => setShowForm((open) => !open)}
+            onClick={() => setShowForm(true)}
           >
-            {showForm ? t.common.cancel : t.products.add}
+            {t.products.add}
           </Button>
         )}
       </div>
 
-      {showForm && canEdit && (
-        <Card>
-          <Form
-            onSubmit={handleCreate}
-            noValidate={false}
-            submitLabel={t.common.save}
-            pending={submitting}
-            pendingLabel={t.products.saving}
-          >
-            {error && <Notice tone="danger">{t.products[error]}</Notice>}
-            <Field label={t.products.name} required>
-              {(control) => (
-                <Input
-                  {...control}
-                  name="name"
-                  maxLength={120}
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                />
-              )}
-            </Field>
-            <Field label={t.products.description} required>
-              {(control) => (
-                <Textarea
-                  {...control}
-                  name="description"
-                  rows={3}
-                  value={description}
-                  onChange={(event) => setDescription(event.target.value)}
-                />
-              )}
-            </Field>
-            <Checkbox
-              name="is_public"
-              checked={isPublic}
-              onChange={(event) => setIsPublic(event.target.checked)}
-            >
-              {t.common.public}
-            </Checkbox>
-          </Form>
-        </Card>
+      {canEdit && (
+        <Dialog
+          className="m-auto"
+          open={showForm}
+          title={
+            <Text as="span" variant="heading-sm">
+              {t.products.add}
+            </Text>
+          }
+          onClose={() => setShowForm(false)}
+        >
+          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleCreate}>
+            <Text tone="secondary">{t.products.addDescription}</Text>
+            <div className="w-form-layout__fields">
+              {error && <Notice tone="danger">{t.products[error]}</Notice>}
+              <Field label={t.products.name} required>
+                {(control) => (
+                  <Input
+                    {...control}
+                    name="name"
+                    maxLength={120}
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                  />
+                )}
+              </Field>
+              <Field label={t.products.description} required>
+                {(control) => (
+                  <Textarea
+                    {...control}
+                    name="description"
+                    rows={3}
+                    value={description}
+                    onChange={(event) => setDescription(event.target.value)}
+                  />
+                )}
+              </Field>
+              <Checkbox
+                name="is_public"
+                checked={isPublic}
+                onChange={(event) => setIsPublic(event.target.checked)}
+              >
+                {t.common.public}
+              </Checkbox>
+            </div>
+            <div className="flex flex-nowrap justify-center gap-(--w-space-3)">
+              <Button type="button" variant="secondary" icon="x" onClick={() => setShowForm(false)}>
+                {t.common.cancel}
+              </Button>
+              <Button
+                type="submit"
+                icon="check"
+                disabled={!canSubmitCreate}
+                disabledReason={t.common.completeFields}
+                loading={submitting}
+                loadingLabel={t.products.saving}
+              >
+                {t.common.save}
+              </Button>
+            </div>
+          </form>
+        </Dialog>
       )}
 
       {loading ? (
-        <Spinner label={t.common.loading} />
+        <LoadingPage />
       ) : loadFailed ? (
         <Notice tone="danger">{t.products.loadError}</Notice>
       ) : items.length === 0 ? (
@@ -166,7 +188,7 @@ export function ProductsPage() {
                   </StatusBadge>
                 </div>
                 <Text variant="body-sm" tone="secondary" className="line-clamp-3">
-                  {product.description}
+                  {localizeSeededText(product.description, locale)}
                 </Text>
                 <div className="flex flex-wrap items-center justify-between gap-(--w-space-2)">
                   <Badge>{t.products.commercialStatuses[product.commercial_status]}</Badge>

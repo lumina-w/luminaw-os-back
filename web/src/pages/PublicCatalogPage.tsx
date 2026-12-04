@@ -1,3 +1,4 @@
+import { LoadingPage } from '../components/layout/LoadingPage';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -5,10 +6,8 @@ import {
   Code,
   EmptyState,
   Notice,
-  PageIntro,
   Row,
   SectionHeader,
-  Spinner,
   StatusBadge,
   Text,
   TextLink,
@@ -54,14 +53,12 @@ export function PublicCatalogPage() {
 
   return (
     <div className="grid gap-(--w-space-6)">
-      <PageIntro title={t.publicCatalog.title} variant="heading-lg">
-        <Text tone="secondary">{t.publicCatalog.subtitle}</Text>
-      </PageIntro>
+      <Text tone="secondary">{t.publicCatalog.subtitle}</Text>
 
       {failed ? (
         <Notice tone="danger">{t.publicCatalog.loadError}</Notice>
       ) : !data ? (
-        <Spinner label={t.common.loading} />
+        <LoadingPage />
       ) : (
         <>
           <Card as="section" className="grid gap-(--w-space-3)">

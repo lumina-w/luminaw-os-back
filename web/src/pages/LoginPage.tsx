@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Field, Form, Input, Notice } from '@lumina-w/w-ui';
+import { Button, Field, Icon, Input, Notice } from '@lumina-w/w-ui';
 import { AuthLayout } from '../components/layout/AuthLayout';
+import { LoadingPage } from '../components/layout/LoadingPage';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError } from '../lib/api';
@@ -11,19 +12,22 @@ export function LoginPage() {
   const { t } = useLanguage();
   const navigate = useNavigate();
 
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<'invalidCredentials' | 'signInLocked' | 'signInError' | null>(
     null,
   );
   const [submitting, setSubmitting] = useState(false);
+  const canSubmit = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && password.length > 0;
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (!canSubmit || submitting) return;
     setError(null);
     setSubmitting(true);
     try {
-      const next = await login(username, password);
+      const next = await login(email.trim(), password);
       if (next.mfa_verified) {
         navigate('/', { replace: true });
       } else if (next.mfa_enrolled) {
@@ -45,39 +49,65 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout title={t.auth.signInTitle} description={t.auth.signInSubtitle}>
-      <Form
-        onSubmit={handleSubmit}
-        noValidate={false}
-        submitLabel={t.auth.signIn}
-        pending={submitting}
-        pendingLabel={t.auth.signingIn}
-      >
+    <AuthLayout
+      title={
+        <>
+          {t.auth.signInTitle.replace(/ OS$/, '')} <span className="w-tone--accent">OS</span>
+        </>
+      }
+      description={t.auth.signInSubtitle}
+    >
+      {submitting && <LoadingPage />}
+      <form onSubmit={handleSubmit} className="login-form grid gap-(--w-space-6)">
         {error && <Notice tone="danger">{t.auth[error]}</Notice>}
-        <Field label={t.auth.username} required>
+        <Field label={t.auth.email} required>
           {(control) => (
             <Input
               {...control}
-              name="username"
+              name="email"
+              type="email"
+              maxLength={254}
               autoComplete="username"
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
             />
           )}
         </Field>
         <Field label={t.auth.password} required>
           {(control) => (
-            <Input
-              {...control}
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
+            <div className="password-field" data-visible={showPassword}>
+              <Input
+                {...control}
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+              <button
+                type="button"
+                className="password-field__toggle"
+                aria-label={t.auth.showPassword}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                <Icon name="eye-slash" />
+              </button>
+            </div>
           )}
         </Field>
-      </Form>
+        <Button
+          type="submit"
+          icon="arrow-right"
+          loading={submitting}
+          disabled={!canSubmit}
+          disabledReason={t.common.completeFields}
+          loadingLabel={t.auth.signingIn}
+          className="w-full"
+        >
+          {t.auth.signIn}
+        </Button>
+      </form>
     </AuthLayout>
   );
 }

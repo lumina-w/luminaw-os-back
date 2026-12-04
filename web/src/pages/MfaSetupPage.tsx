@@ -1,6 +1,7 @@
+import { LoadingPage } from '../components/layout/LoadingPage';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Code, Field, Figure, Form, Input, Notice, Spinner, Text } from '@lumina-w/w-ui';
+import { Button, Code, Field, Figure, Input, Notice, Text } from '@lumina-w/w-ui';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -17,6 +18,7 @@ export function MfaSetupPage() {
   const [token, setToken] = useState('');
   const [error, setError] = useState<'invalidCode' | 'verifyError' | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const validCode = /^[0-9]{6}$/.test(token);
 
   useEffect(() => {
     let active = true;
@@ -34,6 +36,7 @@ export function MfaSetupPage() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (!validCode || submitting) return;
     setError(null);
     setSubmitting(true);
     try {
@@ -66,33 +69,39 @@ export function MfaSetupPage() {
               {t.auth.mfaManualKey} <Code>{setup.secret}</Code>
             </Text>
           </div>
-          <Form
-            onSubmit={handleSubmit}
-            noValidate={false}
-            submitLabel={t.auth.verify}
-            pending={submitting}
-            pendingLabel={t.auth.verifying}
-          >
+          <form className="mfa-code-form" onSubmit={handleSubmit}>
             <Field label={t.auth.codeLabel} error={error ? t.auth[error] : undefined} required>
               {(control) => (
-                <Input
-                  {...control}
-                  name="token"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="[0-9]{6}"
-                  maxLength={6}
-                  value={token}
-                  onChange={(event) => setToken(event.target.value)}
-                />
+                <div className="mfa-code-form__row">
+                  <Input
+                    {...control}
+                    name="token"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    value={token}
+                    onChange={(event) => setToken(event.target.value.replace(/[^0-9]/g, ''))}
+                  />
+                  <Button
+                    type="submit"
+                    icon="arrow-right"
+                    loading={submitting}
+                    disabled={!validCode}
+                    disabledReason={t.common.completeCode}
+                    loadingLabel={t.auth.verifying}
+                  >
+                    {t.auth.verify}
+                  </Button>
+                </div>
               )}
             </Field>
-          </Form>
+          </form>
         </>
       ) : setupFailed ? (
         <Notice tone="danger">{t.auth.mfaSetupError}</Notice>
       ) : (
-        <Spinner label={t.common.loading} />
+        <LoadingPage />
       )}
     </AuthLayout>
   );

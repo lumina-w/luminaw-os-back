@@ -93,6 +93,12 @@ def _membership_of(user):
         return None
 
 
+def is_agent(user):
+    from .models import Agent
+
+    return bool(user is not None and getattr(user, "is_authenticated", False) and Agent.objects.filter(user=user).exists())
+
+
 def account_status(user):
     """owner, active, pending, rejected or suspended; None when the user has no OS role."""
     if user is None or not user.is_authenticated:

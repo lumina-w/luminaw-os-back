@@ -1,6 +1,7 @@
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 from governance.access import access_for
+from governance.models import AgentToken
 
 
 class IsVerifiedOSUser(BasePermission):
@@ -12,8 +13,10 @@ class IsVerifiedOSUser(BasePermission):
         user = request.user
         if not user or not user.is_authenticated:
             return False
+        # An agent proves itself with its token instead of a password and TOTP.
+        agent_token = isinstance(request.auth, AgentToken)
         is_verified = getattr(user, "is_verified", None)
-        if not callable(is_verified) or not is_verified():
+        if not agent_token and (not callable(is_verified) or not is_verified()):
             return False
         return access_for(user) is not None
 

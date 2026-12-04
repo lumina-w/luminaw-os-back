@@ -16,7 +16,7 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from governance.access import account_status, role_from_groups
+from governance.access import account_status, is_agent, role_from_groups
 from governance.audit import record
 from governance.models import ChangeRecord
 from governance.models import Invitation, Membership
@@ -179,7 +179,7 @@ class PersonSerializer(serializers.ModelSerializer):
     """A user with an OS role, as the owner manages them."""
 
     full_name = serializers.SerializerMethodField()
-    role = serializers.ChoiceField(choices=[r.value for r in Invitation.INVITABLE_ROLES], required=False)
+    role = serializers.ChoiceField(choices=Invitation._meta.get_field("role").choices, required=False)
     status = serializers.SerializerMethodField()
     products = serializers.PrimaryKeyRelatedField(queryset=Product.objects.all(), many=True, required=False)
     sections = serializers.ListField(child=serializers.CharField(), required=False)
@@ -205,6 +205,7 @@ class PersonSerializer(serializers.ModelSerializer):
         role = OSRole.OWNER if instance.is_superuser else role_from_groups(instance)
         return {
             "id": instance.pk,
+            "kind": "agent" if is_agent(instance) else "human",
             "email": instance.email,
             "full_name": self.get_full_name(instance),
             "role": role.value if role else None,

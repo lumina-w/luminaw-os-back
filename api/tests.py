@@ -8,7 +8,7 @@ from procrastinate import testing
 from procrastinate.contrib.django import app as procrastinate_app
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
-from governance.models import Approval, Invitation, Membership
+from governance.models import Approval, ChangeRecord, Invitation, Membership
 from integrations.client import ProducerError
 from integrations.models import ProductSource
 
@@ -555,3 +555,80 @@ class InvitationFlowTests(APITestCaseBase):
         session.save()
         self.assertEqual(self.client.post(f"/api/v1/people/{dana.pk}/reject/", {}, content_type="application/json").json()["status"], "rejected")
         self.assertEqual(self.client.post(f"/api/v1/people/{dana.pk}/reactivate/", {}, content_type="application/json").status_code, 409)
+
+
+class ChangeLogTests(APITestCaseBase):
+    """Every write and decision leaves a ChangeRecord with the object and its before/after diff."""
+
+    def setUp(self):
+        super().setUp()
+        self.tool = ToolLink.objects.create(name="Sentry", url="https://sentry.io", purpose="Errors", product=self.product)
+
+    def owner(self):
+        return self._make_user("owner-log", "os-owner")
+
+    def test_owner_writes_are_logged_with_their_diff(self):
+        owner = self.owner()
+        self.client.patch(f"/api/v1/tools/{self.tool.pk}/", {"purpose": "Error tracking"}, content_type="application/json")
+        created = self.client.post("/api/v1/tools/", {"name": "Grafana", "url": "https://grafana.example", "purpose": "Dashboards"}, content_type="application/json").json()
+        self.client.delete(f"/api/v1/tools/{self.tool.pk}/")
+        update, create, delete = ChangeRecord.objects.order_by("pk")
+        self.assertEqual((update.actor, update.action, update.object_type, update.object_id, update.product_id), (owner, "update", "tools", self.tool.pk, self.product.pk))
+        self.assertEqual(update.changes, {"purpose": {"before": "Errors", "after": "Error tracking"}})
+        self.assertEqual((create.action, create.object_id, create.changes["name"]), ("create", created["id"], {"before": None, "after": "Grafana"}))
+        self.assertEqual((delete.action, delete.object_label, delete.changes["name"]), ("delete", "Sentry", {"before": "Sentry", "after": None}))
+
+    def test_requests_and_decisions_are_logged_against_the_approval(self):
+        self._make_user("dev-log", "os-development", products=[self.product], sections=["catalog", "technical"], can_request=True)
+        pk = self.client.patch(f"/api/v1/tools/{self.tool.pk}/", {"purpose": "Tracing"}, content_type="application/json").json()["id"]
+        rejected_pk = self.client.delete(f"/api/v1/tools/{self.tool.pk}/").json()["id"]
+        owner = self.owner()
+        self.client.post(f"/api/v1/approvals/{pk}/approve/", {"note": "ok"}, content_type="application/json")
+        self.client.post(f"/api/v1/approvals/{rejected_pk}/reject/", {"note": "keep it"}, content_type="application/json")
+        request, _, approve, reject = ChangeRecord.objects.order_by("pk")
+        self.assertEqual((request.action, request.approval_id, request.changes), ("request", pk, {"purpose": {"before": "Errors", "after": "Tracing"}}))
+        self.assertEqual((approve.actor, approve.action, approve.approval_id, approve.note), (owner, "approve", pk, "ok"))
+        self.assertEqual(approve.changes, {"purpose": {"before": "Errors", "after": "Tracing"}})
+        self.assertEqual((reject.action, reject.approval_id, reject.object_label, reject.changes), ("reject", rejected_pk, "Sentry", {}))
+
+    def test_people_and_invitation_events_are_logged_without_the_token(self):
+        owner = self.owner()
+        invite = self.client.post("/api/v1/invitations/", {"email": "lee@example.com", "role": "read_only", "sections": ["catalog"]}, content_type="application/json").json()
+        token = invite["invite_url"].rsplit("/", 1)[1]
+        self.client.logout()
+        self.client.post(f"/api/v1/auth/invitations/{token}/", {"first_name": "Lee", "last_name": "Ro", "password": "Correct-Horse-" + "Battery-42"}, content_type="application/json")
+        lee = User.objects.get(email="lee@example.com")
+        self.client.force_login(owner)
+        session = self.client.session
+        session["otp_device_id"] = TOTPDevice.objects.get(user=owner).persistent_id
+        session.save()
+        self.client.post(f"/api/v1/people/{lee.pk}/approve/", {}, content_type="application/json")
+        self.client.patch(f"/api/v1/people/{lee.pk}/", {"sections": ["catalog", "technical"]}, content_type="application/json")
+        actions = list(ChangeRecord.objects.order_by("pk").values_list("action", "object_type", "actor_label"))
+        self.assertEqual(
+            actions,
+            [("invite", "invitations", owner.email), ("accept", "invitations", "lee@example.com"), ("approve", "people", owner.email), ("update", "people", owner.email)],
+        )
+        approve = ChangeRecord.objects.get(action="approve")
+        self.assertEqual(approve.changes["status"], {"before": "pending", "after": "active"})
+        self.assertEqual(ChangeRecord.objects.get(action="update").changes["sections"], {"before": ["catalog"], "after": ["catalog", "technical"]})
+        self.assertNotIn(token, str(list(ChangeRecord.objects.values_list("changes", flat=True))))
+
+    def test_only_the_owner_reads_the_log_with_filters(self):
+        self.owner()
+        self.client.patch(f"/api/v1/tools/{self.tool.pk}/", {"purpose": "x"}, content_type="application/json")
+        self.client.post("/api/v1/tools/", {"name": "B", "url": "https://b.example", "purpose": "y"}, content_type="application/json")
+        self.assertEqual([r["action"] for r in self.client.get("/api/v1/audit/").json()], ["create", "update"])
+        self.assertEqual([r["action"] for r in self.client.get("/api/v1/audit/?action=update").json()], ["update"])
+        self.assertEqual(len(self.client.get(f"/api/v1/audit/?product={self.product.pk}").json()), 1)
+        self.assertEqual(len(self.client.get("/api/v1/audit/?limit=1").json()), 1)
+        self._make_user("reader-log", "os-read-only")
+        self.assertEqual(self.client.get("/api/v1/audit/").status_code, 403)
+
+    def test_change_records_are_read_only_in_admin(self):
+        from django.contrib import admin
+
+        model_admin = admin.site._registry[ChangeRecord]
+        self.assertFalse(model_admin.has_add_permission(None))
+        self.assertFalse(model_admin.has_change_permission(None))
+        self.assertFalse(model_admin.has_delete_permission(None))

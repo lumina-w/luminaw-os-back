@@ -36,6 +36,8 @@ from os_ui.models import (
     ToolLink,
 )
 from governance.access import Access, access_for
+from governance.audit import record
+from governance.models import ChangeRecord
 from governance.roles import OSRole, Section
 from os_ui.security import qr_code_svg
 
@@ -476,9 +478,19 @@ class ProductViewSet(GovernedViewSet):
             product=product,
             defaults={"source": CommercialRelationship.Source.MANUAL, "terra_account_url": terra_url},
         )
+        before = None if created else CommercialRelationshipSerializer(relationship).data
         if not created and terra_url:
             relationship.terra_account_url = terra_url
             relationship.save(update_fields=["terra_account_url"])
+        record(
+            request.user,
+            ChangeRecord.Action.CREATE if created else ChangeRecord.Action.UPDATE,
+            "client-relationships",
+            instance=relationship,
+            before=before,
+            after=CommercialRelationshipSerializer(relationship).data,
+            product_id=product.pk,
+        )
         return Response(
             CommercialRelationshipSerializer(relationship).data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
@@ -536,9 +548,12 @@ class OpportunityViewSet(GovernedViewSet):
         opportunity = self.get_object()
         serializer = WinOpportunitySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        before = OpportunitySerializer(opportunity).data
         serializer.save_for(opportunity)
         opportunity.refresh_from_db()
-        return Response(OpportunitySerializer(opportunity).data)
+        after = OpportunitySerializer(opportunity).data
+        record(request.user, ChangeRecord.Action.UPDATE, "opportunities", instance=opportunity, before=before, after=after, product_id=opportunity.product_id, note="Marked won")
+        return Response(after)
 
 
 class ToolLinkViewSet(GovernedViewSet):

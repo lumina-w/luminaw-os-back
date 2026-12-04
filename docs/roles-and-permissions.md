@@ -1,6 +1,6 @@
 # Lúmina OS roles and permissions
 
-**Status: implemented** in the `governance` app: roles, product scope, sections, change approval (`governance.Approval`, with its decision history) and invitations with owner approval (`governance.Invitation`). Owner accounts are still created in Django admin.
+**Status: implemented** in the `governance` app: roles, product scope, sections, change approval (`governance.Approval`, with its decision history) invitations with owner approval (`governance.Invitation`) and the change log with before/after diffs (`governance.ChangeRecord`). Owner accounts are still created in Django admin.
 
 ## General rules
 

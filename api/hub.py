@@ -17,6 +17,7 @@ from hub import webhooks
 from hub.models import Integration, IntegrationActivity, PullRequest, Repository, SecurityAlert
 from hub.tasks import refresh
 
+from .office import OfficeReader
 from .permissions import IsOwner
 
 
@@ -190,11 +191,15 @@ class RepositoryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins
     ],
 )
 class SecurityAlertViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    """Read by the owner and read-only users (Security module)."""
+
     serializer_class = AlertSerializer
-    permission_classes = [IsOwner]
+    permission_classes = [OfficeReader]
 
     def get_queryset(self):
         alerts = SecurityAlert.objects.select_related("repository")
+        if getattr(self, "swagger_fake_view", False):
+            return alerts.none()
         params = self.request.query_params
         if params.get("severity") in SecurityAlert.Severity.values:
             alerts = alerts.filter(severity=params["severity"])
@@ -220,4 +225,5 @@ def github_webhook(request):
     except ValueError:
         return Response({"detail": "Invalid JSON."}, status=status.HTTP_400_BAD_REQUEST)
     return Response(webhooks.handle(request.headers.get("X-GitHub-Event", ""), payload))
+
 

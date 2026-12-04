@@ -333,3 +333,5 @@ class AgentCenterAPITests(APITestCaseBase):
         self._make_user("dev-center", "os-development")
         for url in ("/api/v1/hub/integrations/", "/api/v1/hub/repositories/", "/api/v1/hub/alerts/", "/api/v1/agents/control/"):
             self.assertEqual(self.client.get(url).status_code, 403, url)
+        self._make_user("viewer-center", "os-read-only")
+        self.assertEqual(self.client.get("/api/v1/hub/alerts/").status_code, 200)

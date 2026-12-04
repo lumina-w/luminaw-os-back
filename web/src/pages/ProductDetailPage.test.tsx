@@ -1,0 +1,134 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { LanguageProvider } from '../contexts/LanguageContext';
+import { ThemeProvider } from '../contexts/ThemeContext';
+import type { ProductDetail, ProductProfile } from '../types/api';
+import { ProductDetailPage } from './ProductDetailPage';
+
+const profile: ProductProfile = {
+  display_name: 'Example',
+  summary: 'Example summary.',
+  value_proposition: 'Example value proposition.',
+  commercial_status: 'beta',
+  in_production: false,
+  launched_on: null,
+  environments: [
+    {
+      name: 'prod',
+      app_url: 'https://app.example.test',
+      docs_url: null,
+      api_url: 'https://api.example.test',
+    },
+  ],
+  clients: [{ name: 'Client A', url: null, segment: 'pilot' }],
+  links: [{ kind: 'repository', label: 'API repository', url: 'https://git.example.test/api' }],
+  generated_at: '2026-12-04T00:00:00Z',
+  synced_at: '2026-12-04T00:00:00Z',
+};
+
+function product(withProfile: ProductProfile | null): ProductDetail {
+  return {
+    id: 7,
+    name: 'Example product',
+    slug: 'example-product',
+    product_type: 'web_application',
+    description: 'Description',
+    state: 'active',
+    commercial_status: 'beta',
+    is_public: false,
+    is_featured: false,
+    display_order: 0,
+    public_tagline_es: '',
+    public_tagline_en: '',
+    public_description_es: '',
+    public_description_en: '',
+    public_status_label_es: '',
+    public_status_label_en: '',
+    public_features_heading_es: '',
+    public_features_heading_en: '',
+    public_features_es: '',
+    public_features_en: '',
+    public_chips_es: '',
+    public_chips_en: '',
+    public_note_es: '',
+    public_note_en: '',
+    public_image: '',
+    public_cta_label_es: '',
+    public_cta_label_en: '',
+    public_url: '',
+    docs_url: '',
+    client_count: 0,
+    external_links: [],
+    clients: [],
+    snapshot: {
+      source: 'example',
+      health: {
+        state: 'healthy',
+        data_as_of: null,
+        lag_seconds: null,
+        stale: false,
+        contract_version: '1.1.0',
+        capabilities: ['profile'],
+      },
+      accounts: null,
+      activity: null,
+      profile: withProfile,
+      unsupported: [],
+    },
+  };
+}
+
+function renderDetail(body: ProductDetail) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue({ ok: true, status: 200, text: async () => JSON.stringify(body) }),
+  );
+  return render(
+    <ThemeProvider>
+      <LanguageProvider>
+        <MemoryRouter initialEntries={['/products/7']}>
+          <Routes>
+            <Route path="/products/:id" element={<ProductDetailPage />} />
+          </Routes>
+        </MemoryRouter>
+      </LanguageProvider>
+    </ThemeProvider>,
+  );
+}
+
+describe('ProductDetailPage commercial profile', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: vi.fn().mockReturnValue({ matches: false }),
+    });
+  });
+
+  it('shows the replicated profile with its environments, clients and links', async () => {
+    const user = userEvent.setup();
+    renderDetail(product(profile));
+    await user.click(await screen.findByRole('tab', { name: /commercial profile/i }));
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getByText('Example value proposition.')).toBeInTheDocument();
+    expect(within(panel).getByText('Beta')).toBeInTheDocument();
+    expect(within(panel).getByRole('link', { name: 'App Production' })).toHaveAttribute(
+      'href',
+      'https://app.example.test',
+    );
+    expect(within(panel).queryByRole('link', { name: 'Docs Production' })).toBeNull();
+    expect(within(panel).getByText('Client A')).toBeInTheDocument();
+    expect(within(panel).getByText('Repository')).toBeInTheDocument();
+  });
+
+  it('says so when the product has not published a profile', async () => {
+    const user = userEvent.setup();
+    renderDetail(product(null));
+    await user.click(await screen.findByRole('tab', { name: /commercial profile/i }));
+    expect(
+      screen.getByText('The product has not published a commercial profile yet.'),
+    ).toBeInTheDocument();
+  });
+});

@@ -66,7 +66,12 @@ export function Sidebar({
                     <li key={item.href}>
                       {collapsed ? (
                         <Tooltip content={item.label} kind="label">
-                          <NavLink href={item.href} variant="pill" current={item.current}>
+                          <NavLink
+                            href={item.href}
+                            variant="pill"
+                            current={item.current}
+                            aria-label={item.label}
+                          >
                             {item.icon ? <Icon name={item.icon} /> : item.label}
                           </NavLink>
                         </Tooltip>

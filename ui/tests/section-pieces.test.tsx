@@ -21,10 +21,38 @@ import {
   ProjectBrief,
   Row,
   SectionHeader,
+  Sidebar,
   SocialLinks,
 } from '@/.';
 
 describe('section pieces', () => {
+  it.each(['Products', 'Productos'])(
+    'keeps the sidebar link named %s when collapsed',
+    async (label) => {
+      const user = userEvent.setup();
+      render(
+        <Sidebar
+          label="Sidebar"
+          groups={[
+            {
+              label: 'Catalog',
+              items: [{ href: '/products', label, icon: 'stack', current: true }],
+            },
+          ]}
+          collapseLabel="Collapse sidebar"
+          expandLabel="Expand sidebar"
+        />,
+      );
+
+      expect(screen.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page');
+      await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+      expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', '/products');
+      expect(screen.getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page');
+      await user.click(screen.getByRole('button', { name: 'Expand sidebar' }));
+      expect(screen.getByRole('link', { name: label })).toBeInTheDocument();
+    },
+  );
+
   it('renders footer navigation with accessible links', () => {
     render(
       <Footer

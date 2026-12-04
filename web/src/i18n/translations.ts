@@ -221,9 +221,16 @@ export const translations = {
     processes: {
       title: 'Processes',
       add: 'Add guide',
+      guideTitle: 'Title',
       whenToUse: 'When to use',
       steps: 'Steps',
+      stepsHelp:
+        'Enter one step per line. Start a step with [confirm] if it requires confirmation.',
       confirmationRequired: 'Requires confirmation',
+      saving: 'Saving...',
+      loadError: 'Unable to load guides. Reload the page to try again.',
+      saveError: 'Unable to save the guide. Try again.',
+      invalidGuide: 'Check the title and guide content. The title must be unique.',
     },
     tools: {
       title: 'Tools',
@@ -462,9 +469,16 @@ export const translations = {
     processes: {
       title: 'Procesos',
       add: 'Agregar guía',
+      guideTitle: 'Título',
       whenToUse: 'Cuándo usarla',
       steps: 'Pasos',
+      stepsHelp:
+        'Escribe un paso por línea. Empieza con [confirm] si el paso requiere confirmación.',
       confirmationRequired: 'Requiere confirmación',
+      saving: 'Guardando...',
+      loadError: 'No se pudieron cargar las guías. Recarga la página para reintentar.',
+      saveError: 'No se pudo guardar la guía. Vuelve a intentarlo.',
+      invalidGuide: 'Revisa el título y el contenido de la guía. El título debe ser único.',
     },
     tools: {
       title: 'Herramientas',

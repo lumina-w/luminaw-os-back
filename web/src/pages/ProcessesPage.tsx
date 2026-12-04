@@ -1,7 +1,21 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Button } from '@lumina-w/w-ui';
-import { Badge } from '../components/ui/Badge';
-import { Card } from '../components/ui/Card';
+import {
+  Button,
+  Card,
+  Code,
+  EmptyState,
+  Field,
+  Form,
+  Heading,
+  Input,
+  Notice,
+  PageIntro,
+  Row,
+  Spinner,
+  StatusBadge,
+  Text,
+  Textarea,
+} from '@lumina-w/w-ui';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
@@ -14,28 +28,35 @@ export function ProcessesPage() {
 
   const [items, setItems] = useState<ProcessGuide[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [revision, setRevision] = useState(0);
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState('');
   const [whenToUse, setWhenToUse] = useState('');
   const [stepsText, setStepsText] = useState('');
-  const [error, setError] = useState('');
-
-  async function load() {
-    setLoading(true);
-    try {
-      setItems(await apiRequest<ProcessGuide[]>('/api/v1/processes/'));
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<'invalidGuide' | 'saveError' | null>(null);
 
   useEffect(() => {
-    void load();
-  }, []);
+    const request = new AbortController();
+    apiRequest<ProcessGuide[]>('/api/v1/processes/', { signal: request.signal })
+      .then((data) => {
+        if (!request.signal.aborted) setItems(data);
+      })
+      .catch(() => {
+        if (!request.signal.aborted) setLoadFailed(true);
+      })
+      .finally(() => {
+        if (!request.signal.aborted) setLoading(false);
+      });
+    return () => request.abort();
+  }, [revision]);
 
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
-    setError('');
+    if (submitting) return;
+    setError(null);
+    setSubmitting(true);
     const steps = stepsText
       .split('\n')
       .map((line) => line.trim())
@@ -58,22 +79,29 @@ export function ProcessesPage() {
       setWhenToUse('');
       setStepsText('');
       setShowForm(false);
-      await load();
+      setLoadFailed(false);
+      setLoading(true);
+      setRevision((previous) => previous + 1);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Unable to save guide.');
+      setError(err instanceof ApiError && err.status === 400 ? 'invalidGuide' : 'saveError');
+    } finally {
+      setSubmitting(false);
     }
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="font-display text-2xl font-bold text-fg">{t.processes.title}</h1>
+    <div className="grid gap-(--w-space-6)">
+      <div className="flex flex-wrap items-center justify-between gap-(--w-space-4)">
+        <PageIntro title={t.processes.title} variant="heading-lg" />
         {canEdit && (
           <Button
             type="button"
-            variant="primary"
-            icon="plus"
-            onClick={() => setShowForm((v) => !v)}
+            variant={showForm ? 'secondary' : 'primary'}
+            icon={showForm ? 'x' : 'plus'}
+            disabled={submitting}
+            disabledReason={t.processes.saving}
+            aria-expanded={showForm}
+            onClick={() => setShowForm((open) => !open)}
           >
             {showForm ? t.common.cancel : t.processes.add}
           </Button>
@@ -82,74 +110,89 @@ export function ProcessesPage() {
 
       {showForm && canEdit && (
         <Card>
-          <form onSubmit={handleCreate} className="space-y-4">
-            {error && <p className="text-xs text-danger">{error}</p>}
-            <div>
-              <label className="mb-1 block text-xs font-medium text-fg">Title</label>
-              <input
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="os-input"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-fg">
-                {t.processes.whenToUse}
-              </label>
-              <textarea
-                required
-                rows={2}
-                value={whenToUse}
-                onChange={(e) => setWhenToUse(e.target.value)}
-                className="os-input"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium text-fg">
-                {t.processes.steps} (one per line, prefix [confirm] when required)
-              </label>
-              <textarea
-                rows={4}
-                value={stepsText}
-                onChange={(e) => setStepsText(e.target.value)}
-                className="os-input font-mono text-xs"
-              />
-            </div>
-            <Button type="submit" variant="primary" icon="check">
-              {t.common.save}
-            </Button>
-          </form>
+          <Form
+            onSubmit={handleCreate}
+            noValidate={false}
+            submitLabel={t.common.save}
+            pending={submitting}
+            pendingLabel={t.processes.saving}
+          >
+            {error && <Notice tone="danger">{t.processes[error]}</Notice>}
+            <Field label={t.processes.guideTitle} required>
+              {(control) => (
+                <Input
+                  {...control}
+                  name="title"
+                  maxLength={160}
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                />
+              )}
+            </Field>
+            <Field label={t.processes.whenToUse} required>
+              {(control) => (
+                <Textarea
+                  {...control}
+                  name="when_to_use"
+                  rows={2}
+                  value={whenToUse}
+                  onChange={(event) => setWhenToUse(event.target.value)}
+                />
+              )}
+            </Field>
+            <Field label={t.processes.steps} helper={t.processes.stepsHelp}>
+              {(control) => (
+                <Textarea
+                  {...control}
+                  name="steps"
+                  rows={4}
+                  value={stepsText}
+                  onChange={(event) => setStepsText(event.target.value)}
+                />
+              )}
+            </Field>
+          </Form>
         </Card>
       )}
 
       {loading ? (
-        <p className="text-sm text-fg-muted">{t.common.loading}</p>
+        <Spinner label={t.common.loading} />
+      ) : loadFailed ? (
+        <Notice tone="danger">{t.processes.loadError}</Notice>
       ) : items.length === 0 ? (
-        <Card className="text-sm text-fg-muted">{t.common.empty}</Card>
+        <EmptyState title={t.common.empty} />
       ) : (
-        <div className="space-y-4">
+        <div className="grid gap-(--w-space-4)">
           {items.map((guide) => (
-            <Card key={guide.id} className="space-y-3">
-              <div>
-                <h2 className="font-display text-base font-semibold text-fg">{guide.title}</h2>
-                <p className="mt-1 text-xs text-fg-muted">
-                  <strong className="text-fg">{t.processes.whenToUse}:</strong> {guide.when_to_use}
-                </p>
+            <Card key={guide.id} className="grid min-w-0 gap-(--w-space-3) wrap-anywhere">
+              <div className="grid gap-(--w-space-2)">
+                <Heading level={2} variant="heading-xs">
+                  {guide.title}
+                </Heading>
+                <Text variant="body-sm" tone="secondary">
+                  <Text as="strong" variant="label-md">
+                    {t.processes.whenToUse}:
+                  </Text>{' '}
+                  {guide.when_to_use}
+                </Text>
               </div>
               {guide.steps.length > 0 && (
-                <ol className="space-y-1.5 border-t border-border pt-3 text-sm">
+                <ol aria-label={t.processes.steps}>
                   {guide.steps.map((step) => (
-                    <li key={step.position} className="flex items-start justify-between gap-3">
-                      <span className="text-fg">
-                        <span className="mr-2 font-mono text-xs text-fg-muted">
-                          {step.position}.
-                        </span>
-                        {step.content}
-                      </span>
-                      {step.requires_confirmation && (
-                        <Badge variant="warning">{t.processes.confirmationRequired}</Badge>
-                      )}
+                    <li key={step.position}>
+                      <Row
+                        className="flex-wrap wrap-anywhere"
+                        label={<Code>{step.position}.</Code>}
+                        actions={
+                          step.requires_confirmation ? (
+                            <StatusBadge tone="warning">
+                              {t.processes.confirmationRequired}
+                            </StatusBadge>
+                          ) : undefined
+                        }
+                      >
+                        <Text variant="body-sm">{step.content}</Text>
+                      </Row>
                     </li>
                   ))}
                 </ol>

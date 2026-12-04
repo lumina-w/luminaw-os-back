@@ -21,6 +21,75 @@ function renderApp(initialEntries: string[] = ['/']) {
   );
 }
 
+function stubSignedInFetch() {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(async (url: string) => {
+      if (url === '/api/v1/auth/me/') {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              authenticated: true,
+              mfa_verified: true,
+              mfa_enrolled: true,
+              user: {
+                id: 1,
+                username: 'valen',
+                email: 'valen@luminaw.co',
+                first_name: 'Valentina',
+                last_name: 'Ramirez',
+                full_name: 'Valentina Ramirez',
+                initials: 'VR',
+                role: 'admin',
+                is_staff: true,
+                is_superuser: false,
+                permissions: {
+                  can_view: true,
+                  can_edit_crm: true,
+                  can_edit_catalog: true,
+                  can_view_integrations: true,
+                },
+              },
+            }),
+        };
+      }
+      if (url === '/api/v1/dashboard/') {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              kpis: {
+                active_products: 2,
+                active_services: 2,
+                total_clients: 4,
+                open_opportunities: 3,
+                today_followups: 0,
+                overdue_followups: 0,
+                public_products: 2,
+                public_services: 2,
+              },
+              active_products: [],
+              active_services: [],
+              today_followups: [],
+              overdue_followups: [],
+            }),
+        };
+      }
+      return { ok: true, status: 200, text: async () => '{}' };
+    }),
+  );
+}
+
+function mockViewport(wide: boolean) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn((query: string) => ({ matches: wide && query.startsWith('(min-width') })),
+  });
+}
+
 describe('Lúmina W OS frontend', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -57,6 +126,7 @@ describe('Lúmina W OS frontend', () => {
 
     // Switch EN -> ES and back ES -> EN
     await user.click(screen.getByRole('button', { name: /español/i }));
+    expect(await screen.findByText('Cargando...')).toBeInTheDocument();
     expect(
       await screen.findByRole('heading', { name: 'Inicia sesión en Lúmina W OS' }),
     ).toBeInTheDocument();
@@ -68,69 +138,13 @@ describe('Lúmina W OS frontend', () => {
 
     // Toggle theme light -> dark
     await user.click(screen.getByRole('button', { name: /toggle theme/i }));
+    expect(await screen.findByText('Loading...')).toBeInTheDocument();
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 
   it('renders localized WUI navigation without duplicate navbar links', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockImplementation(async (url: string) => {
-        if (url === '/api/v1/auth/me/') {
-          return {
-            ok: true,
-            status: 200,
-            text: async () =>
-              JSON.stringify({
-                authenticated: true,
-                mfa_verified: true,
-                mfa_enrolled: true,
-                user: {
-                  id: 1,
-                  username: 'valen',
-                  email: 'valen@luminaw.co',
-                  first_name: 'Valentina',
-                  last_name: 'Ramirez',
-                  full_name: 'Valentina Ramirez',
-                  initials: 'VR',
-                  role: 'admin',
-                  is_staff: true,
-                  is_superuser: false,
-                  permissions: {
-                    can_view: true,
-                    can_edit_crm: true,
-                    can_edit_catalog: true,
-                    can_view_integrations: true,
-                  },
-                },
-              }),
-          };
-        }
-        if (url === '/api/v1/dashboard/') {
-          return {
-            ok: true,
-            status: 200,
-            text: async () =>
-              JSON.stringify({
-                kpis: {
-                  active_products: 2,
-                  active_services: 2,
-                  total_clients: 4,
-                  open_opportunities: 3,
-                  today_followups: 0,
-                  overdue_followups: 0,
-                  public_products: 2,
-                  public_services: 2,
-                },
-                active_products: [],
-                active_services: [],
-                today_followups: [],
-                overdue_followups: [],
-              }),
-          };
-        }
-        return { ok: true, status: 200, text: async () => '{}' };
-      }),
-    );
+    stubSignedInFetch();
+    mockViewport(true);
 
     const user = userEvent.setup();
     renderApp(['/']);
@@ -140,6 +154,8 @@ describe('Lúmina W OS frontend', () => {
     });
 
     expect(screen.queryByText(/component catalog/i)).not.toBeInTheDocument();
+    const topbar = screen.getByRole('navigation', { name: 'Main navigation' });
+    expect(within(topbar).queryByRole('link', { name: 'Products' })).toBeNull();
     const sidebar = screen.getByRole('navigation', { name: 'Sidebar' });
     expect(within(sidebar).getByRole('link', { name: 'Integrations' })).toBeInTheDocument();
     expect(within(sidebar).getByRole('link', { name: 'Executive dashboard' })).toHaveAttribute(
@@ -168,5 +184,41 @@ describe('Lúmina W OS frontend', () => {
 
     expect(screen.queryByRole('button', { name: 'Cuenta' })).not.toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Perfil' }).length).toBeGreaterThan(0);
+  });
+
+  it('lists the app routes in the navbar menu when the sidebar is hidden', async () => {
+    stubSignedInFetch();
+    mockViewport(false);
+    renderApp(['/']);
+
+    const topbar = await screen.findByRole('navigation', { name: 'Main navigation' });
+    expect(within(topbar).getByRole('link', { name: 'Products' })).toHaveAttribute(
+      'href',
+      '/products',
+    );
+    expect(within(topbar).getByRole('link', { name: 'Integrations' })).toBeInTheDocument();
+    expect(within(topbar).getByRole('link', { name: 'Executive dashboard' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('opens the account dialog from the profile CTA and leaves only from its Profile button', async () => {
+    stubSignedInFetch();
+    mockViewport(true);
+    const user = userEvent.setup();
+    renderApp(['/']);
+
+    await screen.findByRole('heading', { name: 'Home' });
+    const [cta] = screen.getAllByRole('link', { name: 'Profile' });
+    await user.click(cta);
+    const dialog = await screen.findByRole('dialog', { name: 'Profile' });
+    expect(within(dialog).getByText('Valentina Ramirez')).toBeInTheDocument();
+    expect(within(dialog).getByText('valen@luminaw.co')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Profile' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

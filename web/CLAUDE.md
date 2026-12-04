@@ -6,7 +6,7 @@ Lúmina W OS Frontend (`lumina-w/luminaw-os-front`): React 19 + TypeScript + Vit
 
 ```bash
 pnpm install
-pnpm dev              # http://localhost:5173 (proxies /api to VITE_API_TARGET, default http://127.0.0.1:8000)
+pnpm dev -- --host 127.0.0.1 --port 5173 # http://luminaw-os-front.localhost:5173 (proxies /api to VITE_API_TARGET)
 pnpm typecheck
 pnpm lint
 pnpm format:check

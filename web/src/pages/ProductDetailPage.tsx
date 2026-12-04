@@ -13,13 +13,13 @@ import {
   Row,
   Stat,
   StatusBadge,
-  Tabs,
   Text,
   TextLink,
   type TabItem,
 } from '@lumina-w/w-ui';
 import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { EditLinkDialog } from '../components/records/EditLinkDialog';
+import { ResponsiveTabs } from '../components/layout/ResponsiveTabs';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
@@ -254,7 +254,7 @@ export function ProductDetailPage() {
                 {profile.environments.length === 0 ? (
                   <Text variant="body-sm">{t.common.empty}</Text>
                 ) : (
-                  <ul>
+                  <ul className="grid gap-(--w-space-3) lg:grid-cols-3">
                     {profile.environments.map((environment) => (
                       <li key={environment.name}>
                         <Row
@@ -484,7 +484,13 @@ export function ProductDetailPage() {
           </StatusBadge>
         </div>
       </div>
-      <Tabs key={id} label={t.products.detailSections} items={tabs} className="min-w-0" />
+      <ResponsiveTabs
+        key={id}
+        label={t.products.detailSections}
+        items={tabs}
+        emptyText={t.common.noOptions}
+        className="min-w-0"
+      />
       {canEditLinks && (
         <>
           <EditLinkDialog

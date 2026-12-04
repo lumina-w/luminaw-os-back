@@ -1,8 +1,18 @@
 import type { ReactNode } from 'react';
-import { Breadcrumbs, Card, LanguageToggle, Logo, Text, ThemeToggle } from '@lumina-w/w-ui';
+import {
+  Breadcrumbs,
+  Card,
+  LanguageToggle,
+  Logo,
+  Text,
+  ThemeToggle,
+  pageLoaderTiming,
+} from '@lumina-w/w-ui';
 import brandMark from '@lumina-w/w-ui/brands/lumina-w/icon-192.png';
+import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { LoadingPage } from './LoadingPage';
 
 interface AuthLayoutProps {
   title: ReactNode;
@@ -13,9 +23,29 @@ interface AuthLayoutProps {
 export function AuthLayout({ title, description, children }: AuthLayoutProps) {
   const { t, toggleLocale } = useLanguage();
   const { theme, toggleTheme } = useTheme();
+  const [changingPreference, setChangingPreference] = useState(false);
+  const preferenceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (preferenceTimer.current) clearTimeout(preferenceTimer.current);
+    },
+    [],
+  );
+
+  function changePreference(change: () => void) {
+    if (preferenceTimer.current) clearTimeout(preferenceTimer.current);
+    setChangingPreference(true);
+    change();
+    preferenceTimer.current = setTimeout(
+      () => setChangingPreference(false),
+      pageLoaderTiming.minimum,
+    );
+  }
 
   return (
     <main className="grid min-h-dvh place-items-center bg-canvas px-(--w-space-4) py-(--w-space-8)">
+      <LoadingPage active={changingPreference} />
       <Card
         as="section"
         className="grid w-full min-w-0 max-w-(--w-breakpoint-sm) gap-(--w-space-6)"
@@ -23,8 +53,15 @@ export function AuthLayout({ title, description, children }: AuthLayoutProps) {
         <header className="flex flex-wrap items-center justify-between gap-(--w-space-3)">
           <Logo brand="lumina-w" src={brandMark} product={t.productName} size="sm" />
           <div className="flex items-center gap-(--w-space-2)">
-            <LanguageToggle {...t.topbar.targetLanguage} onClick={toggleLocale} />
-            <ThemeToggle theme={theme} label={t.topbar.toggleTheme} onThemeChange={toggleTheme} />
+            <LanguageToggle
+              {...t.topbar.targetLanguage}
+              onClick={() => changePreference(toggleLocale)}
+            />
+            <ThemeToggle
+              theme={theme}
+              label={t.topbar.toggleTheme}
+              onThemeChange={() => changePreference(toggleTheme)}
+            />
           </div>
         </header>
         <div className="grid gap-(--w-space-2)">

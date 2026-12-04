@@ -43,39 +43,52 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     headers.set('Content-Type', 'application/json');
   }
 
+  let csrfRetry = false;
   if (MUTATING_METHODS.has(method)) {
     const token = await ensureCsrfToken();
     headers.set('X-CSRFToken', token);
   }
 
-  const response = await fetch(path, {
-    ...options,
-    method,
-    headers,
-    credentials: 'include',
-  });
+  let response = await fetch(path, { ...options, method, headers, credentials: 'include' });
 
   if (response.status === 204) {
     return undefined as T;
   }
 
-  const text = await response.text();
-  let parsed: unknown = null;
-  if (text) {
+  const parseResponse = async (result: Response): Promise<unknown> => {
+    const text = await result.text();
+    if (!text) return null;
     try {
-      parsed = JSON.parse(text);
+      return JSON.parse(text);
     } catch {
-      parsed = { detail: text };
+      return { detail: text };
     }
+  };
+
+  let parsed = await parseResponse(response);
+  let body = parsed as { detail?: string; code?: string } | null;
+  // A precise CSRF rejection happens before the view runs, so retrying once
+  // with the refreshed cookie/token cannot duplicate a successful mutation.
+  if (
+    response.status === 403 &&
+    MUTATING_METHODS.has(method) &&
+    body?.detail?.startsWith('CSRF Failed:')
+  ) {
+    csrfTokenCache = null;
+    headers.set('X-CSRFToken', await ensureCsrfToken());
+    csrfRetry = true;
+    response = await fetch(path, { ...options, method, headers, credentials: 'include' });
+    if (response.status === 204) return undefined as T;
+    parsed = await parseResponse(response);
+    body = parsed as { detail?: string; code?: string } | null;
   }
 
   if (!response.ok) {
-    const body = parsed as { detail?: string; code?: string } | null;
     const message =
       body?.detail ||
       (parsed && typeof parsed === 'object' ? Object.values(parsed).flat().join(' ') : '') ||
       `Request failed (${response.status})`;
-    if (response.status === 403 && MUTATING_METHODS.has(method)) {
+    if (response.status === 403 && MUTATING_METHODS.has(method) && !csrfRetry) {
       csrfTokenCache = null;
     }
     throw new ApiError(message, response.status, body?.code, parsed);

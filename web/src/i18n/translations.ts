@@ -282,6 +282,7 @@ export const translations = {
     processes: {
       title: 'Processes',
       add: 'Add guide',
+      editTitle: 'Edit guide',
       addDescription: 'Enter the title and steps of the guide.',
       guideTitle: 'Title',
       whenToUse: 'When to use',
@@ -599,6 +600,7 @@ export const translations = {
     processes: {
       title: 'Procesos',
       add: 'Agregar guía',
+      editTitle: 'Editar guía',
       addDescription: 'Ingresa el título y los pasos de la guía.',
       guideTitle: 'Título',
       whenToUse: 'Cuándo usarla',

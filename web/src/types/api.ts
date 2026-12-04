@@ -874,7 +874,8 @@ export type ChangeAction =
   | 'revoke'
   | 'accept'
   | 'suspend'
-  | 'reactivate';
+  | 'reactivate'
+  | 'export';
 
 export interface ChangeRecord {
   id: number;
@@ -1402,8 +1403,14 @@ export interface Incident {
   severity: 'sev1' | 'sev2' | 'sev3';
   status: 'open' | 'mitigated' | 'resolved';
   summary: string;
+  responsible: number | null;
+  responsible_name: string | null;
+  impact: string;
+  root_cause: string;
+  follow_up: string;
   postmortem_url: string;
   started_at: string;
+  mitigated_at: string | null;
   resolved_at: string | null;
 }
 
@@ -1478,4 +1485,439 @@ export interface ProductPlatform {
   security_alerts: SecurityAlert[];
   incidents: Incident[];
   subscriptions: SubscriptionRecord[];
+}
+
+// Phase 3: engineering, infrastructure and DevOps, security and compliance, design, governance.
+
+export type Severity = 'critical' | 'high' | 'medium' | 'low';
+
+export interface EngineeringHistoryRow {
+  id: number;
+  repository: string;
+  url: string;
+  product: string | null;
+  ci_status: Repository['ci_status'];
+  latest_release: { tag: string; at: string; url: string } | null;
+  environments: Record<string, { status: string; ref: string; at: string; url: string }>;
+  tests: { date: string; passed: number; failed: number; failing: string[] }[];
+  standards: { passed: number; failed: number };
+  open_debt: number;
+}
+
+export interface ReleaseRecord {
+  id: number;
+  repository: number;
+  repository_name: string;
+  tag: string;
+  name: string;
+  url: string;
+  prerelease: boolean;
+  notes: string;
+  published_at: string;
+}
+
+export interface DeploymentRecord {
+  id: number;
+  repository: number;
+  repository_name: string;
+  environment: string;
+  ref: string;
+  sha: string;
+  creator: string;
+  status: 'queued' | 'in_progress' | 'success' | 'failure' | 'error' | 'inactive' | 'unknown';
+  url: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TechDebtItem {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  repository: number | null;
+  repository_name: string | null;
+  title: string;
+  description: string;
+  impact: 'high' | 'medium' | 'low';
+  effort: 's' | 'm' | 'l';
+  status: 'open' | 'planned' | 'resolved' | 'wont_fix';
+  task: number | null;
+  task_status: string | null;
+  created_at: string;
+  resolved_at: string | null;
+}
+
+export interface StandardsRule {
+  id: number;
+  name: string;
+  kind: 'file' | 'same_as' | 'package';
+  path: string;
+  reference_repository: string;
+  package: string;
+  repositories: string[];
+  active: boolean;
+}
+
+export interface StandardsResult {
+  id: number;
+  repository: number;
+  repository_name: string;
+  rule: number;
+  rule_name: string;
+  passed: boolean;
+  detail: string;
+  checked_at: string;
+}
+
+export interface ArchitectureProposal {
+  id: number;
+  objective: number | null;
+  objective_title: string | null;
+  product: number | null;
+  product_name: string | null;
+  title: string;
+  request: string;
+  context: string;
+  proposal: string;
+  decision: string;
+  alternatives: string[];
+  consequences: string;
+  status: 'requested' | 'draft' | 'accepted' | 'rejected';
+  adr_number: number | null;
+  adr: string;
+  written_by_agent: boolean;
+  decided_by_name: string | null;
+  decided_at: string | null;
+  created_at: string;
+}
+
+export interface Availability {
+  day: number | null;
+  week: number | null;
+  month: number | null;
+  avg_ms_week: number | null;
+  p95_ms_week: number | null;
+  checks_month: number;
+}
+
+export interface AvailabilityRow {
+  id: number;
+  name: string;
+  product: string | null;
+  environment: string;
+  kind: string;
+  status: 'unknown' | 'up' | 'degraded' | 'down';
+  availability: Availability | null;
+  backup: {
+    every_hours: number | null;
+    last_backup_at: string | null;
+    backup_ok: boolean | null;
+    last_drill: { at: string; outcome: 'passed' | 'failed' } | null;
+    drill_due: string | null;
+  } | null;
+}
+
+export interface RestoreDrill {
+  id: number;
+  resource: number;
+  resource_name: string;
+  performed_at: string;
+  outcome: 'passed' | 'failed';
+  duration_minutes: number | null;
+  evidence_url: string;
+  notes: string;
+  performed_by_name: string | null;
+}
+
+export interface ObservabilityLink {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  resource: number | null;
+  resource_name: string | null;
+  kind: 'logs' | 'metrics' | 'traces' | 'errors' | 'status' | 'dashboard';
+  label: string;
+  url: string;
+}
+
+export interface DeployWorkflow {
+  id: number;
+  repository: number;
+  repository_name: string;
+  name: string;
+  workflow_file: string;
+  kind: 'deploy' | 'rollback';
+  environment: 'production' | 'staging' | 'development' | 'shared';
+  default_ref: string;
+  inputs: Record<string, string>;
+  active: boolean;
+}
+
+export interface DeployRequest {
+  id: number;
+  workflow: number;
+  workflow_name: string;
+  repository_name: string;
+  environment: DeployWorkflow['environment'];
+  kind: DeployWorkflow['kind'];
+  ref: string;
+  reason: string;
+  status: 'pending' | 'approved' | 'dispatched' | 'rejected' | 'failed';
+  requested_by_name: string | null;
+  approved_by_name: string | null;
+  approved_at: string | null;
+  task: number | null;
+  dispatched_at: string | null;
+  error: string;
+  created_at: string;
+}
+
+export interface IncidentEvent {
+  id: number;
+  at: string;
+  kind: 'status' | 'note' | 'action';
+  text: string;
+  author_name: string | null;
+}
+
+export interface SecurityOverview {
+  open_vulnerabilities: Partial<Record<Severity, number>>;
+  overdue_vulnerabilities: number;
+  open_audits: number;
+  policy_violations: number;
+  open_access_review: number | null;
+  last_access_review: string | null;
+  rotations_in_progress: number;
+  compliance_alerts: number;
+  personal_data_records: number;
+}
+
+export interface SecurityPolicy {
+  critical_days: number;
+  high_days: number;
+  medium_days: number;
+  low_days: number;
+  access_review_every_days: number;
+  updated_at: string;
+}
+
+export interface Vulnerability {
+  id: number;
+  source: 'github' | 'audit' | 'manual';
+  audit: number | null;
+  product: number | null;
+  product_name: string | null;
+  repository: number | null;
+  repository_name: string | null;
+  title: string;
+  detail: string;
+  url: string;
+  severity: Severity;
+  status: 'open' | 'in_progress' | 'fixed' | 'accepted' | 'false_positive';
+  owner: number | null;
+  owner_name: string | null;
+  due_on: string;
+  overdue: boolean;
+  task: number | null;
+  resolution: string;
+  opened_at: string;
+  closed_at: string | null;
+}
+
+export interface SecurityAuditRecord {
+  id: number;
+  kind: 'sast' | 'dast' | 'review';
+  product: number | null;
+  product_name: string | null;
+  repository: number | null;
+  repository_name: string | null;
+  target_url: string;
+  scope: string;
+  status: 'requested' | 'completed' | 'cancelled';
+  task: number | null;
+  issue_url: string;
+  summary: string;
+  report_url: string;
+  findings: number;
+  requested_by_name: string | null;
+  created_at: string;
+  completed_at: string | null;
+}
+
+export interface DependencyRule {
+  id: number;
+  package: string;
+  kind: 'banned' | 'minimum';
+  minimum_version: string;
+  reason: string;
+  active: boolean;
+}
+
+export interface PolicyViolation {
+  rule: number;
+  package: string;
+  kind: DependencyRule['kind'];
+  minimum_version: string;
+  reason: string;
+  repository: string;
+  repository_id: number;
+  version: string;
+}
+
+export interface AccessReviewItem {
+  id: number;
+  subject: 'person' | 'agent' | 'integration';
+  subject_id: number;
+  label: string;
+  access: string;
+  last_seen_at: string | null;
+  decision: 'pending' | 'keep' | 'revoke';
+  note: string;
+}
+
+export interface AccessReview {
+  id: number;
+  status: 'open' | 'completed';
+  started_by_name: string | null;
+  started_at: string;
+  completed_at: string | null;
+  pending: number;
+  items: AccessReviewItem[];
+}
+
+export interface SecretRotation {
+  id: number;
+  credential: number;
+  credential_name: string;
+  status: 'open' | 'done';
+  task: number | null;
+  note: string;
+  requested_by_name: string | null;
+  requested_at: string;
+  completed_by_name: string | null;
+  completed_at: string | null;
+}
+
+export interface PersonalDataRecord {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  name: string;
+  data_subjects: string;
+  data_fields: string;
+  purpose: string;
+  legal_basis: 'consent' | 'contract' | 'legal_obligation' | 'legitimate_interest';
+  retention_days: number | null;
+  storage: string;
+  processors: string;
+  sensitive: boolean;
+  reviewed_on: string | null;
+}
+
+export interface LegalNotice {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  kind: 'privacy' | 'terms' | 'cookies' | 'dpa' | 'other';
+  title: string;
+  url: string;
+  version: string;
+  published_on: string | null;
+  reviewed_on: string | null;
+  review_every_days: number;
+  review_due: string | null;
+}
+
+export interface DesignReleaseRecord {
+  id: number;
+  design_system: number;
+  design_system_name: string;
+  version: string;
+  url: string;
+  notes: string;
+  released_at: string;
+}
+
+export interface DesignCatalogRow {
+  id: number;
+  name: string;
+  kind: 'design' | 'standards';
+  package: string;
+  docs_url: string;
+  latest_version: string;
+  released_at: string | null;
+  releases: DesignReleaseRecord[];
+  token_changes: number;
+  breaking_changes: number;
+  consumers: { repository: string; product: string | null; version: string; behind: boolean }[];
+}
+
+export interface TokenChange {
+  id: number;
+  design_system: number;
+  design_system_name: string;
+  release: number | null;
+  release_version: string | null;
+  token: string;
+  kind: 'added' | 'changed' | 'removed';
+  before: string;
+  after: string;
+  note: string;
+  breaking: boolean;
+  created_at: string;
+}
+
+export interface DesignReview {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  objective: number | null;
+  objective_title: string | null;
+  kind: 'ui' | 'accessibility' | 'requirements';
+  title: string;
+  request: string;
+  url: string;
+  status: 'requested' | 'draft' | 'approved';
+  summary: string;
+  findings: { severity: Severity; title: string; detail: string; guideline: string }[];
+  requirements: { title: string; detail: string; acceptance_criteria: string[] }[];
+  written_by_agent: boolean;
+  approved_by_name: string | null;
+  approved_at: string | null;
+  created_at: string;
+}
+
+export interface BrandAsset {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  kind: 'logo' | 'icon' | 'palette' | 'typography' | 'guideline' | 'template' | 'other';
+  name: string;
+  url: string;
+  version: string;
+  notes: string;
+  updated_at: string;
+}
+
+export interface IntegrationCatalogRow {
+  id: number;
+  name: string;
+  kind: string;
+  product: string | null;
+  enabled: boolean;
+  scopes: string[];
+  health: string;
+  health_detail: string;
+  last_checked_at: string | null;
+  rate_limit_remaining: number | null;
+  rate_limit_reset_at: string | null;
+  consumption: { limit: string | null; used: string; unit: string; share: number | null };
+  credential: {
+    name: string;
+    location: string;
+    rotated_at: string | null;
+    rotation_due: string | null;
+    overdue: boolean;
+  } | null;
+  credential_ref: string;
 }

@@ -1,5 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Badge, Card, EmptyState, Field, Heading, Notice, Row, Select, Text } from '@lumina-w/w-ui';
+import {
+  Badge,
+  Card,
+  EmptyState,
+  Field,
+  Heading,
+  Notice,
+  Row,
+  Select,
+  Text,
+  TextLink,
+} from '@lumina-w/w-ui';
 import { LoadingPage } from '../components/layout/LoadingPage';
 import { useLanguage } from '../contexts/LanguageContext';
 import { apiRequest } from '../lib/api';
@@ -17,6 +28,7 @@ const ACTIONS: ChangeAction[] = [
   'accept',
   'suspend',
   'reactivate',
+  'export',
 ];
 
 function display(value: unknown): string {
@@ -54,6 +66,9 @@ export function AuditLogPage() {
   return (
     <div className="grid gap-(--w-space-6)">
       <div className="flex flex-wrap items-end justify-end gap-(--w-space-4)">
+        <TextLink href={`/api/v1/audit/export/${action ? `?action=${action}` : ''}`} download>
+          {a.exportCsv}
+        </TextLink>
         <Field label={a.filterAction}>
           {(control) => (
             <Select

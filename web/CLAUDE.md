@@ -20,7 +20,9 @@ pnpm build
 - `src/contexts/`: `AuthContext` (session + TOTP MFA bootstrap via `/api/v1/auth/me/`), `ThemeContext` (WUI `data-theme` on the document root), `LanguageContext` (EN/ES).
 - `src/components/layout/AppShell.tsx`: WUI sidebar and responsive navbar. The app supplies localized labels, routes, role-based navigation, and light/dark and EN/ES state.
 - `src/styles/app.css`: imports WUI fonts, tokens, theme, and compiled component styles. Tailwind compiles layout utilities.
-- `src/pages/`: Dashboard, Products (list + tabbed detail with live replica metrics), Services, Public catalog, Clients, Sales (with transactional Win flow), Integrations (admin-only), Processes, Tools, Profile, and Login/MFA flows.
+- `src/navigation.tsx`: the Phase 1 module map of `docs/business-os-ui-phase-1.md` (luminaw-os-back): five sidebar groups, each module's path, icon, URL-driven tabs, role visibility, planned modules and legacy redirects. Routes and the sidebar are generated from it; module copy lives in `src/i18n/modules.ts`.
+- `src/components/layout/ModulePage.tsx`: renders a module with w-ui `Tabs` bound to the URL. A tab without an `element` has no backend yet and shows a pending panel with its roadmap stage; never fill it with sample data.
+- `src/pages/`: Dashboard, Products (list + tabbed detail with live replica metrics), Services, Public catalog, Clients (CRM companies tab), Sales (with transactional Win flow), Integrations product sources (admin-only), Processes and Tools (Knowledge tabs), Profile, and Login/MFA flows.
 
 ## Conventions
 

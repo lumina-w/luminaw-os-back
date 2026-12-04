@@ -1,9 +1,12 @@
+import { moduleCopy } from './modules';
+
 export type Locale = 'en' | 'es';
 
 export const translations = {
   en: {
     brand: 'Lúmina W OS',
     productName: 'OS',
+    shell: moduleCopy.en,
     nav: {
       breadcrumbs: 'Breadcrumb',
       sidebar: 'Sidebar',
@@ -334,6 +337,7 @@ export const translations = {
   es: {
     brand: 'Lúmina W OS',
     productName: 'OS',
+    shell: moduleCopy.es,
     nav: {
       breadcrumbs: 'Ruta de navegación',
       sidebar: 'Barra lateral',

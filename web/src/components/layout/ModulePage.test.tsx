@@ -1,0 +1,142 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppRoutes } from '../../App';
+import { AuthProvider } from '../../contexts/AuthContext';
+import { LanguageProvider } from '../../contexts/LanguageContext';
+import { ThemeProvider } from '../../contexts/ThemeContext';
+import { activeTab, moduleByKey, moduleForPath } from '../../navigation';
+
+function mockSession(role: 'admin' | 'viewer') {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(async (url: string) => {
+      if (url === '/api/v1/auth/me/') {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              authenticated: true,
+              mfa_verified: true,
+              mfa_enrolled: true,
+              user: {
+                id: 1,
+                username: 'tester',
+                email: 'tester@example.test',
+                first_name: 'Test',
+                last_name: 'User',
+                full_name: 'Test User',
+                initials: 'TU',
+                role,
+                is_staff: role === 'admin',
+                is_superuser: false,
+                permissions: {
+                  can_view: true,
+                  can_edit_crm: role === 'admin',
+                  can_edit_catalog: role === 'admin',
+                  can_view_integrations: role === 'admin',
+                },
+              },
+            }),
+        };
+      }
+      return { ok: true, status: 200, text: async () => '[]' };
+    }),
+  );
+}
+
+function renderAt(path: string) {
+  return render(
+    <ThemeProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <MemoryRouter initialEntries={[path]}>
+            <AppRoutes />
+          </MemoryRouter>
+        </AuthProvider>
+      </LanguageProvider>
+    </ThemeProvider>,
+  );
+}
+
+describe('Phase 1 module navigation', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: vi.fn().mockReturnValue({ matches: false }),
+    });
+  });
+
+  it('resolves the owning module and tab of a location', () => {
+    expect(moduleForPath('/')?.key).toBe('dashboard');
+    expect(moduleForPath('/services/web-apps')?.key).toBe('products');
+    expect(moduleForPath('/products/mikairo')?.key).toBe('products');
+    expect(moduleForPath('/admin/users/invitations')?.key).toBe('users');
+    expect(activeTab(moduleByKey('users').tabs ?? [], '/admin/users/invitations').value).toBe(
+      'invitations',
+    );
+    expect(activeTab(moduleByKey('users').tabs ?? [], '/admin/users').value).toBe('users');
+  });
+
+  it('groups the sidebar by area and shows administration to admins', async () => {
+    mockSession('admin');
+    renderAt('/office');
+    const sidebar = await screen.findByRole('navigation', { name: 'Sidebar' });
+    for (const group of ['Direction', 'Technology', 'Business', 'Operations', 'Administration']) {
+      expect(within(sidebar).getByText(group)).toBeInTheDocument();
+    }
+    expect(within(sidebar).getByRole('link', { name: 'Virtual office' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('hides admin modules from other roles and sends them home', async () => {
+    mockSession('viewer');
+    renderAt('/admin/audit');
+    const sidebar = await screen.findByRole('navigation', { name: 'Sidebar' });
+    expect(within(sidebar).queryByText('Administration')).not.toBeInTheDocument();
+    expect(within(sidebar).queryByRole('link', { name: 'Integrations' })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(within(sidebar).getByRole('link', { name: 'Executive dashboard' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      ),
+    );
+  });
+
+  it('shows a pending panel with its stage and switches tabs through the URL', async () => {
+    mockSession('admin');
+    const user = userEvent.setup();
+    renderAt('/security');
+    expect(await screen.findByText('Alerts: Not connected yet')).toBeInTheDocument();
+    expect(screen.getByText('Stage 1.5')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Incidents' }));
+    expect(await screen.findByText('Incidents: Not connected yet')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Incidents' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('marks planned modules with their phase', async () => {
+    mockSession('admin');
+    renderAt('/marketing');
+    expect(await screen.findByText('Planned module: Marketing')).toBeInTheDocument();
+    expect(screen.getByText('Phase 5')).toBeInTheDocument();
+  });
+
+  it('redirects legacy paths into their module tab', async () => {
+    mockSession('admin');
+    renderAt('/opportunities');
+    expect(await screen.findByRole('tab', { name: 'Opportunities' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    const sidebar = screen.getByRole('navigation', { name: 'Sidebar' });
+    expect(within(sidebar).getByRole('link', { name: 'Sales' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+});

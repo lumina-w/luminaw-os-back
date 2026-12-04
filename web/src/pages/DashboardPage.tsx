@@ -48,8 +48,8 @@ export function DashboardPage() {
   const kpis = [
     { label: t.dashboard.activeProducts, value: data.kpis.active_products, to: '/products' },
     { label: t.dashboard.activeServices, value: data.kpis.active_services, to: '/services' },
-    { label: t.dashboard.clients, value: data.kpis.total_clients, to: '/clients' },
-    { label: t.dashboard.openSales, value: data.kpis.open_opportunities, to: '/opportunities' },
+    { label: t.dashboard.clients, value: data.kpis.total_clients, to: '/crm' },
+    { label: t.dashboard.openSales, value: data.kpis.open_opportunities, to: '/sales' },
   ];
   const followups = [
     {

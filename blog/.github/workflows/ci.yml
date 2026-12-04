@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     name: Lint & build
-    runs-on: [self-hosted, build, lumina-w]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +45,7 @@ jobs:
       contents: read
       pull-requests: read
     with:
-      runner-label: '["self-hosted", "build", "lumina-w"]'
+      runner-label: ubuntu-latest
     secrets:
       GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
 

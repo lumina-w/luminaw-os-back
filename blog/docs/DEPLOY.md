@@ -66,8 +66,8 @@ nombres de `public/` no llevan hash. Las rutas `/api/*` llevan
 
 ## Runners de CI
 
-Los jobs corren en runners efímeros `[self-hosted, build, lumina-w]`. Qué
-workflow usa cada uno y las restricciones del runner están en
+Los jobs corren en `ubuntu-latest`, los runners de GitHub. Por qué y qué
+workflow usa cada uno están en
 [`CLAUDE.md`](../CLAUDE.md#runner-de-ci). Cómo se mergea, promueve y limpia
 ramas: [`.claude/shared-git-flow.md`](../.claude/shared-git-flow.md). Los
 secretos de Actions que usan los workflows se listan en

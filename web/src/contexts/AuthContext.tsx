@@ -46,6 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ username, password }),
     });
+    // Django rotates the CSRF cookie on login. Fetch a matching token before MFA.
+    clearCsrfToken();
     setAuth(data);
     return data;
   }, []);

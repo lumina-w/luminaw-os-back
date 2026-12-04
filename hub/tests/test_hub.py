@@ -38,7 +38,8 @@ class FakeGitHub:
     instances = []
 
     def __init__(self):
-        self.issues, self.labels, self.cancelled = [], [], []
+        self.issues, self.labels, self.cancelled, self.dispatched = [], [], [], []
+        self.files = {}  # (repo, path) -> (text, sha)
         self.rate_remaining, self.rate_reset = 4990, timezone.now() + timedelta(hours=1)
         FakeGitHub.instances.append(self)
 
@@ -75,10 +76,28 @@ class FakeGitHub:
         ]
 
     def check_runs(self, repo, ref):
-        return [{"status": "completed", "conclusion": "success"}, {"status": "completed", "conclusion": "failure"}]
+        return [{"name": "tests", "status": "completed", "conclusion": "success"}, {"name": "lint", "status": "completed", "conclusion": "failure"}]
 
     def latest_release(self, repo):
         return {"tag_name": "v1.4.0", "published_at": "2026-11-30T10:00:00Z"}
+
+    def releases(self, repo, limit=30):
+        return [{"tag_name": "v1.4.0", "name": "1.4.0", "html_url": f"https://github.com/{repo}/releases/tag/v1.4.0", "prerelease": False, "body": "Billing", "published_at": "2026-11-30T10:00:00Z"}]
+
+    def deployments(self, repo, limit=30):
+        return [{"id": 900, "environment": "production", "ref": "main", "sha": "abc123", "creator": {"login": "deployer"}, "created_at": "2026-12-01T10:00:00Z", "updated_at": "2026-12-01T10:05:00Z"}]
+
+    def deployment_status(self, repo, deployment_id):
+        return {"state": "success", "environment_url": "https://okroot.example", "updated_at": "2026-12-01T10:05:00Z"}
+
+    def tree(self, repo, ref):
+        return [path for (name, path) in self.files if name == repo]
+
+    def file_text(self, repo, path, ref=None):
+        return self.files.get((repo, path))
+
+    def dispatch_workflow(self, repo, workflow, ref, inputs=None):
+        self.dispatched.append({"repo": repo, "workflow": workflow, "ref": ref, "inputs": inputs or {}})
 
     def alerts(self, repo, kind):
         if kind == "dependabot":

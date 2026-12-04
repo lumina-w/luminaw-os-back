@@ -18,6 +18,19 @@ from .platform import (
     engineering_overview,
     product_platform,
 )
+from .operations import DeployRequestViewSet, DeployWorkflowViewSet, ObservabilityLinkViewSet, RestoreDrillViewSet, availability
+from .security import (
+    AccessReviewItemViewSet,
+    AccessReviewViewSet,
+    DependencyRuleViewSet,
+    LegalNoticeViewSet,
+    PersonalDataViewSet,
+    SecretRotationViewSet,
+    SecurityAuditViewSet,
+    VulnerabilityViewSet,
+    policy,
+    security_overview,
+)
 from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
 from .office import company_settings, executive_summary, office_overview, roles_matrix
 from .commercial import ContractViewSet, DemoViewSet, ProposalTemplateViewSet, ProposalViewSet, commercial_summary, draft_proposal
@@ -33,7 +46,17 @@ from .projects import (
     team_candidates,
 )
 from .finance import ExchangeRateViewSet, ExpenseViewSet, FinanceReportViewSet, InvoiceViewSet, cash_flow, overview, profitability, subscriptions
-from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook
+from .design import BrandAssetViewSet, DesignReleaseViewSet, DesignReviewViewSet, TokenChangeViewSet, design_catalog
+from .engineering import (
+    ArchitectureProposalViewSet,
+    DeploymentViewSet,
+    ReleaseViewSet,
+    StandardsResultViewSet,
+    StandardsRuleViewSet,
+    TechDebtViewSet,
+    engineering_history,
+)
+from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook, integrations_catalog
 from .handbook import HandbookArticleViewSet, HandbookSectionViewSet
 from .people import InvitationViewSet, PersonViewSet, accept_invitation
 from .work import EventViewSet, ObjectiveViewSet, RunViewSet, ScheduleViewSet, TaskViewSet, TriggerViewSet, work_catalog
@@ -68,6 +91,18 @@ router.register("platform/incidents", IncidentViewSet, basename="api-platform-in
 router.register("platform/credentials", CredentialViewSet, basename="api-platform-credential")
 router.register("platform/design-systems", DesignSystemViewSet, basename="api-platform-design-system")
 router.register("platform/subscriptions", SubscriptionViewSet, basename="api-platform-subscription")
+router.register("platform/restore-drills", RestoreDrillViewSet, basename="api-platform-restore-drill")
+router.register("platform/observability", ObservabilityLinkViewSet, basename="api-platform-observability")
+router.register("platform/deploy-workflows", DeployWorkflowViewSet, basename="api-platform-deploy-workflow")
+router.register("platform/deploys", DeployRequestViewSet, basename="api-platform-deploy")
+router.register("security/vulnerabilities", VulnerabilityViewSet, basename="api-security-vulnerability")
+router.register("security/audits", SecurityAuditViewSet, basename="api-security-audit")
+router.register("security/dependency-rules", DependencyRuleViewSet, basename="api-security-dependency-rule")
+router.register("security/access-reviews", AccessReviewViewSet, basename="api-security-access-review")
+router.register("security/access-review-items", AccessReviewItemViewSet, basename="api-security-access-review-item")
+router.register("security/rotations", SecretRotationViewSet, basename="api-security-rotation")
+router.register("security/personal-data", PersonalDataViewSet, basename="api-security-personal-data")
+router.register("security/legal-notices", LegalNoticeViewSet, basename="api-security-legal-notice")
 router.register("commercial/templates", ProposalTemplateViewSet, basename="api-commercial-template")
 router.register("commercial/proposals", ProposalViewSet, basename="api-commercial-proposal")
 router.register("commercial/contracts", ContractViewSet, basename="api-commercial-contract")
@@ -83,6 +118,16 @@ router.register("finance/rates", ExchangeRateViewSet, basename="api-finance-rate
 router.register("finance/invoices", InvoiceViewSet, basename="api-finance-invoice")
 router.register("finance/expenses", ExpenseViewSet, basename="api-finance-expense")
 router.register("finance/reports", FinanceReportViewSet, basename="api-finance-report")
+router.register("engineering/releases", ReleaseViewSet, basename="api-engineering-release")
+router.register("engineering/deployments", DeploymentViewSet, basename="api-engineering-deployment")
+router.register("engineering/debt", TechDebtViewSet, basename="api-engineering-debt")
+router.register("engineering/standards-rules", StandardsRuleViewSet, basename="api-engineering-standards-rule")
+router.register("engineering/standards-results", StandardsResultViewSet, basename="api-engineering-standards-result")
+router.register("engineering/proposals", ArchitectureProposalViewSet, basename="api-engineering-proposal")
+router.register("design/releases", DesignReleaseViewSet, basename="api-design-release")
+router.register("design/token-changes", TokenChangeViewSet, basename="api-design-token-change")
+router.register("design/reviews", DesignReviewViewSet, basename="api-design-review")
+router.register("design/assets", BrandAssetViewSet, basename="api-design-asset")
 router.register("handbook/sections", HandbookSectionViewSet, basename="api-handbook-section")
 router.register("handbook/articles", HandbookArticleViewSet, basename="api-handbook-article")
 
@@ -99,6 +144,9 @@ urlpatterns = [
     path("profile/photo/", profile.profile_photo, name="api-profile-photo"),
     path("users/<int:pk>/photo/", profile.user_photo, name="api-user-photo"),
     path("platform/costs/", cost_summary, name="api-platform-costs"),
+    path("security/policy/", policy, name="api-security-policy"),
+    path("security/overview/", security_overview, name="api-security-overview"),
+    path("platform/availability/", availability, name="api-platform-availability"),
     path("platform/engineering/", engineering_overview, name="api-platform-engineering"),
     path("products/<int:product_id>/platform/", product_platform, name="api-product-platform"),
     path("objectives/<int:pk>/plan/", propose_plan, name="api-objective-plan"),
@@ -112,6 +160,7 @@ urlpatterns = [
     path("office/executive/", executive_summary, name="api-office-executive"),
     path("settings/company/", company_settings, name="api-settings-company"),
     path("roles/", roles_matrix, name="api-roles"),
+    path("hub/catalog/", integrations_catalog, name="api-hub-catalog"),
     path("hooks/github/", github_webhook, name="api-hook-github"),
     path("work/catalog/", work_catalog, name="api-work-catalog"),
     path("commercial/summary/", commercial_summary, name="api-commercial-summary"),
@@ -122,6 +171,8 @@ urlpatterns = [
     path("projects/repository-templates/", repository_templates, name="api-project-repository-templates"),
     path("projects/team-candidates/", team_candidates, name="api-project-team-candidates"),
     path("commercial/opportunities/<int:pk>/draft-proposal/", draft_proposal, name="api-commercial-draft-proposal"),
+    path("design/catalog/", design_catalog, name="api-design-catalog"),
+    path("engineering/history/", engineering_history, name="api-engineering-history"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),
     path("public-catalog/", views.public_catalog_overview, name="api-public-catalog"),
     path("integrations/", views.integrations_overview, name="api-integrations"),

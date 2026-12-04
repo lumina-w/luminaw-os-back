@@ -64,6 +64,28 @@ PUBLIC_MESSAGES = frozenset(
         "Only a draft invoice can be issued.",
         "Only an issued invoice can be marked paid.",
         "A paid invoice cannot be voided; record a credit instead.",
+        # engineering/services.py, api/engineering.py
+        "This debt item is already planned or closed.",
+        "Only a draft proposal can be decided.",
+        "A decided proposal cannot be redrafted.",
+        # infra/devops.py
+        "This workflow is not approved for deploys.",
+        "Only a request waiting for approval can be approved or rejected.",
+        "The DevOps agent needs controlled execution (level 2) to deploy.",
+        "GitHub did not accept the request. The GitHub App activity has the details.",
+        # security/services.py
+        "Only an open vulnerability can be started.",
+        "This vulnerability is already closed.",
+        "Explain why the risk is accepted or the finding is a false positive.",
+        "Only a requested audit can be completed or cancelled.",
+        "An access review is already open.",
+        "This access review is already completed.",
+        "Decide every entry before completing the review.",
+        "This credential already has a rotation in progress.",
+        "This rotation is already done.",
+        # api/design.py
+        "An approved review is final.",
+        "Only a draft review can be approved.",
         # orchestration/claude.py and governance.Agent.dispatch_block
         "The per-run budget is too small for a useful answer.",
         "No worker agent has this capability yet. Register one in AI agents.",

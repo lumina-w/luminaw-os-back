@@ -7,3 +7,6 @@ class InfraConfig(AppConfig):
 
     default_auto_field = "django.db.models.BigAutoField"
     name = "infra"
+
+    def ready(self):
+        from . import devops  # noqa: F401  registers the DevOps actions

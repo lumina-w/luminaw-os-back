@@ -46,6 +46,10 @@ class Integration(models.Model):
     last_checked_at = models.DateTimeField(null=True, blank=True)
     rate_limit_remaining = models.PositiveIntegerField(null=True, blank=True)
     rate_limit_reset_at = models.DateTimeField(null=True, blank=True)
+    consumption_limit = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True, help_text="Monthly allowance of the plan.")
+    consumption_unit = models.CharField(max_length=30, blank=True, help_text="What the limit counts, for example USD, requests or emails.")
+    consumption_used = models.DecimalField(max_digits=14, decimal_places=2, default=0, help_text="Used this month. Anthropic is counted from the agent runs.")
+    consumption_updated_at = models.DateTimeField(null=True, blank=True)
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

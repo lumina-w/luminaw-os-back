@@ -13,7 +13,7 @@ from governance.audit import record
 from governance.models import ChangeRecord
 from hub.models import Repository, SecurityAlert
 from infra import checks, probes, selectors
-from infra.models import Alert, ChecklistItem, Credential, DesignSystem, Incident, Resource, Subscription
+from infra.models import Alert, ChecklistItem, Credential, DesignSystem, Incident, IncidentEvent, Resource, Subscription
 from infra.posture import CHECKLIST
 from os_ui.models import Product
 
@@ -79,9 +79,12 @@ class ResourceSerializer(serializers.ModelSerializer):
             "checked_at",
             "certificate_expires_at",
             "domain_expires_at",
+            "backup_every_hours",
+            "last_backup_at",
+            "restore_drill_every_days",
             "created_at",
         ]
-        read_only_fields = ["status", "status_detail", "response_ms", "checked_at", "certificate_expires_at", "domain_expires_at", "created_at"]
+        read_only_fields = ["status", "status_detail", "response_ms", "checked_at", "certificate_expires_at", "domain_expires_at", "last_backup_at", "created_at"]
 
 
 @extend_schema(tags=["platform"], parameters=[OpenApiParameter("product", int)])
@@ -99,6 +102,16 @@ class ResourceViewSet(AuditedViewSet):
         resource = self.get_object()
         with probes.http_client() as client:
             checks.check_resource(resource, client)
+        return Response(ResourceSerializer(resource).data)
+
+    @extend_schema(request=None, responses=ResourceSerializer)
+    @action(detail=True, methods=["post"], url_path="backup-done")
+    def backup_done(self, request, pk=None):
+        """Record that this resource's backup just ran."""
+        resource = self.get_object()
+        resource.last_backup_at = timezone.now()
+        resource.save(update_fields=["last_backup_at"])
+        record(request.user, ChangeRecord.Action.UPDATE, self.resource, instance=resource, product_id=resource.product_id, note="Backup recorded")
         return Response(ResourceSerializer(resource).data)
 
 
@@ -196,16 +209,43 @@ class ChecklistViewSet(AuditedViewSet):
         return Response(ChecklistSerializer(item).data, status=status.HTTP_201_CREATED)
 
 
+class IncidentEventSerializer(serializers.ModelSerializer):
+    author_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = IncidentEvent
+        fields = ["id", "at", "kind", "text", "author_name"]
+        read_only_fields = ["at"]
+
+    def get_author_name(self, obj) -> str | None:
+        return (obj.author.get_full_name() or obj.author.username) if obj.author_id else None
+
+    def validate_kind(self, value):
+        if value == IncidentEvent.Kind.STATUS:
+            raise serializers.ValidationError("Status changes are recorded when the incident changes.")
+        return value
+
+
 class IncidentSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source="product.name", read_only=True, default=None)
+    responsible_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Incident
-        fields = ["id", "product", "product_name", "title", "severity", "status", "summary", "postmortem_url", "started_at", "resolved_at"]
+        fields = [
+            "id", "product", "product_name", "title", "severity", "status", "summary", "responsible", "responsible_name", "impact", "root_cause",
+            "follow_up", "postmortem_url", "started_at", "mitigated_at", "resolved_at",
+        ]
+
+    def get_responsible_name(self, obj) -> str | None:
+        return (obj.responsible.get_full_name() or obj.responsible.username) if obj.responsible_id else None
 
     def validate(self, attrs):
+        now = timezone.now()
         if attrs.get("status") == Incident.Status.RESOLVED and not attrs.get("resolved_at") and not getattr(self.instance, "resolved_at", None):
-            attrs["resolved_at"] = timezone.now()
+            attrs["resolved_at"] = now
+        if attrs.get("status") in (Incident.Status.MITIGATED, Incident.Status.RESOLVED) and not attrs.get("mitigated_at") and not getattr(self.instance, "mitigated_at", None):
+            attrs["mitigated_at"] = now
         return attrs
 
 
@@ -216,7 +256,36 @@ class IncidentViewSet(AuditedViewSet):
     label_field = "title"
 
     def get_queryset(self):
-        return self.filter_product(Incident.objects.select_related("product"))
+        return self.filter_product(Incident.objects.select_related("product", "responsible"))
+
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        IncidentEvent.objects.create(incident=serializer.instance, kind=IncidentEvent.Kind.STATUS, text=f"Opened as {serializer.instance.get_severity_display()}.", author=self.request.user)
+
+    def perform_update(self, serializer):
+        previous = (serializer.instance.status, serializer.instance.severity, serializer.instance.responsible_id)
+        super().perform_update(serializer)
+        incident = serializer.instance
+        changes = []
+        if incident.status != previous[0]:
+            changes.append(f"Status: {incident.get_status_display()}.")
+        if incident.severity != previous[1]:
+            changes.append(f"Severity: {incident.get_severity_display()}.")
+        if incident.responsible_id != previous[2]:
+            changes.append(f"Responsible: {IncidentSerializer(incident).data['responsible_name'] or 'nobody'}.")
+        if changes:
+            IncidentEvent.objects.create(incident=incident, kind=IncidentEvent.Kind.STATUS, text=" ".join(changes), author=self.request.user)
+
+    @extend_schema(request=IncidentEventSerializer, responses=IncidentEventSerializer(many=True), methods=["GET", "POST"])
+    @action(detail=True, methods=["get", "post"])
+    def timeline(self, request, pk=None):
+        incident = self.get_object()
+        if request.method == "POST":
+            serializer = IncidentEventSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            event = serializer.save(incident=incident, author=request.user)
+            record(request.user, ChangeRecord.Action.CREATE, "incident_events", instance=event, object_label=incident.title[:200], after=IncidentEventSerializer(event).data, product_id=incident.product_id)
+        return Response(IncidentEventSerializer(incident.events.select_related("author"), many=True).data)
 
 
 class CredentialSerializer(serializers.ModelSerializer):

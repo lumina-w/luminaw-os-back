@@ -124,6 +124,17 @@ class GitHubClient:
                 return None
             raise
 
+    def releases(self, repo, limit=30):
+        return self.get(f"/repos/{repo}/releases", per_page=limit)
+
+    def deployments(self, repo, limit=30):
+        return self.get(f"/repos/{repo}/deployments", per_page=limit)
+
+    def deployment_status(self, repo, deployment_id):
+        """The latest status of a deployment, or None while it has none."""
+        statuses = self.get(f"/repos/{repo}/deployments/{deployment_id}/statuses", per_page=1)
+        return statuses[0] if statuses else None
+
     def alerts(self, repo, kind):
         """Open alerts of one kind; None when the feature is off or not visible to the app."""
         path = {"dependabot": "dependabot/alerts", "code_scanning": "code-scanning/alerts", "secret_scanning": "secret-scanning/alerts"}[kind]
@@ -178,6 +189,10 @@ class GitHubClient:
         """A new repository from a template repository (dev-standards)."""
         payload = {"owner": owner, "name": name, "description": description[:350], "private": private}
         return self.request("POST", f"/repos/{template}/generate", payload=payload, ok=(201,))
+
+    def dispatch_workflow(self, repo, workflow, ref, inputs=None):
+        """Start a workflow_dispatch run of one workflow file on a ref."""
+        self.request("POST", f"/repos/{repo}/actions/workflows/{workflow}/dispatches", payload={"ref": ref, "inputs": inputs or {}}, ok=(204,))
 
     def cancel_workflow_run(self, repo, run_id):
         self.request("POST", f"/repos/{repo}/actions/runs/{run_id}/cancel", ok=(202,))

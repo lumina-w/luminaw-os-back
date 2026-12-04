@@ -177,6 +177,7 @@ class ChangeRecord(models.Model):
         ACCEPT = "accept", "Accept invitation"
         SUSPEND = "suspend", "Suspend"
         REACTIVATE = "reactivate", "Reactivate"
+        EXPORT = "export", "Export"
 
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="change_records")
     actor_label = models.CharField(max_length=254, help_text="Who acted, kept when the account is deleted.")
@@ -218,6 +219,9 @@ class Agent(models.Model):
         APPSEC = "appsec", "AppSec"
         COMMERCIAL = "commercial", "Commercial"
         FINANCE = "finance", "Finance"
+        ARCHITECTURE = "architecture", "Architecture"
+        DEVOPS = "devops", "DevOps"
+        DESIGN = "design", "Design"
 
     class Autonomy(models.IntegerChoices):
         OBSERVATION = 0, "Observation"

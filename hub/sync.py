@@ -124,7 +124,8 @@ def sync_repository(client, data, now):
             )
     repo.open_pr_count = len(pulls)
     repo.open_issue_count = max(data.get("open_issues_count", 0) - len(pulls), 0)
-    repo.ci_status = _ci_status(client.check_runs(name, repo.default_branch))
+    check_runs = client.check_runs(name, repo.default_branch)
+    repo.ci_status = _ci_status(check_runs)
     repo.ci_branch = repo.default_branch
     release = client.latest_release(name)
     repo.latest_release = (release or {}).get("tag_name", "")
@@ -150,6 +151,9 @@ def sync_repository(client, data, now):
             Dependency.objects.filter(repository=repo).exclude(name__in=declared).delete()
             for package, (version, dev) in declared.items():
                 Dependency.objects.update_or_create(repository=repo, name=package[:214], defaults={"version": version, "dev": dev})
+    from engineering.sync import sync_history
+
+    sync_history(client, repo, check_runs, now)
     repo.synced_at = now
     repo.save()
     return repo
@@ -184,4 +188,7 @@ def sync_github(now=None, client_factory=github.GitHubClient):
     integration.last_checked_at = now
     integration.save()
     log(integration, "sync", ok=not failed, detail=integration.health_detail)
+    from security.services import sync_from_github
+
+    sync_from_github()
     return synced

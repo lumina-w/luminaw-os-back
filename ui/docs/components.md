@@ -345,7 +345,8 @@ Button that opens a short list of actions (ARIA menu button): post actions, the 
 row actions in the OS. The trigger follows the button rules (icon first) and rotates its caret;
 the list fades and slides in and out. Arrows, Home and End move, Enter runs an item, Escape
 closes and returns to the button, Tab closes. Destructive items are red (`danger`) and go last.
-`align="end"` opens it against the right edge. For choosing a value, use `Select`.
+`align="end"` opens it against the right edge. For choosing a value, use `Select`. With
+`identity` the trigger is the signed-in person (avatar, name, detail and caret) instead of a button.
 
 ## Segmented filter
 
@@ -470,7 +471,9 @@ Signed-in apps (OS, dashboards) pass `account` instead of `cta`: a secondary but
 label (the person's name) and the `user` icon opens a `DropdownMenu` aligned to the end, with the
 account actions. Use it for the profile link and sign out, in that order, with sign out last,
 `icon: 'sign-out'` and `danger`. Do not open a dialog from the CTA to fake a menu. When both are
-given, `account` wins; in the mobile menu, choosing an item also closes the menu.
+given, `account` wins; in the mobile menu, choosing an item also closes the menu. Pass `account.identity`
+(`name`, `detail` such as the role, optional photo `src`) to show the person instead of the button:
+a small `Avatar`, the name and the detail under it, and a caret that turns when the menu opens.
 
 ```tsx
 <Navbar

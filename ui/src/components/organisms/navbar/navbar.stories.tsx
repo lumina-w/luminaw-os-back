@@ -3,6 +3,8 @@ import { useState } from 'react';
 import luminaWIcon from '@/assets/brands/lumina-w/icon-192.png';
 import { Logo } from '@/components/molecules/logo/logo';
 import { Navbar, type NavbarProps } from '@/components/organisms/navbar/navbar';
+import { ModuleSearch } from '@/components/organisms/module-search/module-search';
+import { moduleSearchExample } from '@/components/organisms/module-search/module-search-example';
 
 const meta = { title: 'Organisms/Navbar', component: Navbar } satisfies Meta<typeof Navbar>;
 export default meta;
@@ -50,16 +52,17 @@ function preview(args: NavbarProps): Story {
 
 export const Default = preview(example);
 
-/** Signed-in app: the account menu replaces the CTA with Profile and Sign out. */
+/** Signed-in app: search and the account icon menu (Profile, Sign out) replace the CTA. */
 export const SignedIn = preview({
   ...example,
   cta: undefined,
   links: [],
+  search: <ModuleSearch {...moduleSearchExample} shortcut={false} />,
   account: {
     label: 'Alex Rivera',
     items: [
-      { label: 'Profile', icon: 'user', href: '#profile' },
-      { label: 'Sign out', icon: 'sign-out', danger: true, onSelect: () => {} },
+      { label: 'Profile', href: '#profile' },
+      { label: 'Sign out', danger: true, onSelect: () => {} },
     ],
   },
 });

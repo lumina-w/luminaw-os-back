@@ -12,7 +12,6 @@ import {
   type DropdownMenuItem,
 } from '@/components/molecules/dropdown-menu/dropdown-menu';
 import type { IconName } from '@/icons/icon-data';
-import { Icon } from '@/components/atoms/icon/icon';
 import { cn } from '@/lib/cn';
 
 export interface NavbarLink {
@@ -20,22 +19,20 @@ export interface NavbarLink {
   label: string;
   current?: boolean;
   external?: boolean;
-  icon?: IconName;
 }
 
 export interface NavbarGroup {
   label: string;
-  items: Pick<NavbarLink, 'href' | 'label' | 'icon'>[];
+  items: Pick<NavbarLink, 'href' | 'label'>[];
 }
 
 /**
- * Signed-in account menu in place of the CTA: a button with the account label that opens its
- * actions (profile, sign out). Put the exit action last with `danger`.
+ * Signed-in account menu in place of the CTA: an icon button named with the account label opens
+ * its actions (profile, sign out). Put the exit action last with `danger`. Items are text only.
  */
 export interface NavbarAccount {
   label: string;
-  icon?: IconName;
-  items: DropdownMenuItem[];
+  items: Omit<DropdownMenuItem, 'icon'>[];
 }
 
 export interface NavbarProps {
@@ -48,11 +45,20 @@ export interface NavbarProps {
   cta?: { href: string; label: string; icon: IconName };
   /** Signed-in apps (OS, dashboards): the account menu replaces the CTA. */
   account?: NavbarAccount;
+  /** App search (`ModuleSearch`), shown on desktop and mobile next to the menu toggle. */
+  search?: ReactNode;
   language: LanguageToggleProps;
   theme: { value: Theme; label: string; onChange: (theme: Theme) => void };
   defaultOpen?: boolean;
   variant?: 'lumina' | 'wavival';
   className?: string;
+}
+
+/** Drops an icon a JavaScript caller passes anyway: navbar menus are text only. */
+function withoutIcon(item: Omit<DropdownMenuItem, 'icon'>): DropdownMenuItem {
+  return Object.fromEntries(
+    Object.entries(item).filter(([key]) => key !== 'icon'),
+  ) as DropdownMenuItem;
 }
 
 /** Responsive site navigation. Routes belong to the consuming product. */
@@ -64,6 +70,7 @@ export function Navbar({
   closeLabel,
   cta,
   account,
+  search,
   language,
   theme,
   defaultOpen = false,
@@ -91,21 +98,19 @@ export function Navbar({
       <DropdownMenu
         align="end"
         className="w-navbar__account"
-        icon={account.icon ?? 'user'}
-        items={
-          mobile
-            ? account.items.map((item) => ({
-                ...item,
-                onSelect: () => {
-                  setOpen(false);
-                  item.onSelect?.();
-                },
-              }))
-            : account.items
-        }
+        icon="user"
+        iconOnly
+        items={account.items.map((item) => ({
+          ...withoutIcon(item),
+          onSelect: mobile
+            ? () => {
+                setOpen(false);
+                item.onSelect?.();
+              }
+            : item.onSelect,
+        }))}
         label={account.label}
         size="compact"
-        variant="secondary"
       />
     ) : cta ? (
       <Button
@@ -145,7 +150,6 @@ export function Navbar({
                     external={link.external}
                     onClick={() => setOpen(false)}
                   >
-                    {link.icon && <Icon name={link.icon} size="sm" />}
                     {link.label}
                   </NavLink>
                 )}
@@ -158,6 +162,7 @@ export function Navbar({
             {action(true)}
           </div>
         </nav>
+        {search && <div className="w-navbar__search">{search}</div>}
         <span ref={toggleRef} className="w-navbar__toggle">
           <IconButton
             icon={open ? 'x' : 'list'}

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { IconName } from '@/icons/icon-data';
 import { cn } from '@/lib/cn';
 import type { DisabledState } from '@/lib/disabled';
-import { Button, type ButtonSize } from '@/components/atoms/button/button';
+import { Button, IconButton, type ButtonSize } from '@/components/atoms/button/button';
 import { Icon } from '@/components/atoms/icon/icon';
 import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 
@@ -22,6 +22,8 @@ export interface DropdownMenuProps {
   label: string;
   /** Trigger icon; omit for text-only navigation menus. */
   icon?: IconName;
+  /** Icon-only trigger (account menu in a navbar): `label` becomes its accessible name. */
+  iconOnly?: boolean;
   items: DropdownMenuItem[];
   variant?: 'secondary' | 'ghost';
   size?: ButtonSize;
@@ -39,6 +41,7 @@ export interface DropdownMenuProps {
 export function DropdownMenu({
   label,
   icon,
+  iconOnly = false,
   items,
   variant = 'ghost',
   size = 'md',
@@ -109,19 +112,33 @@ export function DropdownMenu({
 
   return (
     <div className={cn('w-menu', className)} ref={root}>
-      <Button
-        aria-controls={`${id}-menu`}
-        aria-expanded={open}
-        aria-haspopup="menu"
-        className={cn('w-menu__trigger', triggerClassName)}
-        {...(icon ? { icon, variant } : { variant: 'tertiary' as const })}
-        id={`${id}-trigger`}
-        onClick={() => (open ? close(false) : openMenu(enabled[0]))}
-        onKeyDown={onTriggerKeyDown}
-        size={size}
-      >
-        {label}
-      </Button>
+      {iconOnly && icon ? (
+        <IconButton
+          aria-controls={`${id}-menu`}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          className={cn('w-menu__trigger', triggerClassName)}
+          icon={icon}
+          id={`${id}-trigger`}
+          label={label}
+          onClick={() => (open ? close(false) : openMenu(enabled[0]))}
+          onKeyDown={onTriggerKeyDown}
+        />
+      ) : (
+        <Button
+          aria-controls={`${id}-menu`}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          className={cn('w-menu__trigger', triggerClassName)}
+          {...(icon ? { icon, variant } : { variant: 'tertiary' as const })}
+          id={`${id}-trigger`}
+          onClick={() => (open ? close(false) : openMenu(enabled[0]))}
+          onKeyDown={onTriggerKeyDown}
+          size={size}
+        >
+          {label}
+        </Button>
+      )}
       <div
         aria-labelledby={`${id}-trigger`}
         className={cn('w-menu__list', `w-menu__list--${align}`)}

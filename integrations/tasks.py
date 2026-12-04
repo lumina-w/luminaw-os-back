@@ -6,7 +6,7 @@ from procrastinate.contrib.django import app
 from integrations.client import ProducerClient, ProducerError
 from integrations.models import ProductSource
 from integrations.scheduler import run_due
-from integrations.sync import SourceBusy, leased, refresh_meta, sync_activity, sync_events, sync_incremental, sync_profile
+from integrations.sync import SourceBusy, leased, refresh_meta, sync_activity, sync_catalog, sync_events, sync_incremental, sync_profile
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +38,8 @@ def pull(source):
         ):
             if source.supports(capability):
                 job(source, client)
+        if source.catalog_base_url:
+            sync_catalog(source, client)
 
 
 @app.task(name="integrations.refresh_source", queue=SYNC_QUEUE)

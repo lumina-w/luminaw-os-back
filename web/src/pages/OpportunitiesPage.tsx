@@ -54,6 +54,7 @@ export function OpportunitiesPage() {
   const [currency, setCurrency] = useState('');
   const [ownerId, setOwnerId] = useState('');
   const [closeDate, setCloseDate] = useState('');
+  const [dealKind, setDealKind] = useState<Opportunity['kind']>('new');
   const { catalog } = useWorkOptions();
   const isOwnerRole = auth.user?.role === 'owner';
   const [followUpDate, setFollowUpDate] = useState(today);
@@ -133,6 +134,7 @@ export function OpportunitiesPage() {
       opportunity?.owner ? String(opportunity.owner) : auth.user ? String(auth.user.id) : '',
     );
     setCloseDate(opportunity?.expected_close_date ?? '');
+    setDealKind(opportunity?.kind ?? 'new');
     setCreateError(null);
     setShowCreate(true);
   }
@@ -159,6 +161,7 @@ export function OpportunitiesPage() {
         currency: currency.trim().toUpperCase(),
         owner: ownerId ? Number(ownerId) : null,
         expected_close_date: closeDate || null,
+        kind: dealKind,
       };
       const saved = await apiRequest<unknown>(
         editing ? `/api/v1/opportunities/${editing.id}/` : '/api/v1/opportunities/',
@@ -327,6 +330,21 @@ export function OpportunitiesPage() {
                       maxLength={3}
                       value={currency}
                       onChange={(event) => setCurrency(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label={t.cycle.kindLabel}>
+                  {(control) => (
+                    <Select
+                      {...control}
+                      name="kind"
+                      options={(['new', 'renewal', 'upsell'] as const).map((value) => ({
+                        value,
+                        label: t.cycle.kinds[value],
+                      }))}
+                      emptyText={t.common.noOptions}
+                      value={dealKind}
+                      onValueChange={(next) => setDealKind(next as Opportunity['kind'])}
                     />
                   )}
                 </Field>

@@ -5,6 +5,15 @@ import { AgentsPage } from './pages/AgentsPage';
 import { ApprovalsPage } from './pages/ApprovalsPage';
 import { AuditLogPage } from './pages/AuditLogPage';
 import { EventsPage, RunsPage, SchedulesPage, TriggersPage } from './pages/AutomationsPages';
+import {
+  ExchangeRatesPage,
+  ExpensesPage,
+  FinanceOverviewPage,
+  FinanceReportsPage,
+  InvoicesPage,
+  ProfitabilityPage,
+  SubscriptionRevenuePage,
+} from './pages/FinancePages';
 import { HubIntegrationsPage, IntegrationActivityPage, RepositoriesPage } from './pages/HubPages';
 import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -31,7 +40,15 @@ import { OpportunitiesPage } from './pages/OpportunitiesPage';
 import { PeoplePage } from './pages/PeoplePage';
 import { ProcessesPage } from './pages/ProcessesPage';
 import { ProductsPage } from './pages/ProductsPage';
+import { BacklogPage, ProjectsPage, ProjectTeamPage, SprintsPage } from './pages/ProjectPages';
 import { PublicCatalogPage } from './pages/PublicCatalogPage';
+import {
+  ContractsPage,
+  DemosPage,
+  ProposalsPage,
+  ProposalTemplatesPage,
+  SalesOverviewPage,
+} from './pages/SalesCyclePages';
 import { ServicesPage } from './pages/ServicesPage';
 import { TasksPage } from './pages/TasksPage';
 import { ToolsPage } from './pages/ToolsPage';
@@ -321,25 +338,138 @@ export const modules: ModuleDefinition[] = [
         icon: 'check',
         element: <TasksPage view="mine" department="commercial" />,
       },
+      {
+        value: 'overview',
+        path: '/sales/overview',
+        icon: 'chart-line-up',
+        element: <SalesOverviewPage />,
+      },
+      {
+        value: 'proposals',
+        path: '/sales/proposals',
+        icon: 'file-text',
+        element: <ProposalsPage />,
+      },
+      {
+        value: 'templates',
+        path: '/sales/templates',
+        icon: 'article',
+        visible: isOwner,
+        element: <ProposalTemplatesPage />,
+      },
+      {
+        value: 'contracts',
+        path: '/sales/contracts',
+        icon: 'briefcase',
+        element: <ContractsPage />,
+      },
+      {
+        value: 'demos',
+        path: '/sales/demos',
+        icon: 'calendar-blank',
+        element: <DemosPage />,
+      },
     ],
   },
   {
     key: 'finance',
     path: '/finance',
     icon: 'coin',
-    visible: readsAll,
+    visible: (user) => user !== null,
     tabs: [
-      { value: 'summary', path: '/finance', icon: 'chart-line-up', element: <CostSummaryPage /> },
+      {
+        value: 'overview',
+        path: '/finance',
+        icon: 'chart-line-up',
+        visible: readsAll,
+        element: <FinanceOverviewPage />,
+      },
+      {
+        value: 'revenue',
+        path: '/finance/revenue',
+        icon: 'coin',
+        visible: readsAll,
+        element: <SubscriptionRevenuePage />,
+      },
+      {
+        value: 'profitability',
+        path: '/finance/profitability',
+        icon: 'calculator',
+        visible: readsAll,
+        element: <ProfitabilityPage />,
+      },
+      {
+        value: 'invoices',
+        path: '/finance/invoices',
+        icon: 'file-text',
+        visible: readsAll,
+        element: <InvoicesPage />,
+      },
+      {
+        value: 'expenses',
+        path: '/finance/expenses',
+        icon: 'list-bullets',
+        element: <ExpensesPage />,
+      },
+      {
+        value: 'summary',
+        path: '/finance/costs',
+        icon: 'stack',
+        visible: readsAll,
+        element: <CostSummaryPage />,
+      },
       {
         value: 'providers',
         path: '/finance/providers',
         icon: 'briefcase',
+        visible: readsAll,
         element: <SubscriptionsPage />,
       },
-      { value: 'aiCost', path: '/finance/ai-cost', icon: 'cpu', element: <AiCostPage /> },
+      {
+        value: 'aiCost',
+        path: '/finance/ai-cost',
+        icon: 'cpu',
+        visible: readsAll,
+        element: <AiCostPage />,
+      },
+      {
+        value: 'rates',
+        path: '/finance/rates',
+        icon: 'globe',
+        visible: readsAll,
+        element: <ExchangeRatesPage />,
+      },
+      {
+        value: 'reports',
+        path: '/finance/reports',
+        icon: 'article',
+        visible: readsAll,
+        element: <FinanceReportsPage />,
+      },
     ],
   },
-  { key: 'clientProjects', path: '/client-projects', icon: 'briefcase', plannedPhase: 2 },
+  {
+    key: 'clientProjects',
+    path: '/client-projects',
+    icon: 'briefcase',
+    visible: (user) => user !== null,
+    tabs: [
+      { value: 'projects', path: '/client-projects', icon: 'briefcase', element: <ProjectsPage /> },
+      {
+        value: 'backlog',
+        path: '/client-projects/backlog',
+        icon: 'list-bullets',
+        element: <BacklogPage />,
+      },
+      {
+        value: 'sprints',
+        path: '/client-projects/sprints',
+        icon: 'squares-four',
+        element: <SprintsPage />,
+      },
+      { value: 'team', path: '/client-projects/team', icon: 'users', element: <ProjectTeamPage /> },
+    ],
+  },
   { key: 'marketing', path: '/marketing', icon: 'rss', plannedPhase: 5 },
   { key: 'customerSuccess', path: '/customer-success', icon: 'chat-circle', plannedPhase: 5 },
   {

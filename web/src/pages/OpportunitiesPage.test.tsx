@@ -27,6 +27,8 @@ const open: Opportunity = {
   owner: null,
   owner_name: null,
   expected_close_date: null,
+  kind: 'new',
+  contract: null,
   next_action: 'Call',
   follow_up_date: '2026-12-10',
   created_at: '2026-12-01T00:00:00Z',

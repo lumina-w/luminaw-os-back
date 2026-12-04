@@ -225,6 +225,20 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'My commercial tasks',
             description: 'Commercial tasks assigned to you within your products.',
           },
+          overview: {
+            label: 'Overview',
+            description: 'Pipeline value, win rate, proposals, contracts and upcoming renewals.',
+          },
+          proposals: {
+            label: 'Proposals',
+            description: 'Versioned proposals that the owner approves before anyone sends them.',
+          },
+          templates: { label: 'Proposal templates' },
+          contracts: {
+            label: 'Contracts',
+            description: 'Contracts with value, billing period and renewal window.',
+          },
+          demos: { label: 'Demos' },
         },
       },
       finance: {
@@ -239,11 +253,47 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description: 'Providers and subscriptions with cost and renewal date.',
           },
           aiCost: { label: 'AI cost', description: 'AI cost per agent, from the run log.' },
+          overview: {
+            label: 'Overview',
+            description: 'Income, costs and net of the month in COP, receivables and cash flow.',
+          },
+          revenue: {
+            label: 'Subscription revenue',
+            description:
+              "MRR, ARR, churn and collections per product, from each product's commercial data.",
+          },
+          profitability: {
+            label: 'Profitability',
+            description: 'Margin per product and per client project, including AI cost.',
+          },
+          invoices: { label: 'Invoices' },
+          expenses: {
+            label: 'Expenses',
+            description: 'Anyone requests an expense; the owner approves it before it is paid.',
+          },
+          rates: {
+            label: 'Exchange rates',
+            description: 'The daily TRM and rates entered by hand.',
+          },
+          reports: { label: 'Monthly reports' },
         },
       },
       clientProjects: {
         label: 'Client projects',
         description: 'Client projects run with Scrum: backlog, sprints, deliverables and reports.',
+        tabs: {
+          projects: { label: 'Projects' },
+          backlog: {
+            label: 'Backlog',
+            description:
+              'User stories outside any sprint; the product agent can write them from the requirements.',
+          },
+          sprints: {
+            label: 'Sprints',
+            description: 'Planning, board, review, retrospective and the client report.',
+          },
+          team: { label: 'Team and delivery' },
+        },
       },
       marketing: {
         label: 'Marketing',
@@ -545,6 +595,22 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'Mis tareas comerciales',
             description: 'Tareas comerciales asignadas a ti dentro de tus productos.',
           },
+          overview: {
+            label: 'Resumen',
+            description:
+              'Valor del pipeline, tasa de cierre, propuestas, contratos y renovaciones próximas.',
+          },
+          proposals: {
+            label: 'Propuestas',
+            description:
+              'Propuestas con versiones que la dueña aprueba antes de que alguien las envíe.',
+          },
+          templates: { label: 'Plantillas de propuesta' },
+          contracts: {
+            label: 'Contratos',
+            description: 'Contratos con valor, periodo de facturación y ventana de renovación.',
+          },
+          demos: { label: 'Demos' },
         },
       },
       finance: {
@@ -562,11 +628,48 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'Costo IA',
             description: 'Costo de IA por agente, desde el registro de ejecuciones.',
           },
+          overview: {
+            label: 'Resumen',
+            description:
+              'Ingresos, costos y neto del mes en COP, cuentas por cobrar y flujo de caja.',
+          },
+          revenue: {
+            label: 'Ingresos por suscripción',
+            description:
+              'MRR, ARR, churn y cobros por producto, desde los datos comerciales de cada producto.',
+          },
+          profitability: {
+            label: 'Rentabilidad',
+            description: 'Margen por producto y por proyecto de cliente, incluido el costo de IA.',
+          },
+          invoices: { label: 'Facturas' },
+          expenses: {
+            label: 'Gastos',
+            description: 'Cualquiera solicita un gasto; la dueña lo aprueba antes de pagarlo.',
+          },
+          rates: {
+            label: 'Tasas de cambio',
+            description: 'La TRM diaria y tasas ingresadas a mano.',
+          },
+          reports: { label: 'Informes mensuales' },
         },
       },
       clientProjects: {
         label: 'Proyectos de clientes',
         description: 'Proyectos de clientes con Scrum: backlog, sprints, entregables y reportes.',
+        tabs: {
+          projects: { label: 'Proyectos' },
+          backlog: {
+            label: 'Backlog',
+            description:
+              'Historias de usuario fuera de cualquier sprint; el agente de producto puede escribirlas desde los requisitos.',
+          },
+          sprints: {
+            label: 'Sprints',
+            description: 'Planeación, tablero, revisión, retrospectiva e informe para el cliente.',
+          },
+          team: { label: 'Equipo y entregas' },
+        },
       },
       marketing: {
         label: 'Marketing',

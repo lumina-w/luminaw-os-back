@@ -349,10 +349,370 @@ export interface Opportunity {
   owner: number | null;
   owner_name: string | null;
   expected_close_date: string | null;
+  kind: 'new' | 'renewal' | 'upsell';
+  contract: number | null;
   next_action: string;
   follow_up_date: string;
   created_at: string;
   updated_at: string;
+}
+
+export interface ProposalVersion {
+  id: number;
+  number: number;
+  body: string;
+  amount: string | null;
+  currency: string;
+  notes: string;
+  created_by_name: string;
+  created_at: string;
+}
+
+export type ProposalStatus =
+  'draft' | 'pending' | 'approved' | 'sent' | 'accepted' | 'rejected' | 'withdrawn';
+
+export interface Proposal {
+  id: number;
+  opportunity: number;
+  opportunity_name: string;
+  client_name: string | null;
+  template: number | null;
+  title: string;
+  status: ProposalStatus;
+  valid_until: string | null;
+  drafted_by_agent: boolean;
+  approved_by_name: string | null;
+  approved_at: string | null;
+  sent_at: string | null;
+  decided_at: string | null;
+  created_at: string;
+  updated_at: string;
+  current: ProposalVersion | null;
+  versions: ProposalVersion[];
+}
+
+export interface ProposalTemplate {
+  id: number;
+  name: string;
+  body: string;
+  active: boolean;
+}
+
+export interface Contract {
+  id: number;
+  client: number;
+  client_name: string;
+  opportunity: number | null;
+  proposal: number | null;
+  product: number | null;
+  product_name: string | null;
+  service: number | null;
+  service_name: string | null;
+  title: string;
+  status: 'draft' | 'active' | 'ended' | 'cancelled';
+  start_date: string;
+  end_date: string | null;
+  renewal_date: string | null;
+  auto_renew: boolean;
+  notice_days: number;
+  value: string;
+  currency: string;
+  billing: 'one_off' | 'monthly' | 'quarterly' | 'annual';
+  notes: string;
+  renewal_due: boolean;
+}
+
+export interface Demo {
+  id: number;
+  opportunity: number;
+  opportunity_name: string;
+  scheduled_at: string;
+  attendees: string;
+  outcome: 'scheduled' | 'done' | 'no_show' | 'cancelled';
+  notes: string;
+}
+
+export interface CommercialSummary {
+  pipeline: {
+    open: number;
+    by_stage: Record<string, number>;
+    value: Record<string, string>;
+    by_kind: Record<string, number>;
+  };
+  conversion_90d: { won: number; lost: number; rate: number | null };
+  won_90d_by_kind: Record<string, number>;
+  proposals: Record<string, number>;
+  contracts: {
+    active: number;
+    value: Record<string, string>;
+    renewals_60d: {
+      id: number;
+      title: string;
+      client: string;
+      renewal_date: string;
+      value: string;
+      currency: string;
+    }[];
+  };
+  demos_upcoming: number;
+}
+
+export interface ClientProject {
+  id: number;
+  name: string;
+  client: number;
+  client_name: string;
+  opportunity: number | null;
+  contract: number | null;
+  product: number | null;
+  product_name: string | null;
+  service: number | null;
+  service_name: string | null;
+  status: 'planning' | 'active' | 'on_hold' | 'done' | 'cancelled';
+  description: string;
+  requirements: string;
+  start_date: string | null;
+  target_date: string | null;
+  sprint_length_days: number;
+  budget: string | null;
+  currency: string;
+  estimated_hours: string | null;
+  hourly_cost: string | null;
+  repository_names: string[];
+  active_sprint: number | null;
+}
+
+export interface ProjectFigures {
+  estimated_hours: string;
+  story_estimate_hours: string;
+  actual_hours: string;
+  hours_cost: string | null;
+  ai_cost_usd: string;
+  budget: string | null;
+  currency: string;
+  points_total: number;
+  points_done: number;
+  velocity: number[];
+  deliverables: Record<string, number>;
+  milestones_reached: number;
+  milestones_total: number;
+}
+
+export type ProjectRole =
+  'product_owner' | 'scrum_master' | 'developer' | 'qa' | 'appsec' | 'designer' | 'stakeholder';
+
+export interface ProjectMember {
+  id: number;
+  project: number;
+  user: number;
+  name: string;
+  is_agent: boolean;
+  role: ProjectRole;
+}
+
+export interface Story {
+  id: number;
+  project: number;
+  task: number;
+  title: string;
+  description: string;
+  status: string;
+  assignee: number | null;
+  assignee_name: string | null;
+  sprint: number | null;
+  acceptance_criteria: string[];
+  points: number | null;
+  estimate_hours: string | null;
+  actual_hours: string | null;
+  rank: number;
+  written_by_agent: boolean;
+}
+
+export interface Sprint {
+  id: number;
+  project: number;
+  number: number;
+  goal: string;
+  start_date: string;
+  end_date: string;
+  status: 'planned' | 'active' | 'review' | 'closed';
+  review_notes: string;
+  went_well: string;
+  to_improve: string;
+  action_items: string;
+  closed_at: string | null;
+  points_planned: number;
+  points_done: number;
+  report: number | null;
+}
+
+export interface SprintBoard {
+  todo: Story[];
+  in_progress: Story[];
+  blocked: Story[];
+  done: Story[];
+}
+
+export interface SprintReport {
+  id: number;
+  sprint: number;
+  sprint_number: number;
+  project: number;
+  body: string;
+  status: 'draft' | 'approved' | 'sent';
+  written_by_agent: boolean;
+  approved_by_name: string | null;
+  approved_at: string | null;
+  sent_at: string | null;
+}
+
+export interface Deliverable {
+  id: number;
+  project: number;
+  title: string;
+  due_date: string | null;
+  status: 'pending' | 'delivered' | 'accepted';
+  url: string;
+  delivered_at: string | null;
+}
+
+export interface Milestone {
+  id: number;
+  project: number;
+  title: string;
+  date: string;
+  reached: boolean;
+}
+
+export interface MoneyTotals {
+  cop: string;
+  by_currency: Record<string, string>;
+  unconverted: string[];
+}
+
+export interface FinanceOverview {
+  month: string;
+  income: { invoices: MoneyTotals; subscriptions: MoneyTotals; cop: string };
+  costs: { expenses: MoneyTotals; operating: MoneyTotals; cop: string };
+  net_cop: string;
+  receivable: MoneyTotals;
+  overdue: MoneyTotals;
+  expenses_waiting_approval: number;
+  usd_rate: string | null;
+}
+
+export interface CashFlowMonth {
+  month: string;
+  in_cop: string;
+  out_cop: string;
+  net_cop: string;
+}
+
+export interface SubscriptionRevenue {
+  month: string;
+  products: {
+    product: string;
+    product_id: number | null;
+    active_subscriptions: number;
+    unpriced_subscriptions: number;
+    mrr: MoneyTotals;
+    arr_cop: string;
+    collected: MoneyTotals;
+    churned: number;
+    churn_rate: number | null;
+  }[];
+}
+
+export interface Profitability {
+  month: string;
+  products: {
+    product: string;
+    product_id: number;
+    revenue: MoneyTotals;
+    cost: MoneyTotals;
+    margin_cop: string;
+  }[];
+  projects: {
+    project: string;
+    project_id: number;
+    client: string;
+    status: string;
+    budget: MoneyTotals;
+    invoiced: MoneyTotals;
+    collected: MoneyTotals;
+    cost: MoneyTotals;
+    margin_cop: string;
+    hours: { estimated: string; actual: string };
+    ai_cost_usd: string;
+  }[];
+}
+
+export interface Invoice {
+  id: number;
+  number: string;
+  client: number;
+  client_name: string;
+  project: number | null;
+  project_name: string | null;
+  contract: number | null;
+  product: number | null;
+  concept: string;
+  issue_date: string;
+  due_date: string;
+  amount: string;
+  currency: string;
+  status: 'draft' | 'issued' | 'paid' | 'void';
+  paid_on: string | null;
+  overdue: boolean;
+  notes: string;
+}
+
+export type ExpenseCategory =
+  | 'infrastructure'
+  | 'software'
+  | 'ai'
+  | 'payroll'
+  | 'contractors'
+  | 'marketing'
+  | 'taxes'
+  | 'office'
+  | 'other';
+
+export interface Expense {
+  id: number;
+  date: string;
+  description: string;
+  category: ExpenseCategory;
+  provider: string;
+  amount: string;
+  currency: string;
+  product: number | null;
+  product_name: string | null;
+  project: number | null;
+  project_name: string | null;
+  status: 'requested' | 'approved' | 'paid' | 'rejected';
+  requested_by_name: string | null;
+  approved_by_name: string | null;
+  approved_at: string | null;
+  paid_on: string | null;
+  notes: string;
+}
+
+export interface ExchangeRate {
+  id: number;
+  date: string;
+  currency: string;
+  cop_per_unit: string;
+  source: string;
+}
+
+export interface FinanceReport {
+  id: number;
+  month: string;
+  body: string;
+  anomalies: string[];
+  written_by_agent: boolean;
+  created_at: string;
 }
 
 export interface ToolLink {

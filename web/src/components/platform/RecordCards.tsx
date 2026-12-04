@@ -21,7 +21,7 @@ import { LoadingPage } from '../layout/LoadingPage';
 export interface FieldSpec {
   name: string;
   label: string;
-  kind?: 'text' | 'url' | 'number' | 'date' | 'textarea' | 'select';
+  kind?: 'text' | 'url' | 'number' | 'date' | 'datetime-local' | 'textarea' | 'select';
   options?: { value: string; label: string }[];
   required?: boolean;
   helper?: string;
@@ -37,7 +37,8 @@ function toPayload(fields: FieldSpec[], values: Values) {
     fields.map((field) => {
       const raw = values[field.name] ?? '';
       if (field.numeric) return [field.name, raw === '' ? null : Number(raw)];
-      if (field.kind === 'date') return [field.name, raw || null];
+      if (field.kind === 'date' || field.kind === 'datetime-local')
+        return [field.name, raw || null];
       return [field.name, raw];
     }),
   );
@@ -50,6 +51,7 @@ export function RecordForm({
   fields,
   url,
   initial,
+  submitLabel,
   onClose,
   onSaved,
 }: {
@@ -58,6 +60,7 @@ export function RecordForm({
   fields: FieldSpec[];
   url: string;
   initial?: Values;
+  submitLabel?: string;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -156,7 +159,7 @@ export function RecordForm({
             loading={saving}
             loadingLabel={t.work.saving}
           >
-            {t.common.create}
+            {submitLabel ?? t.common.create}
           </Button>
         </div>
       </form>

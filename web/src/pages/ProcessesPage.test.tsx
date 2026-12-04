@@ -7,7 +7,7 @@ import type { ProcessGuide } from '../types/api';
 import { ProcessesPage } from './ProcessesPage';
 
 vi.mock('../contexts/AuthContext', () => ({
-  useAuth: () => ({ auth: { user: { permissions: { can_edit_crm: true } } } }),
+  useAuth: () => ({ auth: { user: { role: 'owner', permissions: { can_edit_crm: true } } } }),
 }));
 
 const guide: ProcessGuide = {

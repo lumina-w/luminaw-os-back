@@ -17,12 +17,14 @@ import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
+import { isPendingApproval, writeAccess } from '../lib/approvals';
 import type { Client } from '../types/api';
 
 export function ClientsPage() {
   const { auth } = useAuth();
   const { locale, t } = useLanguage();
-  const canEdit = Boolean(auth.user?.permissions.can_edit_crm);
+  const { canEdit } = writeAccess(auth.user, 'commercial');
+  const [sentForApproval, setSentForApproval] = useState(false);
 
   const [items, setItems] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,10 +81,14 @@ export function ClientsPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await apiRequest<Client>(editing ? `/api/v1/clients/${editing.id}/` : '/api/v1/clients/', {
-        method: editing ? 'PATCH' : 'POST',
-        body: JSON.stringify({ name, contact_name: contactName, email, phone }),
-      });
+      const saved = await apiRequest<unknown>(
+        editing ? `/api/v1/clients/${editing.id}/` : '/api/v1/clients/',
+        {
+          method: editing ? 'PATCH' : 'POST',
+          body: JSON.stringify({ name, contact_name: contactName, email, phone }),
+        },
+      );
+      setSentForApproval(isPendingApproval(saved));
       setShowForm(false);
       setEditing(null);
       reload();
@@ -97,6 +103,7 @@ export function ClientsPage() {
 
   return (
     <div className="grid gap-(--w-space-6)">
+      {sentForApproval && <Notice tone="success">{t.approvals.sentForApproval}</Notice>}
       <div className="flex flex-wrap items-center justify-end gap-(--w-space-4)">
         {canEdit && (
           <Button
@@ -294,7 +301,10 @@ export function ClientsPage() {
         path={deleting ? `/api/v1/clients/${deleting.id}/` : null}
         name={deleting?.name ?? ''}
         onClose={() => setDeleting(null)}
-        onDeleted={reload}
+        onDeleted={(requested) => {
+          setSentForApproval(requested);
+          reload();
+        }}
       />
     </div>
   );

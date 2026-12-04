@@ -18,12 +18,14 @@ import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
+import { isPendingApproval, writeAccess } from '../lib/approvals';
 import type { Product, ToolLink } from '../types/api';
 
 export function ToolsPage() {
   const { auth } = useAuth();
   const { t } = useLanguage();
-  const canEdit = Boolean(auth.user?.permissions.can_edit_crm);
+  const { canEdit } = writeAccess(auth.user, 'technical');
+  const [sentForApproval, setSentForApproval] = useState(false);
 
   const [items, setItems] = useState<ToolLink[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -89,15 +91,19 @@ export function ToolsPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await apiRequest<ToolLink>(editing ? `/api/v1/tools/${editing.id}/` : '/api/v1/tools/', {
-        method: editing ? 'PATCH' : 'POST',
-        body: JSON.stringify({
-          name,
-          url,
-          purpose,
-          product: productId ? Number(productId) : null,
-        }),
-      });
+      const saved = await apiRequest<unknown>(
+        editing ? `/api/v1/tools/${editing.id}/` : '/api/v1/tools/',
+        {
+          method: editing ? 'PATCH' : 'POST',
+          body: JSON.stringify({
+            name,
+            url,
+            purpose,
+            product: productId ? Number(productId) : null,
+          }),
+        },
+      );
+      setSentForApproval(isPendingApproval(saved));
       setShowForm(false);
       setEditing(null);
       reload();
@@ -115,6 +121,7 @@ export function ToolsPage() {
 
   return (
     <div className="grid gap-(--w-space-6)">
+      {sentForApproval && <Notice tone="success">{t.approvals.sentForApproval}</Notice>}
       <div className="flex flex-wrap items-center justify-end gap-(--w-space-4)">
         {canEdit && (
           <Button
@@ -282,7 +289,10 @@ export function ToolsPage() {
         path={deleting ? `/api/v1/tools/${deleting.id}/` : null}
         name={deleting?.name ?? ''}
         onClose={() => setDeleting(null)}
-        onDeleted={reload}
+        onDeleted={(requested) => {
+          setSentForApproval(requested);
+          reload();
+        }}
       />
     </div>
   );

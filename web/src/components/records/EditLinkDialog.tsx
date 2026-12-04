@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Button, Dialog, Field, Input, Notice, Text, Textarea } from '@lumina-w/w-ui';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../../lib/api';
+import { isPendingApproval } from '../../lib/approvals';
 import type { ExternalLink } from '../../types/api';
 
 type EditLinkDialogProps = {
@@ -9,9 +10,11 @@ type EditLinkDialogProps = {
   link: ExternalLink | null;
   onClose: () => void;
   onSaved: (link: ExternalLink) => void;
+  /** The edit became an approval request instead of applying. */
+  onRequested: () => void;
 };
 
-export function EditLinkDialog({ link, onClose, onSaved }: EditLinkDialogProps) {
+export function EditLinkDialog({ link, onClose, onSaved, onRequested }: EditLinkDialogProps) {
   const { t } = useLanguage();
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
@@ -36,11 +39,12 @@ export function EditLinkDialog({ link, onClose, onSaved }: EditLinkDialogProps) 
     setError(null);
     setSubmitting(true);
     try {
-      const saved = await apiRequest<ExternalLink>(`/api/v1/links/${link.id}/`, {
+      const saved = await apiRequest<unknown>(`/api/v1/links/${link.id}/`, {
         method: 'PATCH',
         body: JSON.stringify({ name, url, description }),
       });
-      onSaved(saved);
+      if (isPendingApproval(saved)) onRequested();
+      else onSaved(saved as ExternalLink);
       onClose();
     } catch (err) {
       setError(err instanceof ApiError && err.status === 400 ? 'invalidLink' : 'linkSaveError');

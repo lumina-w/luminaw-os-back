@@ -19,6 +19,7 @@ import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
+import { isPendingApproval, writeAccess } from '../lib/approvals';
 import type { Opportunity, Product, Service } from '../types/api';
 
 function today() {
@@ -31,7 +32,9 @@ function today() {
 export function OpportunitiesPage() {
   const { auth } = useAuth();
   const { locale, t } = useLanguage();
-  const canEdit = Boolean(auth.user?.permissions.can_edit_crm);
+  const { canEdit } = writeAccess(auth.user, 'commercial');
+  const isOwner = auth.user?.role === 'owner';
+  const [sentForApproval, setSentForApproval] = useState(false);
 
   const [items, setItems] = useState<Opportunity[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -140,13 +143,14 @@ export function OpportunitiesPage() {
         next_action: nextAction,
         follow_up_date: followUpDate,
       };
-      await apiRequest<Opportunity>(
+      const saved = await apiRequest<unknown>(
         editing ? `/api/v1/opportunities/${editing.id}/` : '/api/v1/opportunities/',
         {
           method: editing ? 'PATCH' : 'POST',
           body: JSON.stringify(editing ? fields : { ...fields, stage: 'new' }),
         },
       );
+      setSentForApproval(isPendingApproval(saved));
       setShowCreate(false);
       setEditing(null);
       reload();
@@ -208,6 +212,7 @@ export function OpportunitiesPage() {
 
   return (
     <div className="grid gap-(--w-space-6)">
+      {sentForApproval && <Notice tone="success">{t.approvals.sentForApproval}</Notice>}
       <div className="flex flex-wrap items-center justify-end gap-(--w-space-4)">
         {canEdit && (
           <Button
@@ -405,7 +410,7 @@ export function OpportunitiesPage() {
                   actions={
                     canEdit ? (
                       <div className="flex flex-wrap items-center gap-(--w-space-2)">
-                        {opportunity.is_open && (
+                        {isOwner && opportunity.is_open && (
                           <Button
                             type="button"
                             size="compact"
@@ -521,7 +526,10 @@ export function OpportunitiesPage() {
         path={deleting ? `/api/v1/opportunities/${deleting.id}/` : null}
         name={deleting?.party_name ?? ''}
         onClose={() => setDeleting(null)}
-        onDeleted={reload}
+        onDeleted={(requested) => {
+          setSentForApproval(requested);
+          reload();
+        }}
       />
     </div>
   );

@@ -397,6 +397,7 @@ class PortfolioSeedTests(TestCase):
         call_command("load_portfolio_data", stdout=StringIO())
         for name in ("TerraCore", "OKroot", "Mikairo"):
             self.assertEqual(Product.objects.filter(name=name).count(), 1, name)
+        self.assertFalse(Product.objects.filter(name__in=["NullBreach", "Wavival portfolio"]).exists())
         mikairo = Product.objects.get(name="Mikairo")
         self.assertEqual(mikairo.state, "active")
         self.assertFalse(mikairo.external_links.exists())

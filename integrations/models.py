@@ -25,7 +25,9 @@ def destination_problem(url):
     host = (parts.hostname or "").lower()
     if parts.username is not None or parts.password is not None:
         return "Producer base URLs must not carry credentials."
-    if parts.scheme == "http":
+    if parts.scheme == "http" and settings.DEBUG and host in {"localhost", "127.0.0.1", "::1"}:
+        pass
+    elif parts.scheme == "http":
         if not host or "." in host or ":" in host or host == "localhost":
             return "Plain HTTP is allowed only to a private network alias such as mikairo-production-nginx."
     elif parts.scheme != "https":

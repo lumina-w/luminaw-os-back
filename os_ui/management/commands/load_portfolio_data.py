@@ -28,18 +28,6 @@ class Command(BaseCommand):
                 "links": [],
             },
             {
-                "name": "NullBreach",
-                "product_type": Product.ProductType.AI_CHATBOT,
-                "description": "AI-powered application security chat for code analysis, severity, impact, and remediation guidance.",
-                "links": [("Portfolio case study", "https://wavival.dev", "NullBreach is presented in the Wavival portfolio.")],
-            },
-            {
-                "name": "Wavival portfolio",
-                "product_type": Product.ProductType.LANDING_PAGE,
-                "description": "Portfolio and service site for custom software, digital marketing, chatbots, and applications.",
-                "links": [("Public website", "https://wavival.dev", "Wavival portfolio and service site.")],
-            },
-            {
                 "name": "Lúmina W",
                 "product_type": Product.ProductType.LANDING_PAGE,
                 "description": "Lúmina W company site for SaaS B2B products, custom software, automation, and applied AI.",

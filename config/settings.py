@@ -1,4 +1,5 @@
 import os
+import json
 from datetime import timedelta
 from pathlib import Path
 
@@ -122,6 +123,15 @@ INTEGRATIONS_SIGNING_KEY = os.environ.get("INTEGRATIONS_SIGNING_KEY", "").strip(
 INTEGRATIONS_SIGNING_KEY_ID = os.environ.get("INTEGRATIONS_SIGNING_KEY_ID", "").strip()
 # The only hosts a producer base URL may point to (SSRF guard). Empty allows none, so no source can be pulled.
 INTEGRATIONS_ALLOWED_HOSTS = [h.strip().lower() for h in os.environ.get("INTEGRATIONS_ALLOWED_HOSTS", "").split(",") if h.strip()]
+# Local integration credentials are kept outside version control. Production uses environment variables.
+if DEBUG and (BASE_DIR / ".env.integration.json").is_file():
+    with (BASE_DIR / ".env.integration.json").open(encoding="utf-8") as local_env:
+        local_integrations = json.load(local_env).get("integrations", {})
+    INTEGRATIONS_SIGNING_KEY = INTEGRATIONS_SIGNING_KEY or local_integrations.get("signing_key", "")
+    INTEGRATIONS_SIGNING_KEY_ID = INTEGRATIONS_SIGNING_KEY_ID or local_integrations.get("key_id", "")
+    if not INTEGRATIONS_ALLOWED_HOSTS:
+        INTEGRATIONS_ALLOWED_HOSTS = local_integrations.get("allowed_hosts", [])
+
 # Integration alerts (IPI-OBS-04). Empty: alerts are only logged.
 INTEGRATIONS_ALERT_EMAILS = [a.strip() for a in os.environ.get("INTEGRATIONS_ALERT_EMAILS", "").split(",") if a.strip()]
 

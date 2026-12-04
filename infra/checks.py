@@ -11,7 +11,7 @@ from hub.models import Dependency
 
 from . import probes
 from .alerts import raise_alert, resolve_alert
-from .models import Alert, Credential, DesignSystem, Resource, Subscription
+from .models import Alert, Credential, DesignSystem, Resource, ResourceCheck, RestoreDrill, Subscription
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +19,7 @@ CERT_WARN_DAYS = 21
 DOMAIN_WARN_DAYS = 30
 ROTATION_WARN_DAYS = 14
 RENEWAL_WARN_DAYS = 14
+CHECK_RETENTION_DAYS = 90
 RANK = {Resource.Status.UNKNOWN: 0, Resource.Status.UP: 1, Resource.Status.DEGRADED: 2, Resource.Status.DOWN: 3}
 VERCEL = {"READY": Resource.Status.UP, "ERROR": Resource.Status.DOWN, "CANCELED": Resource.Status.DEGRADED, "NONE": Resource.Status.UNKNOWN}
 
@@ -76,6 +77,8 @@ def check_resource(resource, client, now=None):
             details.append(type(exc).__name__)
     resource.status, resource.status_detail, resource.checked_at = status, "; ".join(details)[:300], now
     resource.save(update_fields=["status", "status_detail", "response_ms", "checked_at"])
+    if status != Resource.Status.UNKNOWN:
+        ResourceCheck.objects.create(resource=resource, checked_at=now, status=status, response_ms=resource.response_ms if resource.url else None)
     return resource
 
 
@@ -212,8 +215,29 @@ def check_design_systems(now, client_factory=github.GitHubClient):
                 resolve_alert(key)
 
 
+def check_backups(now):
+    """A backup that missed its interval, or whose restore drill is overdue, raises an alert."""
+    for resource in Resource.objects.exclude(backup_every_hours=None, restore_drill_every_days=None):
+        key = f"backup:{resource.pk}"
+        if resource.backup_every_hours:
+            limit = timedelta(hours=resource.backup_every_hours * 1.5)
+            if resource.last_backup_at is None or now - resource.last_backup_at > limit:
+                raise_alert(key, Alert.Kind.BACKUP, f"{resource.name}: no recent backup", severity="high", detail=f"Last backup: {resource.last_backup_at:%Y-%m-%d %H:%M}." if resource.last_backup_at else "No backup recorded.", product=resource.product_id, resource=resource)
+            else:
+                resolve_alert(key)
+        drill_key = f"restore-drill:{resource.pk}"
+        if resource.restore_drill_every_days:
+            last = RestoreDrill.objects.filter(resource=resource, outcome=RestoreDrill.Outcome.PASSED).order_by("-performed_at").first()
+            if last is None or now - last.performed_at > timedelta(days=resource.restore_drill_every_days):
+                raise_alert(drill_key, Alert.Kind.BACKUP, f"{resource.name}: restore drill due", detail=f"Last passed drill: {last.performed_at:%Y-%m-%d}." if last else "No passed restore drill.", product=resource.product_id, resource=resource)
+            else:
+                resolve_alert(drill_key)
+
+
 def run_daily(now=None, transport=None):
     now = now or timezone.now()
+    ResourceCheck.objects.filter(checked_at__lt=now - timedelta(days=CHECK_RETENTION_DAYS)).delete()
+    check_backups(now)
     check_certificates(now)
     with probes.http_client(transport) as client:
         check_domains(client, now)

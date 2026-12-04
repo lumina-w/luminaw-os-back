@@ -219,6 +219,7 @@ class Agent(models.Model):
         COMMERCIAL = "commercial", "Commercial"
         FINANCE = "finance", "Finance"
         ARCHITECTURE = "architecture", "Architecture"
+        DEVOPS = "devops", "DevOps"
 
     class Autonomy(models.IntegerChoices):
         OBSERVATION = 0, "Observation"

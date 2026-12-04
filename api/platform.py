@@ -79,9 +79,12 @@ class ResourceSerializer(serializers.ModelSerializer):
             "checked_at",
             "certificate_expires_at",
             "domain_expires_at",
+            "backup_every_hours",
+            "last_backup_at",
+            "restore_drill_every_days",
             "created_at",
         ]
-        read_only_fields = ["status", "status_detail", "response_ms", "checked_at", "certificate_expires_at", "domain_expires_at", "created_at"]
+        read_only_fields = ["status", "status_detail", "response_ms", "checked_at", "certificate_expires_at", "domain_expires_at", "last_backup_at", "created_at"]
 
 
 @extend_schema(tags=["platform"], parameters=[OpenApiParameter("product", int)])
@@ -99,6 +102,16 @@ class ResourceViewSet(AuditedViewSet):
         resource = self.get_object()
         with probes.http_client() as client:
             checks.check_resource(resource, client)
+        return Response(ResourceSerializer(resource).data)
+
+    @extend_schema(request=None, responses=ResourceSerializer)
+    @action(detail=True, methods=["post"], url_path="backup-done")
+    def backup_done(self, request, pk=None):
+        """Record that this resource's backup just ran."""
+        resource = self.get_object()
+        resource.last_backup_at = timezone.now()
+        resource.save(update_fields=["last_backup_at"])
+        record(request.user, ChangeRecord.Action.UPDATE, self.resource, instance=resource, product_id=resource.product_id, note="Backup recorded")
         return Response(ResourceSerializer(resource).data)
 
 

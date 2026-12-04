@@ -18,6 +18,7 @@ from .platform import (
     engineering_overview,
     product_platform,
 )
+from .operations import DeployRequestViewSet, DeployWorkflowViewSet, ObservabilityLinkViewSet, RestoreDrillViewSet, availability
 from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
 from .office import company_settings, executive_summary, office_overview, roles_matrix
 from .commercial import ContractViewSet, DemoViewSet, ProposalTemplateViewSet, ProposalViewSet, commercial_summary, draft_proposal
@@ -77,6 +78,10 @@ router.register("platform/incidents", IncidentViewSet, basename="api-platform-in
 router.register("platform/credentials", CredentialViewSet, basename="api-platform-credential")
 router.register("platform/design-systems", DesignSystemViewSet, basename="api-platform-design-system")
 router.register("platform/subscriptions", SubscriptionViewSet, basename="api-platform-subscription")
+router.register("platform/restore-drills", RestoreDrillViewSet, basename="api-platform-restore-drill")
+router.register("platform/observability", ObservabilityLinkViewSet, basename="api-platform-observability")
+router.register("platform/deploy-workflows", DeployWorkflowViewSet, basename="api-platform-deploy-workflow")
+router.register("platform/deploys", DeployRequestViewSet, basename="api-platform-deploy")
 router.register("commercial/templates", ProposalTemplateViewSet, basename="api-commercial-template")
 router.register("commercial/proposals", ProposalViewSet, basename="api-commercial-proposal")
 router.register("commercial/contracts", ContractViewSet, basename="api-commercial-contract")
@@ -114,6 +119,7 @@ urlpatterns = [
     path("profile/photo/", profile.profile_photo, name="api-profile-photo"),
     path("users/<int:pk>/photo/", profile.user_photo, name="api-user-photo"),
     path("platform/costs/", cost_summary, name="api-platform-costs"),
+    path("platform/availability/", availability, name="api-platform-availability"),
     path("platform/engineering/", engineering_overview, name="api-platform-engineering"),
     path("products/<int:product_id>/platform/", product_platform, name="api-product-platform"),
     path("objectives/<int:pk>/plan/", propose_plan, name="api-objective-plan"),

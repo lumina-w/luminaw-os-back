@@ -68,6 +68,11 @@ PUBLIC_MESSAGES = frozenset(
         "This debt item is already planned or closed.",
         "Only a draft proposal can be decided.",
         "A decided proposal cannot be redrafted.",
+        # infra/devops.py
+        "This workflow is not approved for deploys.",
+        "Only a request waiting for approval can be approved or rejected.",
+        "The DevOps agent needs controlled execution (level 2) to deploy.",
+        "GitHub did not accept the request. The GitHub App activity has the details.",
         # orchestration/claude.py and governance.Agent.dispatch_block
         "The per-run budget is too small for a useful answer.",
         "No worker agent has this capability yet. Register one in AI agents.",

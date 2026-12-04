@@ -55,6 +55,9 @@ class Resource(models.Model):
     checked_at = models.DateTimeField(null=True, blank=True)
     certificate_expires_at = models.DateTimeField(null=True, blank=True)
     domain_expires_at = models.DateTimeField(null=True, blank=True)
+    backup_every_hours = models.PositiveIntegerField(null=True, blank=True, help_text="Backups: the expected interval between runs.")
+    last_backup_at = models.DateTimeField(null=True, blank=True)
+    restore_drill_every_days = models.PositiveIntegerField(null=True, blank=True, help_text="Backups: how often a restore is rehearsed.")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -220,3 +223,106 @@ class Subscription(models.Model):
     @property
     def monthly_amount(self):
         return self.amount / 12 if self.period == self.Period.YEARLY else self.amount
+
+
+class ResourceCheck(models.Model):
+    """One uptime check, kept 90 days for availability and response time."""
+
+    resource = models.ForeignKey(Resource, on_delete=models.CASCADE, related_name="checks")
+    checked_at = models.DateTimeField(db_index=True)
+    status = models.CharField(max_length=10, choices=Resource.Status.choices)
+    response_ms = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-checked_at"]
+
+
+class RestoreDrill(models.Model):
+    """A rehearsed restore of a backup: proof the backup can actually be used."""
+
+    class Outcome(models.TextChoices):
+        PASSED = "passed", "Restored"
+        FAILED = "failed", "Failed"
+
+    resource = models.ForeignKey(Resource, on_delete=models.CASCADE, related_name="restore_drills")
+    performed_at = models.DateTimeField(default=timezone.now)
+    outcome = models.CharField(max_length=6, choices=Outcome.choices)
+    duration_minutes = models.PositiveIntegerField(null=True, blank=True)
+    evidence_url = models.URLField(max_length=300, blank=True)
+    notes = models.TextField(blank=True)
+    performed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        ordering = ["-performed_at"]
+
+
+class ObservabilityLink(models.Model):
+    class Kind(models.TextChoices):
+        LOGS = "logs", "Logs"
+        METRICS = "metrics", "Metrics"
+        TRACES = "traces", "Traces"
+        ERRORS = "errors", "Error tracking"
+        STATUS = "status", "Status page"
+        DASHBOARD = "dashboard", "Dashboard"
+
+    product = models.ForeignKey("os_ui.Product", on_delete=models.CASCADE, null=True, blank=True, related_name="observability_links")
+    resource = models.ForeignKey(Resource, on_delete=models.CASCADE, null=True, blank=True, related_name="observability_links")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    label = models.CharField(max_length=120)
+    url = models.URLField(max_length=300)
+
+    class Meta:
+        ordering = ["product__name", "kind", "label"]
+
+    def __str__(self):
+        return self.label
+
+
+class DeployWorkflow(models.Model):
+    """A GitHub workflow the owner approved for deploys or rollbacks. The DevOps agent runs only these."""
+
+    class Kind(models.TextChoices):
+        DEPLOY = "deploy", "Deploy"
+        ROLLBACK = "rollback", "Rollback"
+
+    repository = models.ForeignKey("hub.Repository", on_delete=models.CASCADE, related_name="deploy_workflows")
+    name = models.CharField(max_length=120)
+    workflow_file = models.CharField(max_length=120, help_text="File under .github/workflows, for example cd.yml.")
+    kind = models.CharField(max_length=8, choices=Kind.choices, default=Kind.DEPLOY)
+    environment = models.CharField(max_length=12, choices=Environment.choices)
+    default_ref = models.CharField(max_length=100, blank=True, help_text="Branch or tag used when a request names none.")
+    inputs = models.JSONField(default=dict, blank=True, help_text="workflow_dispatch inputs sent on every run.")
+    active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["repository__full_name", "environment", "kind"]
+        constraints = [models.UniqueConstraint(fields=["repository", "workflow_file", "environment", "kind"], name="infra_deploy_workflow_unique")]
+
+    def __str__(self):
+        return self.name
+
+
+class DeployRequest(models.Model):
+    """A request to run an approved workflow. Production always waits for the owner's specific approval."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Waiting for approval"
+        APPROVED = "approved", "Approved"
+        DISPATCHED = "dispatched", "Dispatched"
+        REJECTED = "rejected", "Rejected"
+        FAILED = "failed", "Failed"
+
+    workflow = models.ForeignKey(DeployWorkflow, on_delete=models.PROTECT, related_name="requests")
+    ref = models.CharField(max_length=100)
+    reason = models.TextField(blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    requested_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    approved_at = models.DateTimeField(null=True, blank=True)
+    task = models.ForeignKey("work.Task", on_delete=models.SET_NULL, null=True, blank=True, related_name="deploy_requests")
+    dispatched_at = models.DateTimeField(null=True, blank=True)
+    error = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]

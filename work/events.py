@@ -10,6 +10,8 @@ from .models import Event
 
 # Every event a module may publish, with what it means. Triggers can only subscribe to these.
 CATALOG = {
+    "deploy.requested": "A deploy or rollback waits for the owner's approval.",
+    "deploy.dispatched": "The DevOps agent started an approved deploy or rollback workflow.",
     "task.completed": "A task was marked done.",
     "task.failed": "An automated task failed after its last attempt.",
     "task.overdue": "An open task passed its due date.",

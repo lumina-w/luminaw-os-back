@@ -24,6 +24,10 @@ export interface UserSummary {
   full_name: string;
   initials: string;
   role: RoleName;
+  /** Versioned URL of the profile photo, or null for initials. Absent from an older API. */
+  photo_url?: string | null;
+  date_joined?: string;
+  last_login?: string | null;
   /** pending, rejected and suspended accounts have no access yet. */
   account_status: AccountStatus;
   kind?: PrincipalKind;

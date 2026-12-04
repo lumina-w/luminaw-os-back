@@ -15,12 +15,15 @@ Use Node.js 24. Configure `@lumina-w:registry=https://npm.pkg.github.com` in you
 user `.npmrc` and authenticate to GitHub Packages with a token that has
 `read:packages` access to `@lumina-w/w-ui`.
 
-Start the backend (`luminaw-os-back`) on `http://127.0.0.1:8000` (or set `VITE_API_TARGET=http://127.0.0.1:8090`), then run:
+Start `luminaw-os-back` on `http://luminaw-os-back.localhost:8001`, then run:
 
 ```bash
 pnpm install
-pnpm dev
+cp .env.local.example .env.local
+pnpm dev -- --host 127.0.0.1 --port 5173
 ```
+
+Open `http://luminaw-os-front.localhost:5173`. The ignored `.env.local` points the Vite proxy to the local OS API.
 
 Vite proxies `/api/*` to `VITE_API_TARGET` so session cookies and CSRF stay same-origin in local development.
 
@@ -32,7 +35,7 @@ access under **Manage Actions access**.
 
 ## Scripts
 
-- `pnpm dev`: start Vite dev server on `http://localhost:5173`
+- `pnpm dev -- --host 127.0.0.1 --port 5173`: `http://luminaw-os-front.localhost:5173`
 - `pnpm build`: typecheck and production bundle to `dist/`
 - `pnpm typecheck`: TypeScript check
 - `pnpm lint`: ESLint (`--max-warnings=0`)

@@ -17,6 +17,7 @@ import {
   Text,
   Textarea,
 } from '@lumina-w/w-ui';
+import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
@@ -32,6 +33,8 @@ export function ProductsPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [revision, setRevision] = useState(0);
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<Product | null>(null);
+  const [deleting, setDeleting] = useState<Product | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [isPublic, setIsPublic] = useState(false);
@@ -56,20 +59,28 @@ export function ProductsPage() {
 
   const canSubmitCreate = Boolean(name.trim() && description.trim());
 
-  async function handleCreate(event: FormEvent) {
+  function openForm(product: Product | null) {
+    setEditing(product);
+    setName(product?.name ?? '');
+    setDescription(product?.description ?? '');
+    setIsPublic(product?.is_public ?? false);
+    setError(null);
+    setShowForm(true);
+  }
+
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (submitting || !canSubmitCreate) return;
     setError(null);
     setSubmitting(true);
     try {
-      await apiRequest<Product>('/api/v1/products/', {
-        method: 'POST',
-        body: JSON.stringify({ name, description, is_public: isPublic, state: 'active' }),
+      const fields = { name, description, is_public: isPublic };
+      await apiRequest<Product>(editing ? `/api/v1/products/${editing.id}/` : '/api/v1/products/', {
+        method: editing ? 'PATCH' : 'POST',
+        body: JSON.stringify(editing ? fields : { ...fields, state: 'active' }),
       });
-      setName('');
-      setDescription('');
-      setIsPublic(false);
       setShowForm(false);
+      setEditing(null);
       reload();
     } catch (err) {
       setError(err instanceof ApiError && err.status === 400 ? 'invalidProduct' : 'saveError');
@@ -97,7 +108,7 @@ export function ProductsPage() {
             disabled={submitting}
             disabledReason={t.products.saving}
             aria-expanded={showForm}
-            onClick={() => setShowForm(true)}
+            onClick={() => openForm(null)}
           >
             {t.products.add}
           </Button>
@@ -110,13 +121,13 @@ export function ProductsPage() {
           open={showForm}
           title={
             <Text as="span" variant="heading-sm">
-              {t.products.add}
+              {editing ? t.products.editTitle : t.products.add}
             </Text>
           }
           onClose={() => setShowForm(false)}
         >
-          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleCreate}>
-            <Text tone="secondary">{t.products.addDescription}</Text>
+          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleSubmit}>
+            {!editing && <Text tone="secondary">{t.products.addDescription}</Text>}
             <div className="w-form-layout__fields">
               {error && <Notice tone="danger">{t.products[error]}</Notice>}
               <Field label={t.products.name} required>
@@ -177,8 +188,14 @@ export function ProductsPage() {
       ) : (
         <div className="grid gap-(--w-space-4) sm:grid-cols-2 xl:grid-cols-3">
           {items.map((product) => (
-            <Link key={product.id} to={`/products/${product.slug}`} className="grid min-w-0">
-              <Card as="div" className="grid content-start gap-(--w-space-3) wrap-anywhere">
+            <Card
+              key={product.id}
+              className="grid min-w-0 content-start gap-(--w-space-3) wrap-anywhere"
+            >
+              <Link
+                to={`/products/${product.slug}`}
+                className="grid content-start gap-(--w-space-3)"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-(--w-space-2)">
                   <Heading level={2} variant="heading-xs" tone="link">
                     {product.name}
@@ -196,11 +213,41 @@ export function ProductsPage() {
                     {numbers.format(product.client_count)} {t.common.clientsCount}
                   </Text>
                 </div>
-              </Card>
-            </Link>
+              </Link>
+              {canEdit && (
+                <div className="flex gap-(--w-space-2)" role="group" aria-label={t.common.actions}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="compact"
+                    icon="pencil-simple"
+                    aria-label={`${t.common.edit} ${product.name}`}
+                    onClick={() => openForm(product)}
+                  >
+                    {t.common.edit}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="compact"
+                    icon="x"
+                    aria-label={`${t.common.delete} ${product.name}`}
+                    onClick={() => setDeleting(product)}
+                  >
+                    {t.common.delete}
+                  </Button>
+                </div>
+              )}
+            </Card>
           ))}
         </div>
       )}
+      <DeleteRecordDialog
+        path={deleting ? `/api/v1/products/${deleting.id}/` : null}
+        name={deleting?.name ?? ''}
+        onClose={() => setDeleting(null)}
+        onDeleted={reload}
+      />
     </div>
   );
 }

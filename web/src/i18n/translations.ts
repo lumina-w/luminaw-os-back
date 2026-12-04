@@ -98,6 +98,11 @@ export const translations = {
     products: {
       title: 'Products',
       add: 'Add product',
+      editTitle: 'Edit product',
+      editLink: 'Edit link',
+      linkUrl: 'URL',
+      linkSaveError: 'Unable to save the link. Try again.',
+      invalidLink: 'Check the name and URL.',
       addDescription: 'Enter the details of the product you want to add.',
       name: 'Name',
       description: 'Description',
@@ -421,6 +426,11 @@ export const translations = {
     products: {
       title: 'Productos',
       add: 'Agregar producto',
+      editTitle: 'Editar producto',
+      editLink: 'Editar enlace',
+      linkUrl: 'URL',
+      linkSaveError: 'No se pudo guardar el enlace. Vuelve a intentarlo.',
+      invalidLink: 'Revisa el nombre y la URL.',
       addDescription: 'Ingresa los datos del producto que quieres agregar.',
       name: 'Nombre',
       description: 'Descripción',

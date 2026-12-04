@@ -66,6 +66,7 @@ class ReleaseItemSerializer(serializers.Serializer):
 @extend_schema(tags=["products"], parameters=[OpenApiParameter("product", int), OpenApiParameter("status", str)])
 class RoadmapItemViewSet(viewsets.ModelViewSet):
     serializer_class = RoadmapItemSerializer
+    queryset = RoadmapItem.objects.all()
     permission_classes = [ProductReader]
     resource = "roadmap"
 
@@ -109,7 +110,7 @@ class RoadmapItemViewSet(viewsets.ModelViewSet):
         return Response(after)
 
 
-@extend_schema(tags=["products"], responses=OpenApiTypes.OBJECT)
+@extend_schema(tags=["products"], responses=OpenApiTypes.OBJECT, operation_id="product_intel_detail")
 @api_view(["GET"])
 @permission_classes([ProductReader])
 def product_intelligence(request, product_id):
@@ -118,7 +119,7 @@ def product_intelligence(request, product_id):
     return Response(services.product_intelligence(product))
 
 
-@extend_schema(tags=["products"], responses=OpenApiTypes.OBJECT)
+@extend_schema(tags=["products"], responses=OpenApiTypes.OBJECT, operation_id="product_intel_portfolio")
 @api_view(["GET"])
 @permission_classes([ProductReader])
 def product_portfolio(request):

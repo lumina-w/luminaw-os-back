@@ -89,7 +89,7 @@ class KPIViewSet(AuditedViewSet):
         return Response(KPIValueSerializer(kpi.values.all()[:36], many=True).data)
 
 
-class DecisionSerializer(serializers.ModelSerializer):
+class ExecutiveDecisionSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source="product.name", read_only=True, default=None)
     objective_title = serializers.CharField(source="objective.title", read_only=True, default=None)
     kpi_name = serializers.CharField(source="kpi.name", read_only=True, default=None)
@@ -113,7 +113,7 @@ class DecisionTextSerializer(serializers.Serializer):
 
 @extend_schema(tags=["executive"], parameters=[OpenApiParameter("status", str)])
 class DecisionViewSet(AuditedViewSet):
-    serializer_class = DecisionSerializer
+    serializer_class = ExecutiveDecisionSerializer
     resource = "decisions"
     label_field = "title"
 
@@ -135,12 +135,12 @@ class DecisionViewSet(AuditedViewSet):
         record(request.user, ChangeRecord.Action.UPDATE, self.resource, instance=decision, before=before, after=after, product_id=decision.product_id, note=note)
         return Response(after)
 
-    @extend_schema(request=DecisionTextSerializer, responses=DecisionSerializer)
+    @extend_schema(request=DecisionTextSerializer, responses=ExecutiveDecisionSerializer)
     @action(detail=True, methods=["post"])
     def decide(self, request, pk=None):
         return self._move(request, services.decide, "Decided")
 
-    @extend_schema(request=DecisionTextSerializer, responses=DecisionSerializer)
+    @extend_schema(request=DecisionTextSerializer, responses=ExecutiveDecisionSerializer)
     @action(detail=True, methods=["post"], url_path="reverse")
     def reverse_decision(self, request, pk=None):
         return self._move(request, services.reverse, "Reversed")

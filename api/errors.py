@@ -91,6 +91,8 @@ PUBLIC_MESSAGES = frozenset(
         "Write what was decided.",
         "Only a decided decision can be reversed.",
         "A computed KPI takes its values from the data.",
+        # knowledgebase/actions.py
+        "The answer cited a source it was not given.",
         # orchestration/claude.py and governance.Agent.dispatch_block
         "The per-run budget is too small for a useful answer.",
         "No worker agent has this capability yet. Register one in AI agents.",

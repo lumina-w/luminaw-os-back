@@ -32,6 +32,7 @@ from .security import (
     security_overview,
 )
 from .executive import DecisionViewSet, KPIViewSet, executive_dashboard, metric_registry, refresh_kpis
+from .knowledgebase import EntryViewSet, knowledge_ask, knowledge_search
 from .product_intel import RoadmapItemViewSet, product_intelligence, product_portfolio
 from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
 from .office import company_settings, executive_summary, office_overview, roles_matrix
@@ -132,6 +133,7 @@ router.register("design/reviews", DesignReviewViewSet, basename="api-design-revi
 router.register("design/assets", BrandAssetViewSet, basename="api-design-asset")
 router.register("executive/kpis", KPIViewSet, basename="api-executive-kpi")
 router.register("executive/decisions", DecisionViewSet, basename="api-executive-decision")
+router.register("knowledge/entries", EntryViewSet, basename="api-knowledge-entry")
 router.register("roadmap", RoadmapItemViewSet, basename="api-roadmap")
 router.register("handbook/sections", HandbookSectionViewSet, basename="api-handbook-section")
 router.register("handbook/articles", HandbookArticleViewSet, basename="api-handbook-article")
@@ -181,6 +183,8 @@ urlpatterns = [
     path("executive/dashboard/", executive_dashboard, name="api-executive-dashboard"),
     path("executive/metrics/", metric_registry, name="api-executive-metrics"),
     path("executive/refresh/", refresh_kpis, name="api-executive-refresh"),
+    path("knowledge/search/", knowledge_search, name="api-knowledge-search"),
+    path("knowledge/ask/", knowledge_ask, name="api-knowledge-ask"),
     path("product-intel/", product_portfolio, name="api-product-portfolio"),
     path("product-intel/<int:product_id>/", product_intelligence, name="api-product-intelligence"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),

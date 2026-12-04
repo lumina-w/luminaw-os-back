@@ -19,7 +19,7 @@ from rest_framework.response import Response
 
 from integrations.client import ProducerClient, ProducerError
 from integrations.models import ProductSource, SyncKind, SyncRun
-from integrations.sync import SourceBusy, leased, refresh_meta, sync_activity, sync_events, sync_incremental
+from integrations.sync import SourceBusy, leased, refresh_meta, sync_activity, sync_events, sync_incremental, sync_profile
 from integrations.scheduler import last_run
 from integrations.selectors import Health, product_commercial_snapshot, source_health
 from os_ui.models import (
@@ -400,6 +400,8 @@ class ProductViewSet(viewsets.ModelViewSet):
                     sync_incremental(source, client)
                 if source.supports("activity"):
                     sync_activity(source, client)
+                if source.supports("profile"):
+                    sync_profile(source, client)
         except SourceBusy:
             return Response({"refreshed": False})
         except (ProducerError, OSError):

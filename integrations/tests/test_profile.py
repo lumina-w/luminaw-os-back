@@ -1,5 +1,7 @@
 """Commercial profile replica (`/profile`, contract 1.1.0)."""
 
+from unittest.mock import patch
+
 from django.test import Client as HttpClient
 
 from integrations.client import ProducerError
@@ -89,3 +91,15 @@ class ProfileSyncTests(ProducerTestCase):
         self.assertEqual(profile["links"][0]["kind"], "repository")
         self.assertNotIn("profile", body["snapshot"]["unsupported"])
 
+    def test_an_on_demand_refresh_pulls_the_profile(self):
+        self.advertise()
+        product = Product.objects.create(name="Mi Kairo", description="Habits")
+        self.source.product = product
+        self.source.save()
+        run_due(client_factory=lambda source: self.make_client(source))
+        self.producer.profile["commercial_status"] = "live"
+        http = HttpClient()
+        sign_in_verified(http, make_user("refresher", "os-viewer"))
+        with patch("api.views.ProducerClient", side_effect=lambda source, **kwargs: self.make_client(source)):
+            self.assertTrue(http.post(f"/api/v1/products/{product.pk}/refresh/").json()["refreshed"])
+        self.assertEqual(ProductProfile.objects.get(source=self.source).commercial_status, "live")

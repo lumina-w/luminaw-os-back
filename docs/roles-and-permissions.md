@@ -1,6 +1,6 @@
 # Lúmina OS roles and permissions
 
-**Status: partly implemented.** Roles, product scope and sections are enforced (`governance` app). Invitations, change approval and the decision history are pending (Stage 1.1).
+**Status: partly implemented.** Roles, product scope, sections and change approval (`governance.Approval`, with its decision history) are enforced (`governance` app). Invitations are pending (Stage 1.1).
 
 ## General rules
 

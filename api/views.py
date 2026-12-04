@@ -39,6 +39,7 @@ from governance.access import Access, access_for
 from governance.roles import OSRole, Section
 from os_ui.security import qr_code_svg
 
+from .approvals import ApprovalRequestMixin
 from .permissions import IsOwner, IsVerifiedOSUser, SectionPermission
 from .serializers import (
     ClientSerializer,
@@ -409,7 +410,7 @@ def _commercial_context(access):
     return {"show_commercial": access.can_see(Section.COMMERCIAL)}
 
 
-class GovernedViewSet(viewsets.ModelViewSet):
+class GovernedViewSet(ApprovalRequestMixin, viewsets.ModelViewSet):
     """Section-gated, product-scoped model API."""
 
     permission_classes = [SectionPermission]
@@ -430,6 +431,8 @@ class GovernedViewSet(viewsets.ModelViewSet):
 
 
 class ProductViewSet(GovernedViewSet):
+    resource = "products"
+
     def get_queryset(self):
         return self.access.scope(Product.objects.all()).annotate(client_count=Count("commercial_relationships", distinct=True)).prefetch_related(
             "external_links", "commercial_relationships__client"
@@ -483,6 +486,8 @@ class ProductViewSet(GovernedViewSet):
 
 
 class ServiceViewSet(GovernedViewSet):
+    resource = "services"
+
     def get_queryset(self):
         return Service.objects.annotate(client_count=Count("commercial_relationships", distinct=True)).prefetch_related(
             "external_links", "commercial_relationships__client"
@@ -495,6 +500,7 @@ class ServiceViewSet(GovernedViewSet):
 
 
 class ExternalLinkViewSet(GovernedViewSet):
+    resource = "links"
     serializer_class = ExternalLinkSerializer
     section = Section.TECHNICAL
 
@@ -504,6 +510,7 @@ class ExternalLinkViewSet(GovernedViewSet):
 
 
 class ClientViewSet(GovernedViewSet):
+    resource = "clients"
     serializer_class = ClientSerializer
     section = Section.COMMERCIAL
 
@@ -517,13 +524,14 @@ class ClientViewSet(GovernedViewSet):
 
 
 class OpportunityViewSet(GovernedViewSet):
+    resource = "opportunities"
     serializer_class = OpportunitySerializer
     section = Section.COMMERCIAL
 
     def get_queryset(self):
         return scoped_opportunities(self.access).select_related("product", "service", "client")
 
-    @action(detail=True, methods=["post"], url_path="win")
+    @action(detail=True, methods=["post"], url_path="win", permission_classes=[IsOwner])
     def win(self, request, pk=None):
         opportunity = self.get_object()
         serializer = WinOpportunitySerializer(data=request.data)
@@ -534,6 +542,7 @@ class OpportunityViewSet(GovernedViewSet):
 
 
 class ToolLinkViewSet(GovernedViewSet):
+    resource = "tools"
     serializer_class = ToolLinkSerializer
     section = Section.TECHNICAL
 
@@ -542,6 +551,7 @@ class ToolLinkViewSet(GovernedViewSet):
 
 
 class ProcessGuideViewSet(GovernedViewSet):
+    resource = "processes"
     queryset = ProcessGuide.objects.prefetch_related("steps").all()
     serializer_class = ProcessGuideSerializer
     section = Section.TECHNICAL

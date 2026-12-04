@@ -24,6 +24,12 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: '@lumina-w'
 
+      - name: Build the local w-ui dependency
+        run: |
+          git clone https://github.com/lumina-w/w-ui.git ../w-ui
+          git -C ../w-ui checkout dfd348b
+          pnpm --dir ../w-ui install --frozen-lockfile
+          pnpm --dir ../w-ui run build
       - run: pnpm install --frozen-lockfile
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -34,8 +40,12 @@ jobs:
       - run: pnpm run build
 
   gate:
-    name: CI gate
+    name: gate
     needs: [checks]
     runs-on: ubuntu-latest
+    if: always()
     steps:
-      - run: echo "All product CI checks passed."
+      - name: Require all quality checks
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+        run: test "$CHECKS_RESULT" = success

@@ -28,4 +28,10 @@ jobs:
       runner-label: ubuntu-latest
       package-manager: pnpm
       node-version: "24"
+      install-command: >-
+        git clone https://github.com/lumina-w/w-ui.git ../w-ui &&
+        git -C ../w-ui checkout dfd348b &&
+        pnpm --dir ../w-ui install --frozen-lockfile &&
+        pnpm --dir ../w-ui run build &&
+        pnpm install --frozen-lockfile
       timeout-minutes: 10

@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Avatar,
-  Badge,
-  Button,
-  Card,
-  Divider,
-  Heading,
-  Notice,
-  PageIntro,
-  Text,
-} from '@lumina-w/w-ui';
+import { Avatar, Badge, Button, Card, Divider, Heading, Notice, Text } from '@lumina-w/w-ui';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -43,8 +33,6 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto grid w-full max-w-(--w-breakpoint-md) gap-(--w-space-6)">
-      <PageIntro title={t.profile.title} variant="heading-lg" />
-
       <Card className="grid gap-(--w-space-6) wrap-anywhere">
         <div className="flex flex-wrap items-center gap-(--w-space-4)">
           <Avatar name={name} size="xl" />
@@ -91,7 +79,7 @@ export function ProfilePage() {
         <Divider />
 
         {signOutFailed && <Notice tone="danger">{t.profile.signOutError}</Notice>}
-        <div className="flex flex-wrap items-center justify-between gap-(--w-space-4)">
+        <div className="flex flex-wrap items-center justify-end gap-(--w-space-4)">
           <Text variant="body-sm" tone="secondary">
             {t.profile.signOutDesc}
           </Text>

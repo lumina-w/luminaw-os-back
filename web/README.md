@@ -30,10 +30,6 @@ The frontend workflow installs WUI with the repository's `GITHUB_TOKEN`. In the
 `@lumina-w/w-ui` package settings, grant `lumina-w/luminaw-os-front` **Read**
 access under **Manage Actions access**.
 
-The lockfile applies the [upstream collapsed sidebar fix](https://github.com/lumina-w/w-ui/commit/49c775211ceca912d72f51c9a18f17273c24c528)
-to WUI 1.0.0. Remove the pnpm patch when upgrading to a release that includes
-the fix.
-
 ## Scripts
 
 - `pnpm dev`: start Vite dev server on `http://localhost:5173`

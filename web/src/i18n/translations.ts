@@ -5,6 +5,7 @@ export const translations = {
     brand: 'Lúmina W OS',
     productName: 'OS',
     nav: {
+      breadcrumbs: 'Breadcrumb',
       sidebar: 'Sidebar',
       collapseSidebar: 'Collapse sidebar',
       expandSidebar: 'Expand sidebar',
@@ -35,8 +36,9 @@ export const translations = {
     auth: {
       signInTitle: 'Sign in to Lúmina W OS',
       signInSubtitle: 'Internal operations panel for Lúmina W.',
-      username: 'Username',
+      email: 'Email',
       password: 'Password',
+      showPassword: 'Show password',
       signIn: 'Sign in',
       signingIn: 'Signing in...',
       invalidCredentials: 'Check your username and password.',
@@ -58,6 +60,8 @@ export const translations = {
     },
     common: {
       loading: 'Loading...',
+      completeFields: 'Complete the required fields.',
+      completeCode: 'Enter a six-digit code.',
       save: 'Save',
       cancel: 'Cancel',
       create: 'Create',
@@ -88,6 +92,7 @@ export const translations = {
     products: {
       title: 'Products',
       add: 'Add product',
+      addDescription: 'Enter the details of the product you want to add.',
       name: 'Name',
       description: 'Description',
       saving: 'Saving...',
@@ -169,6 +174,7 @@ export const translations = {
     services: {
       title: 'Services',
       add: 'Add service',
+      addDescription: 'Enter the details of the service you want to add.',
       name: 'Name',
       description: 'Description',
       scope: 'Scope',
@@ -191,6 +197,7 @@ export const translations = {
     clients: {
       title: 'Clients',
       add: 'Add client',
+      addDescription: 'Enter the details of the client you want to add.',
       saving: 'Saving...',
       loadError: 'Unable to load clients. Reload the page to try again.',
       saveError: 'Unable to save the client. Try again.',
@@ -205,6 +212,7 @@ export const translations = {
     sales: {
       title: 'Sales',
       add: 'New opportunity',
+      addDescription: 'Enter the details of the sales opportunity.',
       party: 'Account / Lead',
       interest: 'Interest',
       selectInterest: 'Select a product or service',
@@ -267,6 +275,7 @@ export const translations = {
     processes: {
       title: 'Processes',
       add: 'Add guide',
+      addDescription: 'Enter the title and steps of the guide.',
       guideTitle: 'Title',
       whenToUse: 'When to use',
       steps: 'Steps',
@@ -281,6 +290,7 @@ export const translations = {
     tools: {
       title: 'Tools',
       add: 'Add tool',
+      addDescription: 'Enter the details of the tool you want to add.',
       name: 'Name',
       purpose: 'Purpose',
       url: 'URL',
@@ -307,6 +317,7 @@ export const translations = {
     brand: 'Lúmina W OS',
     productName: 'OS',
     nav: {
+      breadcrumbs: 'Ruta de navegación',
       sidebar: 'Barra lateral',
       collapseSidebar: 'Contraer barra lateral',
       expandSidebar: 'Expandir barra lateral',
@@ -337,11 +348,12 @@ export const translations = {
     auth: {
       signInTitle: 'Inicia sesión en Lúmina W OS',
       signInSubtitle: 'Panel interno de operaciones de Lúmina W.',
-      username: 'Usuario',
+      email: 'Correo electrónico',
       password: 'Contraseña',
+      showPassword: 'Mostrar contraseña',
       signIn: 'Iniciar sesión',
       signingIn: 'Iniciando sesión...',
-      invalidCredentials: 'Revisa tu usuario y contraseña.',
+      invalidCredentials: 'Revisa tu correo y contraseña.',
       signInLocked: 'Demasiados intentos de inicio de sesión. Espera antes de volver a intentar.',
       signInError: 'No se pudo iniciar sesión. Vuelve a intentarlo.',
       mfaSetupTitle: 'Configura la verificación en dos pasos',
@@ -361,6 +373,8 @@ export const translations = {
     },
     common: {
       loading: 'Cargando...',
+      completeFields: 'Completa los campos obligatorios.',
+      completeCode: 'Ingresa un código de seis dígitos.',
       save: 'Guardar',
       cancel: 'Cancelar',
       create: 'Crear',
@@ -386,11 +400,12 @@ export const translations = {
       todayFollowups: 'Para hoy',
       publicCatalog: 'Catálogo público',
       noFollowups: 'Sin seguimientos pendientes.',
-      loadError: 'No se pudo cargar el dashboard. Recarga la página para reintentar.',
+      loadError: 'No se pudo cargar el inicio. Recarga la página para reintentar.',
     },
     products: {
       title: 'Productos',
       add: 'Agregar producto',
+      addDescription: 'Ingresa los datos del producto que quieres agregar.',
       name: 'Nombre',
       description: 'Descripción',
       saving: 'Guardando...',
@@ -406,8 +421,8 @@ export const translations = {
         overview: 'Resumen',
         metrics: 'Métricas en vivo',
         clients: 'Clientes',
-        links: 'Enlaces y docs',
-        public: 'Landing pública',
+        links: 'Enlaces y documentación',
+        public: 'Página pública',
         profile: 'Perfil comercial',
       },
       noSnapshot: 'Aún no hay una fuente de integración vinculada a este producto.',
@@ -453,7 +468,7 @@ export const translations = {
       accountsTotal: 'Cuentas totales',
       accountsActive: 'Cuentas activas',
       publicUrl: 'URL pública',
-      docsUrl: 'URL de docs',
+      docsUrl: 'URL de documentación',
       state: 'Estado',
       commercialStatus: 'Estado comercial',
       commercialStatuses: {
@@ -467,6 +482,7 @@ export const translations = {
     services: {
       title: 'Servicios',
       add: 'Agregar servicio',
+      addDescription: 'Ingresa los datos del servicio que quieres agregar.',
       name: 'Nombre',
       description: 'Descripción',
       scope: 'Alcance',
@@ -490,6 +506,7 @@ export const translations = {
     clients: {
       title: 'Clientes',
       add: 'Agregar cliente',
+      addDescription: 'Ingresa los datos del cliente que quieres agregar.',
       saving: 'Guardando...',
       loadError: 'No se pudieron cargar los clientes. Recarga la página para reintentar.',
       saveError: 'No se pudo guardar el cliente. Vuelve a intentarlo.',
@@ -504,7 +521,8 @@ export const translations = {
     sales: {
       title: 'Ventas',
       add: 'Nueva oportunidad',
-      party: 'Cuenta / Lead',
+      addDescription: 'Ingresa los datos de la oportunidad de venta.',
+      party: 'Cuenta / contacto potencial',
       interest: 'Interés',
       selectInterest: 'Selecciona un producto o servicio',
       noInterests: 'No hay productos ni servicios para seleccionar.',
@@ -566,6 +584,7 @@ export const translations = {
     processes: {
       title: 'Procesos',
       add: 'Agregar guía',
+      addDescription: 'Ingresa el título y los pasos de la guía.',
       guideTitle: 'Título',
       whenToUse: 'Cuándo usarla',
       steps: 'Pasos',
@@ -580,6 +599,7 @@ export const translations = {
     tools: {
       title: 'Herramientas',
       add: 'Agregar herramienta',
+      addDescription: 'Ingresa los datos de la herramienta que quieres agregar.',
       name: 'Nombre',
       purpose: 'Propósito',
       url: 'URL',
@@ -606,3 +626,73 @@ export const translations = {
 } as const;
 
 export type Translations = (typeof translations)[Locale];
+
+const seededSpanish: Record<string, string> = {
+  'Agroindustrial operations platform for animals, crops, production, health, and finances, including offline work.':
+    'Plataforma de operaciones agroindustriales para animales, cultivos, producción, salud y finanzas, con trabajo sin conexión.',
+  'Personalized nutrition application that scans food labels for celiac disease, diabetes, and lactose intolerance profiles.':
+    'Aplicación de nutrición personalizada que analiza etiquetas de alimentos para perfiles con celiaquía, diabetes e intolerancia a la lactosa.',
+  'Habit tracking progressive web application with offline use and calendar integration.':
+    'Aplicación web progresiva para seguimiento de hábitos, con uso sin conexión e integración de calendario.',
+  'Lúmina W company site for SaaS B2B products, custom software, automation, and applied AI.':
+    'Sitio de Lúmina W para productos SaaS B2B, software a medida, automatización e inteligencia artificial aplicada.',
+  'Custom software development': 'Desarrollo de software a medida',
+  'Process automation': 'Automatización de procesos',
+  'Web applications and platforms': 'Aplicaciones web y plataformas',
+  'Mobile applications': 'Aplicaciones móviles',
+  'Landing pages and websites': 'Páginas de aterrizaje y sitios web',
+  'APIs and backends': 'API y backend',
+  'AI chatbots and integrations': 'Chatbots e integraciones de IA',
+  'Application security': 'Seguridad de aplicaciones',
+  'Software designed for a client operation.':
+    'Software diseñado para la operación de cada cliente.',
+  'Automation for manual operational workflows.': 'Automatización de procesos operativos manuales.',
+  'Web applications and internal business platforms.':
+    'Aplicaciones web y plataformas internas para empresas.',
+  'Mobile and progressive web applications.':
+    'Aplicaciones móviles y aplicaciones web progresivas.',
+  'Digital presence built to explain and convert.':
+    'Presencia digital diseñada para comunicar y convertir.',
+  'Backend systems and REST APIs for products and integrations.':
+    'Sistemas backend y API REST para productos e integraciones.',
+  'Applied AI assistants and workflows for business data.':
+    'Asistentes de IA aplicada y flujos de trabajo para datos empresariales.',
+  'Security built into applications from the architecture stage.':
+    'Seguridad incorporada en las aplicaciones desde su arquitectura.',
+  'Discovery, architecture, implementation, launch, support, and ongoing evolution.':
+    'Descubrimiento, arquitectura, implementación, lanzamiento, soporte y evolución continua.',
+  'Workflow mapping, automation design, data connections, and operational monitoring.':
+    'Mapeo de procesos, diseño de automatizaciones, conexiones de datos y seguimiento operativo.',
+  'Multi-user interfaces, business logic, dashboards, roles, and scalable delivery.':
+    'Interfaces multiusuario, lógica de negocio, paneles, roles y entrega escalable.',
+  'Product design, offline-capable flows, integrations, and production delivery.':
+    'Diseño de producto, flujos sin conexión, integraciones y puesta en producción.',
+  'Information architecture, responsive implementation, accessibility, SEO, and performance.':
+    'Arquitectura de información, diseño adaptable, accesibilidad, SEO y rendimiento.',
+  'Data modeling, authentication, business logic, integrations, documentation, and testing.':
+    'Modelado de datos, autenticación, lógica de negocio, integraciones, documentación y pruebas.',
+  'Chatbot design, OpenAI or Claude integrations, prompt workflows, and system integration.':
+    'Diseño de chatbots, integraciones con OpenAI o Claude, flujos de instrucciones e integración de sistemas.',
+  'OWASP-aligned reviews, secure development practices, threat analysis, and remediation guidance.':
+    'Revisiones alineadas con OWASP, desarrollo seguro, análisis de amenazas y orientación para su corrección.',
+  Administration: 'Administración',
+  Documentation: 'Documentación',
+  Repository: 'Repositorio',
+  'Public application': 'Aplicación pública',
+  'Public website': 'Sitio web público',
+  'OKroot public site.': 'Sitio público de OKroot.',
+  'TerraCore public site.': 'Sitio público de TerraCore.',
+  'Lúmina W company site.': 'Sitio de Lúmina W.',
+  accounts: 'Cuentas',
+  events: 'Eventos',
+  activity: 'Actividad',
+  plans: 'Planes',
+  subscriptions: 'Suscripciones',
+  payments: 'Pagos',
+  contacts: 'Contactos',
+  organizations: 'Organizaciones',
+};
+
+export function localizeSeededText(value: string, locale: Locale): string {
+  return locale === 'es' ? (seededSpanish[value] ?? value) : value;
+}

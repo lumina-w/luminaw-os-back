@@ -1,3 +1,5 @@
+import { localizeSeededText } from '../i18n/translations';
+import { LoadingPage } from '../components/layout/LoadingPage';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   Button,
@@ -5,14 +7,11 @@ import {
   Dialog,
   EmptyState,
   Field,
-  Form,
   Heading,
   Input,
   Notice,
-  PageIntro,
   Row,
   Select,
-  Spinner,
   StatusBadge,
   Text,
 } from '@lumina-w/w-ui';
@@ -78,8 +77,14 @@ export function OpportunitiesPage() {
   }, [revision]);
 
   const interests = [
-    ...products.map(({ id, name }) => ({ value: `product:${id}`, label: name })),
-    ...services.map(({ id, name }) => ({ value: `service:${id}`, label: name })),
+    ...products.map(({ id, name }) => ({
+      value: `product:${id}`,
+      label: localizeSeededText(name, locale),
+    })),
+    ...services.map(({ id, name }) => ({
+      value: `service:${id}`,
+      label: localizeSeededText(name, locale),
+    })),
   ];
   const interest = interests.some(({ value }) => value === interestKey)
     ? interestKey
@@ -91,9 +96,13 @@ export function OpportunitiesPage() {
     setRevision((previous) => previous + 1);
   }
 
+  const canSubmitCreate = Boolean(
+    partyName.trim() && interest && followUpDate && nextAction.trim(),
+  );
+
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || !canSubmitCreate) return;
     if (!interest) {
       setCreateError('noInterests');
       return;
@@ -141,7 +150,13 @@ export function OpportunitiesPage() {
 
   async function handleWin(event: FormEvent) {
     event.preventDefault();
-    if (!winning || pending) return;
+    if (
+      !winning ||
+      pending ||
+      !contactName.trim() ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    )
+      return;
     setWinError(null);
     setPending('win');
     try {
@@ -162,85 +177,110 @@ export function OpportunitiesPage() {
     }
   }
 
-  const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
+  const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
 
   return (
     <div className="grid gap-(--w-space-6)">
-      <div className="flex flex-wrap items-center justify-between gap-(--w-space-4)">
-        <PageIntro title={t.sales.title} variant="heading-lg" />
+      <div className="flex flex-wrap items-center justify-end gap-(--w-space-4)">
         {canEdit && (
           <Button
             type="button"
-            variant={showCreate ? 'secondary' : 'primary'}
-            icon={showCreate ? 'x' : 'plus'}
+            variant="secondary"
+            icon="plus"
             disabled={pending === 'create'}
             disabledReason={t.sales.saving}
             aria-expanded={showCreate}
-            onClick={() => setShowCreate((open) => !open)}
+            onClick={() => setShowCreate(true)}
           >
-            {showCreate ? t.common.cancel : t.sales.add}
+            {t.sales.add}
           </Button>
         )}
       </div>
 
-      {showCreate && canEdit && (
-        <Card>
-          <Form
-            onSubmit={handleCreate}
-            noValidate={false}
-            submitLabel={t.common.save}
-            pending={pending === 'create'}
-            pendingLabel={t.sales.saving}
-          >
-            {createError && <Notice tone="danger">{t.sales[createError]}</Notice>}
-            <div className="grid gap-(--w-space-4) sm:grid-cols-2">
-              <Field label={t.sales.party} required>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="party_name"
-                    maxLength={160}
-                    value={partyName}
-                    onChange={(event) => setPartyName(event.target.value)}
-                  />
-                )}
-              </Field>
-              <Field label={t.sales.interest} required>
-                {(control) => (
-                  <Select
-                    {...control}
-                    options={interests}
-                    value={interest}
-                    onValueChange={setInterestKey}
-                    emptyText={t.sales.noInterests}
-                    placeholder={t.sales.selectInterest}
-                  />
-                )}
-              </Field>
-              <Field label={t.sales.followUp} required>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="follow_up_date"
-                    type="date"
-                    value={followUpDate}
-                    onChange={(event) => setFollowUpDate(event.target.value)}
-                  />
-                )}
-              </Field>
-              <Field label={t.sales.nextAction} required>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="next_action"
-                    value={nextAction}
-                    onChange={(event) => setNextAction(event.target.value)}
-                  />
-                )}
-              </Field>
+      {canEdit && (
+        <Dialog
+          className="m-auto"
+          open={showCreate}
+          title={
+            <Text as="span" variant="heading-sm">
+              {t.sales.add}
+            </Text>
+          }
+          onClose={() => setShowCreate(false)}
+        >
+          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleCreate}>
+            <Text tone="secondary">{t.sales.addDescription}</Text>
+            <div className="w-form-layout__fields">
+              {createError && <Notice tone="danger">{t.sales[createError]}</Notice>}
+              <div className="grid gap-(--w-space-4) sm:grid-cols-2">
+                <Field label={t.sales.party} required>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="party_name"
+                      maxLength={160}
+                      value={partyName}
+                      onChange={(event) => setPartyName(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label={t.sales.interest} required>
+                  {(control) => (
+                    <Select
+                      {...control}
+                      options={interests}
+                      value={interest}
+                      onValueChange={setInterestKey}
+                      emptyText={t.sales.noInterests}
+                      placeholder={t.sales.selectInterest}
+                    />
+                  )}
+                </Field>
+                <Field label={t.sales.followUp} required>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="follow_up_date"
+                      type="date"
+                      value={followUpDate}
+                      onChange={(event) => setFollowUpDate(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label={t.sales.nextAction} required>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="next_action"
+                      value={nextAction}
+                      onChange={(event) => setNextAction(event.target.value)}
+                    />
+                  )}
+                </Field>
+              </div>
             </div>
-          </Form>
-        </Card>
+            <div className="flex flex-nowrap justify-center gap-(--w-space-3)">
+              <Button
+                type="button"
+                variant="secondary"
+                icon="x"
+                onClick={() => setShowCreate(false)}
+              >
+                {t.common.cancel}
+              </Button>
+              <Button
+                type="submit"
+                icon="check"
+                disabled={!canSubmitCreate}
+                disabledReason={t.common.completeFields}
+                loading={pending === 'create'}
+                loadingLabel={t.sales.saving}
+              >
+                {t.common.save}
+              </Button>
+            </div>
+          </form>
+        </Dialog>
       )}
 
       {canEdit && (
@@ -248,70 +288,77 @@ export function OpportunitiesPage() {
           open={Boolean(winning)}
           title={`${t.sales.winTitle}: ${winning?.party_name ?? ''}`}
           onClose={closeWin}
-          className="wrap-anywhere"
+          className="m-auto wrap-anywhere"
         >
           {winning && (
-            <Form
-              className="mt-(--w-space-4)"
-              onSubmit={handleWin}
-              noValidate={false}
-              submitLabel={t.sales.markWon}
-              pending={pending === 'win'}
-              pendingLabel={t.sales.saving}
-              cancel={
+            <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleWin}>
+              <div className="w-form-layout__fields">
+                {winError && <Notice tone="danger">{t.sales[winError]}</Notice>}
+                <Field label={t.sales.newClientName}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="new_client_name"
+                      maxLength={160}
+                      value={newClientName}
+                      onChange={(event) => setNewClientName(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label={t.sales.contactName} required>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="contact_name"
+                      maxLength={160}
+                      value={contactName}
+                      onChange={(event) => setContactName(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label={t.sales.contactEmail} required>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="email"
+                      type="email"
+                      maxLength={254}
+                      autoComplete="email"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                    />
+                  )}
+                </Field>
+              </div>
+              <div className="flex flex-nowrap justify-center gap-(--w-space-3)">
                 <Button
                   type="button"
                   icon="x"
-                  variant="ghost"
+                  variant="secondary"
                   onClick={closeWin}
                   disabled={pending === 'win'}
                   disabledReason={t.sales.saving}
                 >
                   {t.common.cancel}
                 </Button>
-              }
-            >
-              {winError && <Notice tone="danger">{t.sales[winError]}</Notice>}
-              <Field label={t.sales.newClientName}>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="new_client_name"
-                    maxLength={160}
-                    value={newClientName}
-                    onChange={(event) => setNewClientName(event.target.value)}
-                  />
-                )}
-              </Field>
-              <Field label={t.sales.contactName} required>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="contact_name"
-                    maxLength={160}
-                    value={contactName}
-                    onChange={(event) => setContactName(event.target.value)}
-                  />
-                )}
-              </Field>
-              <Field label={t.sales.contactEmail} required>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="email"
-                    type="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                  />
-                )}
-              </Field>
-            </Form>
+                <Button
+                  type="submit"
+                  icon="check"
+                  disabled={!contactName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())}
+                  disabledReason={t.common.completeFields}
+                  loading={pending === 'win'}
+                  loadingLabel={t.sales.saving}
+                >
+                  {t.sales.markWon}
+                </Button>
+              </div>
+            </form>
           )}
         </Dialog>
       )}
 
       {loading ? (
-        <Spinner label={t.common.loading} />
+        <LoadingPage />
       ) : loadFailed ? (
         <Notice tone="danger">{t.sales.loadError}</Notice>
       ) : items.length === 0 ? (
@@ -353,7 +400,7 @@ export function OpportunitiesPage() {
                       </dt>
                       <dd>
                         <Text as="span" variant="body-sm">
-                          {opportunity.interest_name}
+                          {localizeSeededText(opportunity.interest_name, locale)}
                         </Text>
                       </dd>
                     </div>
@@ -386,7 +433,7 @@ export function OpportunitiesPage() {
                       <dd>
                         <Text as="span" variant="body-sm">
                           <time dateTime={opportunity.follow_up_date}>
-                            {dates.format(new Date(opportunity.follow_up_date))}
+                            {dates.format(new Date(`${opportunity.follow_up_date}T00:00:00`))}
                           </time>
                         </Text>
                       </dd>

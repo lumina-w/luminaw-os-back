@@ -1,17 +1,16 @@
+import { LoadingPage } from '../components/layout/LoadingPage';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   Badge,
   Button,
   Card,
+  Dialog,
   EmptyState,
   Field,
-  Form,
   Heading,
   Input,
   Notice,
-  PageIntro,
   Row,
-  Spinner,
   Text,
 } from '@lumina-w/w-ui';
 import { useAuth } from '../contexts/AuthContext';
@@ -51,9 +50,13 @@ export function ClientsPage() {
     return () => request.abort();
   }, [revision]);
 
+  const canSubmitCreate = Boolean(
+    name.trim() && contactName.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()),
+  );
+
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || !canSubmitCreate) return;
     setError(null);
     setSubmitting(true);
     try {
@@ -80,86 +83,109 @@ export function ClientsPage() {
 
   return (
     <div className="grid gap-(--w-space-6)">
-      <div className="flex flex-wrap items-center justify-between gap-(--w-space-4)">
-        <PageIntro title={t.clients.title} variant="heading-lg" />
+      <div className="flex flex-wrap items-center justify-end gap-(--w-space-4)">
         {canEdit && (
           <Button
             type="button"
-            variant={showForm ? 'secondary' : 'primary'}
-            icon={showForm ? 'x' : 'plus'}
+            variant="secondary"
+            icon="plus"
             disabled={submitting}
             disabledReason={t.clients.saving}
             aria-expanded={showForm}
-            onClick={() => setShowForm((open) => !open)}
+            onClick={() => setShowForm(true)}
           >
-            {showForm ? t.common.cancel : t.clients.add}
+            {t.clients.add}
           </Button>
         )}
       </div>
 
-      {showForm && canEdit && (
-        <Card>
-          <Form
-            onSubmit={handleCreate}
-            noValidate={false}
-            submitLabel={t.common.save}
-            pending={submitting}
-            pendingLabel={t.clients.saving}
-          >
-            {error && <Notice tone="danger">{t.clients[error]}</Notice>}
-            <div className="grid gap-(--w-space-4) sm:grid-cols-2">
-              <Field label={t.clients.name} required>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="name"
-                    maxLength={160}
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                  />
-                )}
-              </Field>
-              <Field label={t.clients.contact} required>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="contact_name"
-                    maxLength={160}
-                    value={contactName}
-                    onChange={(event) => setContactName(event.target.value)}
-                  />
-                )}
-              </Field>
-              <Field label={t.clients.email} required>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="email"
-                    type="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                  />
-                )}
-              </Field>
-              <Field label={t.clients.phone}>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="phone"
-                    type="tel"
-                    maxLength={40}
-                    value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
-                  />
-                )}
-              </Field>
+      {canEdit && (
+        <Dialog
+          className="m-auto"
+          open={showForm}
+          title={
+            <Text as="span" variant="heading-sm">
+              {t.clients.add}
+            </Text>
+          }
+          onClose={() => setShowForm(false)}
+        >
+          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleCreate}>
+            <Text tone="secondary">{t.clients.addDescription}</Text>
+            <div className="w-form-layout__fields">
+              {error && <Notice tone="danger">{t.clients[error]}</Notice>}
+              <div className="grid gap-(--w-space-4) sm:grid-cols-2">
+                <Field label={t.clients.name} required>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="name"
+                      maxLength={160}
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label={t.clients.contact} required>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="contact_name"
+                      maxLength={160}
+                      value={contactName}
+                      onChange={(event) => setContactName(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label={t.clients.email} required>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="email"
+                      type="email"
+                      maxLength={254}
+                      autoComplete="email"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label={t.clients.phone}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      maxLength={40}
+                      value={phone}
+                      onChange={(event) => setPhone(event.target.value)}
+                    />
+                  )}
+                </Field>
+              </div>
             </div>
-          </Form>
-        </Card>
+            <div className="flex flex-nowrap justify-center gap-(--w-space-3)">
+              <Button type="button" variant="secondary" icon="x" onClick={() => setShowForm(false)}>
+                {t.common.cancel}
+              </Button>
+              <Button
+                type="submit"
+                icon="check"
+                disabled={!canSubmitCreate}
+                disabledReason={t.common.completeFields}
+                loading={submitting}
+                loadingLabel={t.clients.saving}
+              >
+                {t.common.save}
+              </Button>
+            </div>
+          </form>
+        </Dialog>
       )}
 
       {loading ? (
-        <Spinner label={t.common.loading} />
+        <LoadingPage />
       ) : loadFailed ? (
         <Notice tone="danger">{t.clients.loadError}</Notice>
       ) : items.length === 0 ? (

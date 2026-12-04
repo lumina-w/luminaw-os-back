@@ -1,3 +1,5 @@
+import { localizeSeededText } from '../i18n/translations';
+import { LoadingPage } from '../components/layout/LoadingPage';
 import { useEffect, useState } from 'react';
 import {
   Badge,
@@ -6,10 +8,8 @@ import {
   EmptyState,
   Heading,
   Notice,
-  PageIntro,
   Row,
   SectionHeader,
-  Spinner,
   StatusBadge,
   Text,
 } from '@lumina-w/w-ui';
@@ -39,7 +39,6 @@ export function IntegrationsPage() {
   const dates = new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
     timeStyle: 'long',
-    timeZone: 'UTC',
   });
   const healthLabels: Partial<Record<string, string>> = t.integrations.healthStates;
   const kindLabels: Partial<Record<string, string>> = t.integrations.runKinds;
@@ -47,13 +46,11 @@ export function IntegrationsPage() {
 
   return (
     <div className="grid gap-(--w-space-6)">
-      <PageIntro title={t.integrations.title} variant="heading-lg">
-        <Text tone="secondary">{t.integrations.subtitle}</Text>
-      </PageIntro>
+      <Text tone="secondary">{t.integrations.subtitle}</Text>
       {error ? (
         <Notice tone="danger">{t.integrations[error]}</Notice>
       ) : !data ? (
-        <Spinner label={t.common.loading} />
+        <LoadingPage />
       ) : (
         <>
           <section className="grid gap-(--w-space-4)">
@@ -93,8 +90,8 @@ export function IntegrationsPage() {
                       aria-label={t.integrations.capabilities}
                     >
                       {source.health.capabilities.map((capability) => (
-                        <li key={capability}>
-                          <Badge>{capability}</Badge>
+                        <li key={localizeSeededText(capability, locale)}>
+                          <Badge>{localizeSeededText(capability, locale)}</Badge>
                         </li>
                       ))}
                     </ul>

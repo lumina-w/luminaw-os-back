@@ -51,14 +51,20 @@ describe('Lúmina W OS frontend', () => {
     const user = userEvent.setup();
     renderApp(['/']);
 
-    expect(await screen.findByText('Sign in to Lúmina W OS')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in to Lúmina W OS' }),
+    ).toBeInTheDocument();
 
     // Switch EN -> ES and back ES -> EN
     await user.click(screen.getByRole('button', { name: /español/i }));
-    expect(await screen.findByText('Inicia sesión en Lúmina W OS')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Inicia sesión en Lúmina W OS' }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /english/i }));
-    expect(await screen.findByText('Sign in to Lúmina W OS')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in to Lúmina W OS' }),
+    ).toBeInTheDocument();
 
     // Toggle theme light -> dark
     await user.click(screen.getByRole('button', { name: /toggle theme/i }));

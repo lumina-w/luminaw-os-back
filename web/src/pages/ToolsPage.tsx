@@ -1,17 +1,16 @@
+import { LoadingPage } from '../components/layout/LoadingPage';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   Badge,
   Button,
   Card,
+  Dialog,
   EmptyState,
   Field,
-  Form,
   Heading,
   Input,
   Notice,
-  PageIntro,
   Select,
-  Spinner,
   Text,
   TextLink,
 } from '@lumina-w/w-ui';
@@ -59,9 +58,15 @@ export function ToolsPage() {
     return () => request.abort();
   }, [revision]);
 
+  const canSubmitCreate = Boolean(
+    name.trim() &&
+    purpose.trim() &&
+    /^https?:\/\/[^\s.]+(?:\.[^\s.]+)+(?:[/:?#][^\s]*)?$/i.test(url.trim()),
+  );
+
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || !canSubmitCreate) return;
     setError(null);
     setSubmitting(true);
     try {
@@ -96,85 +101,105 @@ export function ToolsPage() {
 
   return (
     <div className="grid gap-(--w-space-6)">
-      <div className="flex flex-wrap items-center justify-between gap-(--w-space-4)">
-        <PageIntro title={t.tools.title} variant="heading-lg" />
+      <div className="flex flex-wrap items-center justify-end gap-(--w-space-4)">
         {canEdit && (
           <Button
             type="button"
-            variant={showForm ? 'secondary' : 'primary'}
-            icon={showForm ? 'x' : 'plus'}
+            variant="secondary"
+            icon="plus"
             disabled={submitting}
             disabledReason={t.tools.saving}
             aria-expanded={showForm}
-            onClick={() => setShowForm((open) => !open)}
+            onClick={() => setShowForm(true)}
           >
-            {showForm ? t.common.cancel : t.tools.add}
+            {t.tools.add}
           </Button>
         )}
       </div>
 
-      {showForm && canEdit && (
-        <Card>
-          <Form
-            onSubmit={handleCreate}
-            noValidate={false}
-            submitLabel={t.common.save}
-            pending={submitting}
-            pendingLabel={t.tools.saving}
-          >
-            {error && <Notice tone="danger">{t.tools[error]}</Notice>}
-            <div className="grid gap-(--w-space-4) sm:grid-cols-2">
-              <Field label={t.tools.name} required>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="name"
-                    maxLength={120}
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                  />
-                )}
-              </Field>
-              <Field label={t.tools.url} required>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="url"
-                    type="url"
-                    value={url}
-                    onChange={(event) => setUrl(event.target.value)}
-                  />
-                )}
-              </Field>
-              <Field label={t.tools.purpose} required>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="purpose"
-                    value={purpose}
-                    onChange={(event) => setPurpose(event.target.value)}
-                  />
-                )}
-              </Field>
-              <Field label={t.tools.product}>
-                {(control) => (
-                  <Select
-                    {...control}
-                    name="product"
-                    options={productOptions}
-                    emptyText={t.tools.noProduct}
-                    value={productId}
-                    onValueChange={setProductId}
-                  />
-                )}
-              </Field>
+      {canEdit && (
+        <Dialog
+          className="m-auto"
+          open={showForm}
+          title={
+            <Text as="span" variant="heading-sm">
+              {t.tools.add}
+            </Text>
+          }
+          onClose={() => setShowForm(false)}
+        >
+          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleCreate}>
+            <Text tone="secondary">{t.tools.addDescription}</Text>
+            <div className="w-form-layout__fields">
+              {error && <Notice tone="danger">{t.tools[error]}</Notice>}
+              <div className="grid gap-(--w-space-4) sm:grid-cols-2">
+                <Field label={t.tools.name} required>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="name"
+                      maxLength={120}
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label={t.tools.url} required>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="url"
+                      type="url"
+                      value={url}
+                      onChange={(event) => setUrl(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label={t.tools.purpose} required>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="purpose"
+                      value={purpose}
+                      onChange={(event) => setPurpose(event.target.value)}
+                    />
+                  )}
+                </Field>
+                <Field label={t.tools.product}>
+                  {(control) => (
+                    <Select
+                      {...control}
+                      name="product"
+                      options={productOptions}
+                      emptyText={t.tools.noProduct}
+                      value={productId}
+                      onValueChange={setProductId}
+                    />
+                  )}
+                </Field>
+              </div>
             </div>
-          </Form>
-        </Card>
+            <div className="flex flex-nowrap justify-center gap-(--w-space-3)">
+              <Button type="button" variant="secondary" icon="x" onClick={() => setShowForm(false)}>
+                {t.common.cancel}
+              </Button>
+              <Button
+                type="submit"
+                icon="check"
+                disabled={!canSubmitCreate}
+                disabledReason={t.common.completeFields}
+                loading={submitting}
+                loadingLabel={t.tools.saving}
+              >
+                {t.common.save}
+              </Button>
+            </div>
+          </form>
+        </Dialog>
       )}
 
       {loading ? (
-        <Spinner label={t.common.loading} />
+        <LoadingPage />
       ) : loadFailed ? (
         <Notice tone="danger">{t.tools.loadError}</Notice>
       ) : items.length === 0 ? (

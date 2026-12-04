@@ -147,9 +147,11 @@ export function DashboardPage() {
                   <Text variant="body-sm" tone="secondary" className="line-clamp-2">
                     {localizeSeededText(product.description, locale)}
                   </Text>
-                  <Text variant="caption" tone="secondary">
-                    {numbers.format(product.client_count)} {t.common.clientsCount}
-                  </Text>
+                  {product.client_count !== undefined && (
+                    <Text variant="caption" tone="secondary">
+                      {numbers.format(product.client_count)} {t.common.clientsCount}
+                    </Text>
+                  )}
                 </Card>
               </Link>
             ))}

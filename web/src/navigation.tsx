@@ -10,7 +10,7 @@ import { ProductsPage } from './pages/ProductsPage';
 import { PublicCatalogPage } from './pages/PublicCatalogPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { ToolsPage } from './pages/ToolsPage';
-import type { UserSummary } from './types/api';
+import type { Section, UserSummary } from './types/api';
 
 export type GroupKey = 'direction' | 'technology' | 'business' | 'operations' | 'administration';
 
@@ -65,7 +65,9 @@ export interface ModuleDefinition {
   visible?: (user: UserSummary | null) => boolean;
 }
 
-const isAdmin = (user: UserSummary | null) => user?.role === 'admin';
+const isOwner = (user: UserSummary | null) => user?.role === 'owner';
+const canSee = (section: Section) => (user: UserSummary | null) =>
+  isOwner(user) || Boolean(user?.sections.includes(section));
 
 export const modules: ModuleDefinition[] = [
   { key: 'dashboard', path: '/', icon: 'squares-four', element: <DashboardPage /> },
@@ -171,6 +173,7 @@ export const modules: ModuleDefinition[] = [
     key: 'crm',
     path: '/crm',
     icon: 'users',
+    visible: canSee('commercial'),
     tabs: [
       { value: 'companies', path: '/crm', icon: 'briefcase', element: <ClientsPage /> },
       { value: 'contacts', path: '/crm/contacts', icon: 'user', stage: '1.7' },
@@ -180,6 +183,7 @@ export const modules: ModuleDefinition[] = [
     key: 'sales',
     path: '/sales',
     icon: 'chart-line-up',
+    visible: canSee('commercial'),
     tabs: [
       {
         value: 'opportunities',
@@ -225,6 +229,7 @@ export const modules: ModuleDefinition[] = [
     key: 'knowledge',
     path: '/knowledge',
     icon: 'article',
+    visible: canSee('technical'),
     tabs: [
       { value: 'sources', path: '/knowledge', icon: 'magnifying-glass', stage: '1.6' },
       {
@@ -256,7 +261,7 @@ export const modules: ModuleDefinition[] = [
     key: 'users',
     path: '/admin/users',
     icon: 'user-plus',
-    visible: isAdmin,
+    visible: isOwner,
     tabs: [
       { value: 'users', path: '/admin/users', icon: 'users', stage: '1.1' },
       { value: 'invitations', path: '/admin/users/invitations', icon: 'envelope', stage: '1.1' },
@@ -267,14 +272,14 @@ export const modules: ModuleDefinition[] = [
     key: 'audit',
     path: '/admin/audit',
     icon: 'list',
-    visible: isAdmin,
+    visible: isOwner,
     tabs: [{ value: 'log', path: '/admin/audit', icon: 'list', stage: '1.1' }],
   },
   {
     key: 'settings',
     path: '/admin/settings',
     icon: 'gear',
-    visible: isAdmin,
+    visible: isOwner,
     tabs: [
       { value: 'company', path: '/admin/settings', icon: 'briefcase', stage: '1.4' },
       { value: 'departments', path: '/admin/settings/departments', icon: 'users', stage: '1.4' },

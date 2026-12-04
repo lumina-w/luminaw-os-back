@@ -13,7 +13,9 @@ Stories render every atom on a light and a dark surface (`data-surface`); keep t
   tokens and styles.
 - Everything in English. No em dashes anywhere.
 - Commits: `<type>(<scope>): <description>`, scope mandatory (`ui`, `deps`, `ci`, `docs`, `config`, `tests`).
-- Branch from `main` as `<type>/<short-description>`; commit and push only, never open PRs.
+- Branch from `main` as `<type>/<short-description>`, push it and open a PR against `main`
+  with a Conventional Commits title (`!` when it breaks the API). Merging the PR publishes a
+  release from the commit messages, so each commit names its change precisely.
 - Tokens: edit `src/tokens/tokens.json`, run `pnpm run tokens:build`. Never hand-edit
   `src/styles/tokens.css`, `src/styles/typography.css` or `src/icons/icon-data.ts`.
 - Components read only semantic `--w-color-*` tokens, never `--w-palette-*` or hex values.

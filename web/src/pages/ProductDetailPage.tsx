@@ -78,7 +78,7 @@ export function ProductDetailPage() {
   const { product } = current;
   const { snapshot } = product;
   const numbers = new Intl.NumberFormat(locale);
-  const healthLabels: Partial<Record<string, string>> = t.products.healthStates;
+  const healthLabels: Partial<Record<string, string>> = t.integrations.healthStates;
   const overviewFields = [
     {
       label: t.products.commercialStatus,

@@ -180,6 +180,7 @@ export const translations = {
     services: {
       title: 'Services',
       add: 'Add service',
+      editTitle: 'Edit service',
       addDescription: 'Enter the details of the service you want to add.',
       name: 'Name',
       description: 'Description',
@@ -497,6 +498,7 @@ export const translations = {
     services: {
       title: 'Servicios',
       add: 'Agregar servicio',
+      editTitle: 'Editar servicio',
       addDescription: 'Ingresa los datos del servicio que quieres agregar.',
       name: 'Nombre',
       description: 'Descripción',

@@ -16,6 +16,7 @@ import {
   Text,
   Textarea,
 } from '@lumina-w/w-ui';
+import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
@@ -32,6 +33,8 @@ export function ServicesPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [revision, setRevision] = useState(0);
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<Service | null>(null);
+  const [deleting, setDeleting] = useState<Service | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [scope, setScope] = useState('');
@@ -57,32 +60,37 @@ export function ServicesPage() {
 
   const canSubmitCreate = Boolean(name.trim() && description.trim() && scope.trim());
 
-  async function handleCreate(event: FormEvent) {
+  function reload() {
+    setLoadFailed(false);
+    setLoading(true);
+    setRevision((previous) => previous + 1);
+  }
+
+  function openForm(service: Service | null) {
+    setEditing(service);
+    setName(service?.name ?? '');
+    setDescription(service?.description ?? '');
+    setScope(service?.scope ?? '');
+    setIsPublic(service?.is_public ?? false);
+    setIsPrimary(service?.is_primary ?? false);
+    setError(null);
+    setShowForm(true);
+  }
+
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (submitting || !canSubmitCreate) return;
     setError(null);
     setSubmitting(true);
     try {
-      await apiRequest<Service>('/api/v1/services/', {
-        method: 'POST',
-        body: JSON.stringify({
-          name,
-          description,
-          scope,
-          state: 'active',
-          is_public: isPublic,
-          is_primary: isPrimary,
-        }),
+      const fields = { name, description, scope, is_public: isPublic, is_primary: isPrimary };
+      await apiRequest<Service>(editing ? `/api/v1/services/${editing.id}/` : '/api/v1/services/', {
+        method: editing ? 'PATCH' : 'POST',
+        body: JSON.stringify(editing ? fields : { ...fields, state: 'active' }),
       });
-      setName('');
-      setDescription('');
-      setScope('');
-      setIsPublic(false);
-      setIsPrimary(false);
       setShowForm(false);
-      setLoadFailed(false);
-      setLoading(true);
-      setRevision((previous) => previous + 1);
+      setEditing(null);
+      reload();
     } catch (err) {
       setError(err instanceof ApiError && err.status === 400 ? 'invalidService' : 'saveError');
     } finally {
@@ -103,7 +111,7 @@ export function ServicesPage() {
             disabled={submitting}
             disabledReason={t.services.saving}
             aria-expanded={showForm}
-            onClick={() => setShowForm(true)}
+            onClick={() => openForm(null)}
           >
             {t.services.add}
           </Button>
@@ -116,13 +124,13 @@ export function ServicesPage() {
           open={showForm}
           title={
             <Text as="span" variant="heading-sm">
-              {t.services.add}
+              {editing ? t.services.editTitle : t.services.add}
             </Text>
           }
           onClose={() => setShowForm(false)}
         >
-          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleCreate}>
-            <Text tone="secondary">{t.services.addDescription}</Text>
+          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleSubmit}>
+            {!editing && <Text tone="secondary">{t.services.addDescription}</Text>}
             <div className="w-form-layout__fields">
               {error && <Notice tone="danger">{t.services[error]}</Notice>}
               <Field label={t.services.name} required>
@@ -226,10 +234,40 @@ export function ServicesPage() {
                 </Text>{' '}
                 {localizeSeededText(service.scope, locale)}
               </Text>
+              {canEdit && (
+                <div className="flex gap-(--w-space-2)" role="group" aria-label={t.common.actions}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="compact"
+                    icon="pencil-simple"
+                    aria-label={`${t.common.edit} ${localizeSeededText(service.name, locale)}`}
+                    onClick={() => openForm(service)}
+                  >
+                    {t.common.edit}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="compact"
+                    icon="x"
+                    aria-label={`${t.common.delete} ${localizeSeededText(service.name, locale)}`}
+                    onClick={() => setDeleting(service)}
+                  >
+                    {t.common.delete}
+                  </Button>
+                </div>
+              )}
             </Card>
           ))}
         </div>
       )}
+      <DeleteRecordDialog
+        path={deleting ? `/api/v1/services/${deleting.id}/` : null}
+        name={deleting ? localizeSeededText(deleting.name, locale) : ''}
+        onClose={() => setDeleting(null)}
+        onDeleted={reload}
+      />
     </div>
   );
 }

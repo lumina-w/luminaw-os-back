@@ -11,6 +11,13 @@ vi.mock('../contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { permissions: { can_edit_crm: true } } } }),
 }));
 
+function mockViewport(wide: boolean) {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn((query: string) => ({ matches: wide && query.startsWith('(min-width') })),
+  });
+}
+
 const profile: ProductProfile = {
   display_name: 'Example',
   summary: 'Example summary.',
@@ -120,10 +127,7 @@ function renderDetail(body: ProductDetail) {
 describe('ProductDetailPage commercial profile', () => {
   beforeEach(() => {
     window.localStorage.clear();
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: vi.fn().mockReturnValue({ matches: false }),
-    });
+    mockViewport(true);
   });
 
   it('shows the replicated profile with its environments, clients and links', async () => {
@@ -205,10 +209,7 @@ describe('ProductDetailPage links', () => {
 
   beforeEach(() => {
     window.localStorage.clear();
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: vi.fn().mockReturnValue({ matches: false }),
-    });
+    mockViewport(true);
   });
 
   it('edits a link with a PATCH and shows the saved name', async () => {
@@ -239,5 +240,16 @@ describe('ProductDetailPage links', () => {
       ).toBe(true),
     );
     await waitFor(() => expect(screen.queryByText('Runbook')).toBeNull());
+  });
+
+  it('picks the section from a select instead of tabs on narrow screens', async () => {
+    mockViewport(false);
+    const user = userEvent.setup();
+    renderLinks();
+    const picker = await screen.findByRole('combobox', { name: /product details/i });
+    expect(screen.queryByRole('tablist')).toBeNull();
+    await user.click(picker);
+    await user.click(screen.getByRole('option', { name: /links and docs/i }));
+    expect(await screen.findByRole('button', { name: 'Edit Runbook' })).toBeInTheDocument();
   });
 });

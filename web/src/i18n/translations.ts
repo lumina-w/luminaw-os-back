@@ -63,6 +63,7 @@ export const translations = {
     },
     common: {
       loading: 'Loading...',
+      noOptions: 'No options available.',
       completeFields: 'Complete the required fields.',
       completeCode: 'Enter a six-digit code.',
       save: 'Save',
@@ -395,6 +396,7 @@ export const translations = {
     },
     common: {
       loading: 'Cargando...',
+      noOptions: 'No hay opciones disponibles.',
       completeFields: 'Completa los campos obligatorios.',
       completeCode: 'Ingresa un código de seis dígitos.',
       save: 'Guardar',

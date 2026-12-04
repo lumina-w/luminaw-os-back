@@ -2,6 +2,7 @@ import {
   Breadcrumbs,
   Logo,
   Navbar,
+  type NavbarLink,
   Sidebar,
   internalNavigation,
   type SidebarGroup,
@@ -13,9 +14,11 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { apiRequest } from '../../lib/api';
 import { moduleByKey, moduleForPath, navigationGroups } from '../../navigation';
 import { LoadingPage } from './LoadingPage';
+import { ProfileDialog } from './ProfileDialog';
 
 export function AppShell() {
   const { auth } = useAuth();
@@ -23,7 +26,9 @@ export function AppShell() {
   const { theme, toggleTheme } = useTheme();
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const sidebarVisible = useBreakpoint('lg');
   const [changingPreference, setChangingPreference] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const preferenceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [detail, setDetail] = useState<{ path: string; name: string } | null>(null);
   const segments = pathname.split('/').filter(Boolean);
@@ -105,9 +110,24 @@ export function AppShell() {
         }),
     }))
     .filter((group) => group.items.length > 0);
+  // Below `lg` the sidebar is hidden, so the navbar menu carries the same routes.
+  const mobileLinks: NavbarLink[] = sidebarVisible
+    ? []
+    : groups.flatMap((group) =>
+        group.items
+          .filter((item) => !item.disabled)
+          .map(({ href, label, icon, current }) => ({ href, label, icon, current })),
+      );
 
   function handleNavClick(event: MouseEvent) {
     const destination = internalNavigation(event);
+    // The navbar CTA keeps its /profile href for no-JS and new-tab use; a plain click opens the
+    // account dialog instead, and only the dialog's Profile button navigates.
+    if (destination && (event.target as Element).closest('.w-navbar__cta')) {
+      event.preventDefault();
+      setProfileOpen(true);
+      return;
+    }
     if (destination) {
       event.preventDefault();
       navigate(destination.pathname + destination.search + destination.hash);
@@ -121,6 +141,7 @@ export function AppShell() {
   return (
     <div className="flex min-h-screen bg-canvas text-fg">
       <LoadingPage active={changingPreference} />
+      <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
       <div
         className="hidden shrink-0 lg:sticky lg:top-0 lg:block lg:max-h-dvh lg:overflow-y-auto"
         onClick={handleNavClick}
@@ -138,7 +159,7 @@ export function AppShell() {
         <div className="sticky top-0 z-(--w-z-index-header)" onClick={handleNavClick}>
           <Navbar
             brand={<div className="lg:hidden">{brand}</div>}
-            links={[]}
+            links={mobileLinks}
             label={t.topbar.navigation}
             openLabel={t.topbar.openMenu}
             closeLabel={t.topbar.closeMenu}

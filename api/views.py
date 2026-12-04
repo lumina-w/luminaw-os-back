@@ -68,6 +68,25 @@ def _serialize_health(health):
     }
 
 
+def _serialize_profile(profile):
+    """Producer-owned commercial profile replica (contract 1.1.0); None until synced or unsupported."""
+    if profile is None:
+        return None
+    return {
+        "display_name": profile.display_name or None,
+        "summary": profile.summary or None,
+        "value_proposition": profile.value_proposition or None,
+        "commercial_status": profile.commercial_status or None,
+        "in_production": profile.in_production,
+        "launched_on": profile.launched_on.isoformat() if profile.launched_on else None,
+        "environments": profile.environments,
+        "clients": profile.clients,
+        "links": profile.links,
+        "generated_at": profile.generated_at.isoformat(),
+        "synced_at": profile.synced_at.isoformat(),
+    }
+
+
 def _serialize_snapshot(snapshot):
     if snapshot is None:
         return None
@@ -86,6 +105,7 @@ def _serialize_snapshot(snapshot):
         "health": _serialize_health(snapshot["health"]),
         "accounts": snapshot["accounts"],
         "activity": activity_data,
+        "profile": _serialize_profile(snapshot.get("profile")),
         "unsupported": snapshot["unsupported"],
     }
 

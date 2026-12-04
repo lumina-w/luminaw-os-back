@@ -7,6 +7,7 @@
 - `reconcile_full`: every account, plus a detail lookup of local accounts the
   list no longer returns; differences are corrected and counted as drift.
 - `sync_activity`: daily aggregates, never recomputed from raw events.
+- `sync_profile`: the product's commercial profile (contract 1.1.0), replaced whole.
 
 Every job records a `SyncRun` with what it read, created, updated and
 skipped. A malformed record fails its whole batch and the cursor stays put:
@@ -19,7 +20,7 @@ import logging
 import uuid
 from contextlib import contextmanager
 from datetime import timedelta
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -33,7 +34,7 @@ from os_ui.models import AuditEvent
 
 from .alerts import alert
 from .client import ProducerError
-from .models import AlertNotice, ActivityDaily, CommercialEvent, ExternalAccount, ProductSource, SyncKind, SyncRun
+from .models import AlertNotice, ActivityDaily, CommercialEvent, ExternalAccount, ProductProfile, ProductSource, SyncKind, SyncRun
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +59,12 @@ SCOPE_META = "commercial.meta:read"
 SCOPE_ACCOUNTS = "commercial.accounts:read"
 SCOPE_EVENTS = "commercial.events:read"
 SCOPE_ACTIVITY = "commercial.activity:read"
+
+# Enums of contract 1.1.0 (`ProductProfile`); anything else fails the run instead of reaching a page.
+PROFILE_STATUSES = ("internal", "beta", "presale", "live", "paused", "discontinued")
+PROFILE_ENVIRONMENTS = ("prod", "stg", "dev", "local")
+PROFILE_LINK_KINDS = ("repository", "documentation", "design", "dashboard", "monitoring", "status", "support", "legal", "marketing", "other")
+PROFILE_MAX_ITEMS = 100
 
 
 def instant(raw):
@@ -399,6 +406,103 @@ def sync_activity(source, client):
                         source.activity_through = day
                 source.save(update_fields=["activity_through"])
             start = end + timedelta(days=1)
+
+
+def _profile_text(value, name, max_length, required=False):
+    if value is None and not required:
+        return ""
+    if not isinstance(value, str) or len(value) > max_length or (required and not value.strip()):
+        raise ProducerError("invalid_response", detail=f"Bad profile {name}.")
+    return value
+
+
+def _profile_url(value, name, required=False):
+    """Only absolute http(s) URLs reach the replica: the panel renders them as links."""
+    if value is None and not required:
+        return None
+    text = _profile_text(value, name, 2000, required=True)
+    parts = urlsplit(text)
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        raise ProducerError("invalid_response", detail=f"Bad profile {name}.")
+    return text
+
+
+def _profile_list(body, name):
+    value = body.get(name)
+    if not isinstance(value, list) or len(value) > PROFILE_MAX_ITEMS or not all(isinstance(item, dict) for item in value):
+        raise ProducerError("invalid_response", detail=f"Bad profile {name}.")
+    return value
+
+
+def parse_profile(source, body):
+    """Validate a `ProductProfile` body into replica fields; ProducerError on anything off contract."""
+    if not isinstance(body, dict) or body.get("product") != source.slug:
+        raise ProducerError("product_mismatch", detail="Profile of another product.")
+    status = body.get("commercial_status")
+    if status is not None and status not in PROFILE_STATUSES:
+        raise ProducerError("invalid_response", detail="Bad profile commercial_status.")
+    in_production = body.get("in_production")
+    if in_production is not None and not isinstance(in_production, bool):
+        raise ProducerError("invalid_response", detail="Bad profile in_production.")
+    launched_on = None
+    if body.get("launched_on") is not None:
+        launched_on = parse_date(_profile_text(body["launched_on"], "launched_on", 10))
+        if launched_on is None:
+            raise ProducerError("invalid_response", detail="Bad profile launched_on.")
+    environments, seen = [], set()
+    for item in _profile_list(body, "environments"):
+        name = item.get("name")
+        if name not in PROFILE_ENVIRONMENTS or name in seen:
+            raise ProducerError("invalid_response", detail="Bad profile environment.")
+        seen.add(name)
+        environments.append({"name": name, **{kind: _profile_url(item.get(kind), f"environments.{kind}") for kind in ("app_url", "docs_url", "api_url")}})
+    clients = [
+        {
+            "name": _profile_text(item.get("name"), "clients.name", 160, required=True),
+            "url": _profile_url(item.get("url"), "clients.url"),
+            "segment": _profile_text(item.get("segment"), "clients.segment", 80) or None,
+        }
+        for item in _profile_list(body, "clients")
+    ]
+    links = []
+    for item in _profile_list(body, "links"):
+        if item.get("kind") not in PROFILE_LINK_KINDS:
+            raise ProducerError("invalid_response", detail="Bad profile links.kind.")
+        links.append({
+            "kind": item["kind"],
+            "label": _profile_text(item.get("label"), "links.label", 120, required=True),
+            "url": _profile_url(item.get("url"), "links.url", required=True),
+        })
+    return {
+        "display_name": _profile_text(body.get("display_name"), "display_name", 120),
+        "summary": _profile_text(body.get("summary"), "summary", 1000),
+        "value_proposition": _profile_text(body.get("value_proposition"), "value_proposition", 2000),
+        "commercial_status": status or "",
+        "in_production": in_production,
+        "launched_on": launched_on,
+        "environments": environments,
+        "clients": clients,
+        "links": links,
+        "generated_at": instant(body.get("generated_at")),
+    }
+
+
+def sync_profile(source, client):
+    with tracked(source, SyncKind.PROFILE, client) as run:
+        fields = parse_profile(source, client.get("/profile", SCOPE_META))
+        if fields["generated_at"] is None:
+            raise ProducerError("invalid_response", detail="Bad profile generated_at.")
+        run.records = 1
+        profile = ProductProfile.objects.filter(source=source).first()
+        if profile is None:
+            ProductProfile.objects.create(source=source, **fields)
+            count(run, CREATED)
+            return
+        changed = [name for name, value in fields.items() if name != "generated_at" and getattr(profile, name) != value]
+        for name, value in fields.items():
+            setattr(profile, name, value)
+        profile.save()
+        count(run, UPDATED if changed else SKIPPED)
 
 
 def enabled_sources():

@@ -51,6 +51,7 @@ class SyncKind(models.TextChoices):
     FULL = "full", "Full reconciliation"
     ACTIVITY = "activity", "Daily activity"
     METRICS = "metrics", "Metric computation"
+    PROFILE = "profile", "Commercial profile"
 
 
 class ProductSource(models.Model):
@@ -124,6 +125,30 @@ class SyncRun(models.Model):
 
     def __str__(self):
         return f"{self.source} {self.kind} {self.status}"
+
+
+class ProductProfile(models.Model):
+    """The producer's commercial profile as last reported by `/profile` (contract 1.1.0).
+
+    Producer-owned: the product sets every value from its deployment configuration.
+    Lúmina OS never edits it, and a sync replaces it whole.
+    """
+
+    source = models.OneToOneField(ProductSource, on_delete=models.CASCADE, related_name="profile")
+    display_name = models.CharField(max_length=120, blank=True)
+    summary = models.TextField(blank=True)
+    value_proposition = models.TextField(blank=True)
+    commercial_status = models.CharField(max_length=16, blank=True)
+    in_production = models.BooleanField(null=True)
+    launched_on = models.DateField(null=True, blank=True)
+    environments = models.JSONField(default=list, blank=True)
+    clients = models.JSONField(default=list, blank=True)
+    links = models.JSONField(default=list, blank=True)
+    generated_at = models.DateTimeField()
+    synced_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.source} profile"
 
 
 class ExternalAccount(models.Model):

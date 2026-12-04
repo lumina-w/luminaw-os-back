@@ -83,6 +83,7 @@ export const translations = {
       todayFollowups: 'Due today',
       publicCatalog: 'Public catalog',
       noFollowups: 'No follow-ups due.',
+      loadError: 'Unable to load the dashboard. Reload the page to try again.',
     },
     products: {
       title: 'Products',
@@ -132,6 +133,13 @@ export const translations = {
       party: 'Account / Lead',
       interest: 'Interest',
       stage: 'Stage',
+      stages: {
+        new: 'New',
+        conversation: 'Conversation',
+        proposal: 'Proposal',
+        won: 'Won',
+        lost: 'Lost',
+      },
       followUp: 'Follow-up',
       nextAction: 'Next action',
       markWon: 'Mark as won',
@@ -255,6 +263,7 @@ export const translations = {
       todayFollowups: 'Para hoy',
       publicCatalog: 'Catálogo público',
       noFollowups: 'Sin seguimientos pendientes.',
+      loadError: 'No se pudo cargar el dashboard. Recarga la página para reintentar.',
     },
     products: {
       title: 'Productos',
@@ -304,6 +313,13 @@ export const translations = {
       party: 'Cuenta / Lead',
       interest: 'Interés',
       stage: 'Etapa',
+      stages: {
+        new: 'Nueva',
+        conversation: 'Conversación',
+        proposal: 'Propuesta',
+        won: 'Ganada',
+        lost: 'Perdida',
+      },
       followUp: 'Seguimiento',
       nextAction: 'Próxima acción',
       markWon: 'Marcar como ganada',

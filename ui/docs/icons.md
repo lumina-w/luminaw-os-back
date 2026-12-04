@@ -34,6 +34,7 @@ blue in every theme; icons inside buttons inherit the button's color.
 | `pencil-simple`                                                                                                                           | Write or edit                             |
 | `trash`                                                                                                                                   | Delete (with `tone="danger"`)             |
 | `sign-out`                                                                                                                                | Sign out                                  |
+| `gear`                                                                                                                                    | Settings                                  |
 | `translate`, `globe`                                                                                                                      | Language switch, web or SaaS              |
 | `moon`, `sun`                                                                                                                             | Theme toggle                              |
 | `bell`                                                                                                                                    | Notifications                             |

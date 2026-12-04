@@ -8,12 +8,20 @@ import { Heading } from '@/components/atoms/text/text';
 import { NavLink } from '@/components/atoms/nav-link/nav-link';
 import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 import { cn } from '@/lib/cn';
-export interface SidebarItem {
+import type { DisabledState } from '@/lib/disabled';
+import { Badge } from '@/components/atoms/badge/badge';
+
+/**
+ * `badge` names the item's state ("Planned"). A disabled item stays in the menu so the whole
+ * structure is visible, says why in a tooltip and goes nowhere.
+ */
+export type SidebarItem = DisabledState & {
   href: string;
   label: string;
   current?: boolean;
   icon?: IconName;
-}
+  badge?: string;
+};
 export interface SidebarGroup {
   label: string;
   items: SidebarItem[];
@@ -28,6 +36,12 @@ export interface SidebarProps {
   expandLabel: string;
   className?: string;
 }
+function state(item: SidebarItem): DisabledState {
+  return item.disabled
+    ? { disabled: true, disabledReason: item.disabledReason }
+    : { disabled: false };
+}
+
 export function Sidebar({
   label,
   groups,
@@ -67,16 +81,25 @@ export function Sidebar({
                       {collapsed ? (
                         <Tooltip content={item.label} kind="label">
                           <NavLink
+                            {...state(item)}
                             href={item.href}
                             variant="pill"
                             current={item.current}
-                            aria-label={item.label}
+                            aria-label={item.badge ? `${item.label}, ${item.badge}` : item.label}
                           >
                             {item.icon ? <Icon name={item.icon} /> : item.label}
                           </NavLink>
                         </Tooltip>
                       ) : (
-                        <NavLink href={item.href} variant="pill" current={item.current}>
+                        <NavLink
+                          {...state(item)}
+                          href={item.href}
+                          variant="pill"
+                          current={item.current}
+                          badge={
+                            item.badge ? <Badge variant="subtle">{item.badge}</Badge> : undefined
+                          }
+                        >
                           {item.label}
                         </NavLink>
                       )}

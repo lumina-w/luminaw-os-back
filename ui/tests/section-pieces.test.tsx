@@ -53,6 +53,45 @@ describe('section pieces', () => {
     },
   );
 
+  it('shows a planned sidebar item as a disabled link with its badge and reason', async () => {
+    const user = userEvent.setup();
+    render(
+      <Sidebar
+        label="Sidebar"
+        groups={[
+          {
+            label: 'Business',
+            items: [
+              { href: '/crm', label: 'CRM', icon: 'users' },
+              {
+                href: '/marketing',
+                label: 'Marketing',
+                icon: 'rss',
+                badge: 'Planned',
+                disabled: true,
+                disabledReason: 'Arrives in Phase 5',
+              },
+            ],
+          },
+        ]}
+        collapseLabel="Collapse sidebar"
+        expandLabel="Expand sidebar"
+      />,
+    );
+
+    const planned = screen.getByRole('link', { name: /Marketing/ });
+    expect(planned).toHaveAttribute('aria-disabled', 'true');
+    expect(planned).not.toHaveAttribute('href');
+    expect(planned).toHaveTextContent('Planned');
+    expect(planned).toHaveAccessibleDescription('Arrives in Phase 5');
+    expect(screen.getByRole('link', { name: 'CRM' })).toHaveAttribute('href', '/crm');
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    expect(screen.getByRole('link', { name: 'Marketing, Planned' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
   it('renders footer navigation with accessible links', () => {
     render(
       <Footer

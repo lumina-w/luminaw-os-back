@@ -24,7 +24,15 @@ const sidebar: SidebarProps = {
       label: 'Administración',
       items: [
         { href: '#equipo', label: 'Equipo', icon: 'users' },
-        { href: '#ajustes', label: 'Ajustes', icon: 'calculator' },
+        { href: '#ajustes', label: 'Ajustes', icon: 'gear' },
+        {
+          href: '#marketing',
+          label: 'Marketing',
+          icon: 'rss',
+          badge: 'Planeado',
+          disabled: true,
+          disabledReason: 'Llega en la fase 5',
+        },
       ],
     },
   ],

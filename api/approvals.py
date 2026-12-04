@@ -9,6 +9,8 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 from governance.access import access_for
+from governance.audit import product_of, record
+from governance.models import ChangeRecord
 from governance.models import Approval
 from governance.roles import Section
 from os_ui.models import Client, ExternalLink, Opportunity, ProcessGuide, Product, Service, ToolLink
@@ -64,6 +66,9 @@ def request_change(viewset, action_name, instance=None):
         before=viewset.get_serializer(instance).data if instance is not None else None,
         requested_by=request.user,
     )
+    before = approval.before
+    proposed = None if action_name == Approval.Action.DELETE else {**(before or {}), **payload}
+    record(request.user, ChangeRecord.Action.REQUEST, resource, instance=instance, before=before, after=proposed, product_id=product_id, approval=approval)
     return Response(ApprovalSerializer(approval).data, status=status.HTTP_202_ACCEPTED)
 
 
@@ -89,6 +94,22 @@ class ApprovalRequestMixin:
         if self._requests_change():
             return request_change(self, Approval.Action.DELETE, self.get_object())
         return super().destroy(request, *args, **kwargs)
+
+    # Direct (owner) writes: record each one with its diff.
+    def perform_create(self, serializer):
+        instance = serializer.save()
+        record(self.request.user, ChangeRecord.Action.CREATE, self.resource, instance=instance, after=serializer.data, product_id=product_of(self.resource, instance))
+
+    def perform_update(self, serializer):
+        before = type(serializer)(serializer.instance, context=serializer.context).data
+        instance = serializer.save()
+        after = type(serializer)(instance, context=serializer.context).data
+        record(self.request.user, ChangeRecord.Action.UPDATE, self.resource, instance=instance, before=before, after=after, product_id=product_of(self.resource, instance))
+
+    def perform_destroy(self, instance):
+        before, object_id, product_id = self.get_serializer(instance).data, instance.pk, product_of(self.resource, instance)
+        instance.delete()
+        record(self.request.user, ChangeRecord.Action.DELETE, self.resource, instance=instance, object_id=object_id, before=before, product_id=product_id)
 
 
 class ApprovalSerializer(serializers.ModelSerializer):
@@ -136,22 +157,28 @@ class DecisionSerializer(serializers.Serializer):
 
 
 def apply(approval):
-    """Apply an approved change through the same serializer the direct write uses; errors leave it pending."""
+    """Apply an approved change through the same serializer the direct write uses; errors leave it pending.
+
+    Returns (instance, before, after) so the decision is logged with what actually changed.
+    """
     model, serializer_class, _ = RESOURCES[approval.resource]
     context = {"show_commercial": True}
     if approval.action == Approval.Action.CREATE:
         serializer = serializer_class(data=approval.payload, context=context)
         serializer.is_valid(raise_exception=True)
-        return serializer.save().pk
+        instance = serializer.save()
+        return instance, None, serializer.data
     instance = model.objects.filter(pk=approval.object_id).first()
     if instance is None:
         raise serializers.ValidationError({"detail": "The record no longer exists."})
+    before = serializer_class(instance, context=context).data
     if approval.action == Approval.Action.DELETE:
         instance.delete()
-        return None
+        return instance, before, None
     serializer = serializer_class(instance, data=approval.payload, partial=True, context=context)
     serializer.is_valid(raise_exception=True)
-    return serializer.save().pk
+    instance = serializer.save()
+    return instance, before, serializer_class(instance, context=context).data
 
 
 @extend_schema(tags=["approvals"])
@@ -182,12 +209,38 @@ class ApprovalViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets
             approval = Approval.objects.select_for_update().get(pk=approval.pk)
             if approval.status != Approval.Status.PENDING:
                 return Response({"detail": "This request was already decided.", "code": "decided"}, status=status.HTTP_409_CONFLICT)
+            note = decision.validated_data.get("note", "")
             if new_status == Approval.Status.APPROVED:
-                approval.applied_object_id = apply(approval)
+                instance, before, after = apply(approval)
+                if approval.action != Approval.Action.DELETE:
+                    approval.applied_object_id = instance.pk
+                record(
+                    request.user,
+                    ChangeRecord.Action.APPROVE,
+                    approval.resource,
+                    instance=instance,
+                    object_id=approval.applied_object_id or approval.object_id,
+                    before=before,
+                    after=after,
+                    product_id=approval.product_id,
+                    approval=approval,
+                    note=note,
+                )
+            else:
+                record(
+                    request.user,
+                    ChangeRecord.Action.REJECT,
+                    approval.resource,
+                    object_id=approval.object_id,
+                    object_label=approval.object_label,
+                    product_id=approval.product_id,
+                    approval=approval,
+                    note=note,
+                )
             approval.status = new_status
             approval.decided_by = request.user
             approval.decided_at = timezone.now()
-            approval.decision_note = decision.validated_data.get("note", "")
+            approval.decision_note = note
             approval.save()
         return Response(ApprovalSerializer(approval).data)
 

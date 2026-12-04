@@ -4,6 +4,7 @@ from rest_framework.routers import DefaultRouter
 
 from . import views
 from .approvals import ApprovalViewSet
+from .audit import ChangeRecordViewSet
 from .people import InvitationViewSet, PersonViewSet, accept_invitation
 
 router = DefaultRouter()
@@ -17,6 +18,7 @@ router.register("processes", views.ProcessGuideViewSet, basename="api-process")
 router.register("approvals", ApprovalViewSet, basename="api-approval")
 router.register("invitations", InvitationViewSet, basename="api-invitation")
 router.register("people", PersonViewSet, basename="api-person")
+router.register("audit", ChangeRecordViewSet, basename="api-audit")
 
 urlpatterns = [
     path("auth/csrf/", views.auth_csrf, name="api-auth-csrf"),

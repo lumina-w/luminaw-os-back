@@ -158,3 +158,38 @@ class Invitation(models.Model):
             raise ValidationError({"sections": f"The {role.label} role cannot be granted these sections."})
         if self.can_request_changes and role not in REQUESTABLE_SECTIONS:
             raise ValidationError({"can_request_changes": "This role can never request changes."})
+
+
+class ChangeRecord(models.Model):
+    """Append-only audit of every write and decision, with the object and its before/after diff."""
+
+    class Action(models.TextChoices):
+        CREATE = "create", "Create"
+        UPDATE = "update", "Update"
+        DELETE = "delete", "Delete"
+        REQUEST = "request", "Request change"
+        APPROVE = "approve", "Approve"
+        REJECT = "reject", "Reject"
+        INVITE = "invite", "Invite"
+        REVOKE = "revoke", "Revoke invitation"
+        ACCEPT = "accept", "Accept invitation"
+        SUSPEND = "suspend", "Suspend"
+        REACTIVATE = "reactivate", "Reactivate"
+
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="change_records")
+    actor_label = models.CharField(max_length=254, help_text="Who acted, kept when the account is deleted.")
+    action = models.CharField(max_length=12, choices=Action.choices)
+    object_type = models.CharField(max_length=40, help_text="API resource, for example tools, people or approvals.")
+    object_id = models.PositiveBigIntegerField(null=True, blank=True)
+    object_label = models.CharField(max_length=200, blank=True)
+    product = models.ForeignKey("os_ui.Product", on_delete=models.SET_NULL, null=True, blank=True, related_name="change_records")
+    changes = models.JSONField(default=dict, blank=True, help_text="{field: {before, after}} for the fields that changed.")
+    approval = models.ForeignKey("Approval", on_delete=models.SET_NULL, null=True, blank=True, related_name="change_records")
+    note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self):
+        return f"{self.actor_label} {self.action} {self.object_type} {self.object_id or ''}".strip()

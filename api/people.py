@@ -17,6 +17,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from governance.access import account_status, role_from_groups
+from governance.audit import record
+from governance.models import ChangeRecord
 from governance.models import Invitation, Membership
 from governance.roles import GROUP_OF_ROLE, ROLE_GROUPS, OSRole
 from os_ui.models import Product
@@ -104,6 +106,7 @@ class InvitationViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, viewsets
         invitation.products.set(products)
         url = _invite_url(request, token)
         body = self.get_serializer(invitation).data
+        record(request.user, ChangeRecord.Action.INVITE, "invitations", instance=invitation, after=body)
         # The raw link exists only in this response; the database keeps its hash.
         body.update({"invite_url": url, "qr_svg": qr_code_svg(url)})
         return Response(body, status=status.HTTP_201_CREATED)
@@ -115,6 +118,7 @@ class InvitationViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, viewsets
             return Response({"detail": "Only a pending invitation can be revoked.", "code": "not_pending"}, status=status.HTTP_409_CONFLICT)
         invitation.revoked_at = timezone.now()
         invitation.save(update_fields=["revoked_at"])
+        record(request.user, ChangeRecord.Action.REVOKE, "invitations", instance=invitation)
         return Response(self.get_serializer(invitation).data)
 
 
@@ -163,6 +167,7 @@ def accept_invitation(request, token):
         invitation.accepted_at = timezone.now()
         invitation.accepted_user = candidate
         invitation.save(update_fields=["accepted_at", "accepted_user"])
+        record(candidate, ChangeRecord.Action.ACCEPT, "invitations", instance=invitation)
 
     login(request, candidate, backend="django.contrib.auth.backends.ModelBackend")
     from .views import _auth_payload
@@ -252,21 +257,28 @@ class PersonViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Upd
         if refused:
             return refused
         kwargs["partial"] = True
-        return super().update(request, *args, **kwargs)
+        before = self.get_serializer(person).data
+        response = super().update(request, *args, **kwargs)
+        after = self.get_serializer(self.get_object()).data
+        record(request.user, ChangeRecord.Action.UPDATE, "people", instance=person, object_label=person.email, before=before, after=after)
+        return response
 
-    def _transition(self, allowed_from, change):
+    def _transition(self, allowed_from, change, action):
         person, refused = self._collaborator()
         if refused:
             return refused
         if account_status(person) not in allowed_from:
             return Response({"detail": "This change does not apply to the account in its current state.", "code": "invalid_state"}, status=status.HTTP_409_CONFLICT)
+        before = self.get_serializer(person).data
         change(person)
         # Re-read: the change went through querysets and the cached membership is stale.
-        return Response(self.get_serializer(self.get_object()).data)
+        after = self.get_serializer(self.get_object()).data
+        record(self.request.user, action, "people", object_id=person.pk, object_label=person.email, before=before, after=after)
+        return Response(after)
 
     @action(detail=True, methods=["post"])
     def approve(self, request, pk=None):
-        return self._transition({"pending"}, lambda p: Membership.objects.filter(user=p).update(status=Membership.Status.ACTIVE))
+        return self._transition({"pending"}, lambda p: Membership.objects.filter(user=p).update(status=Membership.Status.ACTIVE), ChangeRecord.Action.APPROVE)
 
     @action(detail=True, methods=["post"])
     def reject(self, request, pk=None):
@@ -275,7 +287,7 @@ class PersonViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Upd
             person.is_active = False
             person.save(update_fields=["is_active"])
 
-        return self._transition({"pending"}, reject)
+        return self._transition({"pending"}, reject, ChangeRecord.Action.REJECT)
 
     @action(detail=True, methods=["post"])
     def suspend(self, request, pk=None):
@@ -283,7 +295,7 @@ class PersonViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Upd
             person.is_active = False
             person.save(update_fields=["is_active"])
 
-        return self._transition({"active", "pending"}, suspend)
+        return self._transition({"active", "pending"}, suspend, ChangeRecord.Action.SUSPEND)
 
     @action(detail=True, methods=["post"])
     def reactivate(self, request, pk=None):
@@ -292,4 +304,4 @@ class PersonViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Upd
             person.is_active = True
             person.save(update_fields=["is_active"])
 
-        return self._transition({"suspended"}, reactivate)
+        return self._transition({"suspended"}, reactivate, ChangeRecord.Action.REACTIVATE)

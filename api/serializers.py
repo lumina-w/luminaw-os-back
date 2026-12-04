@@ -2,7 +2,6 @@ from django.db import transaction
 from rest_framework import serializers
 
 from governance.access import account_status, is_agent
-
 from os_ui.models import (
     Client,
     CommercialRelationship,
@@ -14,6 +13,8 @@ from os_ui.models import (
     Service,
     ToolLink,
 )
+
+from .profile import photo_url
 
 
 def serialize_user_summary(user, access):
@@ -36,6 +37,9 @@ def serialize_user_summary(user, access):
         "full_name": full_name or user.get_username(),
         "initials": initials,
         "role": access.role.value if access is not None else None,
+        "photo_url": photo_url(user),
+        "date_joined": user.date_joined.isoformat(),
+        "last_login": user.last_login.isoformat() if user.last_login else None,
         "account_status": account_status(user),
         "kind": "agent" if is_agent(user) else "human",
         "is_staff": user.is_staff,

@@ -9,6 +9,7 @@ export { Button, IconButton, buttonClassName } from '@/components/atoms/button/b
 export type {
   ButtonProps,
   ButtonSize,
+  ButtonTone,
   ButtonVariant,
   IconButtonProps,
   IconButtonSize,

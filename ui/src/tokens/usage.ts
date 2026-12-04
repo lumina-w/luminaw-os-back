@@ -27,7 +27,10 @@ export const colorUsage: Record<string, string> = {
   'action-primary':
     'Brand blue fill for what matters: primary button, selected chips, checked controls, FAB.',
   'action-primary-hover': 'Hover state of every action-primary fill.',
-  'text-on-action': 'Text and icons on action-primary fills.',
+  'action-danger':
+    'Red fill of destructive primary buttons: confirm a delete or a revoke. Same red in both themes so white text keeps its contrast; secondary and ghost danger buttons use status-danger instead.',
+  'action-danger-hover': 'Hover state of every action-danger fill.',
+  'text-on-action': 'Text and icons on action-primary and action-danger fills.',
   'focus-ring': 'Keyboard focus outline on every interactive element.',
   'status-success': 'Success text, dots and borders: published, live, payment received.',
   'status-warning': 'Warning text, dots and borders: pending, coming soon, expiring.',
@@ -74,7 +77,8 @@ export const paletteUsage: Record<string, string> = {
   'orange-950': 'Warning tint on dark.',
   'red-100': 'Danger tint on light.',
   'red-300': 'Danger on dark.',
-  'red-700': 'Danger on light.',
+  'red-700': 'Danger on light; destructive action fill in both themes.',
+  'red-800': 'Hover of the destructive action fill.',
   'red-950': 'Danger tint on dark.',
 };
 

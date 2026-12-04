@@ -143,6 +143,27 @@
     background-color: var(--w-color-bg-subtle);
     color: var(--w-color-text-link);
   }
+  /* Destructive tone: primary fills with action-danger (fixed red, white text keeps contrast in
+     both themes); secondary and ghost use the theme-aware status-danger for text and border. */
+  .w-button--primary.w-button--danger {
+    background-color: var(--w-color-action-danger);
+  }
+  .w-button--primary.w-button--danger:hover:not(:disabled, [aria-disabled='true']) {
+    background-color: var(--w-color-action-danger-hover);
+  }
+  .w-button--secondary.w-button--danger {
+    border-color: var(--w-color-status-danger);
+    color: var(--w-color-status-danger);
+  }
+  .w-button--ghost.w-button--danger {
+    color: var(--w-color-status-danger);
+  }
+  .w-button--secondary.w-button--danger:hover:not(:disabled, [aria-disabled='true']),
+  .w-button--ghost.w-button--danger:hover:not(:disabled, [aria-disabled='true']) {
+    border-color: var(--w-color-status-danger);
+    background-color: var(--w-color-status-danger-subtle);
+    color: var(--w-color-status-danger);
+  }
   .w-button--tertiary,
   .w-button--tertiary.w-button--lg,
   .w-button--tertiary.w-button--md,

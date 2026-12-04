@@ -28,6 +28,7 @@
   --w-palette-orange-700: #c2410c;
   --w-palette-red-300: #fca5a5;
   --w-palette-red-700: #b91c1c;
+  --w-palette-red-800: #991b1b;
   --w-palette-blue-950: #172554;
   --w-palette-green-100: #dcfce7;
   --w-palette-green-900: #14532d;
@@ -358,6 +359,8 @@
   --w-color-accent-subtle: var(--w-palette-blue-100);
   --w-color-action-primary: var(--w-palette-blue-700);
   --w-color-action-primary-hover: var(--w-palette-blue-800);
+  --w-color-action-danger: var(--w-palette-red-700);
+  --w-color-action-danger-hover: var(--w-palette-red-800);
   --w-color-text-on-action: var(--w-palette-white);
   --w-color-focus-ring: var(--w-palette-blue-700);
   --w-color-status-success: var(--w-palette-green-700);
@@ -396,6 +399,8 @@
   --w-color-accent-subtle: rgb(64 123 255 / 0.16);
   --w-color-action-primary: var(--w-palette-blue-700);
   --w-color-action-primary-hover: var(--w-palette-blue-800);
+  --w-color-action-danger: var(--w-palette-red-700);
+  --w-color-action-danger-hover: var(--w-palette-red-800);
   --w-color-text-on-action: var(--w-palette-white);
   --w-color-focus-ring: var(--w-palette-blue-400);
   --w-color-status-success: var(--w-palette-green-400);
@@ -434,6 +439,8 @@
   --w-color-accent-subtle: rgb(64 123 255 / 0.16);
   --w-color-action-primary: var(--w-palette-blue-700);
   --w-color-action-primary-hover: var(--w-palette-blue-800);
+  --w-color-action-danger: var(--w-palette-red-700);
+  --w-color-action-danger-hover: var(--w-palette-red-800);
   --w-color-text-on-action: var(--w-palette-white);
   --w-color-focus-ring: var(--w-palette-blue-400);
   --w-color-status-success: var(--w-palette-green-400);
@@ -471,6 +478,8 @@
   --w-color-accent-subtle: var(--w-palette-blue-100);
   --w-color-action-primary: var(--w-palette-blue-700);
   --w-color-action-primary-hover: var(--w-palette-blue-800);
+  --w-color-action-danger: var(--w-palette-red-700);
+  --w-color-action-danger-hover: var(--w-palette-red-800);
   --w-color-text-on-action: var(--w-palette-white);
   --w-color-focus-ring: var(--w-palette-blue-700);
   --w-color-status-success: var(--w-palette-green-700);
@@ -509,6 +518,8 @@
     --w-color-accent-subtle: rgb(64 123 255 / 0.16);
     --w-color-action-primary: var(--w-palette-blue-700);
     --w-color-action-primary-hover: var(--w-palette-blue-800);
+    --w-color-action-danger: var(--w-palette-red-700);
+    --w-color-action-danger-hover: var(--w-palette-red-800);
     --w-color-text-on-action: var(--w-palette-white);
     --w-color-focus-ring: var(--w-palette-blue-400);
     --w-color-status-success: var(--w-palette-green-400);

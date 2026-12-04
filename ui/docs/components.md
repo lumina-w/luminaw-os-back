@@ -35,6 +35,25 @@ Every tier carries an icon, always before the label, except `tertiary`, which ne
 | `md`      | 44px   | Cards, dialogs and dense sections     |
 | `compact` | 44px   | Bars and tables, where width is tight |
 
+### Tone
+
+`tone` is independent of the tier and marks what the action does, not how loud it is.
+
+| Tone      | Use it for                                                                              | Avoid                                                                          |
+| --------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `default` | Every action that creates, saves, navigates or opens                                    |                                                                                |
+| `danger`  | Actions that destroy or take away: delete a record, revoke an invitation, remove access | Cancel, close or undo (they lose nothing); more than one danger action per row |
+
+- `primary` + `danger` fills with `action-danger` (the same red in both themes) and white text. Use
+  it only as the confirm button of a `ConfirmDialog`, never as the first click.
+- `secondary` and `ghost` + `danger` color their text and border with `status-danger` and tint
+  with `status-danger-subtle` on hover. Use `ghost` for the row or card action that opens the
+  confirmation (`<Button variant="ghost" size="compact" tone="danger" icon="trash">Delete</Button>`).
+- A delete carries the `trash` icon; revoke or remove access keeps the icon of its object.
+- `tertiary` has no danger tone (the prop is typed out).
+- A destructive action is always confirmed: the trigger opens a `ConfirmDialog` with
+  `tone="danger"`, which names what will be lost.
+
 States: hover, focus (ring), `disabled`, `loading` (`aria-busy`, `loadingLabel` with the state
 in progress). Loading replaces the icon with a spinner; tertiary instead animates its underline
 from left to right and never displays an icon. With `href` the button renders a link; external
@@ -393,10 +412,18 @@ can be featured or wide. Article cards also support the tall layout.
 ## Dialog and pagination
 
 `Dialog` uses a native modal dialog and leaves its open state to the caller. `ConfirmDialog`
-adds confirmation and cancellation actions. Use `w-dialog-trigger` on a button that opens a dialog
-for a consistent minimum width and wrapping long labels. `Pagination` is controlled by the caller and
-requires localized labels for navigation, page numbers and the disabled navigation tooltips.
-Previous and next remain visible even at the first or last page.
+adds confirmation and cancellation actions.
+
+- `tone="danger"` is for destructive confirmations: the confirm button becomes a red primary
+  with the `trash` icon (override it with `confirmIcon`, for example for a revoke). The title asks
+  the question with the record's name ("Delete Acme?") and the body says what is lost and that it
+  cannot be undone. The confirm label repeats the verb ("Delete"), never "OK" or "Yes".
+- `loading` with `loadingLabel` ("Deleting") shows a spinner on the confirm button and blocks a
+  second click while the caller's request runs; the caller closes the dialog when it succeeds and
+  shows the error inside `children` (a danger `Notice`) when it fails. Use `w-dialog-trigger` on a button that opens a dialog
+  for a consistent minimum width and wrapping long labels. `Pagination` is controlled by the caller and
+  requires localized labels for navigation, page numbers and the disabled navigation tooltips.
+  Previous and next remain visible even at the first or last page.
 
 ## Floating actions and upload
 

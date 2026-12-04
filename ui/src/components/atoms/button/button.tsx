@@ -23,6 +23,14 @@ import { DisabledReason } from '@/components/atoms/tooltip/tooltip';
  * Every tier carries an icon before the label except tertiary, which never has one.
  */
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'tertiary';
+/**
+ * Button tones, orthogonal to the tier:
+ * - default: brand blue (primary) or neutral text (secondary, ghost).
+ * - danger: a destructive action (delete, revoke, remove access). Primary fills red, secondary
+ *   and ghost turn their text and border red. Pair it with the `trash` icon for deletes and
+ *   confirm it in a `ConfirmDialog` with `tone="danger"`. Tertiary has no danger tone.
+ */
+export type ButtonTone = 'default' | 'danger';
 export type ButtonSize = 'compact' | 'md' | 'lg';
 
 type NativeButton = Omit<
@@ -58,8 +66,13 @@ function useInert(disabled: boolean | undefined, loading: boolean, reason: strin
 }
 
 /** The icon always sits before the label. */
-type WithIcon = { variant?: 'primary' | 'secondary' | 'ghost'; icon: IconName };
-type TextOnly = { variant: 'tertiary'; icon?: never };
+type WithIcon = {
+  variant?: 'primary' | 'secondary' | 'ghost';
+  icon: IconName;
+  /** `danger` marks a destructive action; see ButtonTone. */
+  tone?: ButtonTone;
+};
+type TextOnly = { variant: 'tertiary'; icon?: never; tone?: never };
 export type ButtonProps = (WithIcon | TextOnly) &
   Element & {
     size?: ButtonSize;
@@ -74,9 +87,21 @@ export type ButtonProps = (WithIcon | TextOnly) &
 export function buttonClassName({
   variant = 'primary',
   size = 'lg',
+  tone = 'default',
   className,
-}: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}): string {
-  return cn('w-button', `w-button--${variant}`, `w-button--${size}`, className);
+}: {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  tone?: ButtonTone;
+  className?: string;
+} = {}): string {
+  return cn(
+    'w-button',
+    `w-button--${variant}`,
+    `w-button--${size}`,
+    tone === 'danger' && variant !== 'tertiary' && 'w-button--danger',
+    className,
+  );
 }
 
 export function Button(props: ButtonProps) {
@@ -86,6 +111,7 @@ export function Button(props: ButtonProps) {
     loading = false,
     loadingLabel,
     icon,
+    tone,
     className,
     children,
     disabled,
@@ -106,7 +132,7 @@ export function Button(props: ButtonProps) {
       <span className="w-button__label">{loading && loadingLabel ? loadingLabel : children}</span>
     </>
   );
-  const classes = buttonClassName({ variant, size, className });
+  const classes = buttonClassName({ variant, size, tone, className });
 
   if (rest.href !== undefined) {
     const { href, target, rel, onClick, ...anchor } = rest;

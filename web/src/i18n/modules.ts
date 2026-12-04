@@ -63,6 +63,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
       office: {
         label: 'Virtual office',
         tabs: {
+          floor: {
+            label: 'Floor',
+            description:
+              'Every agent at its desk, moving while it works. Click one to talk to it; its messages arrive in real time.',
+          },
           live: {
             label: 'Live',
             description:
@@ -481,6 +486,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
       office: {
         label: 'Oficina virtual',
         tabs: {
+          floor: {
+            label: 'Piso',
+            description:
+              'Cada agente en su escritorio, moviéndose mientras trabaja. Haz clic en uno para hablarle; sus mensajes llegan en tiempo real.',
+          },
           live: {
             label: 'En vivo',
             description:

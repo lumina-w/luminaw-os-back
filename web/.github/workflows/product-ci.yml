@@ -1,0 +1,51 @@
+name: Product CI
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  checks:
+    name: Format, lint, typecheck, test, and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@lumina-w'
+
+      - name: Build the local w-ui dependency
+        run: |
+          git clone https://github.com/lumina-w/w-ui.git ../w-ui
+          git -C ../w-ui checkout dfd348b
+          pnpm --dir ../w-ui install --frozen-lockfile
+          pnpm --dir ../w-ui run build
+      - run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: pnpm run format:check
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - run: pnpm run test
+      - run: pnpm run build
+
+  gate:
+    name: gate
+    needs: [checks]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Require all quality checks
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+        run: test "$CHECKS_RESULT" = success

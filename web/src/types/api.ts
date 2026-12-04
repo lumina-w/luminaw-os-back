@@ -457,6 +457,133 @@ export interface CommercialSummary {
   demos_upcoming: number;
 }
 
+export interface ClientProject {
+  id: number;
+  name: string;
+  client: number;
+  client_name: string;
+  opportunity: number | null;
+  contract: number | null;
+  product: number | null;
+  product_name: string | null;
+  service: number | null;
+  service_name: string | null;
+  status: 'planning' | 'active' | 'on_hold' | 'done' | 'cancelled';
+  description: string;
+  requirements: string;
+  start_date: string | null;
+  target_date: string | null;
+  sprint_length_days: number;
+  budget: string | null;
+  currency: string;
+  estimated_hours: string | null;
+  hourly_cost: string | null;
+  repository_names: string[];
+  active_sprint: number | null;
+}
+
+export interface ProjectFigures {
+  estimated_hours: string;
+  story_estimate_hours: string;
+  actual_hours: string;
+  hours_cost: string | null;
+  ai_cost_usd: string;
+  budget: string | null;
+  currency: string;
+  points_total: number;
+  points_done: number;
+  velocity: number[];
+  deliverables: Record<string, number>;
+  milestones_reached: number;
+  milestones_total: number;
+}
+
+export type ProjectRole =
+  'product_owner' | 'scrum_master' | 'developer' | 'qa' | 'appsec' | 'designer' | 'stakeholder';
+
+export interface ProjectMember {
+  id: number;
+  project: number;
+  user: number;
+  name: string;
+  is_agent: boolean;
+  role: ProjectRole;
+}
+
+export interface Story {
+  id: number;
+  project: number;
+  task: number;
+  title: string;
+  description: string;
+  status: string;
+  assignee: number | null;
+  assignee_name: string | null;
+  sprint: number | null;
+  acceptance_criteria: string[];
+  points: number | null;
+  estimate_hours: string | null;
+  actual_hours: string | null;
+  rank: number;
+  written_by_agent: boolean;
+}
+
+export interface Sprint {
+  id: number;
+  project: number;
+  number: number;
+  goal: string;
+  start_date: string;
+  end_date: string;
+  status: 'planned' | 'active' | 'review' | 'closed';
+  review_notes: string;
+  went_well: string;
+  to_improve: string;
+  action_items: string;
+  closed_at: string | null;
+  points_planned: number;
+  points_done: number;
+  report: number | null;
+}
+
+export interface SprintBoard {
+  todo: Story[];
+  in_progress: Story[];
+  blocked: Story[];
+  done: Story[];
+}
+
+export interface SprintReport {
+  id: number;
+  sprint: number;
+  sprint_number: number;
+  project: number;
+  body: string;
+  status: 'draft' | 'approved' | 'sent';
+  written_by_agent: boolean;
+  approved_by_name: string | null;
+  approved_at: string | null;
+  sent_at: string | null;
+}
+
+export interface Deliverable {
+  id: number;
+  project: number;
+  title: string;
+  due_date: string | null;
+  status: 'pending' | 'delivered' | 'accepted';
+  url: string;
+  delivered_at: string | null;
+}
+
+export interface Milestone {
+  id: number;
+  project: number;
+  title: string;
+  date: string;
+  reached: boolean;
+}
+
 export interface ToolLink {
   id: number;
   name: string;

@@ -258,6 +258,19 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
       clientProjects: {
         label: 'Client projects',
         description: 'Client projects run with Scrum: backlog, sprints, deliverables and reports.',
+        tabs: {
+          projects: { label: 'Projects' },
+          backlog: {
+            label: 'Backlog',
+            description:
+              'User stories outside any sprint; the product agent can write them from the requirements.',
+          },
+          sprints: {
+            label: 'Sprints',
+            description: 'Planning, board, review, retrospective and the client report.',
+          },
+          team: { label: 'Team and delivery' },
+        },
       },
       marketing: {
         label: 'Marketing',
@@ -597,6 +610,19 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
       clientProjects: {
         label: 'Proyectos de clientes',
         description: 'Proyectos de clientes con Scrum: backlog, sprints, entregables y reportes.',
+        tabs: {
+          projects: { label: 'Proyectos' },
+          backlog: {
+            label: 'Backlog',
+            description:
+              'Historias de usuario fuera de cualquier sprint; el agente de producto puede escribirlas desde los requisitos.',
+          },
+          sprints: {
+            label: 'Sprints',
+            description: 'Planeación, tablero, revisión, retrospectiva e informe para el cliente.',
+          },
+          team: { label: 'Equipo y entregas' },
+        },
       },
       marketing: {
         label: 'Marketing',

@@ -31,6 +31,7 @@ import { OpportunitiesPage } from './pages/OpportunitiesPage';
 import { PeoplePage } from './pages/PeoplePage';
 import { ProcessesPage } from './pages/ProcessesPage';
 import { ProductsPage } from './pages/ProductsPage';
+import { BacklogPage, ProjectsPage, ProjectTeamPage, SprintsPage } from './pages/ProjectPages';
 import { PublicCatalogPage } from './pages/PublicCatalogPage';
 import {
   ContractsPage,
@@ -377,7 +378,28 @@ export const modules: ModuleDefinition[] = [
       { value: 'aiCost', path: '/finance/ai-cost', icon: 'cpu', element: <AiCostPage /> },
     ],
   },
-  { key: 'clientProjects', path: '/client-projects', icon: 'briefcase', plannedPhase: 2 },
+  {
+    key: 'clientProjects',
+    path: '/client-projects',
+    icon: 'briefcase',
+    visible: (user) => user !== null,
+    tabs: [
+      { value: 'projects', path: '/client-projects', icon: 'briefcase', element: <ProjectsPage /> },
+      {
+        value: 'backlog',
+        path: '/client-projects/backlog',
+        icon: 'list-bullets',
+        element: <BacklogPage />,
+      },
+      {
+        value: 'sprints',
+        path: '/client-projects/sprints',
+        icon: 'squares-four',
+        element: <SprintsPage />,
+      },
+      { value: 'team', path: '/client-projects/team', icon: 'users', element: <ProjectTeamPage /> },
+    ],
+  },
   { key: 'marketing', path: '/marketing', icon: 'rss', plannedPhase: 5 },
   { key: 'customerSuccess', path: '/customer-success', icon: 'chat-circle', plannedPhase: 5 },
   {

@@ -5,6 +5,7 @@ from governance.access import account_status, is_agent
 from os_ui.models import (
     Client,
     CommercialRelationship,
+    Contact,
     ExternalLink,
     Opportunity,
     ProcessGuide,
@@ -222,6 +223,7 @@ class OpportunitySerializer(serializers.ModelSerializer):
     service_name = serializers.CharField(source="service.name", read_only=True, default=None)
     interest_name = serializers.SerializerMethodField()
     is_open = serializers.BooleanField(read_only=True)
+    owner_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Opportunity
@@ -237,6 +239,11 @@ class OpportunitySerializer(serializers.ModelSerializer):
             "interest_name",
             "stage",
             "is_open",
+            "amount",
+            "currency",
+            "owner",
+            "owner_name",
+            "expected_close_date",
             "next_action",
             "follow_up_date",
             "created_at",
@@ -248,11 +255,28 @@ class OpportunitySerializer(serializers.ModelSerializer):
         interest = obj.product or obj.service
         return interest.name if interest else ""
 
+    def get_owner_name(self, obj) -> str | None:
+        if obj.owner_id is None:
+            return None
+        return obj.owner.get_full_name().strip() or obj.owner.email or obj.owner.get_username()
+
+    def validate_currency(self, value):
+        if value and (len(value) != 3 or not value.isalpha()):
+            raise serializers.ValidationError("Three-letter ISO currency code.")
+        return value.upper()
+
     def validate(self, attrs):
         product = attrs.get("product", getattr(self.instance, "product", None))
         service = attrs.get("service", getattr(self.instance, "service", None))
         if bool(product) == bool(service):
             raise serializers.ValidationError("Choose either a product or a service of interest, not both.")
+        amount = attrs.get("amount", getattr(self.instance, "amount", None))
+        currency = attrs.get("currency", getattr(self.instance, "currency", ""))
+        if amount is not None and not currency:
+            raise serializers.ValidationError({"currency": "An amount needs its currency."})
+        owner = attrs.get("owner")
+        if owner is not None and account_status(owner) not in ("owner", "active"):
+            raise serializers.ValidationError({"owner": "Not an active person."})
         return attrs
 
 
@@ -350,3 +374,18 @@ class ProcessGuideSerializer(serializers.ModelSerializer):
                 content=content,
                 requires_confirmation=bool(step.get("requires_confirmation", False)),
             )
+
+
+class ContactSerializer(serializers.ModelSerializer):
+    client_name = serializers.CharField(source="client.name", read_only=True)
+
+    class Meta:
+        model = Contact
+        fields = ["id", "client", "client_name", "name", "role", "email", "phone", "notes", "created_at"]
+        read_only_fields = ["created_at"]
+
+    def validate_client(self, client):
+        visible = self.context.get("visible_clients")
+        if visible is not None and not visible.filter(pk=client.pk).exists():
+            raise serializers.ValidationError("That client is outside your products.")
+        return client

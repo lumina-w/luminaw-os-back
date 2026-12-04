@@ -288,6 +288,7 @@ def _snapshot(task):
         OpenApiParameter("product", int),
         OpenApiParameter("automated", bool),
         OpenApiParameter("open", bool, description="Only tasks not yet done, failed or cancelled."),
+        OpenApiParameter("department", str, enum=Department.values),
     ],
 )
 class TaskViewSet(viewsets.ModelViewSet):
@@ -327,6 +328,8 @@ class TaskViewSet(viewsets.ModelViewSet):
             tasks = tasks.exclude(action="")
         elif params.get("automated") in ("0", "false"):
             tasks = tasks.filter(action="")
+        if params.get("department") in Department.values:
+            tasks = tasks.filter(department=params["department"])
         for field in ("objective", "assignee", "product"):
             if params.get(field, "").isdigit():
                 tasks = tasks.filter(**{f"{field}_id": int(params[field])})

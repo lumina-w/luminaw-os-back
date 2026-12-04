@@ -27,6 +27,7 @@ from integrations.selectors import Health, product_commercial_snapshot, source_h
 from os_ui.models import (
     Client,
     CommercialRelationship,
+    Contact,
     ExternalLink,
     Opportunity,
     ProcessGuide,
@@ -45,6 +46,7 @@ from .approvals import ApprovalRequestMixin
 from .permissions import IsOwner, IsVerifiedOSUser, SectionPermission
 from .serializers import (
     ClientSerializer,
+    ContactSerializer,
     CommercialRelationshipSerializer,
     ExternalLinkSerializer,
     OpportunitySerializer,
@@ -541,7 +543,15 @@ class OpportunityViewSet(GovernedViewSet):
     section = Section.COMMERCIAL
 
     def get_queryset(self):
-        return scoped_opportunities(self.access).select_related("product", "service", "client")
+        opportunities = scoped_opportunities(self.access).select_related("product", "service", "client", "owner")
+        params = self.request.query_params
+        if params.get("mine") in ("1", "true"):
+            opportunities = opportunities.filter(owner=self.request.user)
+        if params.get("owner", "").isdigit():
+            opportunities = opportunities.filter(owner_id=int(params["owner"]))
+        if params.get("stage") in Opportunity.Stage.values:
+            opportunities = opportunities.filter(stage=params["stage"])
+        return opportunities
 
     @action(detail=True, methods=["post"], url_path="win", permission_classes=[IsOwner])
     def win(self, request, pk=None):
@@ -554,6 +564,27 @@ class OpportunityViewSet(GovernedViewSet):
         after = OpportunitySerializer(opportunity).data
         record(request.user, ChangeRecord.Action.UPDATE, "opportunities", instance=opportunity, before=before, after=after, product_id=opportunity.product_id, note="Marked won")
         return Response(after)
+
+
+class ContactViewSet(GovernedViewSet):
+    """People at client companies, within the clients the caller may see."""
+
+    resource = "contacts"
+    serializer_class = ContactSerializer
+    section = Section.COMMERCIAL
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Contact.objects.none()
+        contacts = Contact.objects.select_related("client").filter(client__in=scoped_clients(self.access))
+        client = self.request.query_params.get("client", "")
+        return contacts.filter(client_id=int(client)) if client.isdigit() else contacts
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if not getattr(self, "swagger_fake_view", False) and getattr(self.request, "user", None) and self.request.user.is_authenticated:
+            context["visible_clients"] = scoped_clients(self.access)
+        return context
 
 
 class ToolLinkViewSet(GovernedViewSet):

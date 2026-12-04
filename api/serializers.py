@@ -220,7 +220,7 @@ class OpportunitySerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["created_at", "updated_at"]
 
-    def get_interest_name(self, obj):
+    def get_interest_name(self, obj) -> str:
         interest = obj.product or obj.service
         return interest.name if interest else ""
 

@@ -30,6 +30,7 @@ User = get_user_model()
 SPEC_FIELDS = [
     "department",
     "runtime",
+    "capability",
     "autonomy_level",
     "objectives",
     "instructions",

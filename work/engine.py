@@ -16,6 +16,8 @@ RETRY_BASE = timedelta(seconds=30)
 RETRY_CAP = timedelta(hours=1)
 ABANDONED_AFTER = timedelta(minutes=30)
 EVENTS_PER_TICK = 200
+# Called with the task after a task is done and the change commits (the orchestrator registers one).
+DONE_HOOKS = []
 
 
 class TaskStateError(Exception):
@@ -106,6 +108,8 @@ def _close(task, status, now, user=None):
             dependent.status, dependent.next_attempt_at = Task.Status.QUEUED, now
             dependent.save(update_fields=["status", "next_attempt_at", "updated_at"])
     _complete_objective(task.objective, now)
+    for hook in DONE_HOOKS:
+        transaction.on_commit(lambda hook=hook: hook(task))
 
 
 def _complete_objective(objective, now):

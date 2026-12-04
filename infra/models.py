@@ -75,6 +75,7 @@ class Alert(models.Model):
         RENEWAL = "renewal", "Subscription renewal"
         DESIGN = "design", "Design system behind"
         DEPLOYMENT = "deployment", "Deployment failed"
+        SECURITY = "security", "Security alert"
 
     class Severity(models.TextChoices):
         CRITICAL = "critical", "Critical"

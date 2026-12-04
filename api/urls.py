@@ -18,6 +18,7 @@ from .platform import (
     engineering_overview,
     product_platform,
 )
+from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
 from .office import company_settings, executive_summary, office_overview
 from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook
 from .handbook import HandbookArticleViewSet, HandbookSectionViewSet
@@ -71,6 +72,13 @@ urlpatterns = [
     path("platform/costs/", cost_summary, name="api-platform-costs"),
     path("platform/engineering/", engineering_overview, name="api-platform-engineering"),
     path("products/<int:product_id>/platform/", product_platform, name="api-product-platform"),
+    path("objectives/<int:pk>/plan/", propose_plan, name="api-objective-plan"),
+    path("objectives/<int:pk>/approve-plan/", approve_plan, name="api-objective-approve-plan"),
+    path("tasks/<int:pk>/publish-issue/", publish_issue, name="api-task-publish-issue"),
+    path("briefings/", briefings, name="api-briefings"),
+    path("briefings/compose/", compose_briefing, name="api-briefings-compose"),
+    path("knowledge/", knowledge_index, name="api-knowledge"),
+    path("knowledge/index/", refresh_knowledge, name="api-knowledge-index"),
     path("office/", office_overview, name="api-office"),
     path("office/executive/", executive_summary, name="api-office-executive"),
     path("settings/company/", company_settings, name="api-settings-company"),

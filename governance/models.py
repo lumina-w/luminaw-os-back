@@ -209,6 +209,13 @@ class Agent(models.Model):
         GITHUB = "github", "GitHub Actions"
         WORKER = "worker", "Lúmina OS worker"
 
+    class Capability(models.TextChoices):
+        NONE = "", "None"
+        ORCHESTRATOR = "orchestrator", "Orchestrator"
+        PRODUCT = "product", "Product"
+        OPERATIONS = "operations", "Operations"
+        APPSEC = "appsec", "AppSec"
+
     class Autonomy(models.IntegerChoices):
         OBSERVATION = 0, "Observation"
         ASSISTANCE = 1, "Assistance"
@@ -221,6 +228,7 @@ class Agent(models.Model):
     description = models.TextField(blank=True)
     department = models.CharField(max_length=20, default="operations")
     runtime = models.CharField(max_length=10, choices=Runtime.choices, default=Runtime.EXTERNAL)
+    capability = models.CharField(max_length=20, choices=Capability.choices, blank=True, help_text="Built-in worker job this agent performs.")
     autonomy_level = models.PositiveSmallIntegerField(choices=Autonomy.choices, default=Autonomy.OBSERVATION)
     objectives = models.TextField(blank=True)
     instructions = models.TextField(blank=True, help_text="Operating instructions; the worker sends them as the system prompt.")

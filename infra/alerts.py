@@ -19,6 +19,7 @@ DEPARTMENT = {
     Alert.Kind.CREDENTIAL: "operations",
     Alert.Kind.RENEWAL: "finance",
     Alert.Kind.DESIGN: "design",
+    Alert.Kind.SECURITY: "engineering",
 }
 PRIORITY = {"critical": Priority.CRITICAL, "high": Priority.HIGH, "medium": Priority.MEDIUM, "low": Priority.LOW}
 

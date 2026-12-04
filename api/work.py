@@ -428,8 +428,11 @@ class ObjectiveSerializer(serializers.ModelSerializer):
             "completed_at",
             "task_total",
             "task_done",
+            "plan",
+            "plan_run",
+            "report",
         ]
-        read_only_fields = ["created_at", "updated_at", "completed_at"]
+        read_only_fields = ["created_at", "updated_at", "completed_at", "plan", "plan_run", "report"]
 
     def get_created_by_name(self, obj) -> str | None:
         return person_name(obj.created_by)

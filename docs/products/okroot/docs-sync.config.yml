@@ -1,0 +1,19 @@
+# Config del sync diario de docs (lumina-w/agents/.github/workflows/docs-sync.yml).
+project: okroot
+display_name: OKroot
+org: lumina-w
+timezone: America/Bogota
+# Auditoría completa semanal (1 = lunes ... 7 = domingo)
+full_audit_weekday: 7
+
+sources:
+  - repo: okroot-back
+    branch: dev
+  - repo: okroot-front
+    branch: dev
+  - repo: okroot-page
+    branch: dev
+
+docs:
+  managed: [context, status, roadmap, data-model, product, changelog, checkpoint, design]
+  protected: [business-model]

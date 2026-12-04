@@ -1,0 +1,29 @@
+name: CodeQL
+
+# Native GitHub SAST. Informational: findings show up under Security -> Code
+# scanning and never block a PR. Mirrors terracore-back's codeql.yml and sits
+# next to security.yml (npm audit) without touching it.
+on:
+  push:
+    branches: [main, stg, dev]
+  pull_request:
+    branches: [main, stg, dev]
+  schedule:
+    # Same slot as npm-audit in security.yml (Monday 06:00 UTC). New CodeQL
+    # queries can flag existing code without a push to trigger a run.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  analyze:
+    uses: lumina-w/agents/.github/workflows/shared-codeql.yml@v4
+    # Logic in lumina-w/agents (shared-codeql.yml). security-events: write is
+    # the only one needed to publish results to Code scanning; the other two
+    # are requested by the action itself.
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    with:
+      runner-label: ubuntu-latest
+      language: javascript-typescript

@@ -84,7 +84,7 @@
       <div class="rounded-ui-sm border border-slate-200 p-4 dark:border-slate-800">
         <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{% trans "Latest daily activity" %}</p>
         {% if snapshot.activity %}
-          <p class="mt-1 text-lg font-bold text-ink dark:text-slate-100">{% blocktrans with active=snapshot.activity.active_accounts %}{{ active }} active accounts{% endblocktrans %}</p>
+          <p class="mt-1 text-lg font-bold text-ink dark:text-slate-100">{{ snapshot.activity.active_users_1d }} active today, {% if snapshot.activity.active_accounts_30d is not None %}{{ snapshot.activity.active_accounts_30d }}{% else %}{{ snapshot.activity.active_users_30d }}{% endif %} in 30 days</p>
           <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">{% trans "Date" %}: {{ snapshot.activity.date }}</p>
         {% else %}
           <p class="mt-1 text-lg font-bold text-ink dark:text-slate-100">{% trans "No data" %}</p>

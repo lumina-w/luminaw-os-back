@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Avatar, Badge, Button, Card, Divider, Heading, Notice, Text } from '@lumina-w/w-ui';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -8,9 +8,12 @@ export function ProfilePage() {
   const { auth, logout } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const location = useLocation();
   const user = auth.user;
   const [signingOut, setSigningOut] = useState(false);
-  const [signOutFailed, setSignOutFailed] = useState(false);
+  const [signOutFailed, setSignOutFailed] = useState(
+    Boolean((location.state as { signOutFailed?: boolean } | null)?.signOutFailed),
+  );
 
   if (!user) return null;
 

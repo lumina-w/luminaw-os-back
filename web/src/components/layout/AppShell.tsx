@@ -18,17 +18,15 @@ import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { apiRequest } from '../../lib/api';
 import { moduleByKey, moduleForPath, navigationGroups } from '../../navigation';
 import { LoadingPage } from './LoadingPage';
-import { ProfileDialog } from './ProfileDialog';
 
 export function AppShell() {
-  const { auth } = useAuth();
+  const { auth, logout } = useAuth();
   const { t, toggleLocale } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const sidebarVisible = useBreakpoint('lg');
   const [changingPreference, setChangingPreference] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const preferenceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [detail, setDetail] = useState<{ path: string; name: string } | null>(null);
   const segments = pathname.split('/').filter(Boolean);
@@ -121,19 +119,23 @@ export function AppShell() {
 
   function handleNavClick(event: MouseEvent) {
     const destination = internalNavigation(event);
-    // The navbar CTA keeps its /profile href for no-JS and new-tab use; a plain click opens the
-    // account dialog instead, and only the dialog's Profile button navigates.
-    if (destination && (event.target as Element).closest('.w-navbar__cta')) {
-      event.preventDefault();
-      setProfileOpen(true);
-      return;
-    }
     if (destination) {
       event.preventDefault();
       navigate(destination.pathname + destination.search + destination.hash);
     }
   }
 
+  async function signOut() {
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } catch {
+      // The profile page explains the failure and offers sign out again.
+      navigate('/profile', { state: { signOutFailed: true } });
+    }
+  }
+
+  const user = auth.user;
   const brand = (
     <Logo brand="lumina-w" src={brandMark} product={t.productName} href="/" size="sm" />
   );
@@ -141,7 +143,6 @@ export function AppShell() {
   return (
     <div className="flex min-h-screen bg-canvas text-fg">
       <LoadingPage active={changingPreference} />
-      <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
       <div
         className="hidden shrink-0 lg:sticky lg:top-0 lg:block lg:max-h-dvh lg:overflow-y-auto"
         onClick={handleNavClick}
@@ -163,7 +164,13 @@ export function AppShell() {
             label={t.topbar.navigation}
             openLabel={t.topbar.openMenu}
             closeLabel={t.topbar.closeMenu}
-            cta={{ href: '/profile', label: t.nav.profile, icon: 'user' }}
+            account={{
+              label: user ? user.full_name || user.username : t.nav.profile,
+              items: [
+                { label: t.nav.profile, icon: 'user', href: '/profile' },
+                { label: t.nav.signOut, icon: 'sign-out', danger: true, onSelect: signOut },
+              ],
+            }}
             language={{ ...t.topbar.targetLanguage, onClick: () => changePreference(toggleLocale) }}
             theme={{
               value: theme,

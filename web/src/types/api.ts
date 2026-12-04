@@ -381,3 +381,33 @@ export interface Person {
   last_login: string | null;
   date_joined: string;
 }
+
+export type ChangeAction =
+  | 'create'
+  | 'update'
+  | 'delete'
+  | 'request'
+  | 'approve'
+  | 'reject'
+  | 'invite'
+  | 'revoke'
+  | 'accept'
+  | 'suspend'
+  | 'reactivate';
+
+export interface ChangeRecord {
+  id: number;
+  created_at: string;
+  actor: number | null;
+  actor_label: string;
+  action: ChangeAction;
+  object_type: string;
+  object_id: number | null;
+  object_label: string;
+  product: number | null;
+  product_name: string | null;
+  /** Only the fields that changed; a side is null on creation or deletion. */
+  changes: Record<string, { before: unknown; after: unknown }>;
+  approval: number | null;
+  note: string;
+}

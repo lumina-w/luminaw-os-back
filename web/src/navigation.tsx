@@ -2,6 +2,7 @@ import type { IconName } from '@lumina-w/w-ui';
 import type { ReactNode } from 'react';
 import { matchPath } from 'react-router-dom';
 import { ApprovalsPage } from './pages/ApprovalsPage';
+import { AuditLogPage } from './pages/AuditLogPage';
 import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
@@ -296,7 +297,7 @@ export const modules: ModuleDefinition[] = [
     path: '/admin/audit',
     icon: 'list',
     visible: isOwner,
-    tabs: [{ value: 'log', path: '/admin/audit', icon: 'list', stage: '1.1' }],
+    tabs: [{ value: 'log', path: '/admin/audit', icon: 'list', element: <AuditLogPage /> }],
   },
   {
     key: 'settings',

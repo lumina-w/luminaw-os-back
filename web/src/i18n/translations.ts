@@ -252,6 +252,9 @@ export const translations = {
       email: 'Email',
       permissions: 'Access level',
       signOutDesc: 'End your current session on this browser.',
+      signingOut: 'Signing out...',
+      signOutError: 'Unable to sign out. Try again.',
+      roles: { admin: 'Administrator', analyst: 'Analyst', viewer: 'Viewer', user: 'User' },
     },
   },
   es: {
@@ -508,6 +511,9 @@ export const translations = {
       email: 'Correo',
       permissions: 'Nivel de acceso',
       signOutDesc: 'Cierra tu sesión actual en este navegador.',
+      signingOut: 'Cerrando sesión...',
+      signOutError: 'No se pudo cerrar la sesión. Vuelve a intentarlo.',
+      roles: { admin: 'Administración', analyst: 'Análisis', viewer: 'Lectura', user: 'Usuario' },
     },
   },
 } as const;

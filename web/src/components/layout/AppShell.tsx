@@ -191,6 +191,13 @@ export function AppShell() {
             closeLabel={t.topbar.closeMenu}
             account={{
               label: user ? user.full_name || user.username : t.nav.profile,
+              identity: user
+                ? {
+                    name: user.full_name || user.username,
+                    detail: t.profile.roles[user.role ?? 'user'],
+                    src: user.photo_url ?? undefined,
+                  }
+                : undefined,
               items: [
                 { label: t.nav.profile, icon: 'user', href: '/profile' },
                 { label: t.nav.signOut, icon: 'sign-out', danger: true, onSelect: signOut },

@@ -203,6 +203,7 @@ export const translations = {
     clients: {
       title: 'Clients',
       add: 'Add client',
+      editTitle: 'Edit client',
       addDescription: 'Enter the details of the client you want to add.',
       saving: 'Saving...',
       loadError: 'Unable to load clients. Reload the page to try again.',
@@ -519,6 +520,7 @@ export const translations = {
     clients: {
       title: 'Clientes',
       add: 'Agregar cliente',
+      editTitle: 'Editar cliente',
       addDescription: 'Ingresa los datos del cliente que quieres agregar.',
       saving: 'Guardando...',
       loadError: 'No se pudieron cargar los clientes. Recarga la página para reintentar.',

@@ -13,6 +13,7 @@ import {
   Row,
   Text,
 } from '@lumina-w/w-ui';
+import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
@@ -28,6 +29,8 @@ export function ClientsPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [revision, setRevision] = useState(0);
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<Client | null>(null);
+  const [deleting, setDeleting] = useState<Client | null>(null);
   const [name, setName] = useState('');
   const [contactName, setContactName] = useState('');
   const [email, setEmail] = useState('');
@@ -54,24 +57,35 @@ export function ClientsPage() {
     name.trim() && contactName.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()),
   );
 
-  async function handleCreate(event: FormEvent) {
+  function reload() {
+    setLoadFailed(false);
+    setLoading(true);
+    setRevision((previous) => previous + 1);
+  }
+
+  function openForm(client: Client | null) {
+    setEditing(client);
+    setName(client?.name ?? '');
+    setContactName(client?.contact_name ?? '');
+    setEmail(client?.email ?? '');
+    setPhone(client?.phone ?? '');
+    setError(null);
+    setShowForm(true);
+  }
+
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (submitting || !canSubmitCreate) return;
     setError(null);
     setSubmitting(true);
     try {
-      await apiRequest<Client>('/api/v1/clients/', {
-        method: 'POST',
+      await apiRequest<Client>(editing ? `/api/v1/clients/${editing.id}/` : '/api/v1/clients/', {
+        method: editing ? 'PATCH' : 'POST',
         body: JSON.stringify({ name, contact_name: contactName, email, phone }),
       });
-      setName('');
-      setContactName('');
-      setEmail('');
-      setPhone('');
       setShowForm(false);
-      setLoadFailed(false);
-      setLoading(true);
-      setRevision((previous) => previous + 1);
+      setEditing(null);
+      reload();
     } catch (err) {
       setError(err instanceof ApiError && err.status === 400 ? 'invalidClient' : 'saveError');
     } finally {
@@ -92,7 +106,7 @@ export function ClientsPage() {
             disabled={submitting}
             disabledReason={t.clients.saving}
             aria-expanded={showForm}
-            onClick={() => setShowForm(true)}
+            onClick={() => openForm(null)}
           >
             {t.clients.add}
           </Button>
@@ -105,13 +119,13 @@ export function ClientsPage() {
           open={showForm}
           title={
             <Text as="span" variant="heading-sm">
-              {t.clients.add}
+              {editing ? t.clients.editTitle : t.clients.add}
             </Text>
           }
           onClose={() => setShowForm(false)}
         >
-          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleCreate}>
-            <Text tone="secondary">{t.clients.addDescription}</Text>
+          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleSubmit}>
+            {!editing && <Text tone="secondary">{t.clients.addDescription}</Text>}
             <div className="w-form-layout__fields">
               {error && <Notice tone="danger">{t.clients[error]}</Notice>}
               <div className="grid gap-(--w-space-4) sm:grid-cols-2">
@@ -197,6 +211,36 @@ export function ClientsPage() {
               <li key={client.id}>
                 <Row
                   className="wrap-anywhere"
+                  actions={
+                    canEdit && (
+                      <div
+                        className="flex gap-(--w-space-2)"
+                        role="group"
+                        aria-label={t.common.actions}
+                      >
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="compact"
+                          icon="pencil-simple"
+                          aria-label={`${t.common.edit} ${client.name}`}
+                          onClick={() => openForm(client)}
+                        >
+                          {t.common.edit}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="compact"
+                          icon="x"
+                          aria-label={`${t.common.delete} ${client.name}`}
+                          onClick={() => setDeleting(client)}
+                        >
+                          {t.common.delete}
+                        </Button>
+                      </div>
+                    )
+                  }
                   label={
                     <Heading level={2} variant="heading-xs">
                       {client.name}
@@ -245,6 +289,12 @@ export function ClientsPage() {
           </ul>
         </Card>
       )}
+      <DeleteRecordDialog
+        path={deleting ? `/api/v1/clients/${deleting.id}/` : null}
+        name={deleting?.name ?? ''}
+        onClose={() => setDeleting(null)}
+        onDeleted={reload}
+      />
     </div>
   );
 }

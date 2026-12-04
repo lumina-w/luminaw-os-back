@@ -162,16 +162,13 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-patchedDependencies:
-  '@lumina-w/w-ui@1.0.0': f3626dee39bc19e198057128aca14099bb9ad705a6b51ee2ed5e1b8aeccc26d7
-
 importers:
 
   .:
     dependencies:
       '@lumina-w/w-ui':
-        specifier: 1.0.0
-        version: 1.0.0(patch_hash=f3626dee39bc19e198057128aca14099bb9ad705a6b51ee2ed5e1b8aeccc26d7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 1.0.1
+        version: 1.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -615,8 +612,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lumina-w/w-ui@1.0.0':
-    resolution: {integrity: sha512-VpxANsoUOc8tzd6TDC5hLZ/qBCLlXbuwMGYVi+Sb2B+F8EUrS01KyBJIKmu4iwY4DcPpNQm7xhFkqL229y5ciA==, tarball: https://npm.pkg.github.com/download/@lumina-w/w-ui/1.0.0/f9ac0f659b3162188a21d289b1435c47cca1573b}
+  '@lumina-w/w-ui@1.0.1':
+    resolution: {integrity: sha512-YoJJ7Z8fkGeF6y4/CHn22y/MzaYXUJXr1pB9AGUV5UCh/TWca3jn8GJQf0oOaNpxdM4nHmD/4O+/FIBegdJ2QA==, tarball: https://npm.pkg.github.com/download/@lumina-w/w-ui/1.0.1/399d9a86459e72bfe35eb3f96c1a0e1afc095cdb}
     engines: {node: '>=24 <25'}
     peerDependencies:
       react: ^19.0.0
@@ -2224,7 +2221,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lumina-w/w-ui@1.0.0(patch_hash=f3626dee39bc19e198057128aca14099bb9ad705a6b51ee2ed5e1b8aeccc26d7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@lumina-w/w-ui@1.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

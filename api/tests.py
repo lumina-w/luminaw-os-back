@@ -4,12 +4,14 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.test import TestCase
+from procrastinate import testing
+from procrastinate.contrib.django import app as procrastinate_app
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from integrations.client import ProducerError
 from integrations.models import ProductSource
 
-from os_ui.models import AuditEvent, Client, CommercialRelationship, Opportunity, ProcessGuide, Product, PublishState, Service
+from os_ui.models import AuditEvent, Client, CommercialRelationship, Opportunity, ProcessGuide, Product, PublishState, Service, ToolLink
 
 User = get_user_model()
 
@@ -55,14 +57,51 @@ class InternalAPITests(TestCase):
             session.save()
         return user
 
-    def test_product_refresh_returns_replica_when_source_is_unavailable(self):
-        self._make_user("refresh_viewer", "os-viewer")
+    def test_product_refresh_is_admin_only(self):
+        self._make_user("refresh_analyst", "os-analyst")
         ProductSource.objects.create(slug="terracore", name="TerraCore", product=self.product, enabled=True, base_url="https://example.test")
-        with patch("api.views.ProducerClient", side_effect=ProducerError("network_error")):
+        connector = testing.InMemoryConnector()
+        with procrastinate_app.replace_connector(connector):
             response = self.client.post(f"/api/v1/products/{self.product.pk}/refresh/")
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(response.json()["refreshed"])
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(connector.jobs, {})
+
+    def test_product_refresh_queues_one_job_and_never_calls_the_producer(self):
+        self._make_user("refresh_admin", "os-admin")
+        source = ProductSource.objects.create(slug="terracore", name="TerraCore", product=self.product, enabled=True, base_url="https://example.test")
+        connector = testing.InMemoryConnector()
+        with procrastinate_app.replace_connector(connector), patch("integrations.tasks.ProducerClient") as producer:
+            first = self.client.post(f"/api/v1/products/{self.product.pk}/refresh/")
+            second = self.client.post(f"/api/v1/products/{self.product.pk}/refresh/")
+        self.assertEqual((first.status_code, second.status_code), (202, 202))
+        self.assertTrue(second.json()["queued"])
+        producer.assert_not_called()
+        jobs = list(connector.jobs.values())
+        self.assertEqual([(job["task_name"], job["args"]) for job in jobs], [("integrations.refresh_source", {"source_id": source.pk})])
         self.assertEqual(self.client.get(f"/api/v1/products/{self.product.pk}/").status_code, 200)
+
+    def test_product_refresh_without_source_queues_nothing(self):
+        self._make_user("refresh_admin_nosource", "os-admin")
+        response = self.client.post(f"/api/v1/products/{self.product.pk}/refresh/")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["queued"])
+
+    def test_deleting_a_product_with_opportunities_answers_409(self):
+        self._make_user("delete_admin", "os-admin")
+        Opportunity.objects.create(party_name="Pilot", product=self.product, follow_up_date=date.today())
+        response = self.client.delete(f"/api/v1/products/{self.product.pk}/")
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["code"], "protected")
+        self.assertTrue(Product.objects.filter(pk=self.product.pk).exists())
+
+    def test_analyst_edits_and_deletes_a_tool_but_not_a_product(self):
+        self._make_user("delete_analyst", "os-analyst")
+        tool = ToolLink.objects.create(name="Sentry", url="https://sentry.io", purpose="Errors")
+        response = self.client.patch(f"/api/v1/tools/{tool.pk}/", {"purpose": "Error tracking"}, content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.delete(f"/api/v1/tools/{tool.pk}/").status_code, 204)
+        self.assertFalse(ToolLink.objects.filter(pk=tool.pk).exists())
+        self.assertEqual(self.client.delete(f"/api/v1/products/{self.product.pk}/").status_code, 403)
 
     def test_auth_csrf_and_unauthenticated_me(self):
         csrf_res = self.client.get("/api/v1/auth/csrf/")

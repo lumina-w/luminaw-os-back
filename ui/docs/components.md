@@ -444,8 +444,8 @@ in a responsive grid.
 
 ## Marquee
 
-`Marquee` repeats a list of text continuously and stops its animation when reduced motion is
-requested.
+`Marquee` repeats a list of text continuously, with no pause control, and stands still when
+reduced motion is requested. Keep it decorative: never put information or links in it.
 
 ## Cookie consent
 

@@ -2304,6 +2304,12 @@
     border: var(--w-border-width-thin) solid var(--w-color-border-default);
     background: var(--w-color-bg-surface);
   }
+  .w-cookie-consent__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--w-space-1) var(--w-space-2);
+  }
   .w-cookie-consent__actions {
     display: flex;
     flex-wrap: wrap;
@@ -2321,9 +2327,6 @@
     min-width: 200%;
     color: var(--w-color-text-link);
     animation: w-marquee-scroll 24s linear infinite;
-  }
-  .w-marquee__track[data-paused] {
-    animation-play-state: paused;
   }
   .w-marquee__track ul {
     width: 50%;

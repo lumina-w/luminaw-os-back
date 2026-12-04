@@ -26,7 +26,7 @@ import {
 } from '@/.';
 
 describe('section pieces', () => {
-  it.each(['Products', 'Productos'])(
+  it.each(['Products', 'Inventory'])(
     'keeps the sidebar link named %s when collapsed',
     async (label) => {
       const user = userEvent.setup();
@@ -173,7 +173,7 @@ describe('section pieces', () => {
   it('renders footer navigation with accessible links', () => {
     render(
       <Footer
-        brand={<a href="/">Lúmina W</a>}
+        brand={<a href="/">Acme</a>}
         groups={[{ title: 'Company', links: [{ href: '/about', label: 'About', current: true }] }]}
         bottom="Copyright"
       />,
@@ -422,24 +422,21 @@ describe('interactive molecules', () => {
         Choose cookies.
       </CookieConsent>,
     );
-    const buttons = screen.getByRole('region', { name: 'Cookies' }).querySelectorAll('button');
-    expect(Array.from(buttons, (button) => button.textContent)).toEqual([
-      'Cookie preferences',
-      'Reject',
-      'Accept',
-    ]);
+    const region = screen.getByRole('region', { name: 'Cookies' });
+    const text = region.querySelector('.w-cookie-consent__text')!;
+    expect(text).toHaveTextContent('Choose cookies.');
+    expect(text.querySelector('button')).toHaveTextContent('Cookie preferences');
+    const actions = region.querySelector('.w-cookie-consent__actions')!.querySelectorAll('button');
+    expect(Array.from(actions, (button) => button.textContent)).toEqual(['Reject', 'Accept']);
     await userEvent.click(screen.getByRole('button', { name: 'Cookie preferences' }));
     expect(preferences).toHaveBeenCalledOnce();
     await userEvent.click(screen.getByRole('button', { name: 'Reject' }));
     expect(reject).toHaveBeenCalledOnce();
     expect(accept).not.toHaveBeenCalled();
   });
-  it('exposes marquee items once and lets users pause the motion', async () => {
-    const { container } = render(<Marquee items={['Design', 'Code']} label="Topics" />);
+  it('exposes marquee items once and has no pause control', () => {
+    render(<Marquee items={['Design', 'Code']} label="Topics" />);
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
-    await userEvent.click(screen.getByRole('button', { name: 'Pause' }));
-    expect(container.querySelector('.w-marquee__track')).toHaveAttribute('data-paused');
-    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
-    expect(container.querySelector('.w-marquee__track')).not.toHaveAttribute('data-paused');
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

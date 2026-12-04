@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,6 +6,10 @@ import { LanguageProvider } from '../contexts/LanguageContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import type { ProductDetail, ProductProfile } from '../types/api';
 import { ProductDetailPage } from './ProductDetailPage';
+
+vi.mock('../contexts/AuthContext', () => ({
+  useAuth: () => ({ auth: { user: { permissions: { can_edit_crm: true } } } }),
+}));
 
 const profile: ProductProfile = {
   display_name: 'Example',
@@ -139,5 +143,91 @@ describe('ProductDetailPage commercial profile', () => {
     expect(
       screen.getByText('The product has not published a commercial profile yet.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('ProductDetailPage links', () => {
+  const link = {
+    id: 11,
+    name: 'Runbook',
+    url: 'https://docs.example.test',
+    description: 'Ops',
+    product: 7,
+    service: null,
+  };
+  type Call = { url: string; method: string; body?: string };
+
+  function renderLinks() {
+    const calls: Call[] = [];
+    const body = { ...product(null), external_links: [link] };
+    const respond = (status: number, payload: unknown) => ({
+      ok: status < 400,
+      status,
+      json: async () => payload,
+      text: async () => (payload === undefined ? '' : JSON.stringify(payload)),
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (url: string, init: RequestInit = {}) => {
+        const method = (init.method ?? 'GET').toUpperCase();
+        calls.push({ url, method, body: init.body as string | undefined });
+        if (url === '/api/v1/auth/csrf/') return respond(200, { csrfToken: 'token' });
+        if (url === '/api/v1/products/') return respond(200, [body]);
+        if (url.endsWith('/refresh/')) return respond(200, { refreshed: false });
+        if (method === 'PATCH') return respond(200, { ...link, name: 'Ops runbook' });
+        if (method === 'DELETE') return respond(204, undefined);
+        return respond(200, body);
+      }),
+    );
+    render(
+      <ThemeProvider>
+        <LanguageProvider>
+          <MemoryRouter initialEntries={['/products/example-product']}>
+            <Routes>
+              <Route path="/products/:slug" element={<ProductDetailPage />} />
+            </Routes>
+          </MemoryRouter>
+        </LanguageProvider>
+      </ThemeProvider>,
+    );
+    return calls;
+  }
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: vi.fn().mockReturnValue({ matches: false }),
+    });
+  });
+
+  it('edits a link with a PATCH and shows the saved name', async () => {
+    const user = userEvent.setup();
+    const calls = renderLinks();
+    await user.click(await screen.findByRole('tab', { name: /links and docs/i }));
+    await user.click(screen.getByRole('button', { name: 'Edit Runbook' }));
+    const name = screen.getByDisplayValue('Runbook');
+    await user.clear(name);
+    await user.type(name, 'Ops runbook');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(calls.some((call) => call.method === 'PATCH')).toBe(true));
+    const patch = calls.find((call) => call.method === 'PATCH');
+    expect(patch?.url).toBe('/api/v1/links/11/');
+    expect(JSON.parse(patch?.body ?? '{}')).toMatchObject({ name: 'Ops runbook' });
+    expect(await screen.findByRole('button', { name: 'Edit Ops runbook' })).toBeInTheDocument();
+  });
+
+  it('deletes a link after confirmation', async () => {
+    const user = userEvent.setup();
+    const calls = renderLinks();
+    await user.click(await screen.findByRole('tab', { name: /links and docs/i }));
+    await user.click(screen.getByRole('button', { name: 'Delete Runbook' }));
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    await waitFor(() =>
+      expect(
+        calls.some((call) => call.method === 'DELETE' && call.url === '/api/v1/links/11/'),
+      ).toBe(true),
+    );
+    await waitFor(() => expect(screen.queryByText('Runbook')).toBeNull());
   });
 });

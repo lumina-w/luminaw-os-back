@@ -76,6 +76,13 @@ export const translations = {
       clientsCount: 'clients',
       openExternal: 'Open',
       back: 'Back',
+      delete: 'Delete',
+      deleting: 'Deleting',
+      deleteTitle: 'Delete record',
+      deleteConfirm: 'Delete {name}? This cannot be undone.',
+      deleteProtected: 'It cannot be deleted because other records still use it.',
+      deleteError: 'Unable to delete the record. Try again.',
+      actions: 'Actions',
     },
     dashboard: {
       title: 'Home',
@@ -92,6 +99,11 @@ export const translations = {
     products: {
       title: 'Products',
       add: 'Add product',
+      editTitle: 'Edit product',
+      editLink: 'Edit link',
+      linkUrl: 'URL',
+      linkSaveError: 'Unable to save the link. Try again.',
+      invalidLink: 'Check the name and URL.',
       addDescription: 'Enter the details of the product you want to add.',
       name: 'Name',
       description: 'Description',
@@ -174,6 +186,7 @@ export const translations = {
     services: {
       title: 'Services',
       add: 'Add service',
+      editTitle: 'Edit service',
       addDescription: 'Enter the details of the service you want to add.',
       name: 'Name',
       description: 'Description',
@@ -197,6 +210,7 @@ export const translations = {
     clients: {
       title: 'Clients',
       add: 'Add client',
+      editTitle: 'Edit client',
       addDescription: 'Enter the details of the client you want to add.',
       saving: 'Saving...',
       loadError: 'Unable to load clients. Reload the page to try again.',
@@ -212,6 +226,8 @@ export const translations = {
     sales: {
       title: 'Sales',
       add: 'New opportunity',
+      editTitle: 'Edit opportunity',
+      saveError: 'Unable to save the opportunity. Try again.',
       addDescription: 'Enter the details of the sales opportunity.',
       party: 'Account / Lead',
       interest: 'Interest',
@@ -275,6 +291,7 @@ export const translations = {
     processes: {
       title: 'Processes',
       add: 'Add guide',
+      editTitle: 'Edit guide',
       addDescription: 'Enter the title and steps of the guide.',
       guideTitle: 'Title',
       whenToUse: 'When to use',
@@ -290,6 +307,7 @@ export const translations = {
     tools: {
       title: 'Tools',
       add: 'Add tool',
+      editTitle: 'Edit tool',
       addDescription: 'Enter the details of the tool you want to add.',
       name: 'Name',
       purpose: 'Purpose',
@@ -389,6 +407,13 @@ export const translations = {
       clientsCount: 'clientes',
       openExternal: 'Abrir',
       back: 'Volver',
+      delete: 'Eliminar',
+      deleting: 'Eliminando',
+      deleteTitle: 'Eliminar registro',
+      deleteConfirm: '¿Eliminar {name}? Esta acción no se puede deshacer.',
+      deleteProtected: 'No se puede eliminar porque otros registros todavía lo usan.',
+      deleteError: 'No se pudo eliminar el registro. Vuelve a intentarlo.',
+      actions: 'Acciones',
     },
     dashboard: {
       title: 'Inicio',
@@ -405,6 +430,11 @@ export const translations = {
     products: {
       title: 'Productos',
       add: 'Agregar producto',
+      editTitle: 'Editar producto',
+      editLink: 'Editar enlace',
+      linkUrl: 'URL',
+      linkSaveError: 'No se pudo guardar el enlace. Vuelve a intentarlo.',
+      invalidLink: 'Revisa el nombre y la URL.',
       addDescription: 'Ingresa los datos del producto que quieres agregar.',
       name: 'Nombre',
       description: 'Descripción',
@@ -482,6 +512,7 @@ export const translations = {
     services: {
       title: 'Servicios',
       add: 'Agregar servicio',
+      editTitle: 'Editar servicio',
       addDescription: 'Ingresa los datos del servicio que quieres agregar.',
       name: 'Nombre',
       description: 'Descripción',
@@ -506,6 +537,7 @@ export const translations = {
     clients: {
       title: 'Clientes',
       add: 'Agregar cliente',
+      editTitle: 'Editar cliente',
       addDescription: 'Ingresa los datos del cliente que quieres agregar.',
       saving: 'Guardando...',
       loadError: 'No se pudieron cargar los clientes. Recarga la página para reintentar.',
@@ -521,6 +553,8 @@ export const translations = {
     sales: {
       title: 'Ventas',
       add: 'Nueva oportunidad',
+      editTitle: 'Editar oportunidad',
+      saveError: 'No se pudo guardar la oportunidad. Vuelve a intentarlo.',
       addDescription: 'Ingresa los datos de la oportunidad de venta.',
       party: 'Cuenta / contacto potencial',
       interest: 'Interés',
@@ -584,6 +618,7 @@ export const translations = {
     processes: {
       title: 'Procesos',
       add: 'Agregar guía',
+      editTitle: 'Editar guía',
       addDescription: 'Ingresa el título y los pasos de la guía.',
       guideTitle: 'Título',
       whenToUse: 'Cuándo usarla',
@@ -599,6 +634,7 @@ export const translations = {
     tools: {
       title: 'Herramientas',
       add: 'Agregar herramienta',
+      editTitle: 'Editar herramienta',
       addDescription: 'Ingresa los datos de la herramienta que quieres agregar.',
       name: 'Nombre',
       purpose: 'Propósito',

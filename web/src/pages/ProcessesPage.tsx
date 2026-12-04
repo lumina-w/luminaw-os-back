@@ -15,6 +15,7 @@ import {
   Text,
   Textarea,
 } from '@lumina-w/w-ui';
+import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
@@ -30,6 +31,8 @@ export function ProcessesPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [revision, setRevision] = useState(0);
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<ProcessGuide | null>(null);
+  const [deleting, setDeleting] = useState<ProcessGuide | null>(null);
   const [title, setTitle] = useState('');
   const [whenToUse, setWhenToUse] = useState('');
   const [stepsText, setStepsText] = useState('');
@@ -53,7 +56,26 @@ export function ProcessesPage() {
 
   const canSubmitCreate = Boolean(title.trim() && whenToUse.trim());
 
-  async function handleCreate(event: FormEvent) {
+  function reload() {
+    setLoadFailed(false);
+    setLoading(true);
+    setRevision((previous) => previous + 1);
+  }
+
+  function openForm(guide: ProcessGuide | null) {
+    setEditing(guide);
+    setTitle(guide?.title ?? '');
+    setWhenToUse(guide?.when_to_use ?? '');
+    setStepsText(
+      (guide?.steps ?? [])
+        .map((step) => (step.requires_confirmation ? `[confirm] ${step.content}` : step.content))
+        .join('\n'),
+    );
+    setError(null);
+    setShowForm(true);
+  }
+
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (submitting || !canSubmitCreate) return;
     setError(null);
@@ -72,17 +94,16 @@ export function ProcessesPage() {
       });
 
     try {
-      await apiRequest<ProcessGuide>('/api/v1/processes/', {
-        method: 'POST',
-        body: JSON.stringify({ title, when_to_use: whenToUse, steps }),
-      });
-      setTitle('');
-      setWhenToUse('');
-      setStepsText('');
+      await apiRequest<ProcessGuide>(
+        editing ? `/api/v1/processes/${editing.id}/` : '/api/v1/processes/',
+        {
+          method: editing ? 'PATCH' : 'POST',
+          body: JSON.stringify({ title, when_to_use: whenToUse, steps }),
+        },
+      );
       setShowForm(false);
-      setLoadFailed(false);
-      setLoading(true);
-      setRevision((previous) => previous + 1);
+      setEditing(null);
+      reload();
     } catch (err) {
       setError(err instanceof ApiError && err.status === 400 ? 'invalidGuide' : 'saveError');
     } finally {
@@ -101,7 +122,7 @@ export function ProcessesPage() {
             disabled={submitting}
             disabledReason={t.processes.saving}
             aria-expanded={showForm}
-            onClick={() => setShowForm(true)}
+            onClick={() => openForm(null)}
           >
             {t.processes.add}
           </Button>
@@ -114,13 +135,13 @@ export function ProcessesPage() {
           open={showForm}
           title={
             <Text as="span" variant="heading-sm">
-              {t.processes.add}
+              {editing ? t.processes.editTitle : t.processes.add}
             </Text>
           }
           onClose={() => setShowForm(false)}
         >
-          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleCreate}>
-            <Text tone="secondary">{t.processes.addDescription}</Text>
+          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleSubmit}>
+            {!editing && <Text tone="secondary">{t.processes.addDescription}</Text>}
             <div className="w-form-layout__fields">
               {error && <Notice tone="danger">{t.processes[error]}</Notice>}
               <Field label={t.processes.guideTitle} required>
@@ -218,10 +239,41 @@ export function ProcessesPage() {
                   ))}
                 </ol>
               )}
+              {canEdit && (
+                <div className="flex gap-(--w-space-2)" role="group" aria-label={t.common.actions}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="compact"
+                    icon="pencil-simple"
+                    aria-label={`${t.common.edit} ${guide.title}`}
+                    onClick={() => openForm(guide)}
+                  >
+                    {t.common.edit}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="compact"
+                    icon="trash"
+                    tone="danger"
+                    aria-label={`${t.common.delete} ${guide.title}`}
+                    onClick={() => setDeleting(guide)}
+                  >
+                    {t.common.delete}
+                  </Button>
+                </div>
+              )}
             </Card>
           ))}
         </div>
       )}
+      <DeleteRecordDialog
+        path={deleting ? `/api/v1/processes/${deleting.id}/` : null}
+        name={deleting?.title ?? ''}
+        onClose={() => setDeleting(null)}
+        onDeleted={reload}
+      />
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
   Text,
   TextLink,
 } from '@lumina-w/w-ui';
+import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
@@ -30,6 +31,8 @@ export function ToolsPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [revision, setRevision] = useState(0);
   const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<ToolLink | null>(null);
+  const [deleting, setDeleting] = useState<ToolLink | null>(null);
   const [name, setName] = useState('');
   const [url, setUrl] = useState('');
   const [purpose, setPurpose] = useState('');
@@ -64,14 +67,30 @@ export function ToolsPage() {
     /^https?:\/\/[^\s.]+(?:\.[^\s.]+)+(?:[/:?#][^\s]*)?$/i.test(url.trim()),
   );
 
-  async function handleCreate(event: FormEvent) {
+  function reload() {
+    setLoadFailed(false);
+    setLoading(true);
+    setRevision((previous) => previous + 1);
+  }
+
+  function openForm(tool: ToolLink | null) {
+    setEditing(tool);
+    setName(tool?.name ?? '');
+    setUrl(tool?.url ?? '');
+    setPurpose(tool?.purpose ?? '');
+    setProductId(tool?.product ? String(tool.product) : '');
+    setError(null);
+    setShowForm(true);
+  }
+
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (submitting || !canSubmitCreate) return;
     setError(null);
     setSubmitting(true);
     try {
-      await apiRequest<ToolLink>('/api/v1/tools/', {
-        method: 'POST',
+      await apiRequest<ToolLink>(editing ? `/api/v1/tools/${editing.id}/` : '/api/v1/tools/', {
+        method: editing ? 'PATCH' : 'POST',
         body: JSON.stringify({
           name,
           url,
@@ -79,14 +98,9 @@ export function ToolsPage() {
           product: productId ? Number(productId) : null,
         }),
       });
-      setName('');
-      setUrl('');
-      setPurpose('');
-      setProductId('');
       setShowForm(false);
-      setLoadFailed(false);
-      setLoading(true);
-      setRevision((previous) => previous + 1);
+      setEditing(null);
+      reload();
     } catch (err) {
       setError(err instanceof ApiError && err.status === 400 ? 'invalidTool' : 'saveError');
     } finally {
@@ -110,7 +124,7 @@ export function ToolsPage() {
             disabled={submitting}
             disabledReason={t.tools.saving}
             aria-expanded={showForm}
-            onClick={() => setShowForm(true)}
+            onClick={() => openForm(null)}
           >
             {t.tools.add}
           </Button>
@@ -123,13 +137,13 @@ export function ToolsPage() {
           open={showForm}
           title={
             <Text as="span" variant="heading-sm">
-              {t.tools.add}
+              {editing ? t.tools.editTitle : t.tools.add}
             </Text>
           }
           onClose={() => setShowForm(false)}
         >
-          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleCreate}>
-            <Text tone="secondary">{t.tools.addDescription}</Text>
+          <form className="w-form-layout mt-(--w-space-4)" onSubmit={handleSubmit}>
+            {!editing && <Text tone="secondary">{t.tools.addDescription}</Text>}
             <div className="w-form-layout__fields">
               {error && <Notice tone="danger">{t.tools[error]}</Notice>}
               <div className="grid gap-(--w-space-4) sm:grid-cols-2">
@@ -222,17 +236,54 @@ export function ToolsPage() {
                   {tool.purpose}
                 </Text>
               </div>
-              <TextLink
-                href={tool.url}
-                external
-                aria-label={`${t.common.openExternal} ${tool.name}`}
-              >
-                {t.common.openExternal}
-              </TextLink>
+              <div className="flex w-full flex-wrap items-center justify-between gap-(--w-space-2)">
+                <TextLink
+                  href={tool.url}
+                  external
+                  aria-label={`${t.common.openExternal} ${tool.name}`}
+                >
+                  {t.common.openExternal}
+                </TextLink>
+                {canEdit && (
+                  <div
+                    className="flex gap-(--w-space-2)"
+                    role="group"
+                    aria-label={t.common.actions}
+                  >
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="compact"
+                      icon="pencil-simple"
+                      aria-label={`${t.common.edit} ${tool.name}`}
+                      onClick={() => openForm(tool)}
+                    >
+                      {t.common.edit}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="compact"
+                      icon="trash"
+                      tone="danger"
+                      aria-label={`${t.common.delete} ${tool.name}`}
+                      onClick={() => setDeleting(tool)}
+                    >
+                      {t.common.delete}
+                    </Button>
+                  </div>
+                )}
+              </div>
             </Card>
           ))}
         </div>
       )}
+      <DeleteRecordDialog
+        path={deleting ? `/api/v1/tools/${deleting.id}/` : null}
+        name={deleting?.name ?? ''}
+        onClose={() => setDeleting(null)}
+        onDeleted={reload}
+      />
     </div>
   );
 }

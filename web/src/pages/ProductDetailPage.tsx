@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   Badge,
+  Button,
   Card,
   Code,
   EmptyState,
@@ -17,9 +18,12 @@ import {
   TextLink,
   type TabItem,
 } from '@lumina-w/w-ui';
+import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
+import { EditLinkDialog } from '../components/records/EditLinkDialog';
+import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
-import type { Product, ProductDetail, ProductProfile } from '../types/api';
+import type { ExternalLink, Product, ProductDetail, ProductProfile } from '../types/api';
 
 type ProductResult =
   { id: string; product: ProductDetail } | { id: string; error: 'detailError' | 'notFound' };
@@ -27,7 +31,25 @@ type ProductResult =
 export function ProductDetailPage() {
   const { slug: id } = useParams();
   const { locale, t } = useLanguage();
+  const { auth } = useAuth();
+  const canEditLinks = Boolean(auth.user?.permissions.can_edit_crm);
   const [result, setResult] = useState<ProductResult | null>(null);
+  const [editingLink, setEditingLink] = useState<ExternalLink | null>(null);
+  const [deletingLink, setDeletingLink] = useState<ExternalLink | null>(null);
+
+  function updateLinks(change: (links: ExternalLink[]) => ExternalLink[]) {
+    setResult((previous) =>
+      previous && 'product' in previous
+        ? {
+            ...previous,
+            product: {
+              ...previous.product,
+              external_links: change(previous.product.external_links),
+            },
+          }
+        : previous,
+    );
+  }
 
   useEffect(() => {
     if (!id) return;
@@ -376,13 +398,44 @@ export function ProductDetailPage() {
                     label={localizeSeededText(link.name, locale)}
                     className="flex-wrap wrap-anywhere"
                     actions={
-                      <TextLink
-                        href={link.url}
-                        external
-                        aria-label={`${t.common.openExternal} ${localizeSeededText(link.name, locale)}`}
-                      >
-                        {t.common.openExternal}
-                      </TextLink>
+                      <div className="flex flex-wrap items-center gap-(--w-space-2)">
+                        <TextLink
+                          href={link.url}
+                          external
+                          aria-label={`${t.common.openExternal} ${localizeSeededText(link.name, locale)}`}
+                        >
+                          {t.common.openExternal}
+                        </TextLink>
+                        {canEditLinks && (
+                          <div
+                            className="flex gap-(--w-space-2)"
+                            role="group"
+                            aria-label={t.common.actions}
+                          >
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="compact"
+                              icon="pencil-simple"
+                              aria-label={`${t.common.edit} ${localizeSeededText(link.name, locale)}`}
+                              onClick={() => setEditingLink(link)}
+                            >
+                              {t.common.edit}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="compact"
+                              icon="trash"
+                              tone="danger"
+                              aria-label={`${t.common.delete} ${localizeSeededText(link.name, locale)}`}
+                              onClick={() => setDeletingLink(link)}
+                            >
+                              {t.common.delete}
+                            </Button>
+                          </div>
+                        )}
+                      </div>
                     }
                   >
                     <Text variant="body-sm">{localizeSeededText(link.description, locale)}</Text>
@@ -432,6 +485,26 @@ export function ProductDetailPage() {
         </div>
       </div>
       <Tabs key={id} label={t.products.detailSections} items={tabs} className="min-w-0" />
+      {canEditLinks && (
+        <>
+          <EditLinkDialog
+            link={editingLink}
+            onClose={() => setEditingLink(null)}
+            onSaved={(saved) =>
+              updateLinks((links) => links.map((link) => (link.id === saved.id ? saved : link)))
+            }
+          />
+          <DeleteRecordDialog
+            path={deletingLink ? `/api/v1/links/${deletingLink.id}/` : null}
+            name={deletingLink ? localizeSeededText(deletingLink.name, locale) : ''}
+            onClose={() => setDeletingLink(null)}
+            onDeleted={() => {
+              const removed = deletingLink;
+              updateLinks((links) => links.filter((link) => link.id !== removed?.id));
+            }}
+          />
+        </>
+      )}
     </div>
   );
 }

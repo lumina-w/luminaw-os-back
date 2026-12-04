@@ -12,7 +12,9 @@ services:
   # Job queue worker (procrastinate, tables in the same PostgreSQL). It defers
   # the periodic `integrations.sync_due` every 5 minutes and runs it with
   # retries; job history lives in the procrastinate tables and in Django admin.
-  # The circuit breaker per source lives in the app.
+  # The circuit breaker per source lives in the app. It also runs the `work`
+  # queue: the `work.tick` every minute (schedules, event triggers, due tasks)
+  # and each automated task attempt.
   sync:
     image: ghcr.io/lumina-w/luminaw-os-back@${IMAGE_DIGEST:?set IMAGE_DIGEST}
     init: true
@@ -26,7 +28,7 @@ services:
     networks:
       default: {}
       mikairo: {}
-    command: ["python", "manage.py", "procrastinate", "worker", "--queues", "sync"]
+    command: ["python", "manage.py", "procrastinate", "worker", "--queues", "sync,work"]
 
 networks:
   mikairo:

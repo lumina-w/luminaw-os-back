@@ -23,7 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "drf_spectacular", "drf_spectacular_sidecar",
-    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "integrations", "public_api", "api",
+    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "integrations", "public_api", "api",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
@@ -173,6 +173,11 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_DIST": "SIDECAR",
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "REDOC_DIST": "SIDECAR",
+    "ENUM_NAME_OVERRIDES": {
+        "TaskStatusEnum": "work.models.Task.Status",
+        "ObjectiveStatusEnum": "work.models.Objective.Status",
+        "RunStatusEnum": "work.models.Run.Status",
+    },
 }
 
 # Outgoing email: the Brevo SMTP relay in production, with a key used by Lúmina OS only. Console when unset.

@@ -14,6 +14,7 @@ from governance.models import ChangeRecord
 from governance.models import Approval
 from governance.roles import Section
 from os_ui.models import Client, ExternalLink, Opportunity, ProcessGuide, Product, Service, ToolLink
+from work.events import publish
 
 from .permissions import IsOwner, IsVerifiedOSUser
 from .serializers import (
@@ -69,6 +70,7 @@ def request_change(viewset, action_name, instance=None):
     before = approval.before
     proposed = None if action_name == Approval.Action.DELETE else {**(before or {}), **payload}
     record(request.user, ChangeRecord.Action.REQUEST, resource, instance=instance, before=before, after=proposed, product_id=product_id, approval=approval)
+    publish("approval.requested", source="governance", instance=approval, product=product_id, actor=request.user, payload={"resource": resource, "action": action_name, "label": approval.object_label})
     return Response(ApprovalSerializer(approval).data, status=status.HTTP_202_ACCEPTED)
 
 
@@ -242,6 +244,14 @@ class ApprovalViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets
             approval.decided_at = timezone.now()
             approval.decision_note = note
             approval.save()
+            publish(
+                f"approval.{new_status}",
+                source="governance",
+                instance=approval,
+                product=approval.product_id,
+                actor=request.user,
+                payload={"resource": approval.resource, "action": approval.action, "label": approval.object_label},
+            )
         return Response(ApprovalSerializer(approval).data)
 
     @extend_schema(request=DecisionSerializer, responses=ApprovalSerializer)

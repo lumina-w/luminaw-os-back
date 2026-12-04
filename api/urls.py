@@ -7,6 +7,7 @@ from .agents import AgentViewSet
 from .approvals import ApprovalViewSet
 from .audit import ChangeRecordViewSet
 from .people import InvitationViewSet, PersonViewSet, accept_invitation
+from .work import EventViewSet, ObjectiveViewSet, RunViewSet, ScheduleViewSet, TaskViewSet, TriggerViewSet, work_catalog
 
 router = DefaultRouter()
 router.register("products", views.ProductViewSet, basename="api-product")
@@ -21,6 +22,12 @@ router.register("invitations", InvitationViewSet, basename="api-invitation")
 router.register("people", PersonViewSet, basename="api-person")
 router.register("audit", ChangeRecordViewSet, basename="api-audit")
 router.register("agents", AgentViewSet, basename="api-agent")
+router.register("objectives", ObjectiveViewSet, basename="api-objective")
+router.register("tasks", TaskViewSet, basename="api-task")
+router.register("schedules", ScheduleViewSet, basename="api-schedule")
+router.register("triggers", TriggerViewSet, basename="api-trigger")
+router.register("events", EventViewSet, basename="api-event")
+router.register("runs", RunViewSet, basename="api-run")
 
 urlpatterns = [
     path("auth/csrf/", views.auth_csrf, name="api-auth-csrf"),
@@ -30,6 +37,7 @@ urlpatterns = [
     path("auth/mfa/setup/", views.auth_mfa_setup, name="api-auth-mfa-setup"),
     path("auth/mfa/verify/", views.auth_mfa_verify, name="api-auth-mfa-verify"),
     path("auth/invitations/<str:token>/", accept_invitation, name="api-auth-invitation"),
+    path("work/catalog/", work_catalog, name="api-work-catalog"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),
     path("public-catalog/", views.public_catalog_overview, name="api-public-catalog"),
     path("integrations/", views.integrations_overview, name="api-integrations"),

@@ -12,7 +12,9 @@ permissions: {}
 jobs:
   gate:
     name: gate
-    runs-on: ubuntu-latest
+    # Self-hosted like the rest of this private repo's CI: GitHub-hosted jobs
+    # do not start while the organization's Actions billing is blocked.
+    runs-on: [self-hosted, build, lumina-w]
     timeout-minutes: 5
     steps:
       - name: Require all quality checks

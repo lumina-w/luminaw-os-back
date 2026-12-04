@@ -12,3 +12,4 @@ httpx>=0.28,<1.0
 PyJWT[crypto]>=2.10,<3.0
 PyYAML>=6.0,<7.0
 procrastinate[django]>=3.12,<4.0
+anthropic>=1.17,<2.0

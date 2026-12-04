@@ -22,6 +22,7 @@ from governance.models import ChangeRecord
 from governance.models import Invitation, Membership
 from governance.roles import GROUP_OF_ROLE, ROLE_GROUPS, OSRole
 from os_ui.models import Product
+from work.models import Department
 from os_ui.security import qr_code_svg
 
 from .permissions import IsOwner
@@ -184,11 +185,12 @@ class PersonSerializer(serializers.ModelSerializer):
     products = serializers.PrimaryKeyRelatedField(queryset=Product.objects.all(), many=True, required=False)
     sections = serializers.ListField(child=serializers.CharField(), required=False)
     can_request_changes = serializers.BooleanField(required=False)
+    department = serializers.ChoiceField(choices=[("", "None"), *Department.choices], required=False)
     mfa_enrolled = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "email", "full_name", "role", "status", "products", "sections", "can_request_changes", "mfa_enrolled", "last_login", "date_joined"]
+        fields = ["id", "email", "full_name", "role", "status", "products", "sections", "can_request_changes", "department", "mfa_enrolled", "last_login", "date_joined"]
         read_only_fields = ["email", "last_login", "date_joined"]
 
     def get_full_name(self, obj) -> str:
@@ -213,6 +215,7 @@ class PersonSerializer(serializers.ModelSerializer):
             "products": list(membership.products.values_list("pk", flat=True)) if membership else None,
             "sections": membership.sections if membership else None,
             "can_request_changes": membership.can_request_changes if membership else False,
+            "department": membership.department if membership else "",
             "mfa_enrolled": self.get_mfa_enrolled(instance),
             "last_login": instance.last_login.isoformat() if instance.last_login else None,
             "date_joined": instance.date_joined.isoformat(),
@@ -229,7 +232,8 @@ class PersonSerializer(serializers.ModelSerializer):
             instance.groups.add(Group.objects.get_or_create(name=GROUP_OF_ROLE[role])[0])
             membership.sections = sections
             membership.can_request_changes = can_request
-            membership.save(update_fields=["sections", "can_request_changes", "updated_at"])
+            membership.department = validated_data.get("department", membership.department)
+            membership.save(update_fields=["sections", "can_request_changes", "department", "updated_at"])
             if "products" in validated_data:
                 membership.products.set(validated_data["products"])
         return instance

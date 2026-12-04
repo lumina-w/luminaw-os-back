@@ -14,6 +14,9 @@ from governance.access import access_for, account_status, is_agent
 from governance.audit import record
 from governance.models import Agent, ChangeRecord
 from governance.roles import ROLE_GROUPS, OSRole
+from hub import dispatch as hub_dispatch
+from hub import runs as hub_runs
+from hub.github import GitHubError
 from work import engine
 from work.actions import REGISTRY
 from work.events import CATALOG
@@ -107,9 +110,11 @@ class TaskSerializer(serializers.ModelSerializer):
             "updated_at",
             "completed_at",
             "completed_by_name",
+            "external_ref",
             "can",
         ]
         read_only_fields = [
+            "external_ref",
             "status",
             "result",
             "attempts",
@@ -202,13 +207,43 @@ def _reaches(tasks, target_id):
     return False
 
 
+class InterventionSerializer(serializers.Serializer):
+    text = serializers.CharField(max_length=2000)
+
+
 class RunSerializer(serializers.ModelSerializer):
-    task_title = serializers.CharField(source="task.title", read_only=True)
+    task_title = serializers.CharField(source="label", read_only=True)
+    agent_name = serializers.CharField(source="agent.name", read_only=True, default=None)
     duration_ms = serializers.IntegerField(read_only=True, allow_null=True)
 
     class Meta:
         model = Run
-        fields = ["id", "task", "task_title", "attempt", "action", "status", "started_at", "finished_at", "duration_ms", "output", "error"]
+        fields = [
+            "id",
+            "task",
+            "task_title",
+            "agent",
+            "agent_name",
+            "source",
+            "attempt",
+            "action",
+            "status",
+            "started_at",
+            "finished_at",
+            "duration_ms",
+            "output",
+            "error",
+            "model",
+            "input_tokens",
+            "output_tokens",
+            "cost_usd",
+            "external_id",
+            "url",
+            "evidence",
+            "logs",
+            "interventions",
+            "cancel_requested",
+        ]
         read_only_fields = fields
 
 
@@ -253,6 +288,7 @@ def _snapshot(task):
         OpenApiParameter("product", int),
         OpenApiParameter("automated", bool),
         OpenApiParameter("open", bool, description="Only tasks not yet done, failed or cancelled."),
+        OpenApiParameter("department", str, enum=Department.values),
     ],
 )
 class TaskViewSet(viewsets.ModelViewSet):
@@ -265,7 +301,7 @@ class TaskViewSet(viewsets.ModelViewSet):
         return TaskDetailSerializer if self.action == "retrieve" else TaskSerializer
 
     def get_permissions(self):
-        if self.action in ("create", "update", "partial_update", "destroy", "cancel", "retry"):
+        if self.action in ("create", "update", "partial_update", "destroy", "cancel", "retry", "send_to_agent"):
             return [IsOwner()]
         return super().get_permissions()
 
@@ -292,6 +328,8 @@ class TaskViewSet(viewsets.ModelViewSet):
             tasks = tasks.exclude(action="")
         elif params.get("automated") in ("0", "false"):
             tasks = tasks.filter(action="")
+        if params.get("department") in Department.values:
+            tasks = tasks.filter(department=params["department"])
         for field in ("objective", "assignee", "product"):
             if params.get(field, "").isdigit():
                 tasks = tasks.filter(**{f"{field}_id": int(params[field])})
@@ -362,6 +400,15 @@ class TaskViewSet(viewsets.ModelViewSet):
     def retry(self, request, pk=None):
         return self._transition(request, engine.retry)
 
+    @extend_schema(request=None, responses=TaskDetailSerializer)
+    @action(detail=True, methods=["post"], url_path="dispatch", permission_classes=[IsOwner])
+    def send_to_agent(self, request, pk=None):
+        """Hand the task to its agent: a GitHub agent gets an issue with its trigger label."""
+        try:
+            return self._transition(request, lambda task: hub_dispatch.dispatch(task, request.user), note="Dispatched to agent")
+        except GitHubError as exc:
+            return Response({"detail": str(exc), "code": "github_error"}, status=status.HTTP_502_BAD_GATEWAY)
+
 
 class ObjectiveSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source="product.name", read_only=True, default=None)
@@ -384,8 +431,11 @@ class ObjectiveSerializer(serializers.ModelSerializer):
             "completed_at",
             "task_total",
             "task_done",
+            "plan",
+            "plan_run",
+            "report",
         ]
-        read_only_fields = ["created_at", "updated_at", "completed_at"]
+        read_only_fields = ["created_at", "updated_at", "completed_at", "plan", "plan_run", "report"]
 
     def get_created_by_name(self, obj) -> str | None:
         return person_name(obj.created_by)
@@ -569,7 +619,9 @@ class EventViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Ge
     tags=["work"],
     parameters=[
         OpenApiParameter("status", str, enum=Run.Status.values),
+        OpenApiParameter("source", str, enum=Run.Source.values),
         OpenApiParameter("task", int),
+        OpenApiParameter("agent", int),
         OpenApiParameter("limit", int, description=f"Newest first, at most {MAX_RESULTS}."),
     ],
 )
@@ -578,17 +630,45 @@ class RunViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gene
     permission_classes = [IsOwner]
 
     def get_queryset(self):
-        runs = Run.objects.select_related("task")
+        runs = Run.objects.select_related("task", "agent")
         params = self.request.query_params
         if params.get("status") in Run.Status.values:
             runs = runs.filter(status=params["status"])
-        if params.get("task", "").isdigit():
-            runs = runs.filter(task_id=int(params["task"]))
+        if params.get("source") in Run.Source.values:
+            runs = runs.filter(source=params["source"])
+        for field in ("task", "agent"):
+            if params.get(field, "").isdigit():
+                runs = runs.filter(**{f"{field}_id": int(params[field])})
         return runs
 
     def list(self, request, *args, **kwargs):
         runs = self.get_queryset()[: _limit(request)]
         return Response(self.get_serializer(runs, many=True).data)
+
+    def _operate(self, request, operation, note):
+        run = self.get_object()
+        try:
+            operation(run)
+        except engine.TaskStateError as exc:
+            return Response({"detail": str(exc), "code": "invalid_state"}, status=status.HTTP_409_CONFLICT)
+        except GitHubError as exc:
+            return Response({"detail": str(exc), "code": "github_error"}, status=status.HTTP_502_BAD_GATEWAY)
+        record(request.user, ChangeRecord.Action.UPDATE, "runs", instance=run, object_label=run.label, note=note)
+        run.refresh_from_db()
+        return Response(RunSerializer(run).data)
+
+    @extend_schema(request=None, responses=RunSerializer)
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, pk=None):
+        return self._operate(request, lambda run: hub_runs.cancel(run, request.user), "Cancel")
+
+    @extend_schema(request=InterventionSerializer, responses=RunSerializer)
+    @action(detail=True, methods=["post"])
+    def intervene(self, request, pk=None):
+        body = InterventionSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        text = body.validated_data["text"]
+        return self._operate(request, lambda run: hub_runs.intervene(run, request.user, text), text[:200])
 
 
 @extend_schema(tags=["work"], responses=OpenApiTypes.OBJECT)

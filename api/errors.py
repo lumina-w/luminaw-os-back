@@ -86,6 +86,11 @@ PUBLIC_MESSAGES = frozenset(
         # api/design.py
         "An approved review is final.",
         "Only a draft review can be approved.",
+        # executive/services.py, api/executive.py
+        "Only a decision to make can be decided.",
+        "Write what was decided.",
+        "Only a decided decision can be reversed.",
+        "A computed KPI takes its values from the data.",
         # orchestration/claude.py and governance.Agent.dispatch_block
         "The per-run budget is too small for a useful answer.",
         "No worker agent has this capability yet. Register one in AI agents.",

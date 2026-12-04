@@ -78,6 +78,9 @@ function stubSignedInFetch() {
             }),
         };
       }
+      if (url === '/api/v1/auth/csrf/') {
+        return { ok: true, status: 200, json: async () => ({ csrfToken: 'test-csrf' }) };
+      }
       return { ok: true, status: 200, text: async () => '{}' };
     }),
   );
@@ -183,7 +186,7 @@ describe('Lúmina W OS frontend', () => {
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
 
     expect(screen.queryByRole('button', { name: 'Cuenta' })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Perfil' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: 'Valentina Ramirez' }).length).toBeGreaterThan(0);
   });
 
   it('lists the app routes in the navbar menu when the sidebar is hidden', async () => {
@@ -203,22 +206,40 @@ describe('Lúmina W OS frontend', () => {
     );
   });
 
-  it('opens the account dialog from the profile CTA and leaves only from its Profile button', async () => {
+  it('opens the account menu with profile and sign out', async () => {
     stubSignedInFetch();
     mockViewport(true);
     const user = userEvent.setup();
     renderApp(['/']);
 
     await screen.findByRole('heading', { name: 'Home' });
-    const [cta] = screen.getAllByRole('link', { name: 'Profile' });
-    await user.click(cta);
-    const dialog = await screen.findByRole('dialog', { name: 'Profile' });
-    expect(within(dialog).getByText('Valentina Ramirez')).toBeInTheDocument();
-    expect(within(dialog).getByText('valen@luminaw.co')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument();
-
-    await user.click(within(dialog).getByRole('button', { name: 'Profile' }));
+    const [account] = screen.getAllByRole('button', { name: 'Valentina Ramirez' });
+    await user.click(account);
+    const [menu] = screen.getAllByRole('menu', { name: 'Valentina Ramirez' });
+    expect(within(menu).getByRole('menuitem', { name: 'Sign out' })).toHaveClass(
+      'w-menu__item--danger',
+    );
+    await user.click(within(menu).getByRole('menuitem', { name: 'Profile' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Profile' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('signs out from the account menu', async () => {
+    stubSignedInFetch();
+    mockViewport(true);
+    const user = userEvent.setup();
+    renderApp(['/']);
+
+    await screen.findByRole('heading', { name: 'Home' });
+    const [account] = screen.getAllByRole('button', { name: 'Valentina Ramirez' });
+    await user.click(account);
+    const [menu] = screen.getAllByRole('menu', { name: 'Valentina Ramirez' });
+    await user.click(within(menu).getByRole('menuitem', { name: 'Sign out' }));
+    await waitFor(() =>
+      expect(vi.mocked(fetch)).toHaveBeenCalledWith(
+        '/api/v1/auth/logout/',
+        expect.objectContaining({ method: 'POST' }),
+      ),
+    );
   });
 });

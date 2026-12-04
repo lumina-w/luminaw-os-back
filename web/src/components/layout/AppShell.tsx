@@ -78,29 +78,31 @@ export function AppShell() {
           : []),
       ];
 
-  function navItem(
-    href: string,
-    label: string,
-    icon: SidebarItem['icon'],
-    current: boolean,
-  ): SidebarItem {
-    return { href, label, icon, current };
-  }
-
   const groups: SidebarGroup[] = navigationGroups
     .map((group) => ({
       label: t.shell.groups[group.key],
       items: group.modules
         .map(moduleByKey)
         .filter((module) => !module.visible || module.visible(auth.user))
-        .map((module) =>
-          navItem(
-            module.path,
-            t.shell.modules[module.key].label,
-            module.icon,
-            currentModule?.key === module.key,
-          ),
-        ),
+        .map((module): SidebarItem => {
+          const item = {
+            href: module.path,
+            label: t.shell.modules[module.key].label,
+            icon: module.icon,
+            current: currentModule?.key === module.key,
+          };
+          return module.plannedPhase
+            ? {
+                ...item,
+                badge: t.shell.plannedBadge,
+                disabled: true,
+                disabledReason: t.shell.plannedReason.replace(
+                  '{phase}',
+                  String(module.plannedPhase),
+                ),
+              }
+            : item;
+        }),
     }))
     .filter((group) => group.items.length > 0);
 

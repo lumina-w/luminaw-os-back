@@ -15,6 +15,9 @@ export interface ShellCopy {
   stage: string;
   plannedTitle: string;
   phase: string;
+  plannedBadge: string;
+  /** Tooltip of a planned sidebar item; `{phase}` is replaced by its roadmap phase. */
+  plannedReason: string;
   modules: Record<ModuleKey, ModuleCopy>;
 }
 
@@ -32,6 +35,8 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
     stage: 'Stage',
     plannedTitle: 'Planned module',
     phase: 'Phase',
+    plannedBadge: 'Planned',
+    plannedReason: 'Arrives in Phase {phase}',
     modules: {
       dashboard: { label: 'Executive dashboard' },
       office: {
@@ -321,6 +326,8 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
     stage: 'Etapa',
     plannedTitle: 'Módulo planeado',
     phase: 'Fase',
+    plannedBadge: 'Planeado',
+    plannedReason: 'Llega en la fase {phase}',
     modules: {
       dashboard: { label: 'Panel ejecutivo' },
       office: {

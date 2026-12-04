@@ -273,7 +273,7 @@ export const modules: ModuleDefinition[] = [
   {
     key: 'settings',
     path: '/admin/settings',
-    icon: 'text-align-left',
+    icon: 'gear',
     visible: isAdmin,
     tabs: [
       { value: 'company', path: '/admin/settings', icon: 'briefcase', stage: '1.4' },

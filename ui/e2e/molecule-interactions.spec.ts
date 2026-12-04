@@ -68,3 +68,11 @@ test('pagination changes its current page', async ({ page }) => {
     'page',
   );
 });
+
+test('tab list never scrolls vertically', async ({ page }) => {
+  await page.goto('/iframe.html?id=molecules-tabs--default&viewMode=story');
+  const list = page.locator('.w-tabs__list').first();
+  await expect(list).toBeVisible();
+  expect(await list.evaluate((node) => node.scrollHeight <= node.clientHeight)).toBe(true);
+  expect(await list.evaluate((node) => getComputedStyle(node).overflowY)).toBe('hidden');
+});

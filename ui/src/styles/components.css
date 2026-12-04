@@ -2467,11 +2467,14 @@
     color: var(--w-color-text-link);
   }
 
+  /* The rule is an inset shadow, not a border, so the selected bar can cover it without
+     spilling out of the scroll box and adding a vertical scrollbar. */
   .w-tabs__list {
     display: flex;
     gap: var(--w-space-6);
     overflow-x: auto;
-    border-bottom: var(--w-border-width-thin) solid var(--w-color-border-default);
+    overflow-y: hidden;
+    box-shadow: inset 0 calc(var(--w-border-width-thin) * -1) 0 var(--w-color-border-default);
   }
   .w-tabs__tab {
     position: relative;
@@ -2497,7 +2500,7 @@
     content: '';
     position: absolute;
     right: 0;
-    bottom: calc(var(--w-border-width-thin) * -1);
+    bottom: 0;
     left: 0;
     height: var(--w-border-width-thick);
     background-color: var(--w-color-accent);

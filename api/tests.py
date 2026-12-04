@@ -256,3 +256,37 @@ class InternalAPITests(TestCase):
         self.assertEqual(integ_res.status_code, 200)
         self.assertIn("sources", integ_res.json())
         self.assertIn("runs", integ_res.json())
+
+
+class APIReferenceTests(TestCase):
+    setUp = InternalAPITests.setUp
+    _make_user = InternalAPITests._make_user
+
+    def _developer(self, staff=True, verified=True):
+        user = self._make_user("dev", "os-viewer", verified=verified)
+        user.is_staff = staff
+        user.save()
+        return user
+
+    def test_reference_is_for_verified_staff_only(self):
+        for path in ("/api/v1/schema/", "/api/v1/docs/", "/api/v1/redoc/"):
+            self.assertEqual(self.client.get(path).status_code, 403, path)
+        self._developer(staff=False)
+        for path in ("/api/v1/schema/", "/api/v1/docs/", "/api/v1/redoc/"):
+            self.assertEqual(self.client.get(path).status_code, 403, path)
+
+    def test_staff_without_mfa_is_refused(self):
+        self.client.force_login(self._developer(verified=False))
+        self.assertEqual(self.client.get("/api/v1/docs/").status_code, 403)
+
+    def test_developer_reads_schema_and_swagger_from_own_origin(self):
+        self._developer()
+        schema = self.client.get("/api/v1/schema/?format=json")
+        self.assertEqual(schema.status_code, 200)
+        paths = schema.json()["paths"]
+        self.assertIn("/api/v1/products/", paths)
+        self.assertIn("/api/v1/auth/login/", paths)
+        self.assertFalse([p for p in paths if not p.startswith("/api/v1/")], "only the panel API is documented")
+        docs = self.client.get("/api/v1/docs/")
+        self.assertEqual(docs.status_code, 200)
+        self.assertNotIn("cdn.jsdelivr.net", docs.content.decode())

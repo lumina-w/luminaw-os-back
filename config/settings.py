@@ -22,6 +22,7 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
+    "drf_spectacular", "drf_spectacular_sidecar",
     "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "integrations", "public_api", "api",
 ]
 MIDDLEWARE = [
@@ -156,6 +157,21 @@ REST_FRAMEWORK = {
         "rest_framework.parsers.JSONParser",
     ],
     "EXCEPTION_HANDLER": "api.exceptions.exception_handler",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+# OpenAPI reference for Lúmina W developers (/api/v1/docs/): staff with a verified MFA session only.
+# Swagger UI assets come from the sidecar package, so the page loads nothing from outside the origin.
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Lúmina OS internal API",
+    "DESCRIPTION": "Panel API consumed by luminaw-os-front. Session + CSRF + TOTP MFA + role permissions.",
+    "VERSION": "1.0.0",
+    "SCHEMA_PATH_PREFIX": r"/api/v1",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SERVE_PERMISSIONS": ["api.permissions.IsLuminaDeveloper"],
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "REDOC_DIST": "SIDECAR",
 }
 
 # Outgoing email: the Brevo SMTP relay in production, with a key used by Lúmina OS only. Console when unset.

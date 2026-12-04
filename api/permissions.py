@@ -30,3 +30,12 @@ class RoleBasedPermission(IsVerifiedOSUser):
         else:
             required = getattr(view, "write_role", Role.ADMIN)
         return role >= required
+
+
+class IsLuminaDeveloper(IsVerifiedOSUser):
+    """API reference (schema, Swagger, ReDoc): Lúmina W developers, the staff flag on a verified OS user."""
+
+    message = "The API reference is for Lúmina W developers."
+
+    def has_permission(self, request, view):
+        return super().has_permission(request, view) and request.user.is_staff

@@ -10,12 +10,14 @@ from .models import Deployment, Release, TestSnapshot
 
 FAILED = {"failure", "timed_out", "cancelled", "action_required", "startup_failure"}
 STATES = {choice for choice, _ in Deployment.Status.choices}
+SETTLED = {Deployment.Status.SUCCESS, Deployment.Status.FAILURE, Deployment.Status.ERROR, Deployment.Status.INACTIVE}
+PAGE = 10  # the sync runs every 15 minutes; older entries are already stored
 
 
 def sync_history(client, repo, check_runs, now):
     name = repo.full_name
     with transaction.atomic():
-        for item in client.releases(name) or []:
+        for item in client.releases(name, PAGE) or []:
             published = github.parse_time(item.get("published_at"))
             if published is None:  # a draft release
                 continue
@@ -23,7 +25,10 @@ def sync_history(client, repo, check_runs, now):
                 repository=repo, tag=item["tag_name"][:100],
                 defaults={"name": (item.get("name") or "")[:200], "url": item["html_url"], "prerelease": item.get("prerelease", False), "notes": (item.get("body") or "")[:5000], "published_at": published},
             )
-    for item in client.deployments(name) or []:
+    settled = set(Deployment.objects.filter(repository=repo, status__in=SETTLED).values_list("external_id", flat=True))
+    for item in client.deployments(name, PAGE) or []:
+        if item["id"] in settled:
+            continue
         latest = client.deployment_status(name, item["id"]) or {}
         state = latest.get("state", "unknown")
         Deployment.objects.update_or_create(

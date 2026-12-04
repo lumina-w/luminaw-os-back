@@ -76,6 +76,12 @@ export const translations = {
       clientsCount: 'clients',
       openExternal: 'Open',
       back: 'Back',
+      delete: 'Delete',
+      deleteTitle: 'Delete record',
+      deleteConfirm: 'Delete {name}? This cannot be undone.',
+      deleteProtected: 'It cannot be deleted because other records still use it.',
+      deleteError: 'Unable to delete the record. Try again.',
+      actions: 'Actions',
     },
     dashboard: {
       title: 'Home',
@@ -290,6 +296,7 @@ export const translations = {
     tools: {
       title: 'Tools',
       add: 'Add tool',
+      editTitle: 'Edit tool',
       addDescription: 'Enter the details of the tool you want to add.',
       name: 'Name',
       purpose: 'Purpose',
@@ -389,6 +396,12 @@ export const translations = {
       clientsCount: 'clientes',
       openExternal: 'Abrir',
       back: 'Volver',
+      delete: 'Eliminar',
+      deleteTitle: 'Eliminar registro',
+      deleteConfirm: '¿Eliminar {name}? Esta acción no se puede deshacer.',
+      deleteProtected: 'No se puede eliminar porque otros registros todavía lo usan.',
+      deleteError: 'No se pudo eliminar el registro. Vuelve a intentarlo.',
+      actions: 'Acciones',
     },
     dashboard: {
       title: 'Inicio',
@@ -599,6 +612,7 @@ export const translations = {
     tools: {
       title: 'Herramientas',
       add: 'Agregar herramienta',
+      editTitle: 'Editar herramienta',
       addDescription: 'Ingresa los datos de la herramienta que quieres agregar.',
       name: 'Nombre',
       purpose: 'Propósito',

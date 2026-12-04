@@ -38,6 +38,7 @@ def serialize_user_summary(user, access):
         "is_superuser": user.is_superuser,
         "sections": sorted(access.sections) if access is not None else [],
         "product_ids": None if access is None or access.product_ids is None else sorted(access.product_ids),
+        "requestable_sections": sorted(access.requestable) if access is not None else [],
         "permissions": {
             "can_view": access is not None,
             "can_edit_crm": is_owner,

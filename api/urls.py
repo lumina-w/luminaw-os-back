@@ -3,6 +3,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, Spec
 from rest_framework.routers import DefaultRouter
 
 from . import views
+from .approvals import ApprovalViewSet
 
 router = DefaultRouter()
 router.register("products", views.ProductViewSet, basename="api-product")
@@ -12,6 +13,7 @@ router.register("clients", views.ClientViewSet, basename="api-client")
 router.register("opportunities", views.OpportunityViewSet, basename="api-opportunity")
 router.register("tools", views.ToolLinkViewSet, basename="api-tool")
 router.register("processes", views.ProcessGuideViewSet, basename="api-process")
+router.register("approvals", ApprovalViewSet, basename="api-approval")
 
 urlpatterns = [
     path("auth/csrf/", views.auth_csrf, name="api-auth-csrf"),

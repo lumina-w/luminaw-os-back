@@ -26,7 +26,7 @@ class IsOwner(IsVerifiedOSUser):
 
 
 class SectionPermission(IsVerifiedOSUser):
-    """Reads need the view's section; writes need write access (the owner, until approval requests exist)."""
+    """Reads need the view's section; writes need the owner, or a collaborator allowed to request changes there."""
 
     def has_permission(self, request, view):
         if not super().has_permission(request, view):
@@ -34,7 +34,7 @@ class SectionPermission(IsVerifiedOSUser):
         access = access_for(request.user)
         if not access.can_see(view.section):
             return False
-        return request.method in SAFE_METHODS or access.can_write
+        return request.method in SAFE_METHODS or access.can_write or access.can_request(view.section)
 
 
 class IsLuminaDeveloper(IsVerifiedOSUser):

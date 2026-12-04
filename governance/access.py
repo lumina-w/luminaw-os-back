@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from .roles import ALLOWED_SECTIONS, ROLE_GROUPS, OSRole, Section
+from .roles import ALLOWED_SECTIONS, REQUESTABLE_SECTIONS, ROLE_GROUPS, OSRole, Section
 
 
 @dataclass(frozen=True)
@@ -10,6 +10,7 @@ class Access:
     role: OSRole
     sections: frozenset
     product_ids: frozenset | None
+    requestable: frozenset = frozenset()
 
     @property
     def is_owner(self):
@@ -17,8 +18,11 @@ class Access:
 
     @property
     def can_write(self):
-        # Writes by Development and Commercial become approval requests in a later stage; until then only the owner writes.
+        """Writes apply directly for the owner only; others may at most request them."""
         return self.is_owner
+
+    def can_request(self, section):
+        return section in self.requestable
 
     def can_see(self, section):
         return section in self.sections
@@ -66,11 +70,13 @@ def access_for(user):
         if membership is None:
             access = Access(role=role, sections=frozenset(), product_ids=frozenset())
         else:
-            granted = {Section(value) for value in membership.sections if value in Section.values}
+            granted = frozenset({Section(value) for value in membership.sections if value in Section.values} & ALLOWED_SECTIONS[role])
+            requestable = REQUESTABLE_SECTIONS.get(role, set()) & granted if membership.can_request_changes else set()
             access = Access(
                 role=role,
-                sections=frozenset(granted & ALLOWED_SECTIONS[role]),
+                sections=granted,
                 product_ids=frozenset(membership.products.values_list("pk", flat=True)),
+                requestable=frozenset(requestable),
             )
     user._os_access = access
     return access

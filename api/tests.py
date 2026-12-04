@@ -8,7 +8,7 @@ from procrastinate import testing
 from procrastinate.contrib.django import app as procrastinate_app
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
-from governance.models import Membership
+from governance.models import Approval, Membership
 from integrations.client import ProducerError
 from integrations.models import ProductSource
 
@@ -46,12 +46,14 @@ class APITestCaseBase(TestCase):
             follow_up_date=date.today() + timedelta(days=1),
         )
 
-    def _make_user(self, username, group_name, verified=True, products=None, sections=None):
+    def _make_user(self, username, group_name, verified=True, products=None, sections=None, can_request=False):
         user = User.objects.create_user(username=username, email=f"{username}@example.com", password=self.pw, first_name="Alex", last_name="Rivera")
         group, _ = Group.objects.get_or_create(name=group_name)
         user.groups.add(group)
         if group_name != "os-owner":
-            membership = Membership.objects.create(user=user, sections=sections if sections is not None else ["catalog", "technical", "commercial"])
+            membership = Membership.objects.create(
+                user=user, sections=sections if sections is not None else ["catalog", "technical", "commercial"], can_request_changes=can_request
+            )
             membership.products.set(products if products is not None else Product.objects.all())
         if verified:
             device = TOTPDevice.objects.create(user=user, name="Auth", confirmed=True)
@@ -351,3 +353,92 @@ class APIReferenceTests(APITestCaseBase):
         docs = self.client.get("/api/v1/docs/")
         self.assertEqual(docs.status_code, 200)
         self.assertNotIn("cdn.jsdelivr.net", docs.content.decode())
+
+
+class ApprovalFlowTests(APITestCaseBase):
+    """Development and Commercial writes wait for the owner (docs/roles-and-permissions.md, Change approval)."""
+
+    def setUp(self):
+        super().setUp()
+        CommercialRelationship.objects.create(client=self.client_obj, product=self.product)
+        self.other = Product.objects.create(name="OKroot", description="Nutrition")
+        self.tool = ToolLink.objects.create(name="Sentry", url="https://sentry.io", purpose="Errors", product=self.product)
+
+    def developer(self, **kwargs):
+        return self._make_user("dev-req", "os-development", products=[self.product], sections=["catalog", "technical"], can_request=True, **kwargs)
+
+    def owner(self):
+        return self._make_user("owner-dec", "os-owner")
+
+    def test_a_request_waits_and_applies_only_after_approval(self):
+        developer = self.developer()
+        response = self.client.patch(f"/api/v1/tools/{self.tool.pk}/", {"purpose": "Error tracking"}, content_type="application/json")
+        self.assertEqual(response.status_code, 202)
+        body = response.json()
+        self.assertEqual((body["status"], body["action"], body["resource"]), ("pending", "update", "tools"))
+        self.assertEqual(body["before"]["purpose"], "Errors")
+        self.tool.refresh_from_db()
+        self.assertEqual(self.tool.purpose, "Errors")
+        self.assertEqual([a["id"] for a in self.client.get("/api/v1/approvals/").json()], [body["id"]])
+        self.assertEqual(self.client.post(f"/api/v1/approvals/{body['id']}/approve/", {}, content_type="application/json").status_code, 403)
+
+        owner = self.owner()
+        decided = self.client.post(f"/api/v1/approvals/{body['id']}/approve/", {"note": "ok"}, content_type="application/json")
+        self.assertEqual(decided.status_code, 200)
+        self.assertEqual((decided.json()["status"], decided.json()["decided_by"]), ("approved", owner.pk))
+        self.tool.refresh_from_db()
+        self.assertEqual(self.tool.purpose, "Error tracking")
+        self.assertEqual(Approval.objects.get().requested_by, developer)
+        self.assertEqual(self.client.post(f"/api/v1/approvals/{body['id']}/reject/", {}, content_type="application/json").status_code, 409)
+
+    def test_create_and_delete_requests(self):
+        self.developer()
+        created = self.client.post("/api/v1/tools/", {"name": "Grafana", "url": "https://grafana.example", "purpose": "Dashboards", "product": self.product.pk}, content_type="application/json")
+        deleted = self.client.delete(f"/api/v1/tools/{self.tool.pk}/")
+        self.assertEqual((created.status_code, deleted.status_code), (202, 202))
+        self.assertFalse(ToolLink.objects.filter(name="Grafana").exists())
+        self.owner()
+        self.client.post(f"/api/v1/approvals/{created.json()['id']}/approve/", {}, content_type="application/json")
+        self.client.post(f"/api/v1/approvals/{deleted.json()['id']}/approve/", {}, content_type="application/json")
+        self.assertEqual(list(ToolLink.objects.values_list("name", flat=True)), ["Grafana"])
+        self.assertEqual(Approval.objects.get(pk=created.json()["id"]).applied_object_id, ToolLink.objects.get().pk)
+
+    def test_rejected_request_changes_nothing(self):
+        self.developer()
+        pk = self.client.delete(f"/api/v1/tools/{self.tool.pk}/").json()["id"]
+        self.owner()
+        response = self.client.post(f"/api/v1/approvals/{pk}/reject/", {"note": "Still in use"}, content_type="application/json")
+        self.assertEqual((response.json()["status"], response.json()["decision_note"]), ("rejected", "Still in use"))
+        self.assertTrue(ToolLink.objects.filter(pk=self.tool.pk).exists())
+
+    def test_invalid_or_out_of_scope_requests_are_refused(self):
+        self.developer()
+        self.assertEqual(self.client.post("/api/v1/tools/", {"name": "No url"}, content_type="application/json").status_code, 400)
+        self.assertEqual(
+            self.client.post("/api/v1/tools/", {"name": "Other", "url": "https://o.example", "purpose": "x", "product": self.other.pk}, content_type="application/json").status_code,
+            403,
+        )
+        self.assertEqual(self.client.patch(f"/api/v1/products/{self.product.pk}/", {"name": "X"}, content_type="application/json").status_code, 403)
+        self.assertFalse(Approval.objects.exists())
+
+    def test_only_enabled_roles_in_their_sections_may_request(self):
+        self._make_user("dev-no", "os-development", products=[self.product], sections=["catalog", "technical"])
+        self.assertEqual(self.client.delete(f"/api/v1/tools/{self.tool.pk}/").status_code, 403)
+        self._make_user("sales-req", "os-commercial", products=[self.product], sections=["catalog", "commercial"], can_request=True)
+        self.assertEqual(self.client.patch(f"/api/v1/clients/{self.client_obj.pk}/", {"notes": "VIP"}, content_type="application/json").status_code, 202)
+        self.assertEqual(self.client.post(f"/api/v1/opportunities/{self.opportunity.pk}/win/", {"new_client_name": "X"}, content_type="application/json").status_code, 403)
+        user = self._make_user("ro-req", "os-read-only", can_request=True)
+        self.assertEqual(self.client.delete(f"/api/v1/tools/{self.tool.pk}/").status_code, 403)
+        from django.core.exceptions import ValidationError
+
+        with self.assertRaises(ValidationError):
+            user.os_membership.full_clean()
+
+    def test_a_request_whose_record_is_gone_stays_pending(self):
+        self._make_user("sales-del", "os-commercial", products=[self.product], sections=["catalog", "commercial"], can_request=True)
+        pk = self.client.delete(f"/api/v1/opportunities/{self.opportunity.pk}/").json()["id"]
+        self.opportunity.delete()
+        self.owner()
+        response = self.client.post(f"/api/v1/approvals/{pk}/approve/", {}, content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Approval.objects.get(pk=pk).status, "pending")

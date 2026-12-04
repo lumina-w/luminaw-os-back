@@ -30,6 +30,11 @@ ALLOWED_SECTIONS = {
     OSRole.COMMERCIAL: {Section.CATALOG, Section.COMMERCIAL},
     OSRole.READ_ONLY: {Section.CATALOG, Section.TECHNICAL, Section.COMMERCIAL},
 }
+# Sections in which a role may request changes, once the owner enables it. Catalog writes stay with the owner.
+REQUESTABLE_SECTIONS = {
+    OSRole.DEVELOPMENT: {Section.TECHNICAL},
+    OSRole.COMMERCIAL: {Section.COMMERCIAL},
+}
 DEFAULT_SECTIONS = {
     OSRole.DEVELOPMENT: [Section.CATALOG, Section.TECHNICAL],
     OSRole.COMMERCIAL: [Section.CATALOG, Section.COMMERCIAL],

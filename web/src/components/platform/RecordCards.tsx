@@ -180,6 +180,7 @@ export function RecordCards<T extends { id: number | null }>({
   initial,
   revision = 0,
   canCreate,
+  onCreated,
 }: {
   url: string;
   createUrl?: string;
@@ -193,6 +194,8 @@ export function RecordCards<T extends { id: number | null }>({
   revision?: number;
   /** Overrides the owner-only default, for collaborators who may request changes. */
   canCreate?: boolean;
+  /** Called after the create form saved, for pages whose other parts depend on this list. */
+  onCreated?: () => void;
 }) {
   const { t } = useLanguage();
   const { auth } = useAuth();
@@ -243,7 +246,10 @@ export function RecordCards<T extends { id: number | null }>({
           url={createUrl}
           initial={initial}
           onClose={() => setOpen(false)}
-          onSaved={reload}
+          onSaved={() => {
+            reload();
+            onCreated?.();
+          }}
         />
       )}
       {loading ? (

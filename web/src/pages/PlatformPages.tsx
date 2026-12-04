@@ -35,6 +35,7 @@ import type {
   SubscriptionRecord,
 } from '../types/api';
 import { CI_TONES, SEVERITY_TONES, useFetch } from './HubPages';
+import { IncidentTimeline } from './SecurityPages';
 
 const RESOURCE_TONES: Record<InfraResource['status'], StatusTone> = {
   unknown: 'neutral',
@@ -454,7 +455,7 @@ export function IncidentsPage() {
         { name: 'postmortem_url', label: p.postmortem, kind: 'url', max: 300 },
       ]}
       emptyText={p.emptyIncidents}
-      render={(incident) => ({
+      render={(incident, reload) => ({
         title: incident.title,
         badge: (
           <StatusBadge tone={OPS_TONES[incident.severity]}>
@@ -477,11 +478,18 @@ export function IncidentsPage() {
                 .filter(Boolean)
                 .join(' · ')}
             </Text>
+            {incident.responsible_name && (
+              <Text variant="caption" tone="secondary">
+                {incident.responsible_name}
+              </Text>
+            )}
+            {incident.root_cause && <Text variant="body-sm">{incident.root_cause}</Text>}
             {incident.postmortem_url && (
               <TextLink href={incident.postmortem_url} target="_blank" rel="noreferrer">
                 {p.postmortem}
               </TextLink>
             )}
+            <IncidentTimeline incident={incident} onChanged={reload} />
           </>
         ),
       })}

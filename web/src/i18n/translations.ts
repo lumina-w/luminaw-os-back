@@ -1,4 +1,5 @@
 import { moduleCopy } from './modules';
+import { phase3Copy } from './phase3';
 
 export type Locale = 'en' | 'es';
 
@@ -207,6 +208,7 @@ export const translations = {
       by: '{name}, {date}',
       note: 'Note: {note}',
       filterAction: 'Action',
+      exportCsv: 'Export CSV',
       allActions: 'All actions',
       empty: 'No changes recorded yet.',
       loadError: 'Unable to load the audit log. Reload the page to try again.',
@@ -222,6 +224,7 @@ export const translations = {
         accept: 'Invitation accepted',
         suspend: 'Suspended',
         reactivate: 'Reactivated',
+        export: 'Exported',
       },
       objects: {
         products: 'product',
@@ -1195,6 +1198,7 @@ export const translations = {
       noMilestones: 'No milestones yet.',
       reached: 'Reached',
     },
+    phase3: phase3Copy.en,
     finance: {
       income: 'Income',
       invoices: 'Paid invoices',
@@ -1650,6 +1654,7 @@ export const translations = {
       by: '{name}, {date}',
       note: 'Nota: {note}',
       filterAction: 'Acción',
+      exportCsv: 'Exportar CSV',
       allActions: 'Todas las acciones',
       empty: 'Aún no hay cambios registrados.',
       loadError:
@@ -1666,6 +1671,7 @@ export const translations = {
         accept: 'Invitación aceptada',
         suspend: 'Suspendida',
         reactivate: 'Reactivada',
+        export: 'Exportado',
       },
       objects: {
         products: 'producto',
@@ -2657,6 +2663,7 @@ export const translations = {
       noMilestones: 'Aún no hay hitos.',
       reached: 'Alcanzado',
     },
+    phase3: phase3Copy.es,
     finance: {
       income: 'Ingresos',
       invoices: 'Facturas pagadas',

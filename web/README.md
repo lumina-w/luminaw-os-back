@@ -11,6 +11,10 @@ Private React SPA for **Lúmina W OS**, consuming the Django REST Framework API 
 
 ## Local development
 
+Use Node.js 24. Configure `@lumina-w:registry=https://npm.pkg.github.com` in your
+user `.npmrc` and authenticate to GitHub Packages with a token that has
+`read:packages` access to `@lumina-w/w-ui`.
+
 Start the backend (`luminaw-os-back`) on `http://127.0.0.1:8000` (or set `VITE_API_TARGET=http://127.0.0.1:8090`), then run:
 
 ```bash

@@ -23,7 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "drf_spectacular", "drf_spectacular_sidecar",
-    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "infra", "orchestration", "integrations", "public_api", "handbook", "api",
+    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "infra", "orchestration", "commercial", "projects", "finance", "integrations", "public_api", "handbook", "api",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
@@ -145,7 +145,13 @@ GITHUB_APP_ID = os.environ.get("GITHUB_APP_ID", "").strip()
 GITHUB_APP_PRIVATE_KEY = os.environ.get("GITHUB_APP_PRIVATE_KEY", "").replace("\\n", "\n").strip()
 GITHUB_APP_INSTALLATION_ID = os.environ.get("GITHUB_APP_INSTALLATION_ID", "").strip()
 GITHUB_WEBHOOK_SECRET = os.environ.get("GITHUB_WEBHOOK_SECRET", "").strip()
+# Client projects get their repositories from these dev-standards template repositories (owner/name, comma separated),
+# created under GITHUB_PROJECT_OWNER (the organization the GitHub App is installed on).
+GITHUB_PROJECT_TEMPLATES = [item.strip() for item in os.environ.get("GITHUB_PROJECT_TEMPLATES", "").split(",") if item.strip()]
+GITHUB_PROJECT_OWNER = os.environ.get("GITHUB_PROJECT_OWNER", "").strip()
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+# Official TRM (pesos per US dollar), published daily by the Superintendencia Financiera on datos.gov.co. Empty disables the fetch.
+TRM_SOURCE_URL = os.environ.get("TRM_SOURCE_URL", "https://www.datos.gov.co/resource/32sa-8pi3.json").strip()
 VERCEL_TOKEN = os.environ.get("VERCEL_TOKEN", "").strip()
 VERCEL_TEAM_ID = os.environ.get("VERCEL_TEAM_ID", "").strip()
 CLOUDFLARE_API_TOKEN = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
@@ -194,6 +200,8 @@ SPECTACULAR_SETTINGS = {
         "PriorityEnum": "work.models.Priority",
         "SecurityAlertSeverityEnum": "hub.models.SecurityAlert.Severity",
         "IncidentSeverityEnum": "infra.models.Incident.Severity",
+        "ProjectMemberRoleEnum": "projects.models.Member.Role",
+        "InvitableRoleEnum": "governance.models.Invitation.INVITABLE_CHOICES",
     },
 }
 

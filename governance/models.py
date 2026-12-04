@@ -109,7 +109,8 @@ class Invitation(models.Model):
     INVITABLE_ROLES = [OSRole.DEVELOPMENT, OSRole.COMMERCIAL, OSRole.READ_ONLY]
 
     email = models.EmailField()
-    role = models.CharField(max_length=20, choices=[(r.value, r.label) for r in INVITABLE_ROLES])
+    INVITABLE_CHOICES = [(r.value, r.label) for r in INVITABLE_ROLES]
+    role = models.CharField(max_length=20, choices=INVITABLE_CHOICES)
     products = models.ManyToManyField("os_ui.Product", blank=True, related_name="invitations")
     sections = models.JSONField(default=list, blank=True)
     can_request_changes = models.BooleanField(default=False)
@@ -215,6 +216,8 @@ class Agent(models.Model):
         PRODUCT = "product", "Product"
         OPERATIONS = "operations", "Operations"
         APPSEC = "appsec", "AppSec"
+        COMMERCIAL = "commercial", "Commercial"
+        FINANCE = "finance", "Finance"
 
     class Autonomy(models.IntegerChoices):
         OBSERVATION = 0, "Observation"

@@ -20,6 +20,19 @@ from .platform import (
 )
 from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
 from .office import company_settings, executive_summary, office_overview, roles_matrix
+from .commercial import ContractViewSet, DemoViewSet, ProposalTemplateViewSet, ProposalViewSet, commercial_summary, draft_proposal
+from .projects import (
+    ClientProjectViewSet,
+    DeliverableViewSet,
+    MemberViewSet,
+    MilestoneViewSet,
+    SprintReportViewSet,
+    SprintViewSet,
+    StoryViewSet,
+    repository_templates,
+    team_candidates,
+)
+from .finance import ExchangeRateViewSet, ExpenseViewSet, FinanceReportViewSet, InvoiceViewSet, cash_flow, overview, profitability, subscriptions
 from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook
 from .handbook import HandbookArticleViewSet, HandbookSectionViewSet
 from .people import InvitationViewSet, PersonViewSet, accept_invitation
@@ -55,6 +68,21 @@ router.register("platform/incidents", IncidentViewSet, basename="api-platform-in
 router.register("platform/credentials", CredentialViewSet, basename="api-platform-credential")
 router.register("platform/design-systems", DesignSystemViewSet, basename="api-platform-design-system")
 router.register("platform/subscriptions", SubscriptionViewSet, basename="api-platform-subscription")
+router.register("commercial/templates", ProposalTemplateViewSet, basename="api-commercial-template")
+router.register("commercial/proposals", ProposalViewSet, basename="api-commercial-proposal")
+router.register("commercial/contracts", ContractViewSet, basename="api-commercial-contract")
+router.register("commercial/demos", DemoViewSet, basename="api-commercial-demo")
+router.register("projects", ClientProjectViewSet, basename="api-project")
+router.register("project-members", MemberViewSet, basename="api-project-member")
+router.register("project-stories", StoryViewSet, basename="api-project-story")
+router.register("project-sprints", SprintViewSet, basename="api-project-sprint")
+router.register("project-deliverables", DeliverableViewSet, basename="api-project-deliverable")
+router.register("project-milestones", MilestoneViewSet, basename="api-project-milestone")
+router.register("sprint-reports", SprintReportViewSet, basename="api-sprint-report")
+router.register("finance/rates", ExchangeRateViewSet, basename="api-finance-rate")
+router.register("finance/invoices", InvoiceViewSet, basename="api-finance-invoice")
+router.register("finance/expenses", ExpenseViewSet, basename="api-finance-expense")
+router.register("finance/reports", FinanceReportViewSet, basename="api-finance-report")
 router.register("handbook/sections", HandbookSectionViewSet, basename="api-handbook-section")
 router.register("handbook/articles", HandbookArticleViewSet, basename="api-handbook-article")
 
@@ -86,6 +114,14 @@ urlpatterns = [
     path("roles/", roles_matrix, name="api-roles"),
     path("hooks/github/", github_webhook, name="api-hook-github"),
     path("work/catalog/", work_catalog, name="api-work-catalog"),
+    path("commercial/summary/", commercial_summary, name="api-commercial-summary"),
+    path("finance/overview/", overview, name="api-finance-overview"),
+    path("finance/cash-flow/", cash_flow, name="api-finance-cash-flow"),
+    path("finance/subscriptions/", subscriptions, name="api-finance-subscriptions"),
+    path("finance/profitability/", profitability, name="api-finance-profitability"),
+    path("projects/repository-templates/", repository_templates, name="api-project-repository-templates"),
+    path("projects/team-candidates/", team_candidates, name="api-project-team-candidates"),
+    path("commercial/opportunities/<int:pk>/draft-proposal/", draft_proposal, name="api-commercial-draft-proposal"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),
     path("public-catalog/", views.public_catalog_overview, name="api-public-catalog"),
     path("integrations/", views.integrations_overview, name="api-integrations"),

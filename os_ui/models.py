@@ -170,6 +170,11 @@ class Opportunity(models.Model):
         WON = "won", "Won"
         LOST = "lost", "Lost"
 
+    class Kind(models.TextChoices):
+        NEW = "new", "New business"
+        RENEWAL = "renewal", "Renewal"
+        UPSELL = "upsell", "Upsell"
+
     party_name = models.CharField(max_length=160)
     client = models.ForeignKey(Client, on_delete=models.SET_NULL, null=True, blank=True, related_name="opportunities")
     product = models.ForeignKey(Product, on_delete=models.PROTECT, null=True, blank=True, related_name="opportunities")
@@ -179,6 +184,8 @@ class Opportunity(models.Model):
     currency = models.CharField(max_length=3, blank=True, help_text="ISO 4217; required with an amount.")
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="owned_opportunities")
     expected_close_date = models.DateField(null=True, blank=True)
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.NEW)
+    contract = models.ForeignKey("commercial.Contract", on_delete=models.SET_NULL, null=True, blank=True, related_name="follow_on_opportunities", help_text="The contract a renewal or upsell grows from.")
     next_action = models.TextField()
     follow_up_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)

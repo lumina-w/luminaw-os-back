@@ -174,6 +174,11 @@ class GitHubClient:
             if exc.status != 422:  # already exists
                 raise
 
+    def generate_from_template(self, template, owner, name, *, description="", private=True):
+        """A new repository from a template repository (dev-standards)."""
+        payload = {"owner": owner, "name": name, "description": description[:350], "private": private}
+        return self.request("POST", f"/repos/{template}/generate", payload=payload, ok=(201,))
+
     def cancel_workflow_run(self, repo, run_id):
         self.request("POST", f"/repos/{repo}/actions/runs/{run_id}/cancel", ok=(202,))
 

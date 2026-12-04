@@ -1,0 +1,147 @@
+from datetime import timedelta
+
+from django.conf import settings
+from django.db import models
+from django.db.models import Q
+from django.utils import timezone
+
+
+class Billing(models.TextChoices):
+    ONE_OFF = "one_off", "One-off"
+    MONTHLY = "monthly", "Monthly"
+    QUARTERLY = "quarterly", "Quarterly"
+    ANNUAL = "annual", "Annual"
+
+
+class ProposalTemplate(models.Model):
+    """Reusable proposal text. Placeholders: {client}, {offer}, {amount}, {currency}, {owner}."""
+
+    name = models.CharField(max_length=120, unique=True)
+    body = models.TextField()
+    active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class Proposal(models.Model):
+    """A quote for an opportunity. Every edit is a new version; nothing is sent before the owner approves it."""
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        PENDING = "pending", "Waiting for approval"
+        APPROVED = "approved", "Approved"
+        SENT = "sent", "Sent"
+        ACCEPTED = "accepted", "Accepted"
+        REJECTED = "rejected", "Rejected"
+        WITHDRAWN = "withdrawn", "Withdrawn"
+
+    opportunity = models.ForeignKey("os_ui.Opportunity", on_delete=models.CASCADE, related_name="proposals")
+    template = models.ForeignKey(ProposalTemplate, on_delete=models.SET_NULL, null=True, blank=True, related_name="proposals")
+    title = models.CharField(max_length=200)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT, db_index=True)
+    valid_until = models.DateField(null=True, blank=True)
+    drafted_by_agent = models.BooleanField(default=False)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    approved_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+    @property
+    def current(self):
+        return self.versions.order_by("-number").first()
+
+    def __str__(self):
+        return self.title
+
+
+class ProposalVersion(models.Model):
+    proposal = models.ForeignKey(Proposal, on_delete=models.CASCADE, related_name="versions")
+    number = models.PositiveIntegerField()
+    body = models.TextField()
+    amount = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    currency = models.CharField(max_length=3, blank=True)
+    notes = models.CharField(max_length=300, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["proposal", "-number"]
+        constraints = [models.UniqueConstraint(fields=["proposal", "number"], name="unique_proposal_version")]
+
+    def __str__(self):
+        return f"{self.proposal} v{self.number}"
+
+
+class Contract(models.Model):
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        ACTIVE = "active", "Active"
+        ENDED = "ended", "Ended"
+        CANCELLED = "cancelled", "Cancelled"
+
+    client = models.ForeignKey("os_ui.Client", on_delete=models.PROTECT, related_name="contracts")
+    opportunity = models.ForeignKey("os_ui.Opportunity", on_delete=models.SET_NULL, null=True, blank=True, related_name="contracts")
+    proposal = models.ForeignKey(Proposal, on_delete=models.SET_NULL, null=True, blank=True, related_name="contracts")
+    product = models.ForeignKey("os_ui.Product", on_delete=models.SET_NULL, null=True, blank=True, related_name="contracts")
+    service = models.ForeignKey("os_ui.Service", on_delete=models.SET_NULL, null=True, blank=True, related_name="contracts")
+    title = models.CharField(max_length=200)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT, db_index=True)
+    start_date = models.DateField()
+    end_date = models.DateField(null=True, blank=True)
+    renewal_date = models.DateField(null=True, blank=True)
+    auto_renew = models.BooleanField(default=False)
+    notice_days = models.PositiveSmallIntegerField(default=30, help_text="Days before the renewal date to start the renewal.")
+    value = models.DecimalField(max_digits=14, decimal_places=2, help_text="Value per billing period.")
+    currency = models.CharField(max_length=3)
+    billing = models.CharField(max_length=10, choices=Billing.choices, default=Billing.ONE_OFF)
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["renewal_date", "-start_date"]
+        constraints = [models.CheckConstraint(condition=Q(end_date__isnull=True) | Q(end_date__gte=models.F("start_date")), name="contract_ends_after_start")]
+
+    def renewal_due(self, today=None):
+        today = today or timezone.localdate()
+        return (
+            self.status == self.Status.ACTIVE
+            and self.renewal_date is not None
+            and today >= self.renewal_date - timedelta(days=self.notice_days)
+        )
+
+    def __str__(self):
+        return self.title
+
+
+class Demo(models.Model):
+    class Outcome(models.TextChoices):
+        SCHEDULED = "scheduled", "Scheduled"
+        DONE = "done", "Done"
+        NO_SHOW = "no_show", "No show"
+        CANCELLED = "cancelled", "Cancelled"
+
+    opportunity = models.ForeignKey("os_ui.Opportunity", on_delete=models.CASCADE, related_name="demos")
+    scheduled_at = models.DateTimeField()
+    attendees = models.CharField(max_length=300, blank=True)
+    outcome = models.CharField(max_length=10, choices=Outcome.choices, default=Outcome.SCHEDULED)
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-scheduled_at"]
+
+    def __str__(self):
+        return f"Demo for {self.opportunity}"

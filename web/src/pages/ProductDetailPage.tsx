@@ -20,6 +20,7 @@ import {
 import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { EditLinkDialog } from '../components/records/EditLinkDialog';
 import { ResponsiveTabs } from '../components/layout/ResponsiveTabs';
+import { producerTabs } from '../components/products/producerTabs';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
@@ -490,11 +491,17 @@ export function ProductDetailPage() {
       <ResponsiveTabs
         key={id}
         label={t.products.detailSections}
-        items={product.clients ? tabs : tabs.filter((tab) => tab.value !== 'clients')}
+        items={
+          snapshot
+            ? producerTabs({ snapshot, t, locale })
+            : product.clients
+              ? tabs
+              : tabs.filter((tab) => tab.value !== 'clients')
+        }
         emptyText={t.common.noOptions}
         className="min-w-0"
       />
-      {canEditLinks && (
+      {canEditLinks && !snapshot && (
         <>
           <EditLinkDialog
             link={editingLink}

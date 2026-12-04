@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
-import type { ProductDetail, ProductProfile } from '../types/api';
+import type { ProductCatalog, ProductDetail, ProductProfile } from '../types/api';
 import { ProductDetailPage } from './ProductDetailPage';
 
 vi.mock('../contexts/AuthContext', () => ({
@@ -45,7 +45,90 @@ const profile: ProductProfile = {
   synced_at: '2026-12-04T00:00:00Z',
 };
 
-function product(withProfile: ProductProfile | null): ProductDetail {
+const l = (es: string, en: string) => ({ es, en });
+
+const catalog: ProductCatalog = {
+  product: {
+    slug: 'example',
+    name: 'Example API name',
+    availability: 'beta',
+    waitlist_url: null,
+    app_url: 'https://app.example.test',
+    docs_url: 'https://docs.example.test',
+    support_email: 'help@example.test',
+    contact_whatsapp: '573001112233',
+    supported_locales: ['es', 'en'],
+    tagline: l('Eslogan API', 'API tagline'),
+    summary: l('Resumen API', 'API summary'),
+    value_proposition: {
+      headline: l('Titular', 'API headline'),
+      subheadline: l('Subtitulo', 'API subheadline'),
+      differentiators: [
+        { code: 'offline', title: l('Sin red', 'Offline'), description: l('d', 'Works offline') },
+      ],
+      audiences: [],
+    },
+    announcement: {
+      is_active: true,
+      text: l('Lanzamiento', 'Launch week'),
+      cta_label: null,
+      cta_url: null,
+    },
+    updated_at: '2026-12-04T00:00:00Z',
+  },
+  features: [
+    {
+      code: 'streaks',
+      category: 'habits',
+      status: 'coming_soon',
+      is_highlighted: true,
+      sort_order: 0,
+      name: l('Rachas', 'Streaks'),
+      summary: l('Rachas', 'Keep your streak'),
+      description: l('Rachas', 'Streaks'),
+      docs_path: null,
+      updated_at: '2026-12-04T00:00:00Z',
+    },
+  ],
+  plans: [
+    {
+      code: 'pro',
+      status: 'active',
+      is_featured: true,
+      sort_order: 0,
+      name: l('Pro', 'Pro plan'),
+      description: l('Pro', 'For daily use'),
+      badge: null,
+      pricing_mode: 'paid',
+      prices: [{ currency: 'USD', interval: 'month', amount: '4.00', launch_amount: null }],
+      limits: [
+        { key: 'habits', value: null, value_type: 'integer', label: l('Habitos', 'Habits') },
+      ],
+      feature_codes: ['streaks'],
+      cta_label: l('Empezar', 'Start'),
+      updated_at: '2026-12-04T00:00:00Z',
+    },
+  ],
+  faqs: [
+    {
+      code: 'offline',
+      category: 'offline',
+      surfaces: ['landing'],
+      is_published: false,
+      sort_order: 0,
+      question: l('Sin red?', 'Does it work offline?'),
+      answer: l('Si', 'Yes, fully.'),
+      updated_at: '2026-12-04T00:00:00Z',
+    },
+  ],
+  updated_at: '2026-12-04T00:00:00Z',
+  synced_at: '2026-12-04T00:00:00Z',
+};
+
+function product(
+  withProfile: ProductProfile | null,
+  withCatalog: ProductCatalog | null = null,
+): ProductDetail {
   return {
     id: 7,
     name: 'Example product',
@@ -92,6 +175,7 @@ function product(withProfile: ProductProfile | null): ProductDetail {
       accounts: null,
       activity: null,
       profile: withProfile,
+      catalog: withCatalog,
       unsupported: [],
     },
   };
@@ -124,38 +208,86 @@ function renderDetail(body: ProductDetail) {
   );
 }
 
-describe('ProductDetailPage commercial profile', () => {
+describe('ProductDetailPage fed by the product API', () => {
   beforeEach(() => {
     window.localStorage.clear();
     mockViewport(true);
   });
 
-  it('shows the replicated profile with its environments, clients and links', async () => {
-    const user = userEvent.setup();
-    renderDetail(product(profile));
-    await user.click(await screen.findByRole('tab', { name: /commercial profile/i }));
-    const panel = screen.getByRole('tabpanel');
+  it('shows the overview from the API, never the local record', async () => {
+    renderDetail(product(profile, catalog));
+    const panel = await screen.findByRole('tabpanel');
+    expect(within(panel).getByText('Example API name')).toBeInTheDocument();
+    expect(within(panel).getByText('API tagline')).toBeInTheDocument();
     expect(within(panel).getByText('Example value proposition.')).toBeInTheDocument();
-    expect(within(panel).getByText('Beta')).toBeInTheDocument();
+    expect(within(panel).getByText('Launch week')).toBeInTheDocument();
+    expect(within(panel).getByRole('link', { name: 'help@example.test' })).toHaveAttribute(
+      'href',
+      'mailto:help@example.test',
+    );
+    expect(within(panel).queryByText('Description')).toBeNull();
+    expect(screen.queryByRole('tab', { name: /commercial profile/i })).toBeNull();
+  });
+
+  it('shows plans with prices, limits and feature names', async () => {
+    const user = userEvent.setup();
+    renderDetail(product(profile, catalog));
+    await user.click(await screen.findByRole('tab', { name: /plans and pricing/i }));
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getByText('Pro plan')).toBeInTheDocument();
+    expect(within(panel).getByText(/\$4\.00 per month/)).toBeInTheDocument();
+    expect(within(panel).getByText('Unlimited')).toBeInTheDocument();
+    expect(within(panel).getByText(/Included features: Streaks/)).toBeInTheDocument();
+  });
+
+  it('shows features and FAQs with their status', async () => {
+    const user = userEvent.setup();
+    renderDetail(product(profile, catalog));
+    await user.click(await screen.findByRole('tab', { name: /^features$/i }));
+    expect(within(screen.getByRole('tabpanel')).getByText('Coming soon')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /faqs/i }));
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getByText('Does it work offline?')).toBeInTheDocument();
+    expect(within(panel).getByText('Not published')).toBeInTheDocument();
+  });
+
+  it('takes clients, environments and links from the profile', async () => {
+    const user = userEvent.setup();
+    renderDetail(product(profile, catalog));
+    await user.click(await screen.findByRole('tab', { name: /clients/i }));
+    expect(within(screen.getByRole('tabpanel')).getByText('Client A')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /links and docs/i }));
+    const panel = screen.getByRole('tabpanel');
     expect(within(panel).getByRole('link', { name: 'App Production' })).toHaveAttribute(
       'href',
       'https://app.example.test',
     );
-    expect(within(panel).queryByRole('link', { name: 'API documentation Production' })).toBeNull();
     expect(within(panel).getByRole('link', { name: 'API documentation Staging' })).toHaveAttribute(
       'href',
       'https://stg.example.test/api/v1/docs/',
     );
-    expect(within(panel).getByText('Client A')).toBeInTheDocument();
     expect(within(panel).getByText('Repository')).toBeInTheDocument();
+    expect(within(panel).queryByRole('button', { name: /edit/i })).toBeNull();
   });
 
-  it('says so when the product has not published a profile', async () => {
+  it('shows the public copy in both languages from the catalog', async () => {
     const user = userEvent.setup();
-    renderDetail(product(null));
-    await user.click(await screen.findByRole('tab', { name: /commercial profile/i }));
+    renderDetail(product(profile, catalog));
+    await user.click(await screen.findByRole('tab', { name: /public landing/i }));
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getByText('Eslogan API')).toBeInTheDocument();
+    expect(within(panel).getByText('API headline')).toBeInTheDocument();
+    expect(within(panel).getByText('Works offline')).toBeInTheDocument();
+  });
+
+  it('says so when the product has not published its catalog', async () => {
+    const user = userEvent.setup();
+    renderDetail(product(null, null));
+    await user.click(await screen.findByRole('tab', { name: /plans and pricing/i }));
     expect(
-      screen.getByText('The product has not published a commercial profile yet.'),
+      within(screen.getByRole('tabpanel')).getByText(
+        'The product has not published its catalog to Lúmina OS yet.',
+      ),
     ).toBeInTheDocument();
   });
 });
@@ -173,7 +305,7 @@ describe('ProductDetailPage links', () => {
 
   function renderLinks() {
     const calls: Call[] = [];
-    const body = { ...product(null), external_links: [link] };
+    const body = { ...product(null), snapshot: null, external_links: [link] };
     const respond = (status: number, payload: unknown) => ({
       ok: status < 400,
       status,

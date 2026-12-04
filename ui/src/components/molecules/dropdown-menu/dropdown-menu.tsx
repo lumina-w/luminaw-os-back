@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { IconName } from '@/icons/icon-data';
 import { cn } from '@/lib/cn';
 import type { DisabledState } from '@/lib/disabled';
+import { Avatar } from '@/components/atoms/avatar/avatar';
 import { Button, IconButton, type ButtonSize } from '@/components/atoms/button/button';
 import { Icon } from '@/components/atoms/icon/icon';
 import { Tooltip } from '@/components/atoms/tooltip/tooltip';
@@ -17,6 +18,15 @@ export type DropdownMenuItem = DisabledState & {
   danger?: boolean;
 };
 
+/** A signed-in person shown on the trigger: avatar, name and a detail such as the role. */
+export interface DropdownMenuIdentity {
+  name: string;
+  /** Second line under the name, for example the role. */
+  detail?: string;
+  /** Photo URL; without it the avatar shows the initials. */
+  src?: string;
+}
+
 export interface DropdownMenuProps {
   /** Trigger text. */
   label: string;
@@ -29,13 +39,15 @@ export interface DropdownMenuProps {
   size?: ButtonSize;
   /** Opens to the right edge of the trigger instead of the left. */
   align?: 'start' | 'end';
+  /** Shows the person instead of a button: avatar, name and detail. `label` is then unused. */
+  identity?: DropdownMenuIdentity;
   className?: string;
   triggerClassName?: string;
 }
 
 /**
  * Button that opens a list of actions (ARIA menu button): post actions, account menu, row
- * actions in the OS. The list fades and slides in and out; arrows, Home and End move, Enter
+ * actions in the OS. With `identity` the trigger shows the signed-in person instead. The list fades and slides in and out; arrows, Home and End move, Enter
  * runs an item, Escape closes and returns to the button.
  */
 export function DropdownMenu({
@@ -46,6 +58,7 @@ export function DropdownMenu({
   variant = 'ghost',
   size = 'md',
   align = 'start',
+  identity,
   className,
   triggerClassName,
 }: DropdownMenuProps) {
@@ -112,7 +125,37 @@ export function DropdownMenu({
 
   return (
     <div className={cn('w-menu', className)} ref={root}>
-      {iconOnly && icon ? (
+      {identity ? (
+        <button
+          aria-controls={`${id}-menu`}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          className={cn('w-menu__trigger', 'w-menu__identity', triggerClassName)}
+          id={`${id}-trigger`}
+          onClick={() => (open ? close(false) : openMenu(enabled[0]))}
+          onKeyDown={onTriggerKeyDown}
+          type="button"
+        >
+          <span aria-hidden="true" className="w-menu__identity-avatar">
+            {identity.src ? (
+              <Avatar alt="" loading="eager" size="sm" src={identity.src} />
+            ) : (
+              <Avatar name={identity.name} size="sm" />
+            )}
+          </span>
+          <span className="w-menu__identity-text">
+            <span className="w-menu__identity-name">{identity.name}</span>
+            {/* The space keeps name and detail apart in the accessible name. */}
+            {identity.detail && (
+              <>
+                {' '}
+                <span className="w-menu__identity-detail">{identity.detail}</span>
+              </>
+            )}
+          </span>
+          <Icon className="w-menu__identity-caret" name="caret-down" size="sm" />
+        </button>
+      ) : iconOnly && icon ? (
         <IconButton
           aria-controls={`${id}-menu`}
           aria-expanded={open}

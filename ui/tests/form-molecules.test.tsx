@@ -512,6 +512,40 @@ describe('Navbar account menu', () => {
     }
   });
 
+  it('shows the person with avatar, name and role when given an identity', async () => {
+    const { container } = render(
+      <Navbar
+        {...props}
+        account={{
+          label: 'Account',
+          identity: { name: 'Alex Rivera', detail: 'Owner', src: '/alex.webp' },
+          items: [{ label: 'Profile', href: '/profile' }],
+        }}
+      />,
+    );
+    const trigger = screen.getAllByRole('button', { name: 'Alex Rivera Owner' })[0] as HTMLElement;
+    expect(trigger).toHaveClass('w-menu__identity');
+    expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+    expect(container.querySelector('.w-menu__identity img')).toHaveAttribute('src', '/alex.webp');
+    await userEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getAllByRole('menuitem', { name: 'Profile' })[0]).toHaveAttribute(
+      'href',
+      '/profile',
+    );
+  });
+
+  it('shows initials when the identity has no photo', () => {
+    const { container } = render(
+      <Navbar
+        {...props}
+        account={{ label: 'Account', identity: { name: 'Alex Rivera' }, items: [] }}
+      />,
+    );
+    expect(container.querySelector('.w-menu__identity .w-avatar')).toHaveTextContent('AR');
+    expect(screen.getAllByRole('button', { name: 'Alex Rivera' }).length).toBeGreaterThan(0);
+  });
+
   it('keeps the CTA when there is no account', () => {
     render(<Navbar {...props} cta={{ href: '/contact', label: 'Contact', icon: 'envelope' }} />);
     expect(screen.getAllByRole('link', { name: 'Contact' }).length).toBeGreaterThan(0);

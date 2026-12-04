@@ -66,3 +66,18 @@ export const SignedIn = preview({
     ],
   },
 });
+
+/** Signed-in app with an identity: the avatar, name and role open the account menu. */
+export const SignedInIdentity = preview({
+  ...example,
+  cta: undefined,
+  links: [],
+  account: {
+    label: 'Account',
+    identity: { name: 'Alex Rivera', detail: 'Owner' },
+    items: [
+      { label: 'Profile', href: '#profile' },
+      { label: 'Sign out', danger: true, onSelect: () => {} },
+    ],
+  },
+});

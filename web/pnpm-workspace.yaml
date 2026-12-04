@@ -1,4 +1,4 @@
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:
-  - '@lumina-w/w-ui@1.0.1'
+  - '@lumina-w/w-ui@1.0.1 || 1.1.0'

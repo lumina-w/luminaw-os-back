@@ -1,4 +1,5 @@
 from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 
 from . import views
@@ -22,5 +23,8 @@ urlpatterns = [
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),
     path("public-catalog/", views.public_catalog_overview, name="api-public-catalog"),
     path("integrations/", views.integrations_overview, name="api-integrations"),
+    path("schema/", SpectacularAPIView.as_view(), name="api-schema"),
+    path("docs/", SpectacularSwaggerView.as_view(url_name="api-schema"), name="api-docs"),
+    path("redoc/", SpectacularRedocView.as_view(url_name="api-schema"), name="api-redoc"),
     path("", include(router.urls)),
 ]

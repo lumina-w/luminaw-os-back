@@ -12,8 +12,10 @@ from django.utils import timezone
 from django_otp import login as otp_login
 from django_otp import match_token, user_has_device
 from django_otp.plugins.otp_totp.models import TOTPDevice
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema, inline_serializer
 from procrastinate.exceptions import AlreadyEnqueued
-from rest_framework import status, viewsets
+from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -129,18 +131,27 @@ def _auth_payload(request):
     }
 
 
+
+# Schema hints for the function views, which have no serializer for drf-spectacular to read.
+_OBJECT = {200: OpenApiTypes.OBJECT}
+_TOKEN = inline_serializer("TotpToken", {"token": serializers.CharField()})
+_LOGIN = inline_serializer("Login", {"email": serializers.EmailField(), "password": serializers.CharField()})
+
+@extend_schema(tags=["auth"], responses=_OBJECT)
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def auth_csrf(request):
     return Response({"csrfToken": get_token(request)})
 
 
+@extend_schema(tags=["auth"], responses=_OBJECT)
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def auth_me(request):
     return Response(_auth_payload(request))
 
 
+@extend_schema(tags=["auth"], request=_LOGIN, responses=_OBJECT)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def auth_login(request):
@@ -163,6 +174,7 @@ def auth_login(request):
     return Response(_auth_payload(request))
 
 
+@extend_schema(tags=["auth"], request=None, responses=_OBJECT)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def auth_logout(request):
@@ -170,6 +182,7 @@ def auth_logout(request):
     return Response({"ok": True})
 
 
+@extend_schema(tags=["auth"], request=_TOKEN, responses=_OBJECT)
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def auth_mfa_setup(request):
@@ -209,6 +222,7 @@ def auth_mfa_setup(request):
     )
 
 
+@extend_schema(tags=["auth"], request=_TOKEN, responses=_OBJECT)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def auth_mfa_verify(request):
@@ -231,6 +245,7 @@ def auth_mfa_verify(request):
     )
 
 
+@extend_schema(tags=["dashboard"], responses=_OBJECT)
 @api_view(["GET"])
 @permission_classes([IsVerifiedOSUser])
 def dashboard_overview(request):
@@ -267,6 +282,7 @@ def dashboard_overview(request):
     )
 
 
+@extend_schema(tags=["catalog"], responses=_OBJECT)
 @api_view(["GET"])
 @permission_classes([IsVerifiedOSUser])
 def public_catalog_overview(request):
@@ -289,6 +305,7 @@ def public_catalog_overview(request):
     )
 
 
+@extend_schema(tags=["integrations"], responses=_OBJECT)
 @api_view(["GET"])
 @permission_classes([IsVerifiedOSUser])
 def integrations_overview(request):

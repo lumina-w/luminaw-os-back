@@ -11,7 +11,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from integrations.client import ProducerError
 from integrations.models import ProductSource
 
-from os_ui.models import AuditEvent, Client, CommercialRelationship, Opportunity, ProcessGuide, Product, PublishState, Service
+from os_ui.models import AuditEvent, Client, CommercialRelationship, Opportunity, ProcessGuide, Product, PublishState, Service, ToolLink
 
 User = get_user_model()
 
@@ -85,6 +85,23 @@ class InternalAPITests(TestCase):
         response = self.client.post(f"/api/v1/products/{self.product.pk}/refresh/")
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()["queued"])
+
+    def test_deleting_a_product_with_opportunities_answers_409(self):
+        self._make_user("delete_admin", "os-admin")
+        Opportunity.objects.create(party_name="Pilot", product=self.product, follow_up_date=date.today())
+        response = self.client.delete(f"/api/v1/products/{self.product.pk}/")
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["code"], "protected")
+        self.assertTrue(Product.objects.filter(pk=self.product.pk).exists())
+
+    def test_analyst_edits_and_deletes_a_tool_but_not_a_product(self):
+        self._make_user("delete_analyst", "os-analyst")
+        tool = ToolLink.objects.create(name="Sentry", url="https://sentry.io", purpose="Errors")
+        response = self.client.patch(f"/api/v1/tools/{tool.pk}/", {"purpose": "Error tracking"}, content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.delete(f"/api/v1/tools/{tool.pk}/").status_code, 204)
+        self.assertFalse(ToolLink.objects.filter(pk=tool.pk).exists())
+        self.assertEqual(self.client.delete(f"/api/v1/products/{self.product.pk}/").status_code, 403)
 
     def test_auth_csrf_and_unauthenticated_me(self):
         csrf_res = self.client.get("/api/v1/auth/csrf/")

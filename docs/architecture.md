@@ -2,7 +2,7 @@
 
 ## Boundaries
 
-Lúmina W OS is a server-rendered private panel. Django owns authentication, authorization, validation, transactions, and persistence. Tailwind CSS supplies the existing Atomic Design system. The `integrations` app pulls commercial data from product backends (see Product integrations below). There is no billing, AI, automation, team management, or department-level permission model.
+Lúmina W OS is a private panel. Its UI is `luminaw-os-front` (React) over the internal API `/api/v1/`; the server-rendered `os_ui` templates are frozen and take security and bug fixes only. Django owns authentication, authorization, validation, transactions, and persistence. Tailwind CSS supplies the existing Atomic Design system. The `integrations` app pulls commercial data from product backends (see Product integrations below). There is no billing, AI, automation, team management, or department-level permission model.
 
 Every panel view declares a minimum role with `os_ui.roles.role_required`, which also requires a session; a test fails if a new URL forgets it. Roles come from Django groups and are ordered, each including the ones below it:
 

@@ -96,7 +96,11 @@ function stubSignedInFetch() {
           }),
         };
       }
-      if (url.startsWith('/api/v1/handbook/')) {
+      if (
+        url.startsWith('/api/v1/handbook/') ||
+        url.startsWith('/api/v1/hub/') ||
+        url === '/api/v1/products/'
+      ) {
         return { ok: true, status: 200, text: async () => '[]' };
       }
       return { ok: true, status: 200, text: async () => '{}' };

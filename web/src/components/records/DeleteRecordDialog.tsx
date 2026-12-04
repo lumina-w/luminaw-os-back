@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { ConfirmDialog, Notice, Text } from '@lumina-w/w-ui';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../../lib/api';
+import { isPendingApproval } from '../../lib/approvals';
 
 type DeleteRecordDialogProps = {
   /** API path of the record, for example `/api/v1/tools/3/`. `null` keeps the dialog closed. */
   path: string | null;
   name: string;
   onClose: () => void;
-  onDeleted: () => void;
+  /** `requested` is true when the delete became an approval request instead of applying. */
+  onDeleted: (requested: boolean) => void;
 };
 
 export function DeleteRecordDialog({ path, name, onClose, onDeleted }: DeleteRecordDialogProps) {
@@ -26,8 +28,8 @@ export function DeleteRecordDialog({ path, name, onClose, onDeleted }: DeleteRec
     setDeleting(true);
     setError(null);
     try {
-      await apiRequest<void>(path, { method: 'DELETE' });
-      onDeleted();
+      const result = await apiRequest<unknown>(path, { method: 'DELETE' });
+      onDeleted(isPendingApproval(result));
       onClose();
     } catch (err) {
       setError(err instanceof ApiError && err.status === 409 ? 'deleteProtected' : 'deleteError');

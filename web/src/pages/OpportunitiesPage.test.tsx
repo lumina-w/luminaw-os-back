@@ -7,7 +7,7 @@ import type { Opportunity, Product } from '../types/api';
 import { OpportunitiesPage } from './OpportunitiesPage';
 
 vi.mock('../contexts/AuthContext', () => ({
-  useAuth: () => ({ auth: { user: { permissions: { can_edit_crm: true } } } }),
+  useAuth: () => ({ auth: { user: { role: 'owner', permissions: { can_edit_crm: true } } } }),
 }));
 
 const open: Opportunity = {

@@ -7,7 +7,7 @@ import type { Client } from '../types/api';
 import { ClientsPage } from './ClientsPage';
 
 vi.mock('../contexts/AuthContext', () => ({
-  useAuth: () => ({ auth: { user: { permissions: { can_edit_crm: true } } } }),
+  useAuth: () => ({ auth: { user: { role: 'owner', permissions: { can_edit_crm: true } } } }),
 }));
 
 const client: Client = {

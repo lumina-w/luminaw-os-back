@@ -8,7 +8,7 @@ import type { ProductDetail, ProductProfile } from '../types/api';
 import { ProductDetailPage } from './ProductDetailPage';
 
 vi.mock('../contexts/AuthContext', () => ({
-  useAuth: () => ({ auth: { user: { permissions: { can_edit_crm: true } } } }),
+  useAuth: () => ({ auth: { user: { role: 'owner', permissions: { can_edit_crm: true } } } }),
 }));
 
 function mockViewport(wide: boolean) {

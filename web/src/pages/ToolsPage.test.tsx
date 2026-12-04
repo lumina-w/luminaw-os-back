@@ -6,8 +6,16 @@ import { ThemeProvider } from '../contexts/ThemeContext';
 import type { ToolLink } from '../types/api';
 import { ToolsPage } from './ToolsPage';
 
+const session = vi.hoisted(() => ({
+  user: {
+    role: 'owner',
+    requestable_sections: [] as string[],
+    permissions: { can_edit_crm: true },
+  },
+}));
+
 vi.mock('../contexts/AuthContext', () => ({
-  useAuth: () => ({ auth: { user: { permissions: { can_edit_crm: true } } } }),
+  useAuth: () => ({ auth: { user: session.user } }),
 }));
 
 const tool: ToolLink = {
@@ -21,7 +29,7 @@ const tool: ToolLink = {
 
 type Call = { url: string; method: string; body?: string };
 
-function renderTools(deleteStatus = 204) {
+function renderTools(deleteStatus = 204, patchStatus = 200) {
   const calls: Call[] = [];
   const respond = (status: number, payload: unknown) => ({
     ok: status < 400,
@@ -37,7 +45,10 @@ function renderTools(deleteStatus = 204) {
       if (url === '/api/v1/auth/csrf/') return respond(200, { csrfToken: 'token' });
       if (url === '/api/v1/tools/') return respond(200, [tool]);
       if (url === '/api/v1/products/') return respond(200, []);
-      if (method === 'PATCH') return respond(200, { ...tool, purpose: 'Error tracking' });
+      if (method === 'PATCH')
+        return patchStatus === 202
+          ? respond(202, { id: 9, resource: 'tools', action: 'update', status: 'pending' })
+          : respond(200, { ...tool, purpose: 'Error tracking' });
       if (method === 'DELETE')
         return deleteStatus === 204 ? respond(204, undefined) : respond(409, { code: 'protected' });
       return respond(404, {});
@@ -55,6 +66,7 @@ function renderTools(deleteStatus = 204) {
 
 describe('ToolsPage editing', () => {
   beforeEach(() => {
+    session.user = { role: 'owner', requestable_sections: [], permissions: { can_edit_crm: true } };
     window.localStorage.clear();
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
@@ -96,5 +108,29 @@ describe('ToolsPage editing', () => {
     expect(
       await screen.findByText('It cannot be deleted because other records still use it.'),
     ).toBeInTheDocument();
+  });
+
+  it('hides edit controls from collaborators who cannot request changes', async () => {
+    session.user = {
+      role: 'development',
+      requestable_sections: [],
+      permissions: { can_edit_crm: false },
+    };
+    renderTools();
+    expect(await screen.findByText('Sentry')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit Sentry' })).not.toBeInTheDocument();
+  });
+
+  it('tells a requesting collaborator that the edit waits for approval', async () => {
+    session.user = {
+      role: 'development',
+      requestable_sections: ['technical'],
+      permissions: { can_edit_crm: false },
+    };
+    const user = userEvent.setup();
+    renderTools(204, 202);
+    await user.click(await screen.findByRole('button', { name: 'Edit Sentry' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/Sent for approval/)).toBeInTheDocument();
   });
 });

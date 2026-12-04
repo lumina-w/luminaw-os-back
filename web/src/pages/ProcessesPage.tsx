@@ -19,12 +19,14 @@ import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
+import { isPendingApproval, writeAccess } from '../lib/approvals';
 import type { ProcessGuide } from '../types/api';
 
 export function ProcessesPage() {
   const { auth } = useAuth();
   const { t } = useLanguage();
-  const canEdit = Boolean(auth.user?.permissions.can_edit_crm);
+  const { canEdit } = writeAccess(auth.user, 'technical');
+  const [sentForApproval, setSentForApproval] = useState(false);
 
   const [items, setItems] = useState<ProcessGuide[]>([]);
   const [loading, setLoading] = useState(true);
@@ -94,13 +96,14 @@ export function ProcessesPage() {
       });
 
     try {
-      await apiRequest<ProcessGuide>(
+      const saved = await apiRequest<unknown>(
         editing ? `/api/v1/processes/${editing.id}/` : '/api/v1/processes/',
         {
           method: editing ? 'PATCH' : 'POST',
           body: JSON.stringify({ title, when_to_use: whenToUse, steps }),
         },
       );
+      setSentForApproval(isPendingApproval(saved));
       setShowForm(false);
       setEditing(null);
       reload();
@@ -113,6 +116,7 @@ export function ProcessesPage() {
 
   return (
     <div className="grid gap-(--w-space-6)">
+      {sentForApproval && <Notice tone="success">{t.approvals.sentForApproval}</Notice>}
       <div className="flex flex-wrap items-center justify-end gap-(--w-space-4)">
         {canEdit && (
           <Button
@@ -272,7 +276,10 @@ export function ProcessesPage() {
         path={deleting ? `/api/v1/processes/${deleting.id}/` : null}
         name={deleting?.title ?? ''}
         onClose={() => setDeleting(null)}
-        onDeleted={reload}
+        onDeleted={(requested) => {
+          setSentForApproval(requested);
+          reload();
+        }}
       />
     </div>
   );

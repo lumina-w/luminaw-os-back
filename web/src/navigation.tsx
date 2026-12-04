@@ -1,6 +1,7 @@
 import type { IconName } from '@lumina-w/w-ui';
 import type { ReactNode } from 'react';
 import { matchPath } from 'react-router-dom';
+import { ApprovalsPage } from './pages/ApprovalsPage';
 import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { IntegrationsPage } from './pages/IntegrationsPage';
@@ -102,9 +103,24 @@ export const modules: ModuleDefinition[] = [
     path: '/approvals',
     icon: 'user-check',
     tabs: [
-      { value: 'pending', path: '/approvals', icon: 'bell', stage: '1.1' },
-      { value: 'mine', path: '/approvals/mine', icon: 'user', stage: '1.1' },
-      { value: 'history', path: '/approvals/history', icon: 'clock', stage: '1.1' },
+      {
+        value: 'pending',
+        path: '/approvals',
+        icon: 'bell',
+        element: <ApprovalsPage view="pending" />,
+      },
+      {
+        value: 'mine',
+        path: '/approvals/mine',
+        icon: 'user',
+        element: <ApprovalsPage view="mine" />,
+      },
+      {
+        value: 'history',
+        path: '/approvals/history',
+        icon: 'clock',
+        element: <ApprovalsPage view="history" />,
+      },
     ],
   },
   {

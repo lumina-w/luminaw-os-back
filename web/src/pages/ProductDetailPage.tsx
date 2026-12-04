@@ -23,6 +23,7 @@ import { ResponsiveTabs } from '../components/layout/ResponsiveTabs';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { ApiError, apiRequest } from '../lib/api';
+import { writeAccess } from '../lib/approvals';
 import type { ExternalLink, Product, ProductDetail, ProductProfile } from '../types/api';
 
 type ProductResult =
@@ -32,7 +33,8 @@ export function ProductDetailPage() {
   const { slug: id } = useParams();
   const { locale, t } = useLanguage();
   const { auth } = useAuth();
-  const canEditLinks = Boolean(auth.user?.permissions.can_edit_crm);
+  const { canEdit: canEditLinks } = writeAccess(auth.user, 'technical');
+  const [sentForApproval, setSentForApproval] = useState(false);
   const [result, setResult] = useState<ProductResult | null>(null);
   const [editingLink, setEditingLink] = useState<ExternalLink | null>(null);
   const [deletingLink, setDeletingLink] = useState<ExternalLink | null>(null);
@@ -473,6 +475,7 @@ export function ProductDetailPage() {
 
   return (
     <div className="grid min-w-0 gap-(--w-space-4)">
+      {sentForApproval && <Notice tone="success">{t.approvals.sentForApproval}</Notice>}
       <div className="flex flex-wrap items-end justify-between gap-(--w-space-3)">
         <div className="grid min-w-0 justify-items-start gap-(--w-space-2) wrap-anywhere"></div>
         <div className="flex flex-wrap items-center gap-(--w-space-2)">
@@ -499,12 +502,17 @@ export function ProductDetailPage() {
             onSaved={(saved) =>
               updateLinks((links) => links.map((link) => (link.id === saved.id ? saved : link)))
             }
+            onRequested={() => setSentForApproval(true)}
           />
           <DeleteRecordDialog
             path={deletingLink ? `/api/v1/links/${deletingLink.id}/` : null}
             name={deletingLink ? localizeSeededText(deletingLink.name, locale) : ''}
             onClose={() => setDeletingLink(null)}
-            onDeleted={() => {
+            onDeleted={(requested) => {
+              if (requested) {
+                setSentForApproval(true);
+                return;
+              }
               const removed = deletingLink;
               updateLinks((links) => links.filter((link) => link.id !== removed?.id));
             }}

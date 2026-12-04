@@ -24,6 +24,8 @@ export interface UserSummary {
   sections: Section[];
   /** Assigned products, or null when every product is in scope. */
   product_ids: number[] | null;
+  /** Sections where the user's writes become approval requests. */
+  requestable_sections: Section[];
   permissions: UserPermissions;
 }
 
@@ -309,4 +311,29 @@ export interface SyncRunSummary {
 export interface IntegrationsOverview {
   sources: IntegrationSourceSummary[];
   runs: SyncRunSummary[];
+}
+
+export type ApprovalStatus = 'pending' | 'approved' | 'rejected';
+
+export interface Approval {
+  id: number;
+  resource: string;
+  action: 'create' | 'update' | 'delete';
+  object_id: number | null;
+  object_label: string;
+  product: number | null;
+  product_name: string | null;
+  /** Proposed data, as sent with the request. */
+  payload: Record<string, unknown>;
+  /** The record as it was when the change was requested; null for a creation. */
+  before: Record<string, unknown> | null;
+  requested_by: number;
+  requested_by_name: string | null;
+  status: ApprovalStatus;
+  decided_by: number | null;
+  decided_by_name: string | null;
+  decided_at: string | null;
+  decision_note: string;
+  applied_object_id: number | null;
+  created_at: string;
 }

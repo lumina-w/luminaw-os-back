@@ -43,6 +43,7 @@ function stubSignedInFetch() {
                 full_name: 'Valentina Ramirez',
                 initials: 'VR',
                 role: 'owner',
+                photo_url: '/api/v1/users/1/photo/?v=1',
                 is_staff: true,
                 is_superuser: false,
                 sections: ['catalog', 'commercial', 'technical'],
@@ -195,7 +196,9 @@ describe('Lúmina W OS frontend', () => {
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
 
     expect(screen.queryByRole('button', { name: 'Cuenta' })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Valentina Ramirez' }).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByRole('button', { name: 'Valentina Ramirez Propietaria' }).length,
+    ).toBeGreaterThan(0);
   });
 
   it('lists the app routes in the navbar menu when the sidebar is hidden', async () => {
@@ -222,9 +225,11 @@ describe('Lúmina W OS frontend', () => {
     renderApp(['/']);
 
     await screen.findByRole('heading', { name: 'Home' });
-    const [account] = screen.getAllByRole('button', { name: 'Valentina Ramirez' });
+    const [account] = screen.getAllByRole('button', { name: 'Valentina Ramirez Owner' });
+    expect(account).toHaveClass('w-menu__identity');
+    expect(account.querySelector('img')).toHaveAttribute('src', '/api/v1/users/1/photo/?v=1');
     await user.click(account);
-    const [menu] = screen.getAllByRole('menu', { name: 'Valentina Ramirez' });
+    const [menu] = screen.getAllByRole('menu', { name: 'Valentina Ramirez Owner' });
     expect(within(menu).getByRole('menuitem', { name: 'Sign out' })).toHaveClass(
       'w-menu__item--danger',
     );
@@ -240,9 +245,9 @@ describe('Lúmina W OS frontend', () => {
     renderApp(['/']);
 
     await screen.findByRole('heading', { name: 'Home' });
-    const [account] = screen.getAllByRole('button', { name: 'Valentina Ramirez' });
+    const [account] = screen.getAllByRole('button', { name: 'Valentina Ramirez Owner' });
     await user.click(account);
-    const [menu] = screen.getAllByRole('menu', { name: 'Valentina Ramirez' });
+    const [menu] = screen.getAllByRole('menu', { name: 'Valentina Ramirez Owner' });
     await user.click(within(menu).getByRole('menuitem', { name: 'Sign out' }));
     await waitFor(() =>
       expect(vi.mocked(fetch)).toHaveBeenCalledWith(

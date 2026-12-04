@@ -2,6 +2,10 @@ export type RoleName = 'owner' | 'development' | 'commercial' | 'read_only' | nu
 
 export type Section = 'catalog' | 'technical' | 'commercial';
 
+export type AccountStatus = 'owner' | 'active' | 'pending' | 'rejected' | 'suspended' | null;
+
+export type InvitableRole = 'development' | 'commercial' | 'read_only';
+
 export interface UserPermissions {
   can_view: boolean;
   can_edit_crm: boolean;
@@ -18,6 +22,8 @@ export interface UserSummary {
   full_name: string;
   initials: string;
   role: RoleName;
+  /** pending, rejected and suspended accounts have no access yet. */
+  account_status: AccountStatus;
   is_staff: boolean;
   is_superuser: boolean;
   /** Sections the user may read; client data and commercial modules need `commercial`. */
@@ -336,4 +342,42 @@ export interface Approval {
   decision_note: string;
   applied_object_id: number | null;
   created_at: string;
+}
+
+export interface Grants {
+  role: InvitableRole;
+  products: number[];
+  sections: Section[];
+  can_request_changes: boolean;
+}
+
+export interface Invitation extends Grants {
+  id: number;
+  email: string;
+  state: 'pending' | 'accepted' | 'revoked' | 'expired';
+  expires_at: string;
+  created_at: string;
+  created_by_name: string;
+  accepted_user: number | null;
+}
+
+/** Returned once, when the owner creates the invitation. */
+export interface IssuedInvitation extends Invitation {
+  invite_url: string;
+  qr_svg: string;
+}
+
+export interface Person {
+  id: number;
+  email: string;
+  full_name: string;
+  role: RoleName;
+  status: AccountStatus;
+  /** null for owners, who see every product. */
+  products: number[] | null;
+  sections: Section[] | null;
+  can_request_changes: boolean;
+  mfa_enrolled: boolean;
+  last_login: string | null;
+  date_joined: string;
 }

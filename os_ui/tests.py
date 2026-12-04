@@ -250,11 +250,52 @@ class RoleAndAuditTests(TestCase):
 
     def test_every_panel_view_declares_a_role(self):
         open_views = {"login", "logout", "mfa-setup", "mfa-verify"}
-        missing = [
-            pattern.name for pattern in get_resolver().url_patterns
-            if isinstance(pattern, URLPattern) and pattern.name not in open_views and not isinstance(getattr(pattern.callback, "required_role", None), Role)
-        ]
+        missing = []
+        for pattern in get_resolver().url_patterns:
+            if not isinstance(pattern, URLPattern) or pattern.name in open_views:
+                continue
+            if getattr(pattern.callback, "is_public_api", False):
+                self.assertTrue(str(pattern.pattern).startswith("api/public/v1/"), f"Unexpected public API route: {pattern.pattern}")
+                continue
+            if not isinstance(getattr(pattern.callback, "required_role", None), Role):
+                missing.append(pattern.name)
         self.assertEqual(missing, [])
+
+    def test_grouped_sidebar_tabbed_product_detail_and_public_catalog(self):
+        self.as_role("os-viewer")
+        self.product.is_public = True
+        self.product.save()
+        dashboard = self.client.get(reverse("dashboard"))
+        for heading in ("Overview", "Portfolio", "Commercial", "Operations"):
+            self.assertContains(dashboard, heading)
+        self.assertNotContains(dashboard, "Component catalog")
+        self.assertEqual(self.client.get("/catalog/").status_code, 404)
+        self.assertContains(dashboard, "data-theme-toggle")
+        self.assertContains(dashboard, "data-profile-toggle")
+        self.assertContains(dashboard, reverse("set_language"))
+        for tab in ("overview", "metrics", "clients", "links", "public"):
+            resp = self.client.get(f"{reverse('product-detail', args=[self.product.pk])}?tab={tab}")
+            self.assertEqual(resp.status_code, 200)
+        catalog = self.client.get(reverse("public-catalog"))
+        self.assertEqual(catalog.status_code, 200)
+        self.assertContains(catalog, self.product.name)
+
+    def test_language_toggle_switches_ui_between_english_and_spanish_and_profile_holds_signout(self):
+        self.as_role("os-viewer")
+        profile_en = self.client.get(reverse("profile"))
+        self.assertContains(profile_en, reverse("logout"))
+        self.assertContains(profile_en, "Sign out")
+        response = self.client.post(reverse("set_language"), {"language": "es", "next": reverse("dashboard")}, follow=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Portafolio")
+        self.assertContains(response, "Catálogo público")
+        self.assertContains(response, "Cerrar sesión")
+        self.assertContains(response, '<input type="hidden" name="language" value="en">', html=True)
+        response_en = self.client.post(reverse("set_language"), {"language": "en", "next": reverse("dashboard")}, follow=True)
+        self.assertEqual(response_en.status_code, 200)
+        self.assertContains(response_en, "Portfolio")
+        self.assertContains(response_en, "Sign out")
+        self.assertContains(response_en, '<input type="hidden" name="language" value="es">', html=True)
 
     def test_user_without_a_role_is_refused_and_the_refusal_is_recorded(self):
         user = self.as_role(None)

@@ -1,3 +1,16 @@
-{% load static %}<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ page_title }} | Lúmina W OS</title><link rel="icon" type="image/webp" href="https://www.luminaw.co/brand/logo.webp"><link rel="stylesheet" href="{% static 'os_ui/css/app.css' %}"></head>
-<body><a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-ui-sm focus:bg-white focus:px-3 focus:py-2">Skip to content</a>{% block body %}{% endblock %}<script src="{% static 'os_ui/js/demo.js' %}"></script></body></html>
+{% load i18n static %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ page_title }} | Lúmina W OS</title>
+  <link rel="icon" type="image/webp" href="https://www.luminaw.co/brand/logo.webp">
+  <script src="{% static 'os_ui/js/theme.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'os_ui/css/app.css' %}">
+</head>
+<body>
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-ui-sm focus:bg-white focus:px-3 focus:py-2 dark:focus:bg-slate-900 dark:focus:text-slate-100">{% trans "Skip to content" %}</a>
+  {% block body %}{% endblock %}
+  <script src="{% static 'os_ui/js/demo.js' %}"></script>
+</body>
+</html>

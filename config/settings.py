@@ -21,11 +21,12 @@ CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
-    "django_otp", "django_otp.plugins.otp_totp", "axes", "os_ui", "integrations",
+    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "os_ui", "integrations", "public_api", "api",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware", "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware", "django_otp.middleware.OTPMiddleware", "os_ui.middleware.RequireMFAMiddleware",
     "os_ui.audit.AuditMiddleware", "django.contrib.messages.middleware.MessageMiddleware",
@@ -34,7 +35,7 @@ MIDDLEWARE = [
 ]
 AUTHENTICATION_BACKENDS = ["axes.backends.AxesStandaloneBackend", "django.contrib.auth.backends.ModelBackend"]
 ROOT_URLCONF = "config.urls"
-TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [], "APP_DIRS": True, "OPTIONS": {"builtins": ["os_ui.templatetags.roles"], "context_processors": ["django.template.context_processors.request", "django.contrib.auth.context_processors.auth", "django.contrib.messages.context_processors.messages"]}}]
+TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [], "APP_DIRS": True, "OPTIONS": {"builtins": ["os_ui.templatetags.roles"], "context_processors": ["django.template.context_processors.request", "django.template.context_processors.i18n", "django.contrib.auth.context_processors.auth", "django.contrib.messages.context_processors.messages"]}}]
 WSGI_APPLICATION = "config.wsgi.application"
 
 database_url = os.environ.get("DATABASE_URL", "").strip()
@@ -53,7 +54,12 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en"
+LANGUAGES = [
+    ("en", "English"),
+    ("es", "Español"),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "America/Bogota"
 USE_I18N = True
 USE_TZ = True
@@ -118,6 +124,25 @@ INTEGRATIONS_SIGNING_KEY_ID = os.environ.get("INTEGRATIONS_SIGNING_KEY_ID", "").
 INTEGRATIONS_ALLOWED_HOSTS = [h.strip().lower() for h in os.environ.get("INTEGRATIONS_ALLOWED_HOSTS", "").split(",") if h.strip()]
 # Integration alerts (IPI-OBS-04). Empty: alerts are only logged.
 INTEGRATIONS_ALERT_EMAILS = [a.strip() for a in os.environ.get("INTEGRATIONS_ALERT_EMAILS", "").split(",") if a.strip()]
+
+# Public catalog API (/api/public/v1/) for luminaw-page. When set, callers must send Authorization: Bearer <token>.
+PUBLIC_CATALOG_TOKEN = os.environ.get("PUBLIC_CATALOG_TOKEN", "").strip()
+
+# Internal panel API (/api/v1/) for luminaw-os-front. Session + CSRF + MFA + role permissions, JSON only.
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "api.permissions.IsVerifiedOSUser",
+    ],
+    "DEFAULT_RENDERER_CLASSES": [
+        "rest_framework.renderers.JSONRenderer",
+    ],
+    "DEFAULT_PARSER_CLASSES": [
+        "rest_framework.parsers.JSONParser",
+    ],
+}
 
 # Outgoing email: the Brevo SMTP relay in production, with a key used by Lúmina OS only. Console when unset.
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "").strip()

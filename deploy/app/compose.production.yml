@@ -12,7 +12,7 @@ services:
   # Product pulls: runs the due jobs every 5 minutes. A failed tick is logged
   # and the next one runs anyway; the circuit breaker lives in the app.
   sync:
-    image: ghcr.io/lumina-w/luminaw-os@${IMAGE_DIGEST:?set IMAGE_DIGEST}
+    image: ghcr.io/lumina-w/luminaw-os-back@${IMAGE_DIGEST:?set IMAGE_DIGEST}
     init: true
     env_file: ${LUMINAW_OS_ENV_FILE:?set LUMINAW_OS_ENV_FILE}
     environment:

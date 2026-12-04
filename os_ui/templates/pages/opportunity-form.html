@@ -1,1 +1,24 @@
-{% extends "layouts/panel.html" %}{% block content %}{% include "molecules/page-header.html" with eyebrow="Sales" title=page_title description="Record a prospect or client, its interest, current stage, and next follow-up." %}<form method="post" class="ui-card max-w-3xl" novalidate>{% csrf_token %}{% if form.non_field_errors %}<div class="ui-error mb-4" role="alert">{{ form.non_field_errors }}</div>{% endif %}<div class="grid gap-5 md:grid-cols-2">{% for field in form %}<div class="{% if field.name == 'next_action' %}md:col-span-2{% endif %}"><label class="ui-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="text-red-700"> *</span>{% endif %}</label>{{ field }}{% if field.help_text %}<p class="ui-help">{{ field.help_text }}</p>{% endif %}{% for error in field.errors %}<p class="ui-error" role="alert">{{ error }}</p>{% endfor %}</div>{% endfor %}</div><div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><a href="{% url 'opportunity-list' %}" class="ui-button ui-button-secondary">Cancel</a><button type="submit" class="ui-button ui-button-primary">Save opportunity</button></div></form>{% endblock %}
+{% extends "layouts/panel.html" %}{% load i18n %}
+{% block content %}
+{% trans "Sales" as h_eyebrow %}
+{% trans "Record a prospect or client, its interest, current stage, and next follow-up." as h_desc %}
+{% include "molecules/page-header.html" with eyebrow=h_eyebrow title=page_title description=h_desc %}
+<form method="post" class="ui-card max-w-3xl" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="ui-error mb-4" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="grid gap-5 md:grid-cols-2">
+    {% for field in form %}
+      <div class="{% if field.name == 'next_action' %}md:col-span-2{% endif %}">
+        <label class="ui-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="text-red-700 dark:text-red-400"> *</span>{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="ui-help">{{ field.help_text }}</p>{% endif %}
+        {% for error in field.errors %}<p class="ui-error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+  <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <a href="{% url 'opportunity-list' %}" class="ui-button ui-button-secondary">{% trans "Cancel" %}</a>
+    <button type="submit" class="ui-button ui-button-primary">{% trans "Save opportunity" %}</button>
+  </div>
+</form>
+{% endblock %}

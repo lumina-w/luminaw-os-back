@@ -50,7 +50,9 @@ class AuditMiddleware:
     @staticmethod
     def _auth_paths():
         # Sign-in steps have their own events (signals); a POST there is not a data change.
-        return {reverse(name) for name in ("login", "logout", "mfa-setup", "mfa-verify")}
+        paths = {reverse(name) for name in ("login", "logout", "mfa-setup", "mfa-verify")}
+        paths.update({"/api/v1/auth/login/", "/api/v1/auth/logout/", "/api/v1/auth/mfa/setup/", "/api/v1/auth/mfa/verify/"})
+        return paths
 
 
 @receiver(user_logged_in)

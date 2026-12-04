@@ -1,1 +1,55 @@
-{% extends "layouts/panel.html" %}{% block content %}{% include "molecules/page-header.html" with eyebrow="Private panel" title="Home" description="Current products, services, clients, and open follow-ups." action_href="opportunity-form" action_label="Add opportunity" %}<section class="grid gap-4 md:grid-cols-2"><div class="ui-card"><h2 class="text-lg font-bold text-ink">Active products</h2><ul class="mt-4 space-y-3">{% for item in active_products %}<li class="flex items-center justify-between gap-3"><a href="{% url 'product-detail' item.pk %}" class="font-medium text-ink underline decoration-brand-blue decoration-2 underline-offset-4">{{ item.name }}</a><span class="text-sm text-slate-600">{{ item.client_count }} client{{ item.client_count|pluralize }}</span></li>{% empty %}<li class="text-sm text-slate-600">No active products.</li>{% endfor %}</ul></div><div class="ui-card"><h2 class="text-lg font-bold text-ink">Active services</h2><ul class="mt-4 space-y-3">{% for item in active_services %}<li class="flex items-center justify-between gap-3"><a href="{% url 'service-list' %}" class="font-medium text-ink underline decoration-brand-blue decoration-2 underline-offset-4">{{ item.name }}</a><span class="text-sm text-slate-600">{{ item.client_count }} client{{ item.client_count|pluralize }}</span></li>{% empty %}<li class="text-sm text-slate-600">No active services.</li>{% endfor %}</ul></div></section><section class="mt-6 grid gap-4 md:grid-cols-2"><div class="ui-card"><h2 class="text-lg font-bold text-ink">Follow-ups today</h2>{% include "organisms/follow-up-agenda.html" with opportunities=today_followups %}</div><div class="ui-card"><h2 class="text-lg font-bold text-ink">Overdue follow-ups</h2>{% include "organisms/follow-up-agenda.html" with opportunities=overdue_followups %}</div></section><section class="ui-card mt-6"><h2 class="text-lg font-bold text-ink">Frequent access</h2><div class="mt-4 flex flex-wrap gap-3"><a class="ui-button ui-button-secondary" href="{% url 'product-list' %}">Products</a><a class="ui-button ui-button-secondary" href="{% url 'client-list' %}">Clients</a><a class="ui-button ui-button-secondary" href="{% url 'tool-list' %}">Tools</a><a class="ui-button ui-button-secondary" href="{% url 'guide-list' %}">Processes</a></div></section>{% endblock %}
+{% extends "layouts/panel.html" %}{% load i18n %}
+{% block content %}
+{% trans "Private panel" as h_eyebrow %}
+{% trans "Home" as h_title %}
+{% trans "Current products, services, clients, and open follow-ups." as h_desc %}
+{% trans "Add opportunity" as h_action %}
+{% include "molecules/page-header.html" with eyebrow=h_eyebrow title=h_title description=h_desc action_href="opportunity-form" action_label=h_action %}
+<section class="grid gap-4 md:grid-cols-2">
+  <div class="ui-card">
+    <h2 class="text-lg font-bold text-ink dark:text-slate-100">{% trans "Active products" %}</h2>
+    <ul class="mt-4 space-y-3">
+      {% for item in active_products %}
+        <li class="flex items-center justify-between gap-3">
+          <a href="{% url 'product-detail' item.pk %}" class="font-medium text-ink underline decoration-brand-blue decoration-2 underline-offset-4 dark:text-slate-100">{{ item.name }}</a>
+          <span class="text-sm text-slate-600 dark:text-slate-400">{% blocktrans count counter=item.client_count %}{{ counter }} client{% plural %}{{ counter }} clients{% endblocktrans %}</span>
+        </li>
+      {% empty %}
+        <li class="text-sm text-slate-600 dark:text-slate-400">{% trans "No active products." %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div class="ui-card">
+    <h2 class="text-lg font-bold text-ink dark:text-slate-100">{% trans "Active services" %}</h2>
+    <ul class="mt-4 space-y-3">
+      {% for item in active_services %}
+        <li class="flex items-center justify-between gap-3">
+          <a href="{% url 'service-list' %}" class="font-medium text-ink underline decoration-brand-blue decoration-2 underline-offset-4 dark:text-slate-100">{{ item.name }}</a>
+          <span class="text-sm text-slate-600 dark:text-slate-400">{% blocktrans count counter=item.client_count %}{{ counter }} client{% plural %}{{ counter }} clients{% endblocktrans %}</span>
+        </li>
+      {% empty %}
+        <li class="text-sm text-slate-600 dark:text-slate-400">{% trans "No active services." %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+<section class="mt-6 grid gap-4 md:grid-cols-2">
+  <div class="ui-card">
+    <h2 class="text-lg font-bold text-ink dark:text-slate-100">{% trans "Follow-ups today" %}</h2>
+    {% include "organisms/follow-up-agenda.html" with opportunities=today_followups %}
+  </div>
+  <div class="ui-card">
+    <h2 class="text-lg font-bold text-ink dark:text-slate-100">{% trans "Overdue follow-ups" %}</h2>
+    {% include "organisms/follow-up-agenda.html" with opportunities=overdue_followups %}
+  </div>
+</section>
+<section class="ui-card mt-6">
+  <h2 class="text-lg font-bold text-ink dark:text-slate-100">{% trans "Frequent access" %}</h2>
+  <div class="mt-4 flex flex-wrap gap-3">
+    <a class="ui-button ui-button-secondary" href="{% url 'product-list' %}">{% trans "Products" %}</a>
+    <a class="ui-button ui-button-secondary" href="{% url 'client-list' %}">{% trans "Clients" %}</a>
+    <a class="ui-button ui-button-secondary" href="{% url 'tool-list' %}">{% trans "Tools" %}</a>
+    <a class="ui-button ui-button-secondary" href="{% url 'guide-list' %}">{% trans "Processes" %}</a>
+  </div>
+</section>
+{% endblock %}

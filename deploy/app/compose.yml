@@ -8,7 +8,7 @@
 name: ${COMPOSE_PROJECT_NAME:?set COMPOSE_PROJECT_NAME (luminaw-os-production or luminaw-os-staging)}
 
 x-app: &app
-  image: ghcr.io/lumina-w/luminaw-os@${IMAGE_DIGEST:?set IMAGE_DIGEST}
+  image: ghcr.io/lumina-w/luminaw-os-back@${IMAGE_DIGEST:?set IMAGE_DIGEST}
   init: true
   env_file: ${LUMINAW_OS_ENV_FILE:?set LUMINAW_OS_ENV_FILE}
   environment:

@@ -1,0 +1,26 @@
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+
+from . import views
+
+router = DefaultRouter()
+router.register("products", views.ProductViewSet, basename="api-product")
+router.register("services", views.ServiceViewSet, basename="api-service")
+router.register("links", views.ExternalLinkViewSet, basename="api-link")
+router.register("clients", views.ClientViewSet, basename="api-client")
+router.register("opportunities", views.OpportunityViewSet, basename="api-opportunity")
+router.register("tools", views.ToolLinkViewSet, basename="api-tool")
+router.register("processes", views.ProcessGuideViewSet, basename="api-process")
+
+urlpatterns = [
+    path("auth/csrf/", views.auth_csrf, name="api-auth-csrf"),
+    path("auth/me/", views.auth_me, name="api-auth-me"),
+    path("auth/login/", views.auth_login, name="api-auth-login"),
+    path("auth/logout/", views.auth_logout, name="api-auth-logout"),
+    path("auth/mfa/setup/", views.auth_mfa_setup, name="api-auth-mfa-setup"),
+    path("auth/mfa/verify/", views.auth_mfa_verify, name="api-auth-mfa-verify"),
+    path("dashboard/", views.dashboard_overview, name="api-dashboard"),
+    path("public-catalog/", views.public_catalog_overview, name="api-public-catalog"),
+    path("integrations/", views.integrations_overview, name="api-integrations"),
+    path("", include(router.urls)),
+]

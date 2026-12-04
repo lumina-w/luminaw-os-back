@@ -1779,6 +1779,11 @@
     top: calc(100% + var(--w-space-2));
     translate: -50% calc(var(--w-space-1) * -1);
   }
+  .w-tooltip__bubble--right {
+    top: 50%;
+    left: calc(100% + var(--w-space-2));
+    translate: calc(var(--w-space-1) * -1) -50%;
+  }
   .w-tooltip__bubble--portal {
     position: fixed;
     bottom: auto;
@@ -1804,6 +1809,11 @@
       visibility 0s;
   }
 
+  .w-tooltip:is(:hover, :focus-within, [data-visible]):not([data-dismissed])
+    > .w-tooltip__bubble--right {
+    translate: 0 -50%;
+  }
+
   .w-tooltip[data-tooltip-kind='label']:has(.w-tooltip [aria-disabled='true'])
     > .w-tooltip__bubble {
     opacity: 0;
@@ -1827,6 +1837,15 @@
   .w-tooltip--fixed:is(:hover, :focus-within, [data-visible]):not([data-dismissed])
     > .w-tooltip__bubble--top {
     translate: -50% calc(-100% - var(--w-space-2));
+  }
+  .w-tooltip--fixed > .w-tooltip__bubble--right {
+    top: var(--_tooltip-y);
+    left: calc(var(--_tooltip-x) + var(--w-space-2));
+    translate: calc(var(--w-space-1) * -1) -50%;
+  }
+  .w-tooltip--fixed:is(:hover, :focus-within, [data-visible]):not([data-dismissed])
+    > .w-tooltip__bubble--right {
+    translate: 0 -50%;
   }
 
   .w-section-header,
@@ -3274,6 +3293,16 @@
   display: flex;
   width: 100%;
   box-sizing: border-box;
+}
+/* Icon and text share one line box, so the icon sits on the text's vertical center. */
+.w-sidebar__group .w-nav-link__label {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--w-space-2-5);
+}
+.w-sidebar__group .w-nav-link__label .w-icon {
+  flex: none;
 }
 .w-sidebar__footer {
   margin-top: auto;

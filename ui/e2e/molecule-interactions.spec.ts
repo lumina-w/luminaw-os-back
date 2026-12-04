@@ -76,3 +76,33 @@ test('tab list never scrolls vertically', async ({ page }) => {
   expect(await list.evaluate((node) => node.scrollHeight <= node.clientHeight)).toBe(true);
   expect(await list.evaluate((node) => getComputedStyle(node).overflowY)).toBe('hidden');
 });
+
+test('sidebar icons sit on the text center and collapsed tooltips open to the right', async ({
+  page,
+}) => {
+  await page.goto('/iframe.html?id=organisms-sidebar--default&viewMode=story');
+  const sidebar = page.locator('.w-sidebar').first();
+  const link = sidebar.getByRole('link', { name: 'Products' });
+  const centers = await link.evaluate((node) => {
+    const center = (element: Element) => {
+      const box = element.getBoundingClientRect();
+      return box.top + box.height / 2;
+    };
+    const label = node.querySelector('.w-nav-link__label')!;
+    return { icon: center(label.querySelector('svg')!), label: center(label) };
+  });
+  expect(Math.abs(centers.icon - centers.label)).toBeLessThanOrEqual(1);
+
+  await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await expect.poll(() => sidebar.evaluate((node) => node.getAnimations().length)).toBe(0);
+  const collapsed = sidebar.getByRole('link', { name: 'Products' });
+  const icon = await collapsed.locator('svg').boundingBox();
+  const box = await collapsed.boundingBox();
+  expect(Math.abs(icon!.x + icon!.width / 2 - (box!.x + box!.width / 2))).toBeLessThanOrEqual(1);
+
+  await collapsed.hover();
+  const bubble = page.locator('body > .w-tooltip__bubble--right', { hasText: 'Products' });
+  await expect(bubble).toBeVisible();
+  const bubbleBox = await bubble.boundingBox();
+  expect(bubbleBox!.x).toBeGreaterThanOrEqual(box!.x + box!.width);
+});

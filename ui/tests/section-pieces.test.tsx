@@ -92,6 +92,27 @@ describe('section pieces', () => {
     );
   });
 
+  it('shows item icons beside the text and collapsed tooltips on the right', async () => {
+    const user = userEvent.setup();
+    render(
+      <Sidebar
+        label="Sidebar"
+        groups={[
+          { label: 'Catalog', items: [{ href: '/products', label: 'Products', icon: 'stack' }] },
+        ]}
+        collapseLabel="Collapse sidebar"
+        expandLabel="Expand sidebar"
+      />,
+    );
+
+    const link = screen.getByRole('link', { name: 'Products' });
+    expect(link.querySelector('.w-nav-link__label svg')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+    const bubble = document.body.querySelector(':scope > .w-tooltip__bubble--right');
+    expect(bubble).toHaveTextContent('Products');
+    expect(bubble).toHaveClass('w-tooltip__bubble--portal');
+  });
+
   it('renders footer navigation with accessible links', () => {
     render(
       <Footer

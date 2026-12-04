@@ -79,7 +79,12 @@ export function Sidebar({
                   {group.items.map((item) => (
                     <li key={item.href}>
                       {collapsed ? (
-                        <Tooltip content={item.label} kind="label">
+                        <Tooltip
+                          content={item.label}
+                          kind="label"
+                          placement="right"
+                          strategy="fixed"
+                        >
                           <NavLink
                             {...state(item)}
                             href={item.href}
@@ -100,6 +105,7 @@ export function Sidebar({
                             item.badge ? <Badge variant="subtle">{item.badge}</Badge> : undefined
                           }
                         >
+                          {item.icon && <Icon name={item.icon} />}
                           {item.label}
                         </NavLink>
                       )}

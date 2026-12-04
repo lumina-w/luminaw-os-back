@@ -6,33 +6,71 @@ import { Sidebar, type SidebarProps } from '@/components/organisms/sidebar/sideb
 const meta = { title: 'Organisms/Sidebar', component: Sidebar } satisfies Meta<typeof Sidebar>;
 export default meta;
 type Story = StoryObj<typeof Sidebar>;
+const planned = (phase: number) => ({
+  badge: `Phase ${phase}`,
+  disabled: true,
+  disabledReason: `Arrives in phase ${phase}`,
+});
+
+/** Mirrors the Lúmina W OS module map, so its icons are reviewed here first. */
 const sidebar: SidebarProps = {
-  label: 'Navegación principal',
-  collapseLabel: 'Colapsar menú',
-  expandLabel: 'Expandir menú',
-  profile: { name: 'Valentina Ramírez', meta: 'Administradora' },
+  label: 'Sidebar',
+  collapseLabel: 'Collapse sidebar',
+  expandLabel: 'Expand sidebar',
+  profile: { name: 'Valentina Ramírez', meta: 'Administrator' },
   brand: <Logo brand="lumina-w" product="OS" src={luminaIcon} href="/" />,
   groups: [
     {
-      label: 'General',
+      label: 'Direction',
       items: [
-        { href: '#inicio', label: 'Inicio', current: true, icon: 'compass' },
-        { href: '#actividad', label: 'Actividad', icon: 'chart-line-up' },
+        { href: '#dashboard', label: 'Executive dashboard', current: true, icon: 'squares-four' },
+        { href: '#office', label: 'Virtual office', icon: 'compass' },
+        { href: '#objectives', label: 'Objectives', icon: 'paper-plane-tilt' },
+        { href: '#tasks', label: 'Tasks', icon: 'check' },
+        { href: '#approvals', label: 'Approvals', icon: 'user-check' },
       ],
     },
     {
-      label: 'Administración',
+      label: 'Technology',
       items: [
-        { href: '#equipo', label: 'Equipo', icon: 'users' },
-        { href: '#ajustes', label: 'Ajustes', icon: 'gear' },
+        { href: '#products', label: 'Products', icon: 'stack' },
+        { href: '#engineering', label: 'Engineering', icon: 'hash' },
+        { href: '#design', label: 'Design', icon: 'pencil-simple' },
+        { href: '#infrastructure', label: 'Infrastructure', icon: 'globe' },
+        { href: '#security', label: 'Security', icon: 'shield-check' },
+      ],
+    },
+    {
+      label: 'Business',
+      items: [
+        { href: '#crm', label: 'CRM', icon: 'users' },
+        { href: '#sales', label: 'Sales', icon: 'chart-line-up' },
+        { href: '#finance', label: 'Finance', icon: 'coin' },
+        { href: '#client-projects', label: 'Client projects', icon: 'briefcase', ...planned(2) },
+        { href: '#marketing', label: 'Marketing', icon: 'rss', ...planned(5) },
         {
-          href: '#marketing',
-          label: 'Marketing',
-          icon: 'rss',
-          badge: 'Planeado',
-          disabled: true,
-          disabledReason: 'Llega en la fase 5',
+          href: '#customer-success',
+          label: 'Customer success',
+          icon: 'chat-circle',
+          ...planned(5),
         },
+      ],
+    },
+    {
+      label: 'Operations',
+      items: [
+        { href: '#agents', label: 'Agents', icon: 'cpu' },
+        { href: '#automations', label: 'Automations', icon: 'clock' },
+        { href: '#knowledge', label: 'Knowledge', icon: 'article' },
+        { href: '#integrations', label: 'Integrations', icon: 'share-network' },
+      ],
+    },
+    {
+      label: 'Administration',
+      items: [
+        { href: '#users', label: 'Users', icon: 'user-plus' },
+        { href: '#audit', label: 'Audit', icon: 'list' },
+        { href: '#settings', label: 'Settings', icon: 'gear' },
       ],
     },
   ],

@@ -12,7 +12,8 @@ import { createPortal } from 'react-dom';
 import { cn } from '@/lib/cn';
 import { describedBy } from '@/lib/disabled';
 
-export type TooltipPlacement = 'top' | 'bottom';
+/** `right` suits a narrow rail (a collapsed sidebar), where a centered bubble would be cut off. */
+export type TooltipPlacement = 'top' | 'bottom' | 'right';
 
 export interface TooltipProps {
   /** Short text, one line. Never put links or actions inside. */
@@ -71,6 +72,12 @@ export function Tooltip({
     const reset = () => setDismissed(false);
     const place = () => {
       const rect = node.getBoundingClientRect();
+      if (placement === 'right') {
+        node.style.setProperty('--_tooltip-x', `${rect.right}px`);
+        node.style.setProperty('--_tooltip-y', `${rect.top + rect.height / 2}px`);
+        setPosition({ x: rect.right, y: rect.top + rect.height / 2, placement });
+        return;
+      }
       const nextPlacement = placement === 'top' && rect.top < 60 ? 'bottom' : placement;
       node.style.setProperty('--_tooltip-x', `${rect.left + rect.width / 2}px`);
       node.style.setProperty('--_tooltip-y', `${placement === 'top' ? rect.top : rect.bottom}px`);
@@ -125,9 +132,11 @@ export function Tooltip({
               left: position.x,
               top: position.y,
               transform:
-                position.placement === 'top'
-                  ? 'translate(-50%, calc(-100% - 8px))'
-                  : 'translate(-50%, 8px)',
+                position.placement === 'right'
+                  ? 'translate(8px, -50%)'
+                  : position.placement === 'top'
+                    ? 'translate(-50%, calc(-100% - 8px))'
+                    : 'translate(-50%, 8px)',
             }
           : undefined
       }

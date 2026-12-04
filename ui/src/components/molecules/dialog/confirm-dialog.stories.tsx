@@ -34,3 +34,46 @@ export const Default: Story = {
     </Modes>
   ),
 };
+function DangerExample() {
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  return (
+    <>
+      <Button
+        className="w-dialog-trigger"
+        icon="trash"
+        tone="danger"
+        variant="ghost"
+        onClick={() => setOpen(true)}
+      >
+        Delete client
+      </Button>
+      <ConfirmDialog
+        open={open}
+        tone="danger"
+        title="Delete Acme?"
+        onClose={() => setOpen(false)}
+        onConfirm={() => {
+          setLoading(true);
+          window.setTimeout(() => {
+            setLoading(false);
+            setOpen(false);
+          }, 1200);
+        }}
+        loading={loading}
+        loadingLabel="Deleting"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+      >
+        Acme and its contacts will be deleted. This cannot be undone.
+      </ConfirmDialog>
+    </>
+  );
+}
+export const Danger: Story = {
+  render: () => (
+    <Modes>
+      <DangerExample />
+    </Modes>
+  ),
+};

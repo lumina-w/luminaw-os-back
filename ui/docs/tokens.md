@@ -37,6 +37,12 @@ What each role is for lives in `src/tokens/usage.ts` (`colorUsage`, `paletteUsag
 `fontUsage`, `brandFileUsage`); Storybook prints it next to every swatch, specimen and file,
 and a test fails when a token has no description.
 
+Added for destructive actions: `action-danger` and `action-danger-hover` (palette `red-700` and
+the new `red-800`), the fill of a primary button with `tone="danger"`. They stay the same red in
+both themes, like `action-primary`, so white text keeps 4.5:1; secondary and ghost danger buttons
+use the theme-aware `status-danger` for text and border instead, because a dark red fails on dark
+surfaces.
+
 Added for code blocks: `bg-code` (light `#1b1f28`, dark `#1a1a2e`) and `text-code` (`#e8eaf6`).
 
 | Token                                | Light                                   | Dark                                    | Replaces (wavival.dev / Lúmina W)          |
@@ -56,6 +62,7 @@ Added for code blocks: `bg-code` (light `#1b1f28`, dark `#1a1a2e`) and `text-cod
 | `text-accent`                        | `#1565c0`                               | `#5b8cff`                               | `--blue-text`                              |
 | `accent`, `accent-subtle`            | `#407bff`, `#dee9ff`                    | `#407bff`, blue 16%                     | `--blue` / `--brand-blue`, `--brand-light` |
 | `action-primary`, `-hover`           | `#1565c0`, `#0f4c91`                    | same                                    | `--btn`, `--btn-h`                         |
+| `action-danger`, `-hover`            | `#b91c1c`, `#991b1b`                    | same                                    | new: destructive primary button fill       |
 | `text-on-action`                     | `#ffffff`                               | `#ffffff`                               | `--on-btn`                                 |
 | `focus-ring`                         | `#1565c0`                               | `#5b8cff`                               | `--link` outline                           |
 | `status-success/warning/danger/info` | `#15803d` `#c2410c` `#b91c1c` `#1565c0` | `#4ade80` `#fb923c` `#fca5a5` `#5b8cff` | `--ok`, `--warn`, `--danger`               |

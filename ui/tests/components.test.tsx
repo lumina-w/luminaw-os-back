@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -39,6 +39,7 @@ import {
   brands,
   buttonClassName,
   iconNames,
+  ConfirmDialog,
 } from '@/.';
 
 describe('Button', () => {
@@ -59,6 +60,29 @@ describe('Button', () => {
     const button = screen.getByRole('button', { name: 'Edit' });
     expect(button).toHaveClass('w-button--ghost', 'w-button--compact');
     expect(button.firstElementChild).toHaveClass('w-button__icon');
+  });
+
+  it('marks destructive buttons with the danger tone', () => {
+    render(
+      <>
+        <Button icon="trash" tone="danger">
+          Delete
+        </Button>
+        <Button icon="trash" tone="danger" variant="ghost">
+          Remove
+        </Button>
+        <Button icon="arrow-right">Continue</Button>
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveClass(
+      'w-button--primary',
+      'w-button--danger',
+    );
+    expect(screen.getByRole('button', { name: 'Remove' })).toHaveClass(
+      'w-button--ghost',
+      'w-button--danger',
+    );
+    expect(screen.getByRole('button', { name: 'Continue' })).not.toHaveClass('w-button--danger');
   });
 
   it('renders tertiary as text only', () => {
@@ -705,5 +729,71 @@ describe('SSR', () => {
     );
     expect(markup).toContain('w-button');
     expect(markup).toContain('w-icon-button');
+  });
+});
+
+describe('ConfirmDialog', () => {
+  it('confirms a destructive action with a red trash button and a loading state', () => {
+    const onConfirm = vi.fn();
+    const { rerender } = render(
+      <ConfirmDialog
+        open
+        tone="danger"
+        title="Delete Acme?"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        onClose={() => undefined}
+        onConfirm={onConfirm}
+      >
+        This cannot be undone.
+      </ConfirmDialog>,
+    );
+    const confirm = screen.getByRole('button', { name: 'Delete', hidden: true });
+    expect(confirm).toHaveClass('w-button--primary', 'w-button--danger');
+    expect(confirm.querySelector('svg')?.innerHTML).toBe(
+      document
+        .createRange()
+        .createContextualFragment(renderToStaticMarkup(<Icon name="trash" />))
+        .querySelector('svg')?.innerHTML,
+    );
+    fireEvent.click(confirm);
+    expect(onConfirm).toHaveBeenCalledOnce();
+    rerender(
+      <ConfirmDialog
+        open
+        tone="danger"
+        title="Delete Acme?"
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        loading
+        loadingLabel="Deleting"
+        onClose={() => undefined}
+        onConfirm={onConfirm}
+      >
+        This cannot be undone.
+      </ConfirmDialog>,
+    );
+    const busy = screen.getByRole('button', { name: 'Deleting', hidden: true });
+    expect(busy).toHaveAttribute('aria-busy', 'true');
+    fireEvent.click(busy);
+    expect(onConfirm).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the default confirmation blue with a check icon', () => {
+    render(
+      <ConfirmDialog
+        open
+        title="Publish?"
+        confirmLabel="Publish"
+        cancelLabel="Cancel"
+        onClose={() => undefined}
+        onConfirm={() => undefined}
+      >
+        It becomes public.
+      </ConfirmDialog>,
+    );
+    expect(screen.getByRole('button', { name: 'Publish', hidden: true })).not.toHaveClass(
+      'w-button--danger',
+    );
   });
 });

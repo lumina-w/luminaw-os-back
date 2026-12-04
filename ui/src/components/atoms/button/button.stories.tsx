@@ -99,3 +99,28 @@ export const Tertiary: Story = {
     </Modes>
   ),
 };
+export const Danger: Story = {
+  render: () => (
+    <Modes>
+      <div className="flex flex-wrap items-center gap-4">
+        <>
+          <A.Button icon="trash" tone="danger">
+            Delete
+          </A.Button>
+          <A.Button icon="trash" tone="danger" variant="secondary" size="md">
+            Delete
+          </A.Button>
+          <A.Button icon="trash" tone="danger" variant="ghost" size="compact">
+            Delete
+          </A.Button>
+          <A.Button icon="trash" tone="danger" disabled disabledReason="Other records still use it">
+            Delete
+          </A.Button>
+          <A.Button icon="trash" tone="danger" loading loadingLabel="Deleting">
+            Delete
+          </A.Button>
+        </>
+      </div>
+    </Modes>
+  ),
+};

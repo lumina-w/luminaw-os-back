@@ -1,6 +1,6 @@
 # API de Blog W
 
-> Última actualización: 2026-10-01
+> Última actualización: 2026-12-04
 
 Referencia de las rutas de `src/app/api/*/route.ts` y de las server actions.
 Si agregas o cambias una ruta, actualiza este archivo (lo pide `CLAUDE.md`).
@@ -34,6 +34,25 @@ Si agregas o cambias una ruta, actualiza este archivo (lo pide `CLAUDE.md`).
   en N minutos."}` (o `"Too many attempts. Try again in N minutes."`). La tabla completa está en [SECURITY](SECURITY.md#límites-de-frecuencia).
 - **Permisos** se leen de la base en cada request (`getCurrentUser()`), no del
   token. La admin es la cuenta con el correo de `ADMIN_EMAIL`.
+
+## OpenAPI reference (developers only)
+
+The machine-readable reference of every route handler is an OpenAPI 3.1
+document maintained in `src/lib/openapi/document.ts`. Any route change updates
+it in the same PR: `src/lib/openapi/document.test.ts` fails when a
+`src/app/api/**/route.ts` exports a method that the document lacks, or when the
+document lists a path or method no handler serves.
+
+| Route | What |
+|---|---|
+| `GET /api/docs` | Swagger UI, self-hosted from `swagger-ui-dist` (no CDN). "Try it out" only runs GET requests |
+| `GET /api/openapi.json` | The OpenAPI 3.1 document |
+| `GET /api/docs/assets/{file}` | The Swagger UI files the page loads (`swagger-ui.css`, `swagger-ui-bundle.js`, `init.js`) |
+
+All three are for the admin only (the account with `ADMIN_EMAIL`, checked with
+`getCurrentUser()` inside each handler) and answer `404` to everyone else,
+signed in or not, so they do not reveal that they exist. They are served on the
+app domain in every environment.
 
 ## Posts
 

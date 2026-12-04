@@ -1,6 +1,6 @@
 # Seguridad
 
-> Última actualización: 2026-10-02
+> Última actualización: 2026-12-04
 
 Mecanismos de seguridad del blog, dónde viven en el código y qué riesgos están
 aceptados o pendientes. Las reglas cortas que debe respetar un agente están en
@@ -110,6 +110,12 @@ middleware y los tests.
 - **Rutas `/api/*`:** CSP cerrada (`default-src 'none'`) y
   `Cache-Control: private, no-store`, porque las respuestas dependen de la
   sesión.
+- **`/api/docs` (Swagger UI, admin only):** its own CSP, `API_DOCS_CSP`, which
+  replaces the locked one: `script-src 'self'` with no inline scripts and no CDN
+  (the assets are served from `swagger-ui-dist` by `/api/docs/assets/{file}`,
+  an allow-list of three files), `style-src 'self' 'unsafe-inline'`,
+  `img-src 'self' data:` and `connect-src 'self'`. The page, the document and
+  the assets answer `404` to anyone but the admin ([API](API.md#openapi-reference-developers-only)).
 - **Páginas:** el middleware (`src/middleware.ts`) genera un nonce por request y
   pone la CSP. `script-src` usa el nonce más `'strict-dynamic'`, sin
   `'unsafe-inline'`: el layout es `force-dynamic`, así que cada request puede
@@ -189,6 +195,9 @@ una variable `NEXT_PUBLIC_*`. El CI corre `gitleaks` en cada PR.
 - Queda una advisory moderada (`GHSA-82fw-gwwq-j7x9`, en `@vitest/mocker`) que
   afecta solo a desarrollo, por `vitest`. Arreglarla exige subir a vitest 5, un
   cambio mayor; no llega a producción.
+- `swagger-ui-dist` (runtime) only serves the admin's API reference. Its
+  `@scarf/scarf` install telemetry is off through `scarfSettings.enabled: false`
+  in `package.json`.
 
 ## Riesgos aceptados y pendientes
 

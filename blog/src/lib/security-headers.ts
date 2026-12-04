@@ -21,6 +21,23 @@ export const STATIC_SECURITY_HEADERS: { key: string; value: string }[] = [
 /** CSP de respuestas que no son páginas (API, estáticos): no cargan nada. */
 export const LOCKED_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
+/**
+ * CSP of `/api/docs` (Swagger UI, admin only). Same-origin files only, no CDN
+ * and no inline scripts; `style-src 'unsafe-inline'` and `img-src data:`
+ * because Swagger UI renders `style` attributes and `data:` SVG icons.
+ */
+export const API_DOCS_CSP = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+
 type CspOptions = {
   /** Nonce de este request (base64). */
   nonce: string;

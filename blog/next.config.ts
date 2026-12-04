@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 
-import { LOCKED_CSP, STATIC_SECURITY_HEADERS } from './src/lib/security-headers';
+import { API_DOCS_CSP, LOCKED_CSP, STATIC_SECURITY_HEADERS } from './src/lib/security-headers';
 
 const supabaseHost = process.env.SUPABASE_URL
   ? new URL(process.env.SUPABASE_URL).hostname
@@ -21,6 +21,13 @@ const nextConfig: NextConfig = {
   // (con nonce); aquí van las cabeceras fijas para todo y la CSP cerrada de lo
   // que no es una página.
   poweredByHeader: false,
+  // `/api/docs/assets/[file]` reads Swagger UI from node_modules at runtime.
+  outputFileTracingIncludes: {
+    '/api/docs/**': [
+      './node_modules/swagger-ui-dist/swagger-ui.css',
+      './node_modules/swagger-ui-dist/swagger-ui-bundle.js',
+    ],
+  },
   async headers() {
     return [
       { source: '/:path*', headers: STATIC_SECURITY_HEADERS },
@@ -32,6 +39,8 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'private, no-store' },
         ],
       },
+      // Swagger UI (admin only): listed after `/api/:path*` so its CSP replaces the locked one.
+      { source: '/api/docs', headers: [{ key: 'Content-Security-Policy', value: API_DOCS_CSP }] },
       // Estáticos de public/: los nombres no llevan hash, así que no son
       // `immutable`; un día en el navegador y una semana revalidando en la CDN.
       ...['images', 'videos', 'brand', 'icons'].map((dir) => ({

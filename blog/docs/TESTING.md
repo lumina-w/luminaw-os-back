@@ -1,6 +1,6 @@
 # Pruebas
 
-> Última actualización: 2026-10-01
+> Última actualización: 2026-12-04
 
 ## Verificación obligatoria
 
@@ -25,6 +25,13 @@ Cubren funciones puras y la lógica sin red: límites de frecuencia, cabeceras d
 seguridad y verificación de origen, moderación, SEO y JSON-LD, feeds, tokens,
 contraseñas, tipos de imagen, rutas por idioma, paginación, newsletter, remitentes
 y validación de los posts por archivo (`post-file.test.ts`).
+
+`src/lib/openapi/document.test.ts` keeps the OpenAPI document in sync with the
+route handlers: it scans `src/app/api/**/route.ts` and fails on any exported
+method without its path and method in `src/lib/openapi/document.ts`, and on any
+documented operation no handler serves. `src/lib/openapi/access.test.ts` checks
+that `/api/docs`, `/api/openapi.json` and the Swagger UI assets answer 404 to
+anonymous and non-admin accounts and 200 to the admin.
 
 ```bash
 npm test               # una pasada

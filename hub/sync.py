@@ -188,4 +188,7 @@ def sync_github(now=None, client_factory=github.GitHubClient):
     integration.last_checked_at = now
     integration.save()
     log(integration, "sync", ok=not failed, detail=integration.health_detail)
+    from security.services import sync_from_github
+
+    sync_from_github()
     return synced

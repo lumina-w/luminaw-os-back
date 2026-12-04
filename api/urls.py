@@ -19,6 +19,18 @@ from .platform import (
     product_platform,
 )
 from .operations import DeployRequestViewSet, DeployWorkflowViewSet, ObservabilityLinkViewSet, RestoreDrillViewSet, availability
+from .security import (
+    AccessReviewItemViewSet,
+    AccessReviewViewSet,
+    DependencyRuleViewSet,
+    LegalNoticeViewSet,
+    PersonalDataViewSet,
+    SecretRotationViewSet,
+    SecurityAuditViewSet,
+    VulnerabilityViewSet,
+    policy,
+    security_overview,
+)
 from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
 from .office import company_settings, executive_summary, office_overview, roles_matrix
 from .commercial import ContractViewSet, DemoViewSet, ProposalTemplateViewSet, ProposalViewSet, commercial_summary, draft_proposal
@@ -82,6 +94,14 @@ router.register("platform/restore-drills", RestoreDrillViewSet, basename="api-pl
 router.register("platform/observability", ObservabilityLinkViewSet, basename="api-platform-observability")
 router.register("platform/deploy-workflows", DeployWorkflowViewSet, basename="api-platform-deploy-workflow")
 router.register("platform/deploys", DeployRequestViewSet, basename="api-platform-deploy")
+router.register("security/vulnerabilities", VulnerabilityViewSet, basename="api-security-vulnerability")
+router.register("security/audits", SecurityAuditViewSet, basename="api-security-audit")
+router.register("security/dependency-rules", DependencyRuleViewSet, basename="api-security-dependency-rule")
+router.register("security/access-reviews", AccessReviewViewSet, basename="api-security-access-review")
+router.register("security/access-review-items", AccessReviewItemViewSet, basename="api-security-access-review-item")
+router.register("security/rotations", SecretRotationViewSet, basename="api-security-rotation")
+router.register("security/personal-data", PersonalDataViewSet, basename="api-security-personal-data")
+router.register("security/legal-notices", LegalNoticeViewSet, basename="api-security-legal-notice")
 router.register("commercial/templates", ProposalTemplateViewSet, basename="api-commercial-template")
 router.register("commercial/proposals", ProposalViewSet, basename="api-commercial-proposal")
 router.register("commercial/contracts", ContractViewSet, basename="api-commercial-contract")
@@ -119,6 +139,8 @@ urlpatterns = [
     path("profile/photo/", profile.profile_photo, name="api-profile-photo"),
     path("users/<int:pk>/photo/", profile.user_photo, name="api-user-photo"),
     path("platform/costs/", cost_summary, name="api-platform-costs"),
+    path("security/policy/", policy, name="api-security-policy"),
+    path("security/overview/", security_overview, name="api-security-overview"),
     path("platform/availability/", availability, name="api-platform-availability"),
     path("platform/engineering/", engineering_overview, name="api-platform-engineering"),
     path("products/<int:product_id>/platform/", product_platform, name="api-product-platform"),

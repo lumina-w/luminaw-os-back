@@ -147,13 +147,36 @@ class Incident(models.Model):
     severity = models.CharField(max_length=4, choices=Severity.choices, default=Severity.SEV3)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
     summary = models.TextField(blank=True)
+    responsible = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    impact = models.TextField(blank=True, help_text="Postmortem: who and what was affected, and for how long.")
+    root_cause = models.TextField(blank=True, help_text="Postmortem: why it happened.")
+    follow_up = models.TextField(blank=True, help_text="Postmortem: actions so it does not happen again.")
     postmortem_url = models.URLField(max_length=300, blank=True)
     started_at = models.DateTimeField(default=timezone.now)
+    mitigated_at = models.DateTimeField(null=True, blank=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
 
     class Meta:
         ordering = ["-started_at"]
+
+
+class IncidentEvent(models.Model):
+    """The incident timeline: status changes are recorded on their own; people add notes and actions."""
+
+    class Kind(models.TextChoices):
+        STATUS = "status", "Status change"
+        NOTE = "note", "Note"
+        ACTION = "action", "Action taken"
+
+    incident = models.ForeignKey(Incident, on_delete=models.CASCADE, related_name="events")
+    at = models.DateTimeField(default=timezone.now)
+    kind = models.CharField(max_length=6, choices=Kind.choices, default=Kind.NOTE)
+    text = models.TextField()
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+
+    class Meta:
+        ordering = ["at", "pk"]
 
 
 class Credential(models.Model):

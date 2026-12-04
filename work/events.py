@@ -18,6 +18,9 @@ CATALOG = {
     "approval.approved": "The owner approved a requested change.",
     "approval.rejected": "The owner rejected a requested change.",
     "integrations.sync_failed": "A pull from a product source failed.",
+    "agent.dispatched": "A task was dispatched to an agent.",
+    "agent.run_finished": "An agent run finished (GitHub workflow or worker).",
+    "github.pull_request_merged": "A pull request linked to a task was merged.",
 }
 
 

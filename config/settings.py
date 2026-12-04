@@ -23,7 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "drf_spectacular", "drf_spectacular_sidecar",
-    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "integrations", "public_api", "handbook", "api",
+    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "integrations", "public_api", "handbook", "api",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
@@ -138,6 +138,20 @@ if DEBUG and (BASE_DIR / ".env.integration.json").is_file():
 
 # Integration alerts (IPI-OBS-04). Empty: alerts are only logged.
 INTEGRATIONS_ALERT_EMAILS = [a.strip() for a in os.environ.get("INTEGRATIONS_ALERT_EMAILS", "").split(",") if a.strip()]
+
+# Business OS providers. Every value is read from the environment; none is stored in the database.
+GITHUB_APP_ID = os.environ.get("GITHUB_APP_ID", "").strip()
+# PEM private key of the GitHub App; literal "\n" sequences are accepted for one-line env files.
+GITHUB_APP_PRIVATE_KEY = os.environ.get("GITHUB_APP_PRIVATE_KEY", "").replace("\\n", "\n").strip()
+GITHUB_APP_INSTALLATION_ID = os.environ.get("GITHUB_APP_INSTALLATION_ID", "").strip()
+GITHUB_WEBHOOK_SECRET = os.environ.get("GITHUB_WEBHOOK_SECRET", "").strip()
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+VERCEL_TOKEN = os.environ.get("VERCEL_TOKEN", "").strip()
+VERCEL_TEAM_ID = os.environ.get("VERCEL_TEAM_ID", "").strip()
+CLOUDFLARE_API_TOKEN = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+HOSTINGER_API_TOKEN = os.environ.get("HOSTINGER_API_TOKEN", "").strip()
+# Recipients of the operations agent's daily briefing; empty keeps it in the OS only.
+OS_BRIEFING_EMAILS = [a.strip() for a in os.environ.get("OS_BRIEFING_EMAILS", "").split(",") if a.strip()]
 
 # Public catalog API (/api/public/v1/) for luminaw-page. When set, callers must send Authorization: Bearer <token>.
 PUBLIC_CATALOG_TOKEN = os.environ.get("PUBLIC_CATALOG_TOKEN", "").strip()

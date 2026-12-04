@@ -195,6 +195,7 @@ class Task(models.Model):
     due_date = models.DateField(null=True, blank=True)
     depends_on = models.ManyToManyField("self", symmetrical=False, blank=True, related_name="dependents")
     evidence = models.JSONField(default=list, blank=True, help_text="Links that prove the work: [{label, url}].")
+    external_ref = models.CharField(max_length=160, blank=True, db_index=True, help_text="owner/repo#number of the issue it was dispatched to.")
     action = models.CharField(max_length=60, blank=True)
     params = models.JSONField(default=dict, blank=True)
     result = models.JSONField(null=True, blank=True)
@@ -231,31 +232,60 @@ class Task(models.Model):
 
 
 class Run(models.Model):
-    """One execution attempt of an automated task."""
+    """One execution: an attempt of an automated task, a GitHub workflow run of an agent, or a worker agent run."""
 
     class Status(models.TextChoices):
+        QUEUED = "queued", "Queued"
         RUNNING = "running", "Running"
         SUCCEEDED = "succeeded", "Succeeded"
         FAILED = "failed", "Failed"
+        CANCELLED = "cancelled", "Cancelled"
 
-    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="runs")
-    attempt = models.PositiveSmallIntegerField()
-    action = models.CharField(max_length=60)
+    class Source(models.TextChoices):
+        QUEUE = "queue", "Job queue"
+        GITHUB = "github", "GitHub Actions"
+        WORKER = "worker", "Agent worker"
+
+    FINISHED = (Status.SUCCEEDED, Status.FAILED, Status.CANCELLED)
+
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, null=True, blank=True, related_name="runs")
+    agent = models.ForeignKey("governance.Agent", on_delete=models.SET_NULL, null=True, blank=True, related_name="runs")
+    source = models.CharField(max_length=10, choices=Source.choices, default=Source.QUEUE, db_index=True)
+    attempt = models.PositiveSmallIntegerField(default=1)
+    action = models.CharField(max_length=60, blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.RUNNING, db_index=True)
-    started_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    started_at = models.DateTimeField(default=timezone.now, db_index=True)
     finished_at = models.DateTimeField(null=True, blank=True)
     output = models.JSONField(null=True, blank=True)
     error = models.CharField(max_length=300, blank=True, help_text="Never holds credentials or producer payloads.")
+    model = models.CharField(max_length=60, blank=True)
+    input_tokens = models.PositiveIntegerField(default=0)
+    output_tokens = models.PositiveIntegerField(default=0)
+    cost_usd = models.DecimalField(max_digits=10, decimal_places=4, default=0)
+    external_id = models.CharField(max_length=60, blank=True)
+    url = models.URLField(max_length=500, blank=True)
+    title = models.CharField(max_length=200, blank=True)
+    evidence = models.JSONField(default=list, blank=True)
+    logs = models.TextField(blank=True)
+    interventions = models.JSONField(default=list, blank=True, help_text="Instructions a person added while it ran.")
+    cancel_requested = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["-started_at", "-id"]
-        constraints = [models.UniqueConstraint(fields=["task", "attempt"], name="work_run_unique_attempt")]
+        constraints = [
+            models.UniqueConstraint(fields=["task", "attempt"], condition=models.Q(source="queue"), name="work_run_unique_attempt"),
+            models.UniqueConstraint(fields=["source", "external_id"], condition=~models.Q(external_id=""), name="work_run_unique_external"),
+        ]
 
     def __str__(self):
-        return f"{self.task} #{self.attempt} {self.status}"
+        return f"{self.title or self.task} #{self.attempt} {self.status}"
 
     @property
     def duration_ms(self):
         if self.finished_at is None:
             return None
         return int((self.finished_at - self.started_at).total_seconds() * 1000)
+
+    @property
+    def label(self):
+        return self.title or (self.task.title if self.task_id else "")

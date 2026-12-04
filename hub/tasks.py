@@ -1,0 +1,13 @@
+from procrastinate.contrib.django import app
+
+from work.tasks import WORK_QUEUE
+
+from .sync import sync_github, sync_product_sources
+
+
+@app.periodic(cron="*/15 * * * *", periodic_id="hub-refresh")
+@app.task(name="hub.refresh", queue=WORK_QUEUE, queueing_lock="hub-refresh")
+def refresh(timestamp: int = 0):
+    """Product source integrations and the GitHub snapshot (repositories, PRs, CI, alerts, dependencies)."""
+    sync_product_sources()
+    sync_github()

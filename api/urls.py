@@ -6,6 +6,7 @@ from . import profile, views
 from .agents import AgentViewSet
 from .approvals import ApprovalViewSet
 from .audit import ChangeRecordViewSet
+from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook
 from .handbook import HandbookArticleViewSet, HandbookSectionViewSet
 from .people import InvitationViewSet, PersonViewSet, accept_invitation
 from .work import EventViewSet, ObjectiveViewSet, RunViewSet, ScheduleViewSet, TaskViewSet, TriggerViewSet, work_catalog
@@ -29,6 +30,9 @@ router.register("schedules", ScheduleViewSet, basename="api-schedule")
 router.register("triggers", TriggerViewSet, basename="api-trigger")
 router.register("events", EventViewSet, basename="api-event")
 router.register("runs", RunViewSet, basename="api-run")
+router.register("hub/integrations", IntegrationViewSet, basename="api-hub-integration")
+router.register("hub/repositories", RepositoryViewSet, basename="api-hub-repository")
+router.register("hub/alerts", SecurityAlertViewSet, basename="api-hub-alert")
 router.register("handbook/sections", HandbookSectionViewSet, basename="api-handbook-section")
 router.register("handbook/articles", HandbookArticleViewSet, basename="api-handbook-article")
 
@@ -44,6 +48,7 @@ urlpatterns = [
     path("profile/password/", profile.profile_password, name="api-profile-password"),
     path("profile/photo/", profile.profile_photo, name="api-profile-photo"),
     path("users/<int:pk>/photo/", profile.user_photo, name="api-user-photo"),
+    path("hooks/github/", github_webhook, name="api-hook-github"),
     path("work/catalog/", work_catalog, name="api-work-catalog"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),
     path("public-catalog/", views.public_catalog_overview, name="api-public-catalog"),

@@ -203,14 +203,52 @@ class Agent(models.Model):
     unchanged. It is never an owner, so its writes go through approval.
     """
 
+    class Runtime(models.TextChoices):
+        EXTERNAL = "external", "External (API token)"
+        GITHUB = "github", "GitHub Actions"
+        WORKER = "worker", "Lúmina OS worker"
+
+    class Autonomy(models.IntegerChoices):
+        OBSERVATION = 0, "Observation"
+        ASSISTANCE = 1, "Assistance"
+        CONTROLLED = 2, "Controlled execution"
+        LIMITED = 3, "Limited autonomy"
+        OPERATIONAL = 4, "Operational autonomy"
+
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="os_agent")
     name = models.CharField(max_length=120, unique=True)
     description = models.TextField(blank=True)
+    department = models.CharField(max_length=20, default="operations")
+    runtime = models.CharField(max_length=10, choices=Runtime.choices, default=Runtime.EXTERNAL)
+    autonomy_level = models.PositiveSmallIntegerField(choices=Autonomy.choices, default=Autonomy.OBSERVATION)
+    objectives = models.TextField(blank=True)
+    instructions = models.TextField(blank=True, help_text="Operating instructions; the worker sends them as the system prompt.")
+    knowledge_sources = models.JSONField(default=list, blank=True, help_text="Repositories or paths the agent reads as context.")
+    tools = models.JSONField(default=list, blank=True, help_text="Names of the work actions the agent may use.")
+    approval_rules = models.JSONField(default=list, blank=True, help_text="Actions that need a human approval before each use.")
+    model = models.CharField(max_length=60, blank=True, help_text="Claude model for worker agents.")
+    budget_per_run_usd = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    budget_per_month_usd = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    github_repository = models.CharField(max_length=140, blank=True, help_text="owner/name where its issues are opened.")
+    github_workflow = models.CharField(max_length=120, blank=True, help_text="Workflow file whose runs are this agent's, for example dev-agent.yml.")
+    github_label = models.CharField(max_length=50, blank=True, help_text="Label that dispatches work to it, for example dev-ft-ready.")
+    paused = models.BooleanField(default=False)
+    paused_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_agents")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["name"]
+
+    def dispatch_block(self):
+        """Why no new work may reach this agent now, or None."""
+        if AgentControl.current().paused:
+            return "All agents are paused."
+        if self.paused:
+            return "This agent is paused."
+        if not self.user.is_active:
+            return "This agent is suspended."
+        return None
 
     def __str__(self):
         return self.name
@@ -264,3 +302,15 @@ class ProfilePhoto(models.Model):
 
     def __str__(self):
         return f"{self.user} photo"
+
+
+class AgentControl(models.Model):
+    """Singleton global kill switch for agents."""
+
+    paused = models.BooleanField(default=False)
+    changed_at = models.DateTimeField(null=True, blank=True)
+    changed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+
+    @classmethod
+    def current(cls):
+        return cls.objects.get_or_create(pk=1)[0]

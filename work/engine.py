@@ -200,7 +200,7 @@ def dispatch_pending(now):
 
 def reap_abandoned(now):
     """A run still open after 30 minutes lost its worker: fail it so the task retries or fails."""
-    for run in Run.objects.filter(status=Run.Status.RUNNING, started_at__lt=now - ABANDONED_AFTER).select_related("task"):
+    for run in Run.objects.filter(source=Run.Source.QUEUE, status=Run.Status.RUNNING, started_at__lt=now - ABANDONED_AFTER).select_related("task"):
         _fail(run.task, run, "Abandoned: the worker stopped before the attempt finished.", now)
 
 

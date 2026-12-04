@@ -25,7 +25,7 @@ from work import engine
 from work.engine import TaskStateError
 from work.models import Department
 
-from .errors import conflict, github_failed
+from .errors import AGENT_FALLBACK, conflict, github_failed, public_detail
 from .permissions import IsOwner, IsVerifiedOSUser
 
 User = get_user_model()
@@ -155,7 +155,7 @@ class ClientProjectViewSet(viewsets.ModelViewSet):
             return Response({"task": task.pk, "queued": True}, status=status.HTTP_202_ACCEPTED)
         run = engine.execute(task.pk)
         task.refresh_from_db()
-        return Response({"task": task.pk, "queued": False, "status": task.status, "stories": (task.result or {}).get("stories", []), "error": run.error if run else ""})
+        return Response({"task": task.pk, "queued": False, "status": task.status, "stories": (task.result or {}).get("stories", []), "error": public_detail(run.error, AGENT_FALLBACK) if run and run.error else ""})
 
     @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT)
     @action(detail=True, methods=["post"], url_path="repositories", permission_classes=[IsOwner])

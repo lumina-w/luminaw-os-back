@@ -19,6 +19,17 @@ export interface ShellCopy {
   /** Tooltip of a planned sidebar item; `{phase}` is replaced by its roadmap phase. */
   plannedReason: string;
   modules: Record<ModuleKey, ModuleCopy>;
+  search: {
+    label: string;
+    placeholder: string;
+    results: string;
+    /** `{query}` is replaced by what the person typed. */
+    empty: string;
+    emptyHint: string;
+    module: string;
+    section: string;
+    account: string;
+  };
 }
 
 export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
@@ -37,6 +48,16 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
     phase: 'Phase',
     plannedBadge: 'Planned',
     plannedReason: 'Arrives in Phase {phase}',
+    search: {
+      label: 'Search the OS',
+      placeholder: 'Go to a module or section',
+      results: 'Results',
+      empty: 'Nothing matches "{query}"',
+      emptyHint: 'No module or section you can open has that name.',
+      module: 'Module',
+      section: 'Section',
+      account: 'Account',
+    },
     modules: {
       dashboard: { label: 'Executive dashboard' },
       office: {
@@ -328,6 +349,16 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
     phase: 'Fase',
     plannedBadge: 'Planeado',
     plannedReason: 'Llega en la fase {phase}',
+    search: {
+      label: 'Buscar en el OS',
+      placeholder: 'Ir a un módulo o sección',
+      results: 'Resultados',
+      empty: 'Nada coincide con "{query}"',
+      emptyHint: 'Ningún módulo o sección que puedas abrir tiene ese nombre.',
+      module: 'Módulo',
+      section: 'Sección',
+      account: 'Cuenta',
+    },
     modules: {
       dashboard: { label: 'Panel ejecutivo' },
       office: {

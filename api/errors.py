@@ -58,6 +58,12 @@ PUBLIC_MESSAGES = frozenset(
         "A sent report cannot change.",
         "That repository template is not configured.",
         "Use letters, digits, dots, dashes or underscores for the repository name.",
+        # finance/services.py
+        "Only an expense waiting for approval can be approved or rejected.",
+        "An expense is paid only after the owner approves it.",
+        "Only a draft invoice can be issued.",
+        "Only an issued invoice can be marked paid.",
+        "A paid invoice cannot be voided; record a credit instead.",
         # orchestration/claude.py and governance.Agent.dispatch_block
         "The per-run budget is too small for a useful answer.",
         "No worker agent has this capability yet. Register one in AI agents.",

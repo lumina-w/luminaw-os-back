@@ -32,6 +32,7 @@ from .projects import (
     repository_templates,
     team_candidates,
 )
+from .finance import ExchangeRateViewSet, ExpenseViewSet, FinanceReportViewSet, InvoiceViewSet, cash_flow, overview, profitability, subscriptions
 from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook
 from .handbook import HandbookArticleViewSet, HandbookSectionViewSet
 from .people import InvitationViewSet, PersonViewSet, accept_invitation
@@ -78,6 +79,10 @@ router.register("project-sprints", SprintViewSet, basename="api-project-sprint")
 router.register("project-deliverables", DeliverableViewSet, basename="api-project-deliverable")
 router.register("project-milestones", MilestoneViewSet, basename="api-project-milestone")
 router.register("sprint-reports", SprintReportViewSet, basename="api-sprint-report")
+router.register("finance/rates", ExchangeRateViewSet, basename="api-finance-rate")
+router.register("finance/invoices", InvoiceViewSet, basename="api-finance-invoice")
+router.register("finance/expenses", ExpenseViewSet, basename="api-finance-expense")
+router.register("finance/reports", FinanceReportViewSet, basename="api-finance-report")
 router.register("handbook/sections", HandbookSectionViewSet, basename="api-handbook-section")
 router.register("handbook/articles", HandbookArticleViewSet, basename="api-handbook-article")
 
@@ -110,6 +115,10 @@ urlpatterns = [
     path("hooks/github/", github_webhook, name="api-hook-github"),
     path("work/catalog/", work_catalog, name="api-work-catalog"),
     path("commercial/summary/", commercial_summary, name="api-commercial-summary"),
+    path("finance/overview/", overview, name="api-finance-overview"),
+    path("finance/cash-flow/", cash_flow, name="api-finance-cash-flow"),
+    path("finance/subscriptions/", subscriptions, name="api-finance-subscriptions"),
+    path("finance/profitability/", profitability, name="api-finance-profitability"),
     path("projects/repository-templates/", repository_templates, name="api-project-repository-templates"),
     path("projects/team-candidates/", team_candidates, name="api-project-team-candidates"),
     path("commercial/opportunities/<int:pk>/draft-proposal/", draft_proposal, name="api-commercial-draft-proposal"),

@@ -456,8 +456,8 @@ describe('Navbar account menu', () => {
         account={{
           label: 'Alex Rivera',
           items: [
-            { label: 'Profile', icon: 'user', href: '/profile' },
-            { label: 'Sign out', icon: 'sign-out', danger: true, onSelect: signOut },
+            { label: 'Profile', href: '/profile' },
+            { label: 'Sign out', danger: true, onSelect: signOut },
           ],
         }}
       />,
@@ -477,6 +477,41 @@ describe('Navbar account menu', () => {
     expect(signOut).toHaveBeenCalledOnce();
   });
 
+  it('opens the account menu from an icon button named with the account', () => {
+    render(
+      <Navbar
+        {...props}
+        account={{ label: 'Alex Rivera', items: [{ label: 'Profile', href: '/p' }] }}
+      />,
+    );
+    const trigger = screen.getAllByRole('button', { name: 'Alex Rivera' })[0] as HTMLElement;
+    expect(trigger).toHaveClass('w-icon-button');
+    expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
+  });
+
+  it('shows no icons in links or the account menu items', async () => {
+    const { container } = render(
+      <Navbar
+        {...props}
+        links={[
+          { href: '/a', label: 'A' },
+          { label: 'Group', items: [{ href: '/b', label: 'B' }] },
+        ]}
+        account={{
+          label: 'Alex Rivera',
+          // A JavaScript caller can still pass icons; the navbar drops them.
+          items: [{ label: 'Profile', href: '/profile', icon: 'user' } as never],
+        }}
+      />,
+    );
+    await userEvent.click(screen.getAllByRole('button', { name: 'Alex Rivera' })[0] as HTMLElement);
+    for (const el of [
+      ...container.querySelectorAll('.w-navbar__links, .w-navbar__account [role="menu"]'),
+    ]) {
+      expect(el.querySelector('svg')).toBeNull();
+    }
+  });
+
   it('shows the person with avatar, name and role when given an identity', async () => {
     const { container } = render(
       <Navbar
@@ -484,7 +519,7 @@ describe('Navbar account menu', () => {
         account={{
           label: 'Account',
           identity: { name: 'Alex Rivera', detail: 'Owner', src: '/alex.webp' },
-          items: [{ label: 'Profile', icon: 'user', href: '/profile' }],
+          items: [{ label: 'Profile', href: '/profile' }],
         }}
       />,
     );

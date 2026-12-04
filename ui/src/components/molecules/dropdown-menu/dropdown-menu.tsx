@@ -3,7 +3,7 @@ import type { IconName } from '@/icons/icon-data';
 import { cn } from '@/lib/cn';
 import type { DisabledState } from '@/lib/disabled';
 import { Avatar } from '@/components/atoms/avatar/avatar';
-import { Button, type ButtonSize } from '@/components/atoms/button/button';
+import { Button, IconButton, type ButtonSize } from '@/components/atoms/button/button';
 import { Icon } from '@/components/atoms/icon/icon';
 import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 
@@ -32,6 +32,8 @@ export interface DropdownMenuProps {
   label: string;
   /** Trigger icon; omit for text-only navigation menus. */
   icon?: IconName;
+  /** Icon-only trigger (account menu in a navbar): `label` becomes its accessible name. */
+  iconOnly?: boolean;
   items: DropdownMenuItem[];
   variant?: 'secondary' | 'ghost';
   size?: ButtonSize;
@@ -51,6 +53,7 @@ export interface DropdownMenuProps {
 export function DropdownMenu({
   label,
   icon,
+  iconOnly = false,
   items,
   variant = 'ghost',
   size = 'md',
@@ -152,6 +155,18 @@ export function DropdownMenu({
           </span>
           <Icon className="w-menu__identity-caret" name="caret-down" size="sm" />
         </button>
+      ) : iconOnly && icon ? (
+        <IconButton
+          aria-controls={`${id}-menu`}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          className={cn('w-menu__trigger', triggerClassName)}
+          icon={icon}
+          id={`${id}-trigger`}
+          label={label}
+          onClick={() => (open ? close(false) : openMenu(enabled[0]))}
+          onKeyDown={onTriggerKeyDown}
+        />
       ) : (
         <Button
           aria-controls={`${id}-menu`}

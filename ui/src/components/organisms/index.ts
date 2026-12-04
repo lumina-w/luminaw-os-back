@@ -17,3 +17,8 @@ export type {
 } from '@/components/organisms/sidebar/sidebar';
 export { Form } from '@/components/organisms/form/form';
 export type { FormProps } from '@/components/organisms/form/form';
+export { ModuleSearch } from '@/components/organisms/module-search/module-search';
+export type {
+  ModuleSearchItem,
+  ModuleSearchProps,
+} from '@/components/organisms/module-search/module-search';

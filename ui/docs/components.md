@@ -345,8 +345,9 @@ Button that opens a short list of actions (ARIA menu button): post actions, the 
 row actions in the OS. The trigger follows the button rules (icon first) and rotates its caret;
 the list fades and slides in and out. Arrows, Home and End move, Enter runs an item, Escape
 closes and returns to the button, Tab closes. Destructive items are red (`danger`) and go last.
-`align="end"` opens it against the right edge. For choosing a value, use `Select`. With
-`identity` the trigger is the signed-in person (avatar, name, detail and caret) instead of a button.
+`align="end"` opens it against the right edge. For choosing a value, use `Select`.
+`iconOnly` turns the trigger into an `IconButton` named by `label` (the navbar account menu). With
+`identity` the trigger is the signed-in person (avatar, name, detail and caret) instead.
 
 ## Segmented filter
 
@@ -467,13 +468,18 @@ is narrower than 900px, placing the CTA inside the mobile menu. Link groups use 
 on desktop and mobile. The mobile menu fades and slides; Escape closes it and returns focus to
 its trigger. Semantic tokens follow the active light or dark surface.
 
-Signed-in apps (OS, dashboards) pass `account` instead of `cta`: a secondary button with the account
-label (the person's name) and the `user` icon opens a `DropdownMenu` aligned to the end, with the
-account actions. Use it for the profile link and sign out, in that order, with sign out last,
-`icon: 'sign-out'` and `danger`. Do not open a dialog from the CTA to fake a menu. When both are
-given, `account` wins; in the mobile menu, choosing an item also closes the menu. Pass `account.identity`
-(`name`, `detail` such as the role, optional photo `src`) to show the person instead of the button:
-a small `Avatar`, the name and the detail under it, and a caret that turns when the menu opens.
+Navigation in the navbar is text only: links, link groups and account menu items never show
+icons, so `NavbarLink`, `NavbarGroup` and the account items take none (an icon passed from
+JavaScript is dropped). Controls are icon buttons: menu toggle, theme toggle, search and account.
+
+Signed-in apps (OS, dashboards) pass `account` instead of `cta`: an icon button (`user`) named with
+the account label (the person's name) opens a `DropdownMenu` aligned to the end, with the account
+actions. Use it for the profile link and sign out, in that order, with sign out last and
+`danger`. Do not open a dialog from the CTA to fake a menu. When both are given, `account` wins; in
+the mobile menu, choosing an item also closes the menu. `search` takes a `ModuleSearch`, shown on
+desktop and next to the menu toggle on mobile. Pass `account.identity` (`name`, `detail` such as the role, optional photo `src`) to show the
+person instead of the icon button: a small `Avatar`, the name and the detail under it, and a caret
+that turns when the menu opens.
 
 ```tsx
 <Navbar
@@ -481,9 +487,42 @@ a small `Avatar`, the name and the detail under it, and a caret that turns when 
   account={{
     label: user.name,
     items: [
-      { label: t.profile, icon: 'user', href: '/profile' },
-      { label: t.signOut, icon: 'sign-out', danger: true, onSelect: logout },
+      { label: t.profile, href: '/profile' },
+      { label: t.signOut, danger: true, onSelect: logout },
     ],
   }}
+  search={<ModuleSearch {...searchProps} />}
+/>
+```
+
+## Module search
+
+`ModuleSearch` is the app-wide search of signed-in apps: a search icon button, and Ctrl+K (⌘K on
+Apple devices), open a modal that filters the product's modules, sections and actions as the user
+types. With an empty query it lists the `primary` items (all items when none is primary). Matching
+ignores accents and case and also reads `category` and `keywords` (synonyms, old names, the other
+language). Arrows move, Enter opens the highlighted result, Escape clears the query and then
+closes. Items with `href` render as links, so the product's router intercepts the click; items
+with `onSelect` run an action. The category shows as a subtle badge. Pass translated labels; the
+product builds the item list from what the user may open. Use one per page: the shortcut is
+global, so turn it off (`shortcut={false}`) on any extra instance.
+
+```tsx
+<ModuleSearch
+  label={t.search}
+  placeholder={t.searchPlaceholder}
+  resultsLabel={t.results}
+  emptyTitle={(query) => t.noMatch(query)}
+  items={[
+    {
+      id: 'products',
+      label: t.products,
+      category: t.module,
+      icon: 'stack',
+      href: '/products',
+      primary: true,
+    },
+    { id: 'profile', label: t.profile, category: t.account, icon: 'user', onSelect: openProfile },
+  ]}
 />
 ```

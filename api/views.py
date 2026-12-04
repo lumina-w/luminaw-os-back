@@ -35,8 +35,8 @@ from os_ui.models import (
     Service,
     ToolLink,
 )
-from governance.access import access_for
-from governance.roles import Section
+from governance.access import Access, access_for
+from governance.roles import OSRole, Section
 from os_ui.security import qr_code_svg
 
 from .permissions import IsOwner, IsVerifiedOSUser, SectionPermission
@@ -402,6 +402,9 @@ def integrations_overview(request):
     return Response({"sources": sources, "runs": runs})
 
 
+SCHEMA_ACCESS = Access(role=OSRole.OWNER, sections=frozenset(Section), product_ids=None)
+
+
 def _commercial_context(access):
     return {"show_commercial": access.can_see(Section.COMMERCIAL)}
 
@@ -414,6 +417,9 @@ class GovernedViewSet(viewsets.ModelViewSet):
 
     @property
     def access(self):
+        if getattr(self, "swagger_fake_view", False):
+            # Schema generation has no user; describe the API as the owner sees it.
+            return SCHEMA_ACCESS
         return access_for(self.request.user)
 
     def get_serializer_context(self):

@@ -62,7 +62,7 @@ The order, the window and the rollback are in the VPS plan (step 4: TerraCore's 
 
 ## Access
 
-A new account needs a role: in Django admin, open the user and add exactly one of the groups `os-viewer`, `os-analyst` or `os-admin`. Superusers already have every permission. Who did what is in Django admin under Audit events.
+A new account needs a role: in Django admin, open the user and add exactly one of the groups `os-owner`, `os-development`, `os-commercial` or `os-read-only`; for every role but owner, also add a Membership with the assigned products and sections. Superusers already have every permission. Who did what is in Django admin under Audit events.
 
 Recovery commands run inside the web container (`docker exec -it luminaw-os-<staging|production>-web-1 python manage.py ...`):
 

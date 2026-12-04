@@ -97,7 +97,7 @@ Errors: retries with backoff and jitter on network errors, `408`, `429` and `5xx
 - `source_health(source)`: technical state, `data_as_of` (last successful data pull), `lag`, `stale`, contract version and capabilities.
 - `product_commercial_snapshot(product)`: per product, the health, account counts (`None` until the first successful pull, never zero), latest activity row, commercial profile (`None` until pulled or when not offered), and the resources the producer does not offer (`unsupported`: unknown, not zero).
 
-They do not authorize: a view that uses them applies the role rules of IPI-LOS-02 (account-level data is `analyst` or above). Account counts are commercial aggregates for the purposes authorized in `data-governance.md`; no other use is allowed.
+They do not authorize: a view that uses them applies the role rules of IPI-LOS-02 (account-level data needs the `commercial` section on an assigned product). Account counts are commercial aggregates for the purposes authorized in `data-governance.md`; no other use is allowed.
 
 ## Security and privacy
 

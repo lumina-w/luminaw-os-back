@@ -87,15 +87,15 @@ class ContractTests(ProducerTestCase):
 class StatusViewTests(ProducerTestCase):
     def test_admin_sees_each_source_and_its_runs(self):
         SyncRun.objects.create(source=self.source, kind=SyncKind.EVENTS, status=SyncRun.Status.FAILED, error_code="unavailable")
-        sign_in_verified(self.client, make_user("ops", "os-admin"))
+        sign_in_verified(self.client, make_user("ops", "os-owner"))
         with mock.patch("integrations.client.ProducerClient.get", side_effect=AssertionError("the page called a producer")):
             response = self.client.get(reverse("integration-status"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-source="mikairo"')
         self.assertContains(response, "unavailable")
 
-    def test_analysts_and_viewers_are_refused(self):
-        for group in ("os-analyst", "os-viewer"):
+    def test_collaborators_are_refused(self):
+        for group in ("os-development", "os-commercial", "os-read-only"):
             with self.subTest(group=group):
                 sign_in_verified(self.client, make_user(group, group))
                 self.assertEqual(self.client.get(reverse("integration-status")).status_code, 403)

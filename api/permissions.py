@@ -1,10 +1,10 @@
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
-from os_ui.roles import Role, role_of
+from governance.access import access_for
 
 
 class IsVerifiedOSUser(BasePermission):
-    """Require an authenticated, MFA-verified user with an assigned OS role."""
+    """Require an authenticated, MFA-verified user with an OS role."""
 
     message = "Authentication and MFA verification are required."
 
@@ -15,21 +15,26 @@ class IsVerifiedOSUser(BasePermission):
         is_verified = getattr(user, "is_verified", None)
         if not callable(is_verified) or not is_verified():
             return False
-        return role_of(user) is not None
+        return access_for(user) is not None
 
 
-class RoleBasedPermission(IsVerifiedOSUser):
-    """Enforce read_role for SAFE_METHODS and write_role for mutating methods."""
+class IsOwner(IsVerifiedOSUser):
+    message = "Owner role required."
+
+    def has_permission(self, request, view):
+        return super().has_permission(request, view) and access_for(request.user).is_owner
+
+
+class SectionPermission(IsVerifiedOSUser):
+    """Reads need the view's section; writes need write access (the owner, until approval requests exist)."""
 
     def has_permission(self, request, view):
         if not super().has_permission(request, view):
             return False
-        role = role_of(request.user)
-        if request.method in SAFE_METHODS:
-            required = getattr(view, "read_role", Role.VIEWER)
-        else:
-            required = getattr(view, "write_role", Role.ADMIN)
-        return role >= required
+        access = access_for(request.user)
+        if not access.can_see(view.section):
+            return False
+        return request.method in SAFE_METHODS or access.can_write
 
 
 class IsLuminaDeveloper(IsVerifiedOSUser):

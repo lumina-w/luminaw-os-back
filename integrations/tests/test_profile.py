@@ -85,7 +85,7 @@ class ProfileSyncTests(ProducerTestCase):
         self.source.save()
         run_due(client_factory=lambda source: self.make_client(source))
         http = HttpClient()
-        sign_in_verified(http, make_user("viewer", "os-viewer"))
+        sign_in_verified(http, make_user("owner", "os-owner"))
         body = http.get(f"/api/v1/products/{product.pk}/").json()
         profile = body["snapshot"]["profile"]
         self.assertEqual(profile["value_proposition"], "Build habits that last.")

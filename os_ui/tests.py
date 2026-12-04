@@ -56,7 +56,7 @@ def sign_in_verified(client, user):
 
 class PhaseZeroFlowTests(TestCase):
     def setUp(self):
-        self.user = make_user("owner", "os-admin")
+        self.user = make_user("owner", "os-owner")
         self.terracore = Product.objects.create(name="TerraCore", product_type="web_application", description="Test product", state="active")
         ExternalLink.objects.create(product=self.terracore, name="Administration", url="https://admin.example.test")
 
@@ -158,7 +158,7 @@ class LoginProtectionTests(TestCase):
     password = "safe-password"
 
     def setUp(self):
-        self.user = make_user("analyst", "os-analyst", password=self.password)
+        self.user = make_user("analyst", "os-owner", password=self.password)
 
     def sign_in(self, password=None, next_url=None):
         data = {"username": "analyst", "password": password or self.password}
@@ -262,7 +262,7 @@ class RoleAndAuditTests(TestCase):
         self.assertEqual(missing, [])
 
     def test_grouped_sidebar_tabbed_product_detail_and_public_catalog(self):
-        self.as_role("os-viewer")
+        self.as_role("os-owner")
         self.product.is_public = True
         self.product.save()
         dashboard = self.client.get(reverse("dashboard"))
@@ -281,7 +281,7 @@ class RoleAndAuditTests(TestCase):
         self.assertContains(catalog, self.product.name)
 
     def test_language_toggle_switches_ui_between_english_and_spanish_and_profile_holds_signout(self):
-        self.as_role("os-viewer")
+        self.as_role("os-owner")
         profile_en = self.client.get(reverse("profile"))
         self.assertContains(profile_en, reverse("logout"))
         self.assertContains(profile_en, "Sign out")
@@ -301,7 +301,7 @@ class RoleAndAuditTests(TestCase):
         from integrations.models import ActivityDaily, ProductSource
         source = ProductSource.objects.create(slug="mikairo", name="Mikairo", product=self.product, base_url="http://mikairo-production-nginx:8081/internal/commercial/v1", capabilities=["accounts", "events", "activity"])
         ActivityDaily.objects.create(source=source, date=date(2026, 12, 2), registered_users=9, new_users=1, active_users_1d=3, active_users_7d=5, active_users_30d=7, active_accounts_30d=6)
-        self.as_role("os-viewer")
+        self.as_role("os-owner")
         resp = self.client.get(f"{reverse('product-detail', args=[self.product.pk])}?tab=metrics")
         self.assertContains(resp, "3 active today, 6 in 30 days")
 
@@ -311,48 +311,28 @@ class RoleAndAuditTests(TestCase):
         event = AuditEvent.objects.get(action=AuditEvent.Action.DENIED)
         self.assertEqual((event.user, event.path, event.status_code), (user, reverse("dashboard"), 403))
 
-    def test_viewer_reads_but_cannot_write(self):
-        self.as_role("os-viewer")
-        self.assertEqual(self.client.get(reverse("client-list")).status_code, 200)
-        self.assertEqual(self.client.get(reverse("product-detail", args=[self.product.pk])).status_code, 200)
-        self.assertEqual(self.client.post(reverse("client-create"), self.client_payload).status_code, 403)
+    def test_the_frozen_panel_refuses_every_collaborator_role(self):
+        for group in ("os-development", "os-commercial", "os-read-only"):
+            with self.subTest(group=group):
+                user = self.as_role(group)
+                self.assertEqual(self.client.get(reverse("client-list")).status_code, 403)
+                self.assertEqual(self.client.post(reverse("client-create"), self.client_payload).status_code, 403)
+                self.assertEqual(self.client.get(reverse("product-detail", args=[self.product.pk])).status_code, 403)
         self.assertFalse(Client.objects.exists())
+        self.assertTrue(AuditEvent.objects.filter(action=AuditEvent.Action.DENIED, user=user).exists())
 
-    def test_pages_hide_controls_the_role_cannot_use(self):
-        Client.objects.create(name="Acme", contact_name="Ada")
-        self.as_role("os-viewer")
-        clients = self.client.get(reverse("client-list"))
-        self.assertNotContains(clients, reverse("client-create"))
-        self.assertNotContains(clients, "Edit Acme")
+    def test_owner_sees_every_control_and_writes_are_audited(self):
+        user = self.as_role("os-owner")
         product = self.client.get(reverse("product-detail", args=[self.product.pk]))
         for name in ("product-edit", "product-link-create", "product-add-client"):
-            self.assertNotContains(product, reverse(name, args=[self.product.pk]))
-        self.assertNotContains(product, reverse("integration-status"))
-
-        self.as_role("os-analyst")
-        clients = self.client.get(reverse("client-list"))
-        self.assertContains(clients, reverse("client-create"))
-        self.assertContains(clients, "Edit Acme")
-        product = self.client.get(reverse("product-detail", args=[self.product.pk]))
-        self.assertContains(product, reverse("product-add-client", args=[self.product.pk]))
-        self.assertNotContains(product, reverse("product-edit", args=[self.product.pk]))
-
-        self.as_role("os-admin")
-        product = self.client.get(reverse("product-detail", args=[self.product.pk]))
-        self.assertContains(product, reverse("product-edit", args=[self.product.pk]))
+            self.assertContains(product, reverse(name, args=[self.product.pk]))
         self.assertContains(product, reverse("integration-status"))
-
-    def test_analyst_edits_commercial_records_but_not_the_catalogue(self):
-        user = self.as_role("os-analyst")
         self.assertRedirects(self.client.post(reverse("client-create"), self.client_payload), reverse("client-list"))
-        self.assertTrue(Client.objects.filter(name="Acme").exists())
-        self.assertEqual(self.client.get(reverse("product-create")).status_code, 403)
-        self.assertEqual(self.client.post(reverse("product-edit", args=[self.product.pk]), {"name": "Renamed"}).status_code, 403)
         write = AuditEvent.objects.get(action=AuditEvent.Action.WRITE)
         self.assertEqual((write.user, write.method, write.path, write.status_code), (user, "POST", reverse("client-create"), 302))
 
-    def test_admin_group_and_superusers_edit_the_catalogue(self):
-        self.as_role("os-admin")
+    def test_owner_group_and_superusers_edit_the_catalogue(self):
+        self.as_role("os-owner")
         self.assertEqual(self.client.get(reverse("product-create")).status_code, 200)
         superuser = get_user_model().objects.create_superuser(username="root", password="safe-password")
         sign_in_verified(self.client, superuser)
@@ -360,7 +340,7 @@ class RoleAndAuditTests(TestCase):
         self.assertContains(self.client.get(reverse("profile")), "Admin")
 
     def test_sign_in_events_are_recorded_without_counting_the_login_post_as_a_write(self):
-        make_user("ana", "os-viewer")
+        make_user("ana", "os-owner")
         self.client.post(reverse("login"), {"username": "ana", "password": "wrong-password"})
         self.client.post(reverse("login"), {"username": "ana", "password": "safe-password"})
         self.client.post(reverse("logout"))

@@ -1,6 +1,6 @@
 # Lúmina OS roles and permissions
 
-**Status: pending implementation.** This document defines the agreed behavior, not the current permissions of the system.
+**Status: partly implemented.** Roles, product scope and sections are enforced (`governance` app). Invitations, change approval and the decision history are pending (Stage 1.1).
 
 ## General rules
 

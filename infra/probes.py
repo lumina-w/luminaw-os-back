@@ -38,6 +38,7 @@ def certificate_expiry(url, timeout=10):
     if not host:
         raise ProbeError("No host in the URL.")
     context = ssl.create_default_context()
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
     with socket.create_connection((host, 443), timeout=timeout) as sock, context.wrap_socket(sock, server_hostname=host) as tls:
         not_after = tls.getpeercert()["notAfter"]
     return datetime.fromtimestamp(ssl.cert_time_to_seconds(not_after), tz=dt_timezone.utc)

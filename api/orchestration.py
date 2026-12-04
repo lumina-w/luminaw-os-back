@@ -21,6 +21,7 @@ from orchestration.tasks import plan_objective
 from work.engine import TaskStateError
 from work.models import Objective, Task
 
+from .errors import AGENT_FALLBACK, conflict, github_failed
 from .office import OfficeReader
 from .permissions import IsOwner, IsVerifiedOSUser
 from .work import ObjectiveSerializer, TaskDetailSerializer
@@ -46,7 +47,7 @@ def propose_plan(request, pk):
     try:
         orchestrator.propose(objective, request.user)
     except (AgentRunError, TaskStateError) as exc:
-        return Response({"detail": str(exc), "code": "agent_unavailable"}, status=status.HTTP_409_CONFLICT)
+        return conflict(exc, "agent_unavailable", AGENT_FALLBACK)
     record(request.user, ChangeRecord.Action.UPDATE, "objectives", instance=objective, object_label=objective.title, note="Plan proposed by the orchestrator")
     return Response(ObjectiveSerializer(objective).data)
 
@@ -61,7 +62,7 @@ def approve_plan(request, pk):
     try:
         created, dispatched = orchestrator.approve(objective, request.user)
     except TaskStateError as exc:
-        return Response({"detail": str(exc), "code": "invalid_state"}, status=status.HTTP_409_CONFLICT)
+        return conflict(exc, "invalid_state")
     record(request.user, ChangeRecord.Action.APPROVE, "objectives", instance=objective, object_label=objective.title, note=f"Plan approved: {len(created)} tasks, {len(dispatched)} dispatched")
     objective.refresh_from_db()
     return Response({"objective": ObjectiveSerializer(objective).data, "tasks": len(created), "dispatched": [task.pk for task in dispatched]})
@@ -86,7 +87,7 @@ def publish_issue(request, pk):
         with github.GitHubClient() as client:
             issue = client.create_issue(task.result["repository"], draft["title"], body)
     except github.GitHubError as exc:
-        return Response({"detail": str(exc), "code": "github_error"}, status=status.HTTP_502_BAD_GATEWAY)
+        return github_failed(exc)
     task.result = {**task.result, "published": issue["html_url"]}
     task.evidence = list(task.evidence) + [{"label": f"Issue #{issue['number']}", "url": issue["html_url"]}]
     task.save(update_fields=["result", "evidence", "updated_at"])

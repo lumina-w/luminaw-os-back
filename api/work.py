@@ -22,6 +22,7 @@ from work.actions import REGISTRY
 from work.events import CATALOG
 from work.models import Department, Event, Objective, Priority, Run, Schedule, Task, Trigger
 
+from .exceptions import domain_error, github_error
 from .permissions import IsOwner, IsVerifiedOSUser
 
 User = get_user_model()
@@ -368,7 +369,7 @@ class TaskViewSet(viewsets.ModelViewSet):
                 move(task, **kwargs)
                 record(request.user, ChangeRecord.Action.UPDATE, "tasks", instance=task, before=before, after=_snapshot(task), product_id=task.product_id, note=note)
         except engine.TaskStateError as exc:
-            return Response({"detail": str(exc), "code": "invalid_state"}, status=status.HTTP_409_CONFLICT)
+            return domain_error(exc, "invalid_state", status.HTTP_409_CONFLICT)
         task.refresh_from_db()
         return Response(TaskDetailSerializer(task, context={"request": request}).data)
 
@@ -407,7 +408,7 @@ class TaskViewSet(viewsets.ModelViewSet):
         try:
             return self._transition(request, lambda task: hub_dispatch.dispatch(task, request.user), note="Dispatched to agent")
         except GitHubError as exc:
-            return Response({"detail": str(exc), "code": "github_error"}, status=status.HTTP_502_BAD_GATEWAY)
+            return github_error(exc)
 
 
 class ObjectiveSerializer(serializers.ModelSerializer):
@@ -650,9 +651,9 @@ class RunViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.Gene
         try:
             operation(run)
         except engine.TaskStateError as exc:
-            return Response({"detail": str(exc), "code": "invalid_state"}, status=status.HTTP_409_CONFLICT)
+            return domain_error(exc, "invalid_state", status.HTTP_409_CONFLICT)
         except GitHubError as exc:
-            return Response({"detail": str(exc), "code": "github_error"}, status=status.HTTP_502_BAD_GATEWAY)
+            return github_error(exc)
         record(request.user, ChangeRecord.Action.UPDATE, "runs", instance=run, object_label=run.label, note=note)
         run.refresh_from_db()
         return Response(RunSerializer(run).data)

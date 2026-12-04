@@ -8,7 +8,7 @@ from procrastinate import testing
 from procrastinate.contrib.django import app as procrastinate_app
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
-from governance.models import Approval, Membership
+from governance.models import Approval, Invitation, Membership
 from integrations.client import ProducerError
 from integrations.models import ProductSource
 
@@ -442,3 +442,116 @@ class ApprovalFlowTests(APITestCaseBase):
         response = self.client.post(f"/api/v1/approvals/{pk}/approve/", {}, content_type="application/json")
         self.assertEqual(response.status_code, 400)
         self.assertEqual(Approval.objects.get(pk=pk).status, "pending")
+
+
+class InvitationFlowTests(APITestCaseBase):
+    """Invite, enrol, wait for the owner, and the owner's account controls (docs/roles-and-permissions.md)."""
+
+    strong_password = "Correct-Horse-" + "Battery-42"
+
+    def invite(self, **overrides):
+        self.owner = self._make_user("owner-inv", "os-owner")
+        payload = {"email": "Dana@Example.com", "role": "development", "products": [self.product.pk], "sections": ["catalog", "technical"], "can_request_changes": True}
+        payload.update(overrides)
+        return self.client.post("/api/v1/invitations/", payload, content_type="application/json", HTTP_ORIGIN="http://localhost:5173")
+
+    def token_of(self, response):
+        return response.json()["invite_url"].rsplit("/", 1)[1]
+
+    def accept(self, token, password=None):
+        self.client.logout()
+        return self.client.post(
+            f"/api/v1/auth/invitations/{token}/",
+            {"first_name": "Dana", "last_name": "Dev", "password": password or self.strong_password},
+            content_type="application/json",
+        )
+
+    def test_owner_invites_with_a_single_use_link_and_qr(self):
+        with self.settings(CSRF_TRUSTED_ORIGINS=["http://localhost:5173"]):
+            response = self.invite()
+        self.assertEqual(response.status_code, 201)
+        body = response.json()
+        self.assertTrue(body["invite_url"].startswith("http://localhost:5173/invite/"))
+        self.assertIn("<svg", body["qr_svg"])
+        self.assertEqual((body["email"], body["state"]), ("dana@example.com", "pending"))
+        token = self.token_of(response)
+        self.assertFalse(Invitation.objects.filter(token_hash=token).exists(), "only the hash is stored")
+        self.assertNotIn("invite_url", self.client.get("/api/v1/invitations/").json()[0])
+
+    def test_accepting_creates_a_pending_account_that_sees_nothing_until_approved(self):
+        token = self.token_of(self.invite())
+        self.assertEqual(self.client.get(f"/api/v1/auth/invitations/{token}/").json()["email"], "dana@example.com")
+        accepted = self.accept(token)
+        self.assertEqual(accepted.status_code, 201)
+        self.assertEqual(accepted.json()["user"]["account_status"], "pending")
+        dana = User.objects.get(email="dana@example.com")
+        self.assertEqual(self.accept(token).status_code, 404, "single use")
+
+        device = TOTPDevice.objects.create(user=dana, name="Auth", confirmed=True)
+        self.client.force_login(dana)
+        session = self.client.session
+        session["otp_device_id"] = device.persistent_id
+        session.save()
+        self.assertEqual(self.client.get("/api/v1/tools/").status_code, 403)
+
+        self.client.force_login(self.owner)
+        session = self.client.session
+        session["otp_device_id"] = TOTPDevice.objects.get(user=self.owner).persistent_id
+        session.save()
+        approved = self.client.post(f"/api/v1/people/{dana.pk}/approve/", {}, content_type="application/json")
+        self.assertEqual(approved.json()["status"], "active")
+        self.assertEqual(approved.json()["products"], [self.product.pk])
+        self.assertTrue(dana.os_membership.can_request_changes)
+        self.assertEqual(Invitation.objects.get().state, "accepted")
+
+    def test_weak_passwords_revoked_and_expired_invitations_are_refused(self):
+        response = self.invite()
+        token = self.token_of(response)
+        self.assertEqual(self.accept(token, password="short").status_code, 400)
+        self.client.force_login(self.owner)
+        session = self.client.session
+        session["otp_device_id"] = TOTPDevice.objects.get(user=self.owner).persistent_id
+        session.save()
+        self.assertEqual(self.client.post(f"/api/v1/invitations/{response.json()['id']}/revoke/", {}, content_type="application/json").json()["state"], "revoked")
+        self.assertEqual(self.accept(token).status_code, 404)
+        invitation, expired = Invitation.issue(days=1, email="late@example.com", role="read_only", created_by=self.owner)
+        Invitation.objects.filter(pk=invitation.pk).update(expires_at=invitation.created_at)
+        self.assertEqual(self.client.get(f"/api/v1/auth/invitations/{expired}/").status_code, 404)
+        self.assertFalse(User.objects.filter(email="dana@example.com").exists())
+
+    def test_invitations_respect_role_limits_and_existing_accounts(self):
+        self.assertEqual(self.invite(role="commercial", sections=["technical"]).status_code, 400)
+        self.assertEqual(self.client.post("/api/v1/invitations/", {"email": "x@example.com", "role": "owner"}, content_type="application/json").status_code, 400)
+        self.assertEqual(self.client.post("/api/v1/invitations/", {"email": "owner-inv@example.com", "role": "read_only"}, content_type="application/json").status_code, 400)
+        self.assertEqual(self.client.post("/api/v1/invitations/", {"email": "r@example.com", "role": "read_only", "can_request_changes": True}, content_type="application/json").status_code, 400)
+
+    def test_only_the_owner_manages_people(self):
+        self._make_user("reader-x", "os-read-only")
+        self.assertEqual(self.client.get("/api/v1/people/").status_code, 403)
+        self.assertEqual(self.client.post("/api/v1/invitations/", {"email": "a@example.com", "role": "read_only"}, content_type="application/json").status_code, 403)
+
+    def test_owner_edits_suspends_and_reactivates_a_collaborator(self):
+        sam = self._make_user("sam", "os-read-only")
+        self.owner = self._make_user("owner-ppl", "os-owner")
+        edited = self.client.patch(f"/api/v1/people/{sam.pk}/", {"role": "commercial", "sections": ["catalog", "commercial"], "products": []}, content_type="application/json")
+        self.assertEqual(edited.status_code, 200)
+        self.assertEqual((edited.json()["role"], edited.json()["products"]), ("commercial", []))
+        self.assertEqual(self.client.patch(f"/api/v1/people/{sam.pk}/", {"sections": ["technical"]}, content_type="application/json").status_code, 400)
+        self.assertEqual(self.client.post(f"/api/v1/people/{sam.pk}/suspend/", {}, content_type="application/json").json()["status"], "suspended")
+        sam.refresh_from_db()
+        self.assertFalse(sam.is_active)
+        self.assertEqual(self.client.post(f"/api/v1/people/{sam.pk}/reactivate/", {}, content_type="application/json").json()["status"], "active")
+        self.assertEqual(self.client.post(f"/api/v1/people/{self.owner.pk}/suspend/", {}, content_type="application/json").status_code, 409)
+        names = [p["email"] for p in self.client.get("/api/v1/people/").json()]
+        self.assertIn("owner-ppl@example.com", names)
+
+    def test_rejected_account_is_closed_for_good(self):
+        token = self.token_of(self.invite())
+        self.accept(token)
+        dana = User.objects.get(email="dana@example.com")
+        self.client.force_login(self.owner)
+        session = self.client.session
+        session["otp_device_id"] = TOTPDevice.objects.get(user=self.owner).persistent_id
+        session.save()
+        self.assertEqual(self.client.post(f"/api/v1/people/{dana.pk}/reject/", {}, content_type="application/json").json()["status"], "rejected")
+        self.assertEqual(self.client.post(f"/api/v1/people/{dana.pk}/reactivate/", {}, content_type="application/json").status_code, 409)

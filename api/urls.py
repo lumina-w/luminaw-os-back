@@ -4,6 +4,7 @@ from rest_framework.routers import DefaultRouter
 
 from . import views
 from .approvals import ApprovalViewSet
+from .people import InvitationViewSet, PersonViewSet, accept_invitation
 
 router = DefaultRouter()
 router.register("products", views.ProductViewSet, basename="api-product")
@@ -14,6 +15,8 @@ router.register("opportunities", views.OpportunityViewSet, basename="api-opportu
 router.register("tools", views.ToolLinkViewSet, basename="api-tool")
 router.register("processes", views.ProcessGuideViewSet, basename="api-process")
 router.register("approvals", ApprovalViewSet, basename="api-approval")
+router.register("invitations", InvitationViewSet, basename="api-invitation")
+router.register("people", PersonViewSet, basename="api-person")
 
 urlpatterns = [
     path("auth/csrf/", views.auth_csrf, name="api-auth-csrf"),
@@ -22,6 +25,7 @@ urlpatterns = [
     path("auth/logout/", views.auth_logout, name="api-auth-logout"),
     path("auth/mfa/setup/", views.auth_mfa_setup, name="api-auth-mfa-setup"),
     path("auth/mfa/verify/", views.auth_mfa_verify, name="api-auth-mfa-verify"),
+    path("auth/invitations/<str:token>/", accept_invitation, name="api-auth-invitation"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),
     path("public-catalog/", views.public_catalog_overview, name="api-public-catalog"),
     path("integrations/", views.integrations_overview, name="api-integrations"),

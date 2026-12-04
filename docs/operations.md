@@ -62,7 +62,7 @@ The order, the window and the rollback are in the VPS plan (step 4: TerraCore's 
 
 ## Access
 
-A new account needs a role: in Django admin, open the user and add exactly one of the groups `os-owner`, `os-development`, `os-commercial` or `os-read-only`; for every role but owner, also add a Membership with the assigned products and sections, and tick `can_request_changes` when that Development or Commercial member may propose changes for approval. Superusers already have every permission. Who did what is in Django admin under Audit events.
+Collaborators join by invitation from the front (Users module, `/api/v1/invitations/`): the owner sets the email, role, products, sections and `can_request_changes`, and shares the single-use link or its QR code (shown once, valid 1 to 30 days). The person creates the account, enrols TOTP and stays pending until the owner approves or rejects it under Users (`/api/v1/people/`), where the owner also edits grants, suspends and reactivates accounts. Owner accounts are still created in Django admin: add the user to the `os-owner` group. Superusers already have every permission. Who did what is in Django admin under Audit events.
 
 Recovery commands run inside the web container (`docker exec -it luminaw-os-<staging|production>-web-1 python manage.py ...`):
 

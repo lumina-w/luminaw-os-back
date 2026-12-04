@@ -6,6 +6,7 @@ from . import views
 from .agents import AgentViewSet
 from .approvals import ApprovalViewSet
 from .audit import ChangeRecordViewSet
+from .handbook import HandbookArticleViewSet, HandbookSectionViewSet
 from .people import InvitationViewSet, PersonViewSet, accept_invitation
 from .work import EventViewSet, ObjectiveViewSet, RunViewSet, ScheduleViewSet, TaskViewSet, TriggerViewSet, work_catalog
 
@@ -28,6 +29,8 @@ router.register("schedules", ScheduleViewSet, basename="api-schedule")
 router.register("triggers", TriggerViewSet, basename="api-trigger")
 router.register("events", EventViewSet, basename="api-event")
 router.register("runs", RunViewSet, basename="api-run")
+router.register("handbook/sections", HandbookSectionViewSet, basename="api-handbook-section")
+router.register("handbook/articles", HandbookArticleViewSet, basename="api-handbook-article")
 
 urlpatterns = [
     path("auth/csrf/", views.auth_csrf, name="api-auth-csrf"),

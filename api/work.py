@@ -110,9 +110,11 @@ class TaskSerializer(serializers.ModelSerializer):
             "updated_at",
             "completed_at",
             "completed_by_name",
+            "external_ref",
             "can",
         ]
         read_only_fields = [
+            "external_ref",
             "status",
             "result",
             "attempts",

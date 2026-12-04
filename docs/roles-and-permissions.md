@@ -1,6 +1,6 @@
 # Lúmina OS roles and permissions
 
-**Status: partly implemented.** Roles, product scope, sections and change approval (`governance.Approval`, with its decision history) are enforced (`governance` app). Invitations are pending (Stage 1.1).
+**Status: implemented** in the `governance` app: roles, product scope, sections, change approval (`governance.Approval`, with its decision history) and invitations with owner approval (`governance.Invitation`). Owner accounts are still created in Django admin.
 
 ## General rules
 

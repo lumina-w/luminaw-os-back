@@ -67,6 +67,8 @@ def access_for(user):
         access = Access(role=role, sections=frozenset(Section), product_ids=None)
     else:
         membership = _membership_of(user)
+        if membership is not None and membership.status != membership.Status.ACTIVE:
+            return None
         if membership is None:
             access = Access(role=role, sections=frozenset(), product_ids=frozenset())
         else:
@@ -89,3 +91,20 @@ def _membership_of(user):
         return user.os_membership
     except Membership.DoesNotExist:
         return None
+
+
+def account_status(user):
+    """owner, active, pending, rejected or suspended; None when the user has no OS role."""
+    if user is None or not user.is_authenticated:
+        return None
+    role = OSRole.OWNER if user.is_superuser else role_from_groups(user)
+    if role is None:
+        return None
+    membership = None if role == OSRole.OWNER else _membership_of(user)
+    if membership is not None and membership.status == membership.Status.REJECTED:
+        return "rejected"
+    if not user.is_active:
+        return "suspended"
+    if role == OSRole.OWNER:
+        return "owner"
+    return membership.status if membership is not None else "active"

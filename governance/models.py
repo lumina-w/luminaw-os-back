@@ -1,18 +1,31 @@
+import hashlib
+import secrets
+from datetime import timedelta
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
-from .roles import ALLOWED_SECTIONS, REQUESTABLE_SECTIONS, Section
+from .roles import ALLOWED_SECTIONS, REQUESTABLE_SECTIONS, OSRole, Section
 
 
 class Membership(models.Model):
     """What a non-owner collaborator may see: assigned products and sections. Owners need no membership."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending owner approval"
+        ACTIVE = "active", "Active"
+        REJECTED = "rejected", "Rejected"
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="os_membership")
     products = models.ManyToManyField("os_ui.Product", blank=True, related_name="memberships")
     sections = models.JSONField(default=list, blank=True, help_text="Sections granted within the limits of the role.")
     can_request_changes = models.BooleanField(
         default=False, help_text="Development and Commercial may request changes in their sections; the owner approves each one."
+    )
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.ACTIVE, help_text="Only active memberships grant access."
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -72,3 +85,76 @@ class Approval(models.Model):
 
     def __str__(self):
         return f"{self.get_action_display()} {self.resource} by {self.requested_by} ({self.status})"
+
+
+def _hash(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+class InvitationQuerySet(models.QuerySet):
+    def usable(self):
+        return self.filter(accepted_at__isnull=True, revoked_at__isnull=True, expires_at__gt=timezone.now())
+
+
+class Invitation(models.Model):
+    """Single-use, expiring invitation for a collaborator. Only the token's hash is stored."""
+
+    class State(models.TextChoices):
+        PENDING = "pending", "Pending"
+        ACCEPTED = "accepted", "Accepted"
+        REVOKED = "revoked", "Revoked"
+        EXPIRED = "expired", "Expired"
+
+    INVITABLE_ROLES = [OSRole.DEVELOPMENT, OSRole.COMMERCIAL, OSRole.READ_ONLY]
+
+    email = models.EmailField()
+    role = models.CharField(max_length=20, choices=[(r.value, r.label) for r in INVITABLE_ROLES])
+    products = models.ManyToManyField("os_ui.Product", blank=True, related_name="invitations")
+    sections = models.JSONField(default=list, blank=True)
+    can_request_changes = models.BooleanField(default=False)
+    token_hash = models.CharField(max_length=64, unique=True, editable=False)
+    expires_at = models.DateTimeField()
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="sent_invitations")
+    created_at = models.DateTimeField(auto_now_add=True)
+    accepted_at = models.DateTimeField(null=True, blank=True)
+    accepted_user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="accepted_invitation"
+    )
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    objects = InvitationQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self):
+        return f"Invitation for {self.email} ({self.state})"
+
+    @classmethod
+    def issue(cls, days=7, **fields):
+        """Create an invitation and return it with its raw token, which is never stored or shown again."""
+        token = secrets.token_urlsafe(32)
+        invitation = cls.objects.create(token_hash=_hash(token), expires_at=timezone.now() + timedelta(days=days), **fields)
+        return invitation, token
+
+    @classmethod
+    def find_usable(cls, token):
+        return cls.objects.usable().filter(token_hash=_hash(token or "")).first()
+
+    @property
+    def state(self):
+        if self.accepted_at:
+            return self.State.ACCEPTED
+        if self.revoked_at:
+            return self.State.REVOKED
+        if self.expires_at <= timezone.now():
+            return self.State.EXPIRED
+        return self.State.PENDING
+
+    def clean(self):
+        role = OSRole(self.role)
+        unknown = set(self.sections) - set(Section.values)
+        if unknown or not set(self.sections) <= set(ALLOWED_SECTIONS[role]):
+            raise ValidationError({"sections": f"The {role.label} role cannot be granted these sections."})
+        if self.can_request_changes and role not in REQUESTABLE_SECTIONS:
+            raise ValidationError({"can_request_changes": "This role can never request changes."})

@@ -32,6 +32,13 @@ import { PeoplePage } from './pages/PeoplePage';
 import { ProcessesPage } from './pages/ProcessesPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { PublicCatalogPage } from './pages/PublicCatalogPage';
+import {
+  ContractsPage,
+  DemosPage,
+  ProposalsPage,
+  ProposalTemplatesPage,
+  SalesOverviewPage,
+} from './pages/SalesCyclePages';
 import { ServicesPage } from './pages/ServicesPage';
 import { TasksPage } from './pages/TasksPage';
 import { ToolsPage } from './pages/ToolsPage';
@@ -320,6 +327,37 @@ export const modules: ModuleDefinition[] = [
         path: '/sales/tasks',
         icon: 'check',
         element: <TasksPage view="mine" department="commercial" />,
+      },
+      {
+        value: 'overview',
+        path: '/sales/overview',
+        icon: 'chart-line-up',
+        element: <SalesOverviewPage />,
+      },
+      {
+        value: 'proposals',
+        path: '/sales/proposals',
+        icon: 'file-text',
+        element: <ProposalsPage />,
+      },
+      {
+        value: 'templates',
+        path: '/sales/templates',
+        icon: 'article',
+        visible: isOwner,
+        element: <ProposalTemplatesPage />,
+      },
+      {
+        value: 'contracts',
+        path: '/sales/contracts',
+        icon: 'briefcase',
+        element: <ContractsPage />,
+      },
+      {
+        value: 'demos',
+        path: '/sales/demos',
+        icon: 'calendar-blank',
+        element: <DemosPage />,
       },
     ],
   },

@@ -225,6 +225,20 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'My commercial tasks',
             description: 'Commercial tasks assigned to you within your products.',
           },
+          overview: {
+            label: 'Overview',
+            description: 'Pipeline value, win rate, proposals, contracts and upcoming renewals.',
+          },
+          proposals: {
+            label: 'Proposals',
+            description: 'Versioned proposals that the owner approves before anyone sends them.',
+          },
+          templates: { label: 'Proposal templates' },
+          contracts: {
+            label: 'Contracts',
+            description: 'Contracts with value, billing period and renewal window.',
+          },
+          demos: { label: 'Demos' },
         },
       },
       finance: {
@@ -545,6 +559,22 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'Mis tareas comerciales',
             description: 'Tareas comerciales asignadas a ti dentro de tus productos.',
           },
+          overview: {
+            label: 'Resumen',
+            description:
+              'Valor del pipeline, tasa de cierre, propuestas, contratos y renovaciones próximas.',
+          },
+          proposals: {
+            label: 'Propuestas',
+            description:
+              'Propuestas con versiones que la dueña aprueba antes de que alguien las envíe.',
+          },
+          templates: { label: 'Plantillas de propuesta' },
+          contracts: {
+            label: 'Contratos',
+            description: 'Contratos con valor, periodo de facturación y ventana de renovación.',
+          },
+          demos: { label: 'Demos' },
         },
       },
       finance: {

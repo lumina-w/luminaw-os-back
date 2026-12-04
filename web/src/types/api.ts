@@ -349,10 +349,112 @@ export interface Opportunity {
   owner: number | null;
   owner_name: string | null;
   expected_close_date: string | null;
+  kind: 'new' | 'renewal' | 'upsell';
+  contract: number | null;
   next_action: string;
   follow_up_date: string;
   created_at: string;
   updated_at: string;
+}
+
+export interface ProposalVersion {
+  id: number;
+  number: number;
+  body: string;
+  amount: string | null;
+  currency: string;
+  notes: string;
+  created_by_name: string;
+  created_at: string;
+}
+
+export type ProposalStatus =
+  'draft' | 'pending' | 'approved' | 'sent' | 'accepted' | 'rejected' | 'withdrawn';
+
+export interface Proposal {
+  id: number;
+  opportunity: number;
+  opportunity_name: string;
+  client_name: string | null;
+  template: number | null;
+  title: string;
+  status: ProposalStatus;
+  valid_until: string | null;
+  drafted_by_agent: boolean;
+  approved_by_name: string | null;
+  approved_at: string | null;
+  sent_at: string | null;
+  decided_at: string | null;
+  created_at: string;
+  updated_at: string;
+  current: ProposalVersion | null;
+  versions: ProposalVersion[];
+}
+
+export interface ProposalTemplate {
+  id: number;
+  name: string;
+  body: string;
+  active: boolean;
+}
+
+export interface Contract {
+  id: number;
+  client: number;
+  client_name: string;
+  opportunity: number | null;
+  proposal: number | null;
+  product: number | null;
+  product_name: string | null;
+  service: number | null;
+  service_name: string | null;
+  title: string;
+  status: 'draft' | 'active' | 'ended' | 'cancelled';
+  start_date: string;
+  end_date: string | null;
+  renewal_date: string | null;
+  auto_renew: boolean;
+  notice_days: number;
+  value: string;
+  currency: string;
+  billing: 'one_off' | 'monthly' | 'quarterly' | 'annual';
+  notes: string;
+  renewal_due: boolean;
+}
+
+export interface Demo {
+  id: number;
+  opportunity: number;
+  opportunity_name: string;
+  scheduled_at: string;
+  attendees: string;
+  outcome: 'scheduled' | 'done' | 'no_show' | 'cancelled';
+  notes: string;
+}
+
+export interface CommercialSummary {
+  pipeline: {
+    open: number;
+    by_stage: Record<string, number>;
+    value: Record<string, string>;
+    by_kind: Record<string, number>;
+  };
+  conversion_90d: { won: number; lost: number; rate: number | null };
+  won_90d_by_kind: Record<string, number>;
+  proposals: Record<string, number>;
+  contracts: {
+    active: number;
+    value: Record<string, string>;
+    renewals_60d: {
+      id: number;
+      title: string;
+      client: string;
+      renewal_date: string;
+      value: string;
+      currency: string;
+    }[];
+  };
+  demos_upcoming: number;
 }
 
 export interface ToolLink {

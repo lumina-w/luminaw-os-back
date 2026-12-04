@@ -1,7 +1,7 @@
 import type { ImgHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-export type FigureRatio = 'auto' | '1/1' | '4/5' | '16/9' | 'og';
+export type FigureRatio = 'auto' | '1/1' | '4/3' | '4/5' | '16/9' | 'og';
 
 export interface FigureProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'className'> {
   src: string;

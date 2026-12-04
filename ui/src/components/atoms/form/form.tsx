@@ -65,7 +65,7 @@ export function Input({
 }: InputProps) {
   const hint = useDisabledHint(disabled, disabledReason, props['aria-describedby']);
   return (
-    <DisabledReason block id={hint.hint} reason={disabledReason}>
+    <DisabledReason block persistent id={hint.hint} reason={disabledReason}>
       <input
         aria-invalid={invalid || undefined}
         className={cn('w-input', className)}
@@ -105,7 +105,7 @@ export function Textarea({
   }, [props.defaultValue, props.value]);
 
   return (
-    <DisabledReason block id={hint.hint} reason={disabledReason}>
+    <DisabledReason block persistent id={hint.hint} reason={disabledReason}>
       <textarea
         aria-invalid={invalid || undefined}
         className={cn('w-input', 'w-textarea', className)}
@@ -139,7 +139,7 @@ export function Checkbox({
 }: CheckProps) {
   const hint = useDisabledHint(disabled, disabledReason, props['aria-describedby']);
   return (
-    <DisabledReason id={hint.hint} reason={disabledReason}>
+    <DisabledReason persistent id={hint.hint} reason={disabledReason}>
       <label className={cn('w-check', className)}>
         <input
           aria-invalid={invalid || undefined}
@@ -161,7 +161,7 @@ export type RadioProps = Omit<CheckProps, 'invalid'>;
 export function Radio({ children, className, disabled, disabledReason, ...props }: RadioProps) {
   const hint = useDisabledHint(disabled, disabledReason, props['aria-describedby']);
   return (
-    <DisabledReason id={hint.hint} reason={disabledReason}>
+    <DisabledReason persistent id={hint.hint} reason={disabledReason}>
       <label className={cn('w-check', className)}>
         <input
           className="w-check__control"

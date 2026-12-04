@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { IconButton } from '@/components/atoms/button/button';
+import { Text } from '@/components/atoms/text/text';
 
 export type ToastTone = 'info' | 'success' | 'warning' | 'danger';
 
@@ -9,7 +10,8 @@ export interface ToastData {
   tone?: ToastTone;
   /** Names the state ("Link copied", "Post published", "Not sent"). */
   title: ReactNode;
-  children?: ReactNode;
+  /** Description of the notification. */
+  children: ReactNode;
   /** Milliseconds on screen; 0 keeps it until closed. Danger toasts stay by default. */
   duration?: number;
 }
@@ -27,7 +29,7 @@ const exitMs = 200;
  * published, failed. It slides in, pauses while hovered or focused (WCAG 2.2.1) and slides out.
  */
 export function Toast({
-  tone = 'info',
+  tone = 'success',
   title,
   children,
   duration = tone === 'danger' ? 0 : 5000,
@@ -74,8 +76,10 @@ export function Toast({
       role={tone === 'danger' ? 'alert' : undefined}
     >
       <div className="w-toast__text">
-        <p className="w-toast__title">{title}</p>
-        {children && <div className="w-toast__body">{children}</div>}
+        <Text variant="label-md" className="w-toast__title">
+          {title}
+        </Text>
+        <div className="w-toast__body">{children}</div>
       </div>
       <IconButton className="w-toast__close" icon="x" label={closeLabel} onClick={dismiss} />
     </div>

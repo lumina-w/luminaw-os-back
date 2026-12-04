@@ -22,16 +22,3 @@ export const WithoutIndex: Story = {
     </Modes>
   ),
 };
-
-export const WithIntroduction: Story = {
-  render: () => (
-    <Modes>
-      <SectionHeader
-        index={2}
-        label="Work"
-        title="Selected projects"
-        intro="A selection of recent work."
-      />
-    </Modes>
-  ),
-};

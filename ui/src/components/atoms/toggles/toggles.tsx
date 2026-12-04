@@ -64,7 +64,7 @@ export interface ThemeToggleProps extends Omit<
   label: string;
 }
 
-/** Sun and moon cross-fade; pressed (`aria-pressed`) while the dark theme is on. */
+/** Shows the action available for the current theme; pressed while dark mode is on. */
 export function ThemeToggle({
   theme,
   onThemeChange,
@@ -82,8 +82,7 @@ export function ThemeToggle({
       type={type}
       {...props}
     >
-      <Icon className="w-theme-toggle__icon w-theme-toggle__icon--moon" name="moon" />
-      <Icon className="w-theme-toggle__icon w-theme-toggle__icon--sun" name="sun" />
+      <Icon name={dark ? 'sun' : 'moon'} />
       <span className="w-sr-only">{label}</span>
     </button>
   );

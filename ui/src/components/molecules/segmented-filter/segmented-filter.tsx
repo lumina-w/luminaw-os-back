@@ -56,7 +56,7 @@ export function SegmentedFilter({
             value={option.value}
           />
           <span className="w-segmented__face">
-            {option.icon && <Icon name={option.icon} size="sm" />}
+            {option.icon && <Icon name={option.icon} />}
             <span className={cn(option.iconOnly && 'w-sr-only')}>{option.label}</span>
           </span>
         </label>

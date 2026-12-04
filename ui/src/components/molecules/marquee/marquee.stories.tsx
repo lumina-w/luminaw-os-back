@@ -8,12 +8,7 @@ type Story = StoryObj;
 export const Default: Story = {
   render: () => (
     <Modes>
-      <Marquee
-        label="Topics"
-        items={['Design', 'Code', 'Security']}
-        pauseLabel="Pause"
-        playLabel="Play"
-      />
+      <Marquee label="Topics" items={['Design', 'Code', 'Security']} />
     </Modes>
   ),
 };

@@ -6,14 +6,15 @@ leave this file and get their section in [components.md](components.md).
 
 ## Molecules
 
-The remaining molecule implementations are in progress and still need component-level stories,
-interaction and accessibility verification, and review against the products that will use them.
+The molecules listed in [components.md](components.md) are implemented. Interaction and
+accessibility verification and review against the products that will use them are still in progress.
 
 ## Organisms
 
+Next implementation stage:
+
 | Organism                      | Seen in                                                                              |
 | ----------------------------- | ------------------------------------------------------------------------------------ |
-| Navbar                        | wavival.dev `NavBar`; Lúmina W page `NavBar`; Blog W `Nav`                           |
 | App shell and sidebar         | OS `AppShell`, `sidebar`, `layouts/panel.html`                                       |
 | Footer                        | Every product                                                                        |
 | Hero                          | wavival.dev `Hero`; Lúmina W page `Hero`                                             |

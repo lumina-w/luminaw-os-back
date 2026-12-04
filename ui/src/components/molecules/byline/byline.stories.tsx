@@ -8,7 +8,7 @@ type Story = StoryObj;
 export const Default: Story = {
   render: () => (
     <Modes>
-      <Byline name="Ana Torres" href="/author" meta="6 min read" />
+      <Byline name="Ana Torres" href="/author" meta="Editor" />
     </Modes>
   ),
 };

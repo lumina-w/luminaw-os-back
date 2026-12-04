@@ -99,6 +99,7 @@ export function Disclosure({
         className="w-disclosure__panel"
         data-open={isOpen ? 'true' : undefined}
         id={panelId}
+        inert={!isOpen}
         role="region"
       >
         <div className="w-disclosure__inner">

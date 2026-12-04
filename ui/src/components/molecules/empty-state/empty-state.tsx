@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
-import { Heading, type HeadingLevel } from '@/components/atoms/text/text';
+import { Heading, Text, type HeadingLevel } from '@/components/atoms/text/text';
 
 export interface EmptyStateProps {
   title: ReactNode;
@@ -16,7 +16,11 @@ export function EmptyState({ title, description, action, level = 2, className }:
       <Heading level={level} variant="heading-sm">
         {title}
       </Heading>
-      {description && <div className="w-empty-state__description">{description}</div>}
+      {description && (
+        <Text as="div" tone="secondary" className="w-empty-state__description">
+          {description}
+        </Text>
+      )}
       {action && <div>{action}</div>}
     </div>
   );

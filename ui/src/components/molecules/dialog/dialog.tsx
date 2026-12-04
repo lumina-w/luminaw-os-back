@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/atoms/button/button';
+import { Heading } from '@/components/atoms/text/text';
 
 export interface DialogProps {
   open: boolean;
@@ -30,7 +31,9 @@ export function Dialog({ open, title, children, onClose, className }: DialogProp
         onClose();
       }}
     >
-      <h2 id={titleId}>{title}</h2>
+      <Heading level={2} id={titleId}>
+        {title}
+      </Heading>
       {children}
     </dialog>
   );

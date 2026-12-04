@@ -14,6 +14,13 @@ export const Default: Story = {
       <div className="flex justify-center">
         <FloatingActions label="Quick actions" className="static">
           <FloatingButton
+            href="https://example.com/help"
+            icon="article"
+            label="Help"
+            target="_blank"
+            variant="secondary"
+          />
+          <FloatingButton
             href="https://example.com"
             icon="chat-circle"
             label="Contact"

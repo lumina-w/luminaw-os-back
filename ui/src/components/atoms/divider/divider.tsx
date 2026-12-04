@@ -16,10 +16,7 @@ export function Divider({ variant = 'default', children, className }: DividerPro
     return <hr className={cn('w-divider', `w-divider--${variant}`, className)} />;
   }
   return (
-    <div
-      className={cn('w-divider', 'w-divider--label', `w-divider--${variant}`, className)}
-      role="separator"
-    >
+    <div className={cn('w-divider', 'w-divider--label', `w-divider--${variant}`, className)}>
       <span className="w-divider__label">{children}</span>
     </div>
   );

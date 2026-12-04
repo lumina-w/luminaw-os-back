@@ -22,7 +22,7 @@ export function ChoiceChip({
 }: ChoiceChipProps) {
   const hint = useDisabledHint(disabled, disabledReason, props['aria-describedby']);
   return (
-    <DisabledReason id={hint.hint} reason={disabledReason}>
+    <DisabledReason persistent id={hint.hint} reason={disabledReason}>
       <label className={cn('w-choice-chip', className)}>
         <input
           className="w-choice-chip__input"

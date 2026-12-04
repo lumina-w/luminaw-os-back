@@ -20,10 +20,9 @@ import { DisabledReason } from '@/components/atoms/tooltip/tooltip';
  *   would compete with the content (read the case, see the plans).
  * - ghost: low-emphasis actions inside toolbars, cards and menus (filter, edit, cancel).
  * - tertiary: underlined blue text that closes a block or a list (view all, read more).
- * - skip: a link to the main content, hidden until focused.
  * Every tier carries an icon before the label except tertiary, which never has one.
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'tertiary' | 'skip';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'tertiary';
 export type ButtonSize = 'compact' | 'md' | 'lg';
 
 type NativeButton = Omit<
@@ -61,9 +60,7 @@ function useInert(disabled: boolean | undefined, loading: boolean, reason: strin
 /** The icon always sits before the label. */
 type WithIcon = { variant?: 'primary' | 'secondary' | 'ghost'; icon: IconName };
 type TextOnly = { variant: 'tertiary'; icon?: never };
-type Skip = { variant: 'skip'; icon: IconName; href: string };
-
-export type ButtonProps = (WithIcon | TextOnly | Skip) &
+export type ButtonProps = (WithIcon | TextOnly) &
   Element & {
     size?: ButtonSize;
     /** Sets aria-busy and blocks interaction; tertiary animates its underline instead of an icon. */
@@ -79,13 +76,7 @@ export function buttonClassName({
   size = 'lg',
   className,
 }: { variant?: ButtonVariant; size?: ButtonSize; className?: string } = {}): string {
-  return cn(
-    'w-button',
-    `w-button--${variant}`,
-    `w-button--${size}`,
-    variant === 'skip' && 'w-skip-link',
-    className,
-  );
+  return cn('w-button', `w-button--${variant}`, `w-button--${size}`, className);
 }
 
 export function Button(props: ButtonProps) {

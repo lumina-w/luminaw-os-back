@@ -10,6 +10,7 @@ import { cn } from '@/lib/cn';
 import type { DisabledState } from '@/lib/disabled';
 import { useDisabledHint } from '@/components/atoms/form/form';
 import { Icon } from '@/components/atoms/icon/icon';
+import { IconButton } from '@/components/atoms/button/button';
 import { Kbd } from '@/components/atoms/kbd/kbd';
 import { DisabledReason } from '@/components/atoms/tooltip/tooltip';
 
@@ -109,7 +110,7 @@ export function SearchField({
         data-invalid={invalid ? 'true' : undefined}
         data-readonly={readOnly ? 'true' : undefined}
       >
-        <Icon className="w-search__icon" name="magnifying-glass" size="sm" />
+        <Icon className="w-search__icon" name="magnifying-glass" size="md" />
         <input
           {...props}
           aria-describedby={hint.describedBy}
@@ -124,9 +125,13 @@ export function SearchField({
           value={current}
         />
         {canClear ? (
-          <button aria-label={clearLabel} className="w-search__clear" onClick={clear} type="button">
-            <Icon name="x" size="sm" />
-          </button>
+          <IconButton
+            label={clearLabel}
+            icon="x"
+            size="md"
+            className="w-search__clear"
+            onClick={clear}
+          />
         ) : (
           shortcut && (
             <span aria-hidden="true" className="w-search__shortcut">

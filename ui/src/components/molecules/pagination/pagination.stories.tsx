@@ -16,6 +16,8 @@ function Example() {
       pageLabel={(n) => `Page ${n}`}
       pages={10}
       previousLabel="Previous"
+      previousDisabledReason="Already on the first page"
+      nextDisabledReason="Already on the last page"
       onPageChange={setPage}
     />
   );

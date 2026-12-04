@@ -14,6 +14,8 @@ export const Default: Story = {
         label="Cookies"
         acceptLabel="Accept"
         rejectLabel="Reject"
+        preferencesLabel="Cookie preferences"
+        onPreferences={() => {}}
         onAccept={() => {}}
         onReject={() => {}}
       >

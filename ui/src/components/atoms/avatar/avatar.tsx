@@ -10,10 +10,7 @@ interface AvatarBaseProps {
 }
 
 export type AvatarProps = AvatarBaseProps &
-  (
-    | { src: string; alt: string; name?: string }
-    | { src?: undefined; name: string; alt?: never }
-  );
+  ({ src: string; alt: string; name?: string } | { src?: undefined; name: string; alt?: never });
 
 const avatarDimensions: Record<AvatarSize, number> = {
   sm: 28,
@@ -32,14 +29,7 @@ export function initials(name: string): string {
 }
 
 /** Round avatar: photo, or initials on the brand tint. */
-export function Avatar({
-  name,
-  src,
-  alt,
-  size = 'md',
-  loading = 'lazy',
-  className,
-}: AvatarProps) {
+export function Avatar({ name, src, alt, size = 'md', loading = 'lazy', className }: AvatarProps) {
   const classes = cn('w-avatar', `w-avatar--${size}`, className);
   if (src !== undefined) {
     const dimension = avatarDimensions[size];

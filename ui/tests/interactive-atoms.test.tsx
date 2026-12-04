@@ -132,6 +132,7 @@ describe('Breadcrumbs', () => {
     );
     expect(screen.getByRole('navigation', { name: 'Ruta' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveClass('w-text-link--list');
     expect(screen.queryByRole('link', { name: 'Section' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Post' })).toBeNull();
     expect(screen.getByText('Post')).toHaveAttribute('aria-current', 'page');
@@ -144,13 +145,14 @@ describe('Tabs', () => {
     {
       value: 'off',
       label: 'Off',
+      icon: 'user' as const,
       content: 'Nothing',
       disabled: true,
       disabledReason: 'Owners only',
     },
     { value: 'a', label: 'Profile', icon: 'user' as const, content: 'Profile panel' },
-    { value: 'b', label: 'Security', content: 'Security panel' },
-    { value: 'c', label: 'Billing', content: 'Billing panel' },
+    { value: 'b', label: 'Security', icon: 'shield-check' as const, content: 'Security panel' },
+    { value: 'c', label: 'Billing', icon: 'user' as const, content: 'Billing panel' },
   ];
 
   it('selects the first enabled tab and moves with the keyboard', async () => {
@@ -188,6 +190,12 @@ describe('Tabs', () => {
     render(<Tabs defaultValue="b" items={items} label="Account" />);
     expect(screen.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
   });
+
+  it('keeps an enabled tab reachable when the requested value is disabled', () => {
+    render(<Tabs defaultValue="off" items={items} label="Account" />);
+    expect(screen.getByRole('tab', { name: 'Profile' })).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('tabpanel', { name: 'Profile' })).toBeVisible();
+  });
 });
 
 describe('PageLoader', () => {
@@ -195,7 +203,7 @@ describe('PageLoader', () => {
     const { container, rerender } = render(<PageLoader active mark="/mark.png" />);
     const loader = container.querySelector('.w-page-loader')!;
     expect(loader).toHaveAttribute('data-active');
-    expect(loader).toHaveAttribute('data-surface', 'dark');
+    expect(loader).not.toHaveAttribute('data-surface');
     expect(container.querySelector('.w-page-loader__bar')).not.toBeNull();
     expect(screen.getByRole('status')).toHaveTextContent('Loading page');
     rerender(<PageLoader active={false} mark="/mark.png" />);
@@ -203,9 +211,9 @@ describe('PageLoader', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
-  it('uses the theme canvas without a bar for the canvas tone', () => {
+  it('uses the theme canvas and supports hiding the bar', () => {
     const { container } = render(
-      <PageLoader active label="Cargando" mark="/mark.png" tone="canvas" />,
+      <PageLoader active label="Cargando" mark="/mark.png" progress={false} tone="canvas" />,
     );
     expect(container.querySelector('.w-page-loader')).not.toHaveAttribute('data-surface');
     expect(container.querySelector('.w-page-loader__bar')).toBeNull();

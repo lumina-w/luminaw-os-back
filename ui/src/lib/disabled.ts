@@ -1,6 +1,6 @@
 /**
  * A disabled control always says why: `disabledReason` is required whenever `disabled` may be
- * true, and is shown in a tooltip (or as a caption inside option lists).
+ * true. Disabled controls expose the reason in a tooltip.
  */
 export type DisabledState =
   { disabled?: false; disabledReason?: string } | { disabled: boolean; disabledReason: string };

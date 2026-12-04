@@ -26,7 +26,12 @@ export interface StatusBadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /** Tinted state label with a dot: product status, post moderation, record state. */
-export function StatusBadge({ children, tone = 'success', className, ...spanProps }: StatusBadgeProps) {
+export function StatusBadge({
+  children,
+  tone = 'success',
+  className,
+  ...spanProps
+}: StatusBadgeProps) {
   return (
     <span {...spanProps} className={cn('w-status-badge', `w-status-badge--${tone}`, className)}>
       <span aria-hidden="true" className="w-status-badge__dot" />

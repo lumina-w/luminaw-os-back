@@ -11,7 +11,7 @@ function Example() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button icon="plus" onClick={() => setOpen(true)}>
+      <Button className="w-dialog-trigger" icon="plus" onClick={() => setOpen(true)}>
         Open confirmation
       </Button>
       <ConfirmDialog

@@ -4,7 +4,7 @@ import { IconButton } from '@/components/atoms/button/button';
 
 export interface CodeBlockProps {
   children: string;
-  /** Language or file name shown above the code; also names the scrollable region. */
+  /** Language or file name shown above the code. */
   label?: string;
   /** Shows the copy button (on by default). */
   copyable?: boolean;
@@ -58,9 +58,7 @@ export function CodeBlock({
           )}
         </figcaption>
       )}
-      {/* Keyboard users can scroll long lines. */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-      <pre aria-label={label ?? 'Code'} className="w-code-block__pre" tabIndex={0}>
+      <pre className="w-code-block__pre">
         <code>{children}</code>
       </pre>
     </figure>

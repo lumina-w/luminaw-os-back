@@ -5,16 +5,19 @@ import {
   Bento,
   Byline,
   Card,
+  ProductCard,
+  ArticleCard,
+  ProjectCard,
   ChipList,
   CookieConsent,
   EmptyState,
   FileUpload,
   FilterBar,
   FloatingActions,
+  Footer,
   Marquee,
   PageIntro,
   Pagination,
-  ProjectActions,
   ProjectBrief,
   Row,
   SectionHeader,
@@ -22,6 +25,110 @@ import {
 } from '@/.';
 
 describe('section pieces', () => {
+  it('renders footer navigation with accessible links', () => {
+    render(
+      <Footer
+        brand={<a href="/">Lúmina W</a>}
+        groups={[{ title: 'Company', links: [{ href: '/about', label: 'About', current: true }] }]}
+        bottom="Copyright"
+      />,
+    );
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Company' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Copyright')).toBeInTheDocument();
+  });
+
+  it.each([false, true])('renders article metadata items and icons (featured: %s)', (featured) => {
+    const { container } = render(
+      <ArticleCard
+        image={{ src: '/article.png', alt: 'Article cover' }}
+        category={{ label: 'News', href: '/news' }}
+        title="Article"
+        href="/article"
+        description="Excerpt"
+        author={{ name: 'Author' }}
+        meta={[
+          { id: 'date', children: 'December 3, 2026' },
+          { id: 'time', children: '6 min read', icon: 'clock' },
+        ]}
+        featured={featured}
+        saved={false}
+        saveLabel="Save article"
+        onSave={() => {}}
+      />,
+    );
+    const metadata = container.querySelector('.w-meta');
+    expect(metadata?.querySelectorAll('.w-meta__item')).toHaveLength(2);
+    expect(metadata?.querySelector('.w-icon')).toBeInTheDocument();
+    expect(metadata?.textContent).toContain('6 min read');
+  });
+  it('renders the product, article and project card content and independent save control', async () => {
+    const save = vi.fn();
+    render(
+      <>
+        <ProductCard
+          image={{ src: '/product.png', alt: 'Product cover' }}
+          status="live"
+          statusLabel="Live"
+          title="Product"
+          tagline="Tagline"
+          description="Description"
+          featuresLabel="Features"
+          features={['Feature']}
+          chips={[{ value: 'web', label: 'Web' }]}
+          action={{ href: '/product', label: 'Explore' }}
+          note="Product note"
+        />
+        <ArticleCard
+          image={{ src: '/article.png', alt: 'Article cover' }}
+          category={{ label: 'News', href: '/news' }}
+          title="Article"
+          href="/article"
+          description="Excerpt"
+          author={{ name: 'Author' }}
+          saved={false}
+          saveLabel="Save article"
+          onSave={save}
+          layout="horizontal"
+        />
+        <ProjectCard
+          index={1}
+          status="Live"
+          title="Project"
+          href="/project"
+          linkLabel="Read case"
+          brief={[{ id: 'challenge', label: 'Challenge', content: 'Example' }]}
+          stack="Stack"
+          featured
+          featuredLabel="Featured"
+        />
+      </>,
+    );
+    expect(screen.getByText('Feature')).toBeInTheDocument();
+    expect(screen.getByText('Product note')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Explore' })).toHaveAttribute('href', '/product');
+    await userEvent.click(screen.getByRole('button', { name: 'Save article' }));
+    expect(save).toHaveBeenCalledOnce();
+    expect(screen.getByRole('link', { name: 'Read case' })).toHaveAttribute('href', '/project');
+    expect(screen.getByText('Featured')).toBeInTheDocument();
+  });
+  it('renders media and independent links in edge and inset cards', () => {
+    const { rerender } = render(
+      <Card media={<img src="/cover.png" alt="Cover" />}>
+        <a href="/article">Article</a>
+      </Card>,
+    );
+    expect(screen.getByRole('img', { name: 'Cover' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Article' })).toHaveAttribute('href', '/article');
+    expect(screen.getByRole('article')).toHaveClass('w-card--media-edge');
+    rerender(
+      <Card media={<img src="/cover.png" alt="Cover" />} mediaPlacement="inset">
+        Product
+      </Card>,
+    );
+    expect(screen.getByRole('article')).toHaveClass('w-card--media-inset');
+  });
   it('preserves content semantics and independent actions', () => {
     render(
       <>
@@ -37,9 +144,9 @@ describe('section pieces', () => {
         </Row>
         <EmptyState title="No results" description="Try again" />
         <ProjectBrief items={[{ id: 'problem', label: 'Problem', content: 'Slow setup' }]} />
-        <ProjectActions actions={[{ href: '/project', label: 'Read case' }]} />
         <FloatingActions label="Shortcuts">
           <button type="button">Help</button>
+          <button type="button">Contact</button>
         </FloatingActions>
       </>,
     );
@@ -47,8 +154,10 @@ describe('section pieces', () => {
     expect(screen.getByRole('button', { name: 'Edit' })).toBeEnabled();
     expect(screen.getByRole('heading', { name: 'No results' })).toBeInTheDocument();
     expect(screen.getByText('Slow setup').tagName).toBe('DD');
-    expect(screen.getByRole('link', { name: 'Read case' })).toHaveAttribute('href', '/project');
     expect(screen.getByRole('group', { name: 'Shortcuts' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: 'Shortcuts' }).querySelectorAll('button'),
+    ).toHaveLength(2);
   });
   it('uses the requested heading levels and labels', () => {
     render(
@@ -96,9 +205,9 @@ describe('section pieces', () => {
 });
 
 describe('interactive molecules', () => {
-  it('navigates pages without showing out of range actions', async () => {
+  it('keeps navigation visible and blocks out of range actions', async () => {
     const change = vi.fn();
-    render(
+    const { rerender } = render(
       <Pagination
         label="Pages"
         page={1}
@@ -106,13 +215,39 @@ describe('interactive molecules', () => {
         onPageChange={change}
         previousLabel="Previous"
         nextLabel="Next"
+        previousDisabledReason="First page"
+        nextDisabledReason="Last page"
         pageLabel={(n) => `Page ${n}`}
       />,
     );
-    expect(screen.queryByRole('button', { name: 'Previous' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Previous' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Previous' })).toHaveAccessibleDescription(
+      'First page',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Previous' }));
+    expect(change).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(change).toHaveBeenCalledWith(2);
+    rerender(
+      <Pagination
+        label="Pages"
+        page={10}
+        pages={10}
+        onPageChange={change}
+        previousLabel="Previous"
+        nextLabel="Next"
+        previousDisabledReason="First page"
+        nextDisabledReason="Last page"
+        pageLabel={(n) => `Page ${n}`}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveAccessibleDescription('Last page');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(change).toHaveBeenCalledTimes(1);
   });
   it('passes selected files to the caller', async () => {
     const onFiles = vi.fn();
@@ -120,6 +255,7 @@ describe('interactive molecules', () => {
     render(
       <FileUpload label="Choose image" accept="image/png" onFiles={onFiles} hint="PNG only" />,
     );
+    expect(screen.getByRole('button', { name: 'Choose image' })).toHaveClass('w-button--tertiary');
     await userEvent.upload(screen.getByLabelText('Choose image'), file);
     expect(onFiles).toHaveBeenCalledWith([file]);
     expect(screen.getByLabelText('Choose image')).toHaveAccessibleDescription('PNG only');
@@ -127,26 +263,38 @@ describe('interactive molecules', () => {
   it('sends distinct consent choices to the caller', async () => {
     const accept = vi.fn();
     const reject = vi.fn();
+    const preferences = vi.fn();
     render(
       <CookieConsent
         label="Cookies"
         acceptLabel="Accept"
         rejectLabel="Reject"
+        preferencesLabel="Cookie preferences"
+        onPreferences={preferences}
         onAccept={accept}
         onReject={reject}
       >
         Choose cookies.
       </CookieConsent>,
     );
+    const buttons = screen.getByRole('region', { name: 'Cookies' }).querySelectorAll('button');
+    expect(Array.from(buttons, (button) => button.textContent)).toEqual([
+      'Cookie preferences',
+      'Reject',
+      'Accept',
+    ]);
+    await userEvent.click(screen.getByRole('button', { name: 'Cookie preferences' }));
+    expect(preferences).toHaveBeenCalledOnce();
     await userEvent.click(screen.getByRole('button', { name: 'Reject' }));
     expect(reject).toHaveBeenCalledOnce();
     expect(accept).not.toHaveBeenCalled();
   });
-  it('allows pausing and resuming the marquee', async () => {
-    render(
-      <Marquee items={['Design', 'Code']} label="Topics" pauseLabel="Pause" playLabel="Play" />,
-    );
+  it('exposes marquee items once and lets users pause the motion', async () => {
+    const { container } = render(<Marquee items={['Design', 'Code']} label="Topics" />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
     await userEvent.click(screen.getByRole('button', { name: 'Pause' }));
-    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+    expect(container.querySelector('.w-marquee__track')).toHaveAttribute('data-paused');
+    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(container.querySelector('.w-marquee__track')).not.toHaveAttribute('data-paused');
   });
 });

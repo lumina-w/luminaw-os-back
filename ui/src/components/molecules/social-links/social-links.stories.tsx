@@ -12,7 +12,11 @@ export const Default: Story = {
     <Modes>
       <SocialLinks
         label="Social profiles"
-        links={[{ href: 'https://github.com', label: 'GitHub', icon: 'logo-github' }]}
+        links={[
+          { href: 'https://github.com', label: 'GitHub', icon: 'logo-github' },
+          { href: 'https://linkedin.com', label: 'LinkedIn', icon: 'logo-linkedin' },
+          { href: 'https://instagram.com', label: 'Instagram', icon: 'logo-instagram' },
+        ]}
       />
     </Modes>
   ),

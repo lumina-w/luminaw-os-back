@@ -5,6 +5,9 @@ light and a dark surface side by side, with the same guidance.
 
 ## Rules for every component
 
+- In consuming products, compose with existing w-ui components; do not create product-specific
+  components with custom styles. If a pattern is missing, add it as a reusable w-ui component
+  using shared tokens and styles.
 - Components read semantic tokens only, so they follow the theme (`.dark`, `data-theme`) and
   the surface they sit on. Wrap a block that keeps one mode inside a page of the other (dark
   nav, footer or CTA band on a light page) in `data-surface="dark"` or `data-surface="light"`.
@@ -114,7 +117,7 @@ is decorative; communicate the state in the visible text, not by color alone.
 ## Divider
 
 `default` between rows, `strong` to open a section (wavival.dev's ink rule). With children it
-renders a labelled separator ("Or").
+renders visible text between decorative rules ("Or").
 
 ## Form controls
 
@@ -147,6 +150,21 @@ When all options are disabled, the open menu shows that text; invalid fields sho
 below the control. Checkboxes and radios draw their own box and circle in the brand
 blue; the check and the dot scale in.
 
+`Input`, `Textarea`, `Select` and `Slider` need an accessible name: associate a visible `Label`
+using `id` and `htmlFor`, or provide `aria-label` or `aria-labelledby`. A placeholder is not a
+label. `Checkbox`, `Radio`, `Switch` and `ChoiceChip` take their visible label in `children`;
+group related choices with a fieldset and legend. Set `required` on mandatory controls and
+connect guidance or errors with `aria-describedby`. `Select` exposes `required` to assistive
+technology, but its value must also be validated on form submission.
+
+Accessible names and content come from props: `IconButton`, `FloatingButton`, `ThemeToggle` and
+`ProgressBar` require `label`; `LanguageToggle` requires `code`, `language` and `lang`. An
+informative `Icon` needs `label`; omit it for a decorative icon. Links need an `href` and
+meaningful children, and `Heading` needs the level appropriate to the page. `Spinner` takes a
+label when it is responsible for announcing loading; decorative markers and skeletons are hidden
+from assistive technology. These component contracts do not guarantee page-level SEO or
+accessibility, which also depend on the content and context in which they are used.
+
 ## Avatar
 
 A person: author, commenter, signed-in user. Always round. Sizes `sm` 28px, `md` 40px, `lg`
@@ -160,8 +178,6 @@ shift; set `loading="eager"` for an above-the-fold image that needs priority.
 
 - `ProgressBar`: reading progress and page loading, 2px brand-blue bar.
 - `Kbd`: keyboard shortcuts in hints and search.
-- `Button` with `variant="skip"`: first element of every page, hidden until it gets keyboard
-  focus; then it shows at the top left and links to the main content. Supply an `href` and icon.
 - `VisuallyHidden`: text for screen readers only.
 
 ## Links and toggles
@@ -171,7 +187,7 @@ shift; set `loading="eager"` for an above-the-fold image that needs priority.
   `external` opens a new tab with the icon first.
 - `LanguageToggle`: shows the code of the other version ("EN") and leads to it; the
   accessible name is "English, EN".
-- `ThemeToggle`: sun in light, moon in dark, cross-fading; `aria-pressed` while dark. Pass its
+- `ThemeToggle`: moon in light, sun in dark, cross-fading; `aria-pressed` while dark. Pass its
   localized accessible name through `label`.
 
 ## Tags and choice chips
@@ -322,9 +338,9 @@ toasts are announced at once and stay until closed. `useToasts()` keeps the list
 `dismiss`). For messages that belong to the page flow, use `Notice`.
 
 Disabled controls require `disabledReason`, which explains why the action is unavailable.
-The reason appears in a tooltip and contributes to the accessible description. Disabled options
-in Select and DropdownMenu show it inline. Disabled buttons, icon buttons and filter chips remain
-keyboard focusable while blocking activation; native form controls retain their disabled behavior.
+The reason appears in a tooltip and contributes to the accessible description. Disabled buttons,
+icon buttons and filter chips remain keyboard focusable while blocking activation; native form
+controls retain their disabled behavior and their tooltip wrapper can receive keyboard focus.
 For an IconButton wrapped in a label Tooltip, the disabled reason replaces the visible label bubble.
 
 ## Search field
@@ -355,12 +371,20 @@ labels and icons for each product; a tooltip repeats each icon's label visually.
 ## Chip list and filter bar
 
 `ChipList` displays static topics or technologies. `FilterBar` uses independent controlled
-filter chips; `selected` and `onChange` keep filtering logic in the consuming product.
+filter chips; `selected` and `onChange` keep filtering logic in the consuming product. Give each
+item a unique `value` and an accessible text label. Provide `label` to distinguish lists when needed.
 
 ## Card, row and empty state
 
-`Card` groups one item on a bordered or flat surface. `Row` displays a label, content and
+`Card` groups one item on a bordered or flat surface. Optional `media` accepts visual content,
+such as `Figure`, at the card edge by default or within its padding with `mediaPlacement="inset"`.
+Compose its content with badges, links, bylines and actions as needed. `Row` displays a label, content and
 optional independent actions. `EmptyState` explains an empty result and can include an action.
+
+`ProductCard`, `ArticleCard` and `ProjectCard` provide structured product, editorial and project
+compositions. Article bookmarks are controlled by the caller; product and project content and
+links are supplied by the caller. Article layouts include grid and horizontal, and project cards
+can be featured or wide. Article cards also support the tall layout.
 
 ## Byline
 
@@ -369,27 +393,42 @@ optional independent actions. `EmptyState` explains an empty result and can incl
 ## Dialog and pagination
 
 `Dialog` uses a native modal dialog and leaves its open state to the caller. `ConfirmDialog`
-adds confirmation and cancellation actions. `Pagination` is controlled by the caller and
-requires localized labels for navigation and page numbers.
+adds confirmation and cancellation actions. Use `w-dialog-trigger` on a button that opens a dialog
+for a consistent minimum width and wrapping long labels. `Pagination` is controlled by the caller and
+requires localized labels for navigation, page numbers and the disabled navigation tooltips.
+Previous and next remain visible even at the first or last page.
 
 ## Floating actions and upload
 
 `FloatingActions` positions a group of shortcuts. The product supplies their behavior.
-`FileUpload` selects files and passes them to the caller, which handles validation and upload.
+`FileUpload` opens the file selector with a tertiary button and passes selected files to the caller,
+which handles validation and upload.
 
-## Project brief, actions and bento
+## Project brief and bento
 
-`ProjectBrief` shows labelled project details as a description list. `ProjectActions` groups
-links, and `Bento` arranges content in a responsive grid.
+`ProjectBrief` shows labelled project details as a description list, and `Bento` arranges content
+in a responsive grid.
 
 ## Marquee
 
-`Marquee` repeats a list of text, provides a pause control and stops its animation when
-reduced motion is requested.
+`Marquee` repeats a list of text continuously and stops its animation when reduced motion is
+requested.
 
 ## Cookie consent
 
-`CookieConsent` presents accept, reject and optional preferences actions. `CookiePreferences`
-reopens the product's settings. The consuming product owns consent storage and tracking.
+`CookieConsent` presents accept, reject and optional preferences actions. Provide both
+`preferencesLabel` and `onPreferences` to show the preferences action. `CookiePreferences`
+reopens the product's settings elsewhere. The consuming product owns consent storage and tracking.
 
 Everything still pending is in [roadmap.md](roadmap.md).
+
+# Organisms
+
+## Navbar
+
+`Navbar` combines a supplied `Logo`, `NavLink` navigation links and a primary `Button` CTA. The
+`lumina` variant serves Lúmina W page, Blog W and OS; `wavival` uses a content-height mobile menu.
+Supply translated labels and links; the consumer owns routes. Navigation collapses when the component
+is narrower than 900px, placing the CTA inside the mobile menu. Link groups use `DropdownMenu`
+on desktop and mobile. The mobile menu fades and slides; Escape closes it and returns focus to
+its trigger. Semantic tokens follow the active light or dark surface.

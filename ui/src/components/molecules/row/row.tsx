@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { Text } from '@/components/atoms/text/text';
 
 export interface RowProps {
   label: ReactNode;
@@ -12,7 +13,9 @@ export function Row({ label, children, actions, className }: RowProps) {
   return (
     <div className={cn('w-row', className)}>
       <div className="w-row__main">
-        <div className="w-row__label">{label}</div>
+        <Text as="div" tone="secondary" className="w-row__label">
+          {label}
+        </Text>
         <div>{children}</div>
       </div>
       {actions && <div className="w-row__actions">{actions}</div>}

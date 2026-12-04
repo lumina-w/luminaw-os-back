@@ -99,18 +99,3 @@ export const Tertiary: Story = {
     </Modes>
   ),
 };
-
-export const Skip: Story = {
-  render: () => (
-    <Modes>
-      <A.Button
-        className="w-skip-link--preview"
-        href="#main-content"
-        icon="arrow-down"
-        variant="skip"
-      >
-        Skip to content
-      </A.Button>
-    </Modes>
-  ),
-};

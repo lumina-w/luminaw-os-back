@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn';
+import { TextLink } from '@/components/atoms/text-link/text-link';
 
 export interface BreadcrumbItem {
   label: string;
@@ -30,9 +31,9 @@ export function Breadcrumbs({ items, label = 'Breadcrumb', className }: Breadcru
                   {item.label}
                 </span>
               ) : (
-                <a className="w-breadcrumbs__link" href={item.href}>
+                <TextLink href={item.href} variant="list">
                   {item.label}
-                </a>
+                </TextLink>
               )}
             </li>
           );

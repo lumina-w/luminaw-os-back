@@ -177,7 +177,20 @@ describe('Meta', () => {
 });
 
 describe('Code', () => {
-  it('renders inline code and a focusable labelled block', () => {
+  it('preserves native code semantics and forwards contextual attributes', () => {
+    render(
+      <Code lang="en" aria-describedby="code-description">
+        npm install
+      </Code>,
+    );
+    const code = screen.getByText('npm install');
+    expect(code.tagName).toBe('CODE');
+    expect(code).toHaveAttribute('lang', 'en');
+    expect(code).toHaveAttribute('aria-describedby', 'code-description');
+    expect(code).not.toHaveAttribute('role');
+  });
+
+  it('renders inline code and captioned code blocks', () => {
     render(
       <>
         <Code>pnpm build</Code>
@@ -186,9 +199,8 @@ describe('Code', () => {
       </>,
     );
     expect(screen.getByText('pnpm build')).toHaveClass('w-code');
-    const block = screen.getByLabelText('bash', { selector: 'pre' });
-    expect(block).toHaveAttribute('tabindex', '0');
-    expect(screen.getByLabelText('Code', { selector: 'pre' })).toHaveTextContent('ls');
+    expect(screen.getByText('bash').closest('figure')).toHaveTextContent('pnpm test');
+    expect(screen.getByText('ls').closest('pre')).toBeInTheDocument();
   });
 });
 
@@ -264,7 +276,7 @@ describe('Stat', () => {
     expect(trends[0]).toHaveClass('w-tone--success');
     expect(trends[1]).toHaveClass('w-tone--success');
     expect(trends[2]).toHaveClass('w-tone--danger');
-    expect(screen.getByText('2025')).toHaveClass('w-stat__note');
+    expect(screen.getByText('2025')).toHaveClass('w-tone--secondary');
   });
 });
 

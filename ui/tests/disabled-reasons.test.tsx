@@ -110,6 +110,7 @@ describe('disabled controls with a reason', () => {
     expect(screen.getByRole('textbox', { name: 'Company' }).closest('.w-tooltip')).toHaveClass(
       'w-tooltip--block',
     );
+    expect(screen.getByText('Set by your account')).toHaveAttribute('role', 'tooltip');
   });
 
   it('describes the input inside labelled controls', () => {
@@ -160,6 +161,7 @@ describe('disabled controls with a reason', () => {
       <Select
         aria-label="Plan"
         disabled
+        name="plan"
         disabledReason="Locked after checkout"
         emptyText="No plans available"
         options={[{ value: 'a', label: 'Basic' }]}
@@ -168,6 +170,7 @@ describe('disabled controls with a reason', () => {
     expect(screen.getByRole('combobox', { name: 'Plan' })).toHaveAccessibleDescription(
       'Locked after checkout',
     );
+    expect(document.querySelector('input[name="plan"]')).toBeDisabled();
   });
 
   it('describes disabled tabs and menu items', async () => {
@@ -175,10 +178,11 @@ describe('disabled controls with a reason', () => {
       <>
         <Tabs
           items={[
-            { value: 'a', label: 'Profile', content: 'P' },
+            { value: 'a', label: 'Profile', icon: 'user', content: 'P' },
             {
               value: 'b',
               label: 'Billing',
+              icon: 'user',
               content: 'B',
               disabled: true,
               disabledReason: 'Owners only',

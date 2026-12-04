@@ -4,29 +4,31 @@ import { cn } from '@/lib/cn';
 import type { DisabledState } from '@/lib/disabled';
 import { Button, type ButtonSize } from '@/components/atoms/button/button';
 import { Icon } from '@/components/atoms/icon/icon';
+import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 
-/** A disabled item shows its `disabledReason` as a caption under the label. */
+/** A disabled item explains its reason in a tooltip. */
 export type DropdownMenuItem = DisabledState & {
   label: string;
   icon?: IconName;
   /** Renders a link item. */
   href?: string;
   onSelect?: () => void;
-  /** Destructive action (delete, sign out of every device). */
+  /** Destructive or exit action (delete, sign out). */
   danger?: boolean;
 };
 
 export interface DropdownMenuProps {
   /** Trigger text. */
   label: string;
-  /** Trigger icon, before the label like every button. */
-  icon: IconName;
+  /** Trigger icon; omit for text-only navigation menus. */
+  icon?: IconName;
   items: DropdownMenuItem[];
   variant?: 'secondary' | 'ghost';
   size?: ButtonSize;
   /** Opens to the right edge of the trigger instead of the left. */
   align?: 'start' | 'end';
   className?: string;
+  triggerClassName?: string;
 }
 
 /**
@@ -42,12 +44,13 @@ export function DropdownMenu({
   size = 'md',
   align = 'start',
   className,
+  triggerClassName,
 }: DropdownMenuProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const entries = useRef<(HTMLElement | null)[]>([]);
-  const enabled = items.flatMap((item, index) => (item.disabled ? [] : [index]));
+  const enabled = items.map((_, index) => index);
 
   const focusItem = (index: number | undefined) => {
     if (index !== undefined) entries.current[index]?.focus();
@@ -99,6 +102,7 @@ export function DropdownMenu({
   };
 
   const run = (item: DropdownMenuItem) => {
+    if (item.disabled) return;
     item.onSelect?.();
     close(!item.href);
   };
@@ -109,16 +113,14 @@ export function DropdownMenu({
         aria-controls={`${id}-menu`}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="w-menu__trigger"
-        icon={icon}
+        className={cn('w-menu__trigger', triggerClassName)}
+        {...(icon ? { icon, variant } : { variant: 'tertiary' as const })}
         id={`${id}-trigger`}
         onClick={() => (open ? close(false) : openMenu(enabled[0]))}
         onKeyDown={onTriggerKeyDown}
         size={size}
-        variant={variant}
       >
         {label}
-        <Icon className="w-menu__caret" name="caret-down" size="sm" />
       </Button>
       <div
         aria-labelledby={`${id}-trigger`}
@@ -143,32 +145,38 @@ export function DropdownMenu({
           const content = (
             <>
               {item.icon && <Icon name={item.icon} size="sm" />}
-              {item.disabled && item.disabledReason ? (
-                <span className="w-menu__text">
-                  {item.label}
-                  <span aria-hidden="true" className="w-menu__reason" id={reasonId}>
-                    {item.disabledReason}
-                  </span>
-                </span>
-              ) : (
-                item.label
-              )}
+              {item.label}
             </>
           );
-          return item.href && !item.disabled ? (
-            <a {...common} href={item.href} key={item.label} onClick={() => run(item)}>
-              {content}
-            </a>
-          ) : (
-            <button
-              {...common}
-              disabled={item.disabled}
+          const element =
+            item.href && !item.disabled ? (
+              <a {...common} href={item.href} onClick={() => run(item)}>
+                {content}
+              </a>
+            ) : (
+              <button
+                {...common}
+                aria-disabled={item.disabled || undefined}
+                onClick={() => run(item)}
+                type="button"
+              >
+                {content}
+              </button>
+            );
+          return reasonId ? (
+            <Tooltip
               key={item.label}
-              onClick={() => run(item)}
-              type="button"
+              id={reasonId}
+              content={item.disabledReason}
+              strategy="fixed"
+              className="w-option-tooltip"
             >
-              {content}
-            </button>
+              {element}
+            </Tooltip>
+          ) : (
+            <span className="w-option-tooltip" key={item.label}>
+              {element}
+            </span>
           );
         })}
       </div>

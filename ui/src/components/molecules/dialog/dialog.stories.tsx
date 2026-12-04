@@ -11,14 +11,16 @@ function Example() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button icon="plus" onClick={() => setOpen(true)}>
+      <Button className="w-dialog-trigger" icon="plus" onClick={() => setOpen(true)}>
         Open dialog
       </Button>
       <Dialog open={open} title="Details" onClose={() => setOpen(false)}>
         <p>Dialog content.</p>
-        <Button icon="x" variant="ghost" onClick={() => setOpen(false)}>
-          Close
-        </Button>
+        <div className="w-dialog__actions">
+          <Button icon="x" variant="ghost" onClick={() => setOpen(false)}>
+            Close
+          </Button>
+        </div>
       </Dialog>
     </>
   );

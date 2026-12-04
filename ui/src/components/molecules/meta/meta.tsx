@@ -3,6 +3,7 @@ import { cn } from '@/lib/cn';
 import type { IconName } from '@/icons/icon-data';
 import { Icon } from '@/components/atoms/icon/icon';
 import { Marker } from '@/components/atoms/marker/marker';
+import { Text } from '@/components/atoms/text/text';
 
 export interface MetaItem {
   /** Stable key for the item. */
@@ -19,7 +20,7 @@ export interface MetaProps {
 /** Monospace metadata line (date, reading time, author) with diamond separators. */
 export function Meta({ items, className }: MetaProps) {
   return (
-    <p className={cn('w-meta', className)}>
+    <Text variant="meta" tone="secondary" className={cn('w-meta', className)}>
       {items.map((item, position) => (
         <Fragment key={item.id}>
           {position > 0 && (
@@ -34,6 +35,6 @@ export function Meta({ items, className }: MetaProps) {
           </span>
         </Fragment>
       ))}
-    </p>
+    </Text>
   );
 }

@@ -8,6 +8,9 @@ Stories render every atom on a light and a dark surface (`data-surface`); keep t
 
 ## Rules
 
+- In consuming products, compose with w-ui components; do not create product-specific components
+  with custom styles. If a pattern is missing, add it as a reusable w-ui component using shared
+  tokens and styles.
 - Everything in English. No em dashes anywhere.
 - Commits: `<type>(<scope>): <description>`, scope mandatory (`ui`, `deps`, `ci`, `docs`, `config`, `tests`).
 - Branch from `main` as `<type>/<short-description>`; commit and push only, never open PRs.
@@ -23,7 +26,7 @@ Stories render every atom on a light and a dark surface (`data-surface`); keep t
   underline from left to right instead. Usage per atom in `docs/components.md`. Labels in stories and state props (`loadingLabel`, `pressedLabel`)
   name the state on display ("Sending", "Saved"), not the action.
 - Disabled controls and disabled options require a meaningful `disabledReason`. Show the reason
-  in a tooltip, or inline for options inside clipped lists.
+  in a tooltip.
 - Selects, checkboxes, radios and menus are always styled by w-ui (never browser defaults)
   and fade and slide when they open and close. Selected or important elements use the brand
   blue (action color).

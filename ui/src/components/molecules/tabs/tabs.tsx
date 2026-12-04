@@ -9,8 +9,8 @@ import { DisabledReason } from '@/components/atoms/tooltip/tooltip';
 export type TabItem = DisabledState & {
   value: string;
   label: string;
-  /** Optional glyph before the label. */
-  icon?: IconName;
+  /** Glyph before the label. */
+  icon: IconName;
   content: ReactNode;
 };
 
@@ -33,7 +33,10 @@ export function Tabs({ items, value, defaultValue, onValueChange, label, classNa
   const id = useId();
   const firstEnabled = items.find((item) => !item.disabled)?.value;
   const [internal, setInternal] = useState(defaultValue ?? firstEnabled);
-  const current = value ?? internal;
+  const requested = value ?? internal;
+  const current = items.some((item) => item.value === requested && !item.disabled)
+    ? requested
+    : firstEnabled;
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const enabled = items.flatMap((item, index) => (item.disabled ? [] : [index]));
 
@@ -86,7 +89,7 @@ export function Tabs({ items, value, defaultValue, onValueChange, label, classNa
                 tabIndex={selected ? 0 : -1}
                 type="button"
               >
-                {item.icon && <Icon name={item.icon} size="sm" />}
+                <Icon name={item.icon} size="sm" />
                 {item.label}
               </button>
             </DisabledReason>

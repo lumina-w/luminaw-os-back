@@ -20,7 +20,7 @@ export type SwitchProps = Omit<
 export function Switch({ children, className, disabled, disabledReason, ...props }: SwitchProps) {
   const hint = useDisabledHint(disabled, disabledReason, props['aria-describedby']);
   return (
-    <DisabledReason id={hint.hint} reason={disabledReason}>
+    <DisabledReason persistent id={hint.hint} reason={disabledReason}>
       <label className={cn('w-switch', className)}>
         <span>{children}</span>
         <input

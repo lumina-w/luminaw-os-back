@@ -78,7 +78,7 @@ describe('DropdownMenu', () => {
     expect(trigger).toHaveFocus();
   });
 
-  it('moves with arrows, Home and End, skipping disabled items', async () => {
+  it('moves with arrows, Home and End, including disabled items', async () => {
     const { remove, trigger } = setup();
     trigger.focus();
     await userEvent.keyboard('{ArrowUp}');
@@ -87,6 +87,8 @@ describe('DropdownMenu', () => {
     expect(del).toHaveClass('w-menu__item--danger');
     await userEvent.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitem', { name: 'Edit' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: 'Share' })).toHaveFocus();
     await userEvent.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveAttribute('href', '#profile');
     expect(screen.getByRole('menuitem', { name: 'Profile' })).toHaveFocus();
@@ -133,7 +135,7 @@ describe('DropdownMenu', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('uses the default ghost trigger and opens with nothing to focus', async () => {
+  it('focuses disabled items so their reason is available', async () => {
     render(
       <DropdownMenu
         icon="user"
@@ -145,7 +147,7 @@ describe('DropdownMenu', () => {
     expect(trigger).toHaveClass('w-button--ghost');
     await userEvent.click(trigger);
     await new Promise(requestAnimationFrame);
-    expect(trigger).toHaveFocus();
+    expect(screen.getByRole('menuitem', { name: 'Soon' })).toHaveFocus();
   });
 });
 
@@ -194,8 +196,14 @@ describe('Toast', () => {
   it('leaves on its own after its duration and pauses while hovered or focused', () => {
     vi.useFakeTimers();
     const onClose = vi.fn();
-    const { container } = render(<Toast onClose={onClose} title="Saved" tone="success" />);
+    const { container } = render(
+      <Toast onClose={onClose} title="Saved">
+        Your changes were saved.
+      </Toast>,
+    );
     const toast = container.querySelector('.w-toast')!;
+    expect(toast).toHaveClass('w-toast--success');
+    expect(toast).toHaveTextContent('Your changes were saved.');
     act(() => vi.advanceTimersByTime(3000));
     fireEvent.mouseEnter(toast);
     act(() => vi.advanceTimersByTime(10000));
@@ -212,7 +220,11 @@ describe('Toast', () => {
   it('does not resume while the pointer is still over it', () => {
     vi.useFakeTimers();
     const onClose = vi.fn();
-    const { container } = render(<Toast onClose={onClose} title="Saved" />);
+    const { container } = render(
+      <Toast onClose={onClose} title="Saved">
+        Your changes were saved.
+      </Toast>,
+    );
     const toast = container.querySelector('.w-toast')!;
     const matches = vi.spyOn(toast, 'matches').mockReturnValue(true);
     fireEvent.focusIn(toast);
@@ -239,7 +251,10 @@ describe('Toast', () => {
       const { toasts, show, dismiss } = useToasts();
       return (
         <>
-          <button onClick={() => show({ title: 'Copied', duration: 0 })} type="button">
+          <button
+            onClick={() => show({ title: 'Copied', children: 'Ready to share.', duration: 0 })}
+            type="button"
+          >
             Show
           </button>
           <ToastRegion onDismiss={dismiss} toasts={toasts} />
@@ -367,11 +382,13 @@ describe('Disclosure and Accordion', () => {
     const trigger = screen.getByRole('button', { name: /Details/ });
     expect(heading).toContainElement(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('Panel body').closest('[role="region"]')).toHaveAttribute('inert');
     expect(screen.getByText('2 items')).toBeInTheDocument();
 
     await userEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(screen.getByText('Panel body').closest('[role="region"]')).not.toHaveAttribute('inert');
     expect(screen.getByRole('region', { name: /Details/ })).toHaveAttribute('data-open', 'true');
   });
 

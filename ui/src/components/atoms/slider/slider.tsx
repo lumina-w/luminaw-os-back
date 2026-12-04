@@ -49,7 +49,7 @@ export function Slider({
   }
 
   return (
-    <DisabledReason block id={hint.hint} reason={disabledReason}>
+    <DisabledReason block persistent id={hint.hint} reason={disabledReason}>
       <span className={cn('w-slider', className)}>
         <input
           aria-valuetext={text}

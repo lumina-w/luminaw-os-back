@@ -307,9 +307,10 @@ describe('Divider', () => {
     expect(screen.getByRole('separator')).toHaveClass('w-divider--strong');
   });
 
-  it('renders a labelled separator', () => {
+  it('keeps the text of a labelled divider accessible', () => {
     render(<Divider>Or</Divider>);
-    expect(screen.getByRole('separator')).toHaveTextContent('Or');
+    expect(screen.getByText('Or')).toBeVisible();
+    expect(screen.queryByRole('separator')).not.toBeInTheDocument();
   });
 });
 
@@ -442,6 +443,34 @@ describe('Form controls', () => {
 });
 
 describe('Select', () => {
+  it('finds enabled options by typing and supports End when closed', async () => {
+    const user = userEvent.setup();
+    render(
+      <Select
+        aria-label="Plan"
+        emptyText="No plans"
+        options={[
+          { value: 'basic', label: 'Basic' },
+          { value: 'pro', label: 'Pro' },
+        ]}
+      />,
+    );
+    const control = screen.getByRole('combobox', { name: 'Plan' });
+    control.focus();
+    await user.keyboard('p{Enter}');
+    expect(control).toHaveTextContent('Pro');
+    await user.keyboard('{Home}');
+    expect(control).toHaveAttribute(
+      'aria-activedescendant',
+      screen.getByRole('option', { name: 'Basic' }).id,
+    );
+  });
+
+  it('announces a required selection', () => {
+    render(<Select aria-label="Plan" emptyText="No plans" options={[]} required />);
+    expect(screen.getByRole('combobox', { name: 'Plan' })).toHaveAttribute('aria-required', 'true');
+  });
+
   const options = [
     { value: 'a', label: 'Alpha' },
     { value: 'b', label: 'Beta', disabled: true, disabledReason: 'Not in your plan' },
@@ -476,7 +505,7 @@ describe('Select', () => {
     await userEvent.click(combobox);
     const beta = screen.getByRole('option', { name: 'Beta' });
     await userEvent.hover(beta);
-    expect(beta).not.toHaveClass('w-select__option--active');
+    expect(beta).toHaveClass('w-select__option--active');
     await userEvent.click(beta);
     expect(combobox).toHaveAttribute('aria-expanded', 'true');
     await userEvent.hover(screen.getByRole('option', { name: 'Gamma' }));
@@ -485,7 +514,7 @@ describe('Select', () => {
     expect(combobox).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('works with the keyboard and skips disabled options', async () => {
+  it('works with the keyboard and does not select disabled options', async () => {
     const onValueChange = vi.fn();
     render(
       <form>
@@ -503,7 +532,9 @@ describe('Select', () => {
     await userEvent.keyboard('{ArrowDown}');
     expect(combobox).toHaveAttribute('aria-activedescendant', expect.stringMatching(/-0$/));
     await userEvent.keyboard('{ArrowDown}');
-    expect(combobox).toHaveAttribute('aria-activedescendant', expect.stringMatching(/-2$/));
+    expect(combobox).toHaveAttribute('aria-activedescendant', expect.stringMatching(/-1$/));
+    await userEvent.keyboard('{Enter}');
+    expect(onValueChange).not.toHaveBeenCalled();
     await userEvent.keyboard('{ArrowDown}{Home}{End}{ArrowUp}{ArrowUp}{Enter}');
     expect(onValueChange).toHaveBeenLastCalledWith('a');
     expect(document.querySelector('input[name="plan"]')).toHaveValue('a');
@@ -609,24 +640,14 @@ describe('Utilities', () => {
     expect(screen.getByRole('progressbar', { name: 'Down' })).toHaveAttribute('aria-valuenow', '0');
   });
 
-  it('renders kbd, skip link and hidden text', () => {
+  it('renders kbd and hidden text', () => {
     render(
       <>
         <Kbd>K</Kbd>
-        <Button href="#main-content" icon="arrow-down" variant="skip">
-          Skip
-        </Button>
-        <Button className="w-skip-link--preview" href="#content" icon="arrow-down" variant="skip">
-          Jump
-        </Button>
         <VisuallyHidden>Hidden</VisuallyHidden>
       </>,
     );
     expect(screen.getByText('K').tagName).toBe('KBD');
-    expect(screen.getByRole('link', { name: 'Skip' })).toHaveAttribute('href', '#main-content');
-    expect(screen.getByRole('link', { name: 'Jump' })).toHaveAttribute('href', '#content');
-    expect(screen.getByRole('link', { name: 'Jump' })).toHaveClass('w-skip-link--preview');
-    expect(screen.getByRole('link', { name: 'Skip' })).not.toHaveClass('w-skip-link--preview');
     expect(screen.getByText('Hidden')).toHaveClass('w-sr-only');
   });
 });

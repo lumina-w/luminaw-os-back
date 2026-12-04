@@ -2,17 +2,20 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/atoms/button/button';
 
-export interface CookieConsentProps {
+interface CookieConsentBaseProps {
   label: string;
   children: ReactNode;
   acceptLabel: string;
   rejectLabel: string;
   onAccept: () => void;
   onReject: () => void;
-  preferencesLabel?: string;
-  onPreferences?: () => void;
   className?: string;
 }
+export type CookieConsentProps = CookieConsentBaseProps &
+  (
+    | { preferencesLabel: string; onPreferences: () => void }
+    | { preferencesLabel?: never; onPreferences?: never }
+  );
 /** Consent presentation only; the product controls storage and tracking. */
 export function CookieConsent({
   label,
@@ -29,14 +32,12 @@ export function CookieConsent({
     <section aria-label={label} className={cn('w-cookie-consent', className)}>
       <div>{children}</div>
       <div className="w-cookie-consent__actions">
+        {preferencesLabel && onPreferences && (
+          <CookiePreferences label={preferencesLabel} onOpen={onPreferences} />
+        )}
         <Button icon="x" variant="secondary" size="md" onClick={onReject}>
           {rejectLabel}
         </Button>
-        {preferencesLabel && onPreferences && (
-          <Button icon="list" variant="ghost" size="md" onClick={onPreferences}>
-            {preferencesLabel}
-          </Button>
-        )}
         <Button icon="check" size="md" onClick={onAccept}>
           {acceptLabel}
         </Button>

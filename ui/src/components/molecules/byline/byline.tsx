@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Avatar, type AvatarSize } from '@/components/atoms/avatar/avatar';
+import { Text } from '@/components/atoms/text/text';
+import { TextLink } from '@/components/atoms/text-link/text-link';
 
 export interface BylineProps {
   name: string;
@@ -22,8 +24,14 @@ export function Byline({ name, src, href, meta, size = 'sm', className }: Byline
         )}
       </span>
       <div>
-        <div className="w-byline__name">{href ? <a href={href}>{name}</a> : name}</div>
-        {meta && <div className="w-byline__meta">{meta}</div>}
+        <Text as="div" className="w-byline__name">
+          {href ? <TextLink href={href}>{name}</TextLink> : name}
+        </Text>
+        {meta && (
+          <Text as="div" variant="caption" tone="secondary" className="w-byline__meta">
+            {meta}
+          </Text>
+        )}
       </div>
     </div>
   );

@@ -31,7 +31,7 @@ export function Marker({ shape = 'diamond', size = 'sm', tone = 'muted', classNa
   );
 }
 
-export type ListMarker = 'dash' | 'diamond' | 'check';
+export type ListMarker = 'dash' | 'diamond' | 'check' | 'dot';
 
 export interface ListProps extends HTMLAttributes<HTMLUListElement> {
   /** `li` elements. */

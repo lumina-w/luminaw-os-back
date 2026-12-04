@@ -67,8 +67,10 @@ fails when the generated files drift from their sources. New icons go to `src/as
 
 ## Release
 
-Pull requests to `main` only. On merge, `semantic-release` publishes to GitHub Packages and tags
-`vX.Y.Z` from the Conventional Commits since the last release.
+The first public release of `@lumina-w/w-ui` will be created after a change is merged to `main`.
+GitHub Actions runs `semantic-release`, which derives the version and release notes from
+Conventional Commits since the previous release, creates a `vX.Y.Z` tag and publishes the package
+to GitHub Packages. The release workflow runs only in the canonical `lumina-w/w-ui` repo.
 
 ## Licenses
 

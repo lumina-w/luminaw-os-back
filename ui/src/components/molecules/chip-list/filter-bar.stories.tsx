@@ -7,16 +7,23 @@ const meta = { title: 'Molecules/FilterBar', component: FilterBar } satisfies Me
 export default meta;
 type Story = StoryObj;
 function Example() {
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>(['all']);
   return (
     <FilterBar
       label="Topics"
       items={[
+        { value: 'all', label: 'All' },
         { value: 'design', label: 'Design' },
         { value: 'code', label: 'Code' },
       ]}
       selected={selected}
-      onChange={setSelected}
+      onChange={(next) => {
+        if (next.length === 0 || (!selected.includes('all') && next.includes('all'))) {
+          setSelected(['all']);
+        } else {
+          setSelected(next.filter((value) => value !== 'all'));
+        }
+      }}
     />
   );
 }

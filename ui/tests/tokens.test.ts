@@ -117,8 +117,7 @@ describe('WCAG 2.2 AA contrast', () => {
 
 describe('usage descriptions', () => {
   it('describe every color, palette entry, text style and brand file', async () => {
-    const { brandFileUsage, colorUsage, fontUsage, paletteUsage } =
-      await import('@/tokens/usage');
+    const { brandFileUsage, colorUsage, fontUsage, paletteUsage } = await import('@/tokens/usage');
     const { brandFiles } = await import('@/brands');
     expect(Object.keys(colorUsage).sort()).toEqual(Object.keys(tokens.color.light).sort());
     expect(Object.keys(paletteUsage).sort()).toEqual(Object.keys(tokens.palette).sort());

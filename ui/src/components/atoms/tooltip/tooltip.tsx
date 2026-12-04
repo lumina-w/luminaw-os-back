@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions, jsx-a11y/no-noninteractive-tabindex -- Tooltip hover and disabled-control focus wrappers. */
 import {
   cloneElement,
   useEffect,
@@ -7,6 +8,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/cn';
 import { describedBy } from '@/lib/disabled';
 
@@ -35,6 +37,7 @@ export interface TooltipProps {
    */
   strategy?: 'absolute' | 'fixed';
   className?: string;
+  visible?: boolean;
 }
 
 /**
@@ -49,10 +52,13 @@ export function Tooltip({
   id,
   strategy = 'absolute',
   className,
+  visible = false,
 }: TooltipProps) {
   const autoId = useId();
   const bubbleId = id ?? autoId;
   const [dismissed, setDismissed] = useState(false);
+  const [active, setActive] = useState(false);
+  const [position, setPosition] = useState({ x: 0, y: 0, placement });
   const describes = kind === 'description';
 
   const root = useRef<HTMLSpanElement>(null);
@@ -65,9 +71,16 @@ export function Tooltip({
     const reset = () => setDismissed(false);
     const place = () => {
       const rect = node.getBoundingClientRect();
+      const nextPlacement = placement === 'top' && rect.top < 60 ? 'bottom' : placement;
       node.style.setProperty('--_tooltip-x', `${rect.left + rect.width / 2}px`);
       node.style.setProperty('--_tooltip-y', `${placement === 'top' ? rect.top : rect.bottom}px`);
+      setPosition({
+        x: Math.max(136, Math.min(window.innerWidth - 136, rect.left + rect.width / 2)),
+        y: nextPlacement === 'top' ? rect.top : rect.bottom,
+        placement: nextPlacement,
+      });
     };
+    if (strategy === 'fixed' && visible) place();
     document.addEventListener('keydown', dismiss);
     node.addEventListener('mouseleave', reset);
     node.addEventListener('focusout', reset);
@@ -84,7 +97,7 @@ export function Tooltip({
       node.removeEventListener('focusin', place);
       window.removeEventListener('scroll', place, { capture: true });
     };
-  }, [placement, strategy]);
+  }, [placement, strategy, visible]);
 
   const trigger =
     describes && id === undefined
@@ -93,22 +106,53 @@ export function Tooltip({
         })
       : children;
 
+  const bubble = (
+    <span
+      aria-hidden={describes ? undefined : true}
+      className={cn(
+        'w-tooltip__bubble',
+        `w-tooltip__bubble--${placement}`,
+        strategy === 'fixed' && 'w-tooltip__bubble--portal',
+      )}
+      data-visible={((active || visible) && !dismissed) || undefined}
+      id={bubbleId}
+      role={describes ? 'tooltip' : undefined}
+      onMouseEnter={() => setActive(true)}
+      onMouseLeave={() => setActive(false)}
+      style={
+        strategy === 'fixed'
+          ? {
+              left: position.x,
+              top: position.y,
+              transform:
+                position.placement === 'top'
+                  ? 'translate(-50%, calc(-100% - 8px))'
+                  : 'translate(-50%, 8px)',
+            }
+          : undefined
+      }
+    >
+      {content}
+    </span>
+  );
   return (
     <span
       className={cn('w-tooltip', strategy === 'fixed' && 'w-tooltip--fixed', className)}
       data-dismissed={dismissed || undefined}
       data-tooltip-kind={kind}
+      data-visible={visible || undefined}
       ref={root}
+      onMouseEnter={() => setActive(true)}
+      onMouseLeave={() => setActive(false)}
+      onFocus={() => setActive(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setActive(false);
+      }}
     >
       {trigger}
-      <span
-        aria-hidden={describes ? undefined : true}
-        className={cn('w-tooltip__bubble', `w-tooltip__bubble--${placement}`)}
-        id={bubbleId}
-        role={describes ? 'tooltip' : undefined}
-      >
-        {content}
-      </span>
+      {strategy === 'fixed' && typeof document !== 'undefined'
+        ? createPortal(bubble, document.body)
+        : bubble}
     </span>
   );
 }
@@ -119,13 +163,41 @@ export interface DisabledReasonProps {
   reason: string | undefined;
   /** Full-width wrapper for fields (inputs, selects, sliders). */
   block?: boolean;
+  /** Keep the reason visible when a native disabled control cannot receive focus. */
+  persistent?: boolean;
   strategy?: TooltipProps['strategy'];
   children: TooltipProps['children'];
 }
 
 /** Wraps a disabled control in a tooltip that says why it is disabled. */
-export function DisabledReason({ id, reason, block, strategy, children }: DisabledReasonProps) {
+export function DisabledReason({
+  id,
+  reason,
+  block,
+  persistent,
+  strategy,
+  children,
+}: DisabledReasonProps) {
   if (!id || !reason) return children;
+  if (persistent) {
+    return (
+      <Tooltip
+        className={cn(block && 'w-tooltip--block')}
+        content={reason}
+        id={id}
+        strategy={strategy}
+      >
+        {/* A disabled native control cannot receive focus; its wrapper exposes the reason. */}
+        <span
+          tabIndex={0}
+          aria-describedby={id}
+          className={cn(block && 'w-disabled-trigger--block')}
+        >
+          {children}
+        </span>
+      </Tooltip>
+    );
+  }
   return (
     <Tooltip
       className={cn(block && 'w-tooltip--block')}

@@ -8,21 +8,15 @@ import { Figure } from '@/components/molecules/figure/figure';
 import { Logo } from '@/components/molecules/logo/logo';
 import { Meta as MetaLine } from '@/components/molecules/meta/meta';
 import { Notice } from '@/components/molecules/notice/notice';
-import { Quote } from '@/components/molecules/quote/quote';
 import { Stat } from '@/components/molecules/stat/stat';
 import { Breadcrumbs } from '@/components/molecules/breadcrumbs/breadcrumbs';
 import { PageLoader } from '@/components/molecules/page-loader/page-loader';
 import { Tabs } from '@/components/molecules/tabs/tabs';
 import { Text } from '@/components/atoms/text/text';
 import { Button } from '@/components/atoms/button/button';
-import { Input, Textarea } from '@/components/atoms/form/form';
-import { Select } from '@/components/atoms/select/select';
 import { DropdownMenu } from '@/components/molecules/dropdown-menu/dropdown-menu';
-import { Field } from '@/components/molecules/field/field';
 import { SegmentedFilter } from '@/components/molecules/segmented-filter/segmented-filter';
-import { SearchField } from '@/components/molecules/search-field/search-field';
 import { Accordion, Disclosure } from '@/components/molecules/disclosure/disclosure';
-import { Toast, ToastRegion, useToasts } from '@/components/molecules/toast/toast';
 
 /*
  * Molecules combine atoms into one small unit with a single job (a mark with its wordmark, a
@@ -41,7 +35,26 @@ export const Logos: Story = {
       >
         <Logo brand="wavival" src={wavivalIcon} />
         <Logo brand="lumina-w" src={luminaWIcon} />
-        <Logo brand="lumina-w" product="Blog" size="sm" src={luminaWIcon} />
+        <Logo
+          brand="lumina-w"
+          product={
+            <Button href="#blog" variant="tertiary">
+              Blog
+            </Button>
+          }
+          size="sm"
+          src={luminaWIcon}
+        />
+        <Logo
+          brand="lumina-w"
+          product={
+            <Button href="#os" variant="tertiary">
+              OS
+            </Button>
+          }
+          size="sm"
+          src={luminaWIcon}
+        />
       </Usage>
     </Modes>
   ),
@@ -61,26 +74,6 @@ export const MetaLines: Story = {
             { id: 'author', children: 'Ana Torres' },
           ]}
         />
-      </Usage>
-    </Modes>
-  ),
-};
-
-export const Quotes: Story = {
-  render: () => (
-    <Modes>
-      <Usage title="quote: block" use="A quotation inside an article.">
-        <Quote attribution="Dieter Rams">Less, but better.</Quote>
-      </Usage>
-      <Usage title="quote: pull" use="A line lifted from the article to stand out.">
-        <Quote attribution="From the case study" variant="pull">
-          We cut onboarding from <em>two weeks</em> to two days.
-        </Quote>
-      </Usage>
-      <Usage title="quote: statement" use="Manifesto line or a client testimonial.">
-        <Quote attribution="Lúmina W" variant="statement">
-          Software that works for the people who use it.
-        </Quote>
       </Usage>
     </Modes>
   ),
@@ -223,6 +216,7 @@ export const TabSets: Story = {
             {
               value: 'billing',
               label: 'Billing',
+              icon: 'user',
               content: null,
               disabled: true,
               disabledReason: 'Only owners can see billing',
@@ -248,54 +242,20 @@ export const PageLoaders: Story = {
   render: () => (
     <Modes>
       <Usage
-        title="page loader: brand"
-        use="Lúmina W page, Blog W and Lúmina W OS: dark brand screen on first load and between pages; the mark breathes and the blue bar fills."
+        title="page loader: Lúmina W"
+        use="A breathing mark and loading bar on the current theme's background."
       >
         <LoaderFrame>
           <PageLoader active mark={luminaWIcon} />
         </LoaderFrame>
       </Usage>
       <Usage
-        title="page loader: canvas"
-        use="wavival.dev: the page background of the current theme with the breathing mark, between pages."
+        title="page loader: wavival"
+        use="A breathing mark and loading bar on the current theme's background."
       >
         <LoaderFrame>
-          <PageLoader active mark={wavivalIcon} tone="canvas" />
+          <PageLoader active mark={wavivalIcon} />
         </LoaderFrame>
-      </Usage>
-    </Modes>
-  ),
-};
-
-export const Fields: Story = {
-  render: () => (
-    <Modes>
-      <Usage
-        title="field"
-        use="Every form control with its label, helper and error wired together: contact and quote forms, sign up, OS records."
-      >
-        <div className="grid w-full gap-5">
-          <Field helper="We reply within one business day." label="Email" required>
-            {(control) => <Input placeholder="you@company.com" type="email" {...control} />}
-          </Field>
-          <Field error="Enter a phone number with its country code." label="Phone">
-            {(control) => <Input defaultValue="300" type="tel" {...control} />}
-          </Field>
-          <Field label="Service" optionalText="Optional">
-            {(control) => (
-              <Select
-                emptyText="No services available"
-                options={[
-                  { value: 'web', label: 'Website' },
-                  { value: 'saas', label: 'SaaS' },
-                ]}
-                placeholder="Choose a service"
-                {...control}
-              />
-            )}
-          </Field>
-          <Field label="Project details">{(control) => <Textarea {...control} />}</Field>
-        </div>
       </Usage>
     </Modes>
   ),
@@ -328,7 +288,7 @@ export const DropdownMenus: Story = {
           icon="user"
           items={[
             { label: 'Profile', icon: 'user', href: '#profile' },
-            { label: 'Sign out', icon: 'sign-out' },
+            { label: 'Sign out', icon: 'sign-out', danger: true },
           ]}
           label="Account"
           variant="secondary"
@@ -366,79 +326,6 @@ export const SegmentedFilters: Story = {
   ),
 };
 
-function ToastDemo() {
-  const { toasts, show, dismiss } = useToasts();
-  return (
-    <>
-      <Button
-        icon="link"
-        onClick={() => show({ tone: 'success', title: 'Link copied' })}
-        size="md"
-        variant="secondary"
-      >
-        Copy link
-      </Button>
-      <ToastRegion onDismiss={dismiss} toasts={toasts} />
-    </>
-  );
-}
-
-export const Toasts: Story = {
-  render: () => (
-    <Modes>
-      <Usage
-        title="toast"
-        use="Short message about something that just happened: saved, copied, published, failed. It slides in at the bottom right, pauses while hovered and leaves after five seconds; errors stay until closed. Inside the page flow, use a notice."
-      >
-        <div className="grid w-full gap-3">
-          <Toast duration={0} onClose={() => {}} title="Draft saved" />
-          <Toast duration={0} onClose={() => {}} title="Post published" tone="success">
-            It is live on your profile.
-          </Toast>
-          <Toast duration={0} onClose={() => {}} title="Payment pending" tone="warning" />
-          <Toast onClose={() => {}} title="Not sent" tone="danger">
-            Check your connection and try again.
-          </Toast>
-        </div>
-      </Usage>
-      <Usage title="toast: live" use="Press the button: the toast appears in the corner.">
-        <ToastDemo />
-      </Usage>
-    </Modes>
-  ),
-};
-
-export const SearchFields: Story = {
-  render: () => (
-    <Modes>
-      <Usage
-        title="search field"
-        use="Search input with a magnifying glass, optional shortcut hint while empty, and a clear button that empties the field and returns focus. Use standalone with an accessible label or inside a Field."
-      >
-        <div className="grid w-full gap-4">
-          <SearchField aria-label="Search posts" placeholder="Search posts" shortcut="/" />
-          <SearchField
-            aria-label="Search projects"
-            defaultValue="design system"
-            placeholder="Search projects"
-          />
-          <Field error="Enter at least two characters" label="Filter records">
-            {(control) => (
-              <SearchField {...control} defaultValue="a" placeholder="Filter records" />
-            )}
-          </Field>
-          <SearchField
-            aria-label="Search archived"
-            disabled
-            disabledReason="Indexing in progress"
-            placeholder="Search archived"
-          />
-        </div>
-      </Usage>
-    </Modes>
-  ),
-};
-
 export const Disclosures: Story = {
   render: () => (
     <Modes>
@@ -451,6 +338,13 @@ export const Disclosures: Story = {
           source.
         </Disclosure>
       </Usage>
+    </Modes>
+  ),
+};
+
+export const Accordions: Story = {
+  render: () => (
+    <Modes>
       <Usage
         title="accordion: faq"
         use="Stacked disclosures with hairline dividers. Single-open mode closes siblings automatically; plus rotates 45deg when open."

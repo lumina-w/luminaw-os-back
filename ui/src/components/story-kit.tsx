@@ -5,9 +5,9 @@ import type { ReactNode } from 'react';
  * products mix both in one page (dark nav, footer and CTA bands). Labels name the state on
  * display; hover and focus are live.
  */
-export function Modes({ children }: { children: ReactNode }) {
+export function Modes({ children, stacked = false }: { children: ReactNode; stacked?: boolean }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className={stacked ? 'grid gap-4' : 'grid gap-4 lg:grid-cols-2'}>
       {(['light', 'dark'] as const).map((surface) => (
         <section
           aria-label={`${surface} surface`}

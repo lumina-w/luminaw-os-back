@@ -10,7 +10,7 @@ export interface ProgressBarProps {
 
 /** Thin brand-blue bar: reading progress, page loader. */
 export function ProgressBar({ value, label, className }: ProgressBarProps) {
-  const clamped = Math.min(100, Math.max(0, value));
+  const clamped = Number.isNaN(value) ? 0 : Math.min(100, Math.max(0, value));
   return (
     <div
       aria-label={label}

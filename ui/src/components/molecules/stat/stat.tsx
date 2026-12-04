@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Icon } from '@/components/atoms/icon/icon';
+import { Text } from '@/components/atoms/text/text';
 
 export type StatSize = 'sm' | 'md' | 'lg';
 
@@ -27,15 +28,33 @@ export function Stat({ value, label, note, trend, size = 'md', className }: Stat
   const positive = trend ? (trend.positive ?? trend.direction === 'up') : false;
   return (
     <div className={cn('w-stat', `w-stat--${size}`, className)}>
-      <span className="w-stat__value">{value}</span>
-      <span className="w-stat__label">{label}</span>
+      <Text
+        as="span"
+        variant={`stat-${size}`}
+        tone={trend ? (positive ? 'success' : 'danger') : 'accent'}
+        className="w-stat__value"
+      >
+        {value}
+      </Text>
+      <Text as="span" variant="caption">
+        {label}
+      </Text>
       {trend && (
-        <span className={cn('w-stat__trend', positive ? 'w-tone--success' : 'w-tone--danger')}>
+        <Text
+          as="span"
+          variant="meta"
+          tone={positive ? 'success' : 'danger'}
+          className="w-stat__trend"
+        >
           <Icon name={trend.direction === 'up' ? 'arrow-up' : 'arrow-down'} size="sm" />
           {trend.children}
-        </span>
+        </Text>
       )}
-      {note && <span className="w-stat__note">{note}</span>}
+      {note && (
+        <Text as="span" variant="caption-sm" tone="secondary">
+          {note}
+        </Text>
+      )}
     </div>
   );
 }

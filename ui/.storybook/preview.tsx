@@ -9,6 +9,7 @@ const preview: Preview = {
     a11y: { test: 'error' },
     options: {
       storySort: {
+        method: 'alphabetical',
         order: [
           'Foundations',
           ['*', ['Default', '*']],
@@ -17,7 +18,7 @@ const preview: Preview = {
             'Avatar',
             'Badge',
             'Button',
-            ['Default', 'Secondary', 'Ghost', 'Tertiary', 'Skip', '*'],
+            ['Default', 'Secondary', 'Ghost', 'Tertiary', '*'],
             'Checkbox',
             'Chip',
             'ChoiceChip',

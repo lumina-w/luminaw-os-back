@@ -19,7 +19,7 @@ from .platform import (
     product_platform,
 )
 from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
-from .office import company_settings, executive_summary, office_overview
+from .office import company_settings, executive_summary, office_overview, roles_matrix
 from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook
 from .handbook import HandbookArticleViewSet, HandbookSectionViewSet
 from .people import InvitationViewSet, PersonViewSet, accept_invitation
@@ -83,6 +83,7 @@ urlpatterns = [
     path("office/", office_overview, name="api-office"),
     path("office/executive/", executive_summary, name="api-office-executive"),
     path("settings/company/", company_settings, name="api-settings-company"),
+    path("roles/", roles_matrix, name="api-roles"),
     path("hooks/github/", github_webhook, name="api-hook-github"),
     path("work/catalog/", work_catalog, name="api-work-catalog"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),

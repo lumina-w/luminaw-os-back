@@ -188,3 +188,23 @@ def company_settings(request):
         company = serializer.save()
         record(request.user, ChangeRecord.Action.UPDATE, "company", instance=company, object_label=company.name or "Company", before=before, after=CompanySerializer(company).data)
     return Response(CompanySerializer(company).data)
+
+
+@extend_schema(tags=["office"], responses=OpenApiTypes.OBJECT)
+@api_view(["GET"])
+@permission_classes([IsOwner])
+def roles_matrix(request):
+    """The read-only permission matrix of Users and roles, from governance.roles."""
+    from governance.roles import ALLOWED_SECTIONS, REQUESTABLE_SECTIONS, Section
+
+    rows = [{"role": OSRole.OWNER.value, "sections": list(Section.values), "requestable": [], "writes_directly": True}]
+    for role in (OSRole.DEVELOPMENT, OSRole.COMMERCIAL, OSRole.READ_ONLY):
+        rows.append(
+            {
+                "role": role.value,
+                "sections": [section.value for section in Section if section in ALLOWED_SECTIONS[role]],
+                "requestable": [section.value for section in Section if section in REQUESTABLE_SECTIONS.get(role, set())],
+                "writes_directly": False,
+            }
+        )
+    return Response({"sections": list(Section.values), "roles": rows})

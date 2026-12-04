@@ -69,3 +69,12 @@ class OfficeTests(APITestCaseBase):
         session["otp_device_id"] = TOTPDevice.objects.get(user=self.dev).persistent_id
         session.save()
         self.assertEqual(self.client.get("/api/v1/office/").status_code, 403)
+
+
+class RolesMatrixTests(APITestCaseBase):
+    def test_matrix_comes_from_the_role_rules(self):
+        self._make_user("owner-roles", "os-owner")
+        body = self.client.get("/api/v1/roles/").json()
+        commercial = next(row for row in body["roles"] if row["role"] == "commercial")
+        self.assertEqual((commercial["sections"], commercial["requestable"]), (["catalog", "commercial"], ["commercial"]))
+        self.assertTrue(body["roles"][0]["writes_directly"])

@@ -7,6 +7,7 @@ from os_ui.models import (
     CommercialRelationship,
     Contact,
     ExternalLink,
+    Lead,
     Opportunity,
     ProcessGuide,
     ProcessStep,
@@ -16,6 +17,26 @@ from os_ui.models import (
 )
 
 from .profile import photo_url
+
+
+class LeadSerializer(serializers.ModelSerializer):
+    product_name = serializers.CharField(source="product.name", read_only=True, default=None)
+    service_name = serializers.CharField(source="service.name", read_only=True, default=None)
+
+    class Meta:
+        model = Lead
+        fields = ["id", "name", "email", "company", "phone", "region", "operation_type", "site_count", "person_count", "records_system", "plan_interest", "product", "product_name", "service", "service_name", "interest", "declared_stage", "form_type", "origin", "source", "locale", "message", "consent_at", "consent_version", "stage", "client", "opportunity", "created_at", "updated_at"]
+        read_only_fields = fields
+
+
+class LeadStageSerializer(serializers.Serializer):
+    stage = serializers.ChoiceField(choices=[Lead.Stage.NEW, Lead.Stage.QUALIFIED, Lead.Stage.DISQUALIFIED])
+
+
+class LeadConversionSerializer(serializers.Serializer):
+    client = serializers.PrimaryKeyRelatedField(queryset=Client.objects.all(), required=False, allow_null=True)
+    next_action = serializers.CharField(max_length=2000, allow_blank=True)
+    follow_up_date = serializers.DateField()
 
 
 def serialize_user_summary(user, access):

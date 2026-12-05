@@ -29,7 +29,8 @@ Sign-in has two steps. After the password, `RequireMFAMiddleware` sends the user
 - `Service`: a service definition with description, scope, and state.
 - `Client`: a reusable organization or person record with principal contact details and notes.
 - `CommercialRelationship`: connects one client to exactly one product or one service. Database uniqueness prevents the same client-target relation from being stored twice. The product detail provides the manual association form, and a TerraCore relation can retain the original account URL.
-- `Opportunity`: a prospect or client, one product or service interest, stage, next action, and local follow-up date.
+- `Lead`: the source of truth for new Lúmina W landing inquiries, with contact, optional message, consent and a declared interest, independent of a client or opportunity. TerraCore waitlist records also carry department, operation type and optional operation details. Authorized users may qualify it and convert it into one opportunity; conversion may link an existing client and never creates one automatically.
+- `Opportunity`: a qualified prospect or client, one product or service interest, stage, next action, and local follow-up date.
 - `ToolLink`: a directory entry with name, URL, purpose, and optional product.
 - `ExternalLink`: a custom-named external URL attached to exactly one product or service. It can represent a public site, repository, documentation, administration panel, deployment, or provider dashboard.
 - `ProcessGuide` and `ProcessStep`: reusable process content with ordered steps, related links, and explicit confirmation markers.

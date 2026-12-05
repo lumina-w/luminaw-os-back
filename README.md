@@ -18,7 +18,7 @@ python manage.py migrate
 python manage.py createsuperuser
 python manage.py load_portfolio_data
 npm run css:build
-python manage.py runserver
+DJANGO_DEBUG=true DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,luminaw-os-back.localhost DJANGO_CSRF_TRUSTED_ORIGINS=http://luminaw-os-front.localhost:5173 python manage.py runserver 127.0.0.1:8001
 ```
 
 Settings fail closed. `DJANGO_DEBUG` defaults to `false`, and with it off the app refuses to start without `DJANGO_SECRET_KEY` and `DATABASE_URL`. Local development sets `DJANGO_DEBUG=true` (as `.env.example` does), which enables a development secret key and the SQLite fallback for isolated component work and tests. `DATABASE_URL` query parameters such as `?sslmode=require` are passed to PostgreSQL. Passwords need at least 12 characters and must not be common or numeric only.
@@ -41,6 +41,7 @@ Variables (in `deploy/.env.<env>` on the VPS, never committed):
 - Product integrations: `INTEGRATIONS_ENVIRONMENT` (`dev`, `stg` or `prod`; default `dev`), `INTEGRATIONS_SIGNING_KEY` (Ed25519 private key, PEM), `INTEGRATIONS_SIGNING_KEY_ID`, `INTEGRATIONS_ALLOWED_HOSTS` (hosts a producer base URL may use; empty allows none), `INTEGRATIONS_ALERT_EMAILS`; production only, see `docs/operations.md`.
 - Public catalog API: `PUBLIC_CATALOG_TOKEN` (optional bearer token for `/api/public/v1/`; empty serves published catalog records read-only).
 - Agents and integrations hub: `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_WEBHOOK_SECRET` (GitHub App for repositories, PRs, security alerts and agent dispatch), `ANTHROPIC_API_KEY` (orchestrator and Claude agents), `OS_BRIEFING_EMAILS` (daily briefing recipients). Client project repositories: `GITHUB_PROJECT_TEMPLATES` (dev-standards template repositories, owner/name, comma separated) and `GITHUB_PROJECT_OWNER`. Finance: `TRM_SOURCE_URL` (official TRM on datos.gov.co; empty disables the daily fetch). Platform status: `VERCEL_TOKEN`, `VERCEL_TEAM_ID`, `CLOUDFLARE_API_TOKEN`, `HOSTINGER_API_TOKEN`. Each is optional: without it the feature reports itself as not configured.
+- Public catalog API: `PUBLIC_CATALOG_TOKEN` (optional bearer token for the read-only catalog endpoints). The separate lead submission endpoint is disabled until its origin and Turnstile settings are configured; see [operations](docs/operations.md#lead-intake-configuration).
 - Email (alerts): `EMAIL_HOST` (Brevo SMTP relay in production; empty prints to the console), `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`.
 - Backups (`deploy/.env.<env>` only): `BACKUP_GPG_RECIPIENT_FILE`, `BACKUP_RCLONE_REMOTE`, `BACKUP_RCLONE_CONFIG`.
 - Optional: `DJANGO_SESSION_COOKIE_AGE` (seconds, default 28800), `DJANGO_LOG_LEVEL` (default `INFO`), `DJANGO_CONN_MAX_AGE` (seconds, default 60), `DJANGO_LOGIN_FAILURE_LIMIT` (default 5), `DJANGO_LOGIN_COOLOFF_MINUTES` (default 15).
@@ -51,7 +52,7 @@ The container runs as the unprivileged `app` user (uid 10001). Every response ca
 
 After the first healthy deployment, create the administrator on the VPS: `docker exec -it luminaw-os-production-web-1 python manage.py createsuperuser`.
 
-Open `http://127.0.0.1:8000/login/`, sign in with the administrator account, then open:
+Open `http://luminaw-os-back.localhost:8001/login/`, sign in with the administrator account, then open:
 
 - Home: `/`
 - TerraCore detail: `/terracore/`
@@ -76,7 +77,7 @@ os_ui/
   templates/pages/              Module pages and reference screens
   static/os_ui/css/             Tailwind source and generated stylesheet
 integrations/                   Product data replica, signed pulls, sync jobs and their status page
-public_api/                     Read-only public catalog API (/api/public/v1/) for luminaw-page
+public_api/                     Read-only public catalog and separate lead intake (/api/public/v1/)
 contract/internal-commercial/   Vendored internal commercial API contract (OpenAPI, checksum)
 docs/                           Design system, architecture, and operations guides; ipi-program/ holds the product-integration program records; products/terracore/ holds TerraCore internal and commercial product documentation
 ```

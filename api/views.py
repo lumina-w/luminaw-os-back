@@ -5,6 +5,7 @@ from datetime import date
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.db import transaction
 from django.db.models import Count, Prefetch, Q
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
@@ -31,6 +32,7 @@ from os_ui.models import (
     CommercialRelationship,
     Contact,
     ExternalLink,
+    Lead,
     Opportunity,
     ProcessGuide,
     Product,
@@ -51,6 +53,9 @@ from .serializers import (
     ContactSerializer,
     CommercialRelationshipSerializer,
     ExternalLinkSerializer,
+    LeadSerializer,
+    LeadStageSerializer,
+    LeadConversionSerializer,
     OpportunitySerializer,
     ProcessGuideSerializer,
     ProductDetailSerializer,
@@ -595,6 +600,55 @@ class ClientViewSet(GovernedViewSet):
         return scoped_clients(self.access).annotate(
             relationship_count=Count("commercial_relationships", distinct=True)
         ).prefetch_related(Prefetch("commercial_relationships", queryset=relationships))
+
+
+class LeadViewSet(viewsets.ReadOnlyModelViewSet):
+    serializer_class = LeadSerializer
+    permission_classes = [SectionPermission]
+    section = Section.COMMERCIAL
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Lead.objects.none()
+        access = access_for(self.request.user)
+        return access.scope(Lead.objects.all(), field="product", include_unassigned=True).select_related("product", "service", "client", "opportunity")
+
+    @action(detail=True, methods=["post"], permission_classes=[IsOwner])
+    def qualify(self, request, pk=None):
+        serializer = LeadStageSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        lead_id = self.get_object().pk
+        with transaction.atomic():
+            lead = self.get_queryset().select_for_update().get(pk=lead_id)
+            if lead.opportunity_id:
+                return Response({"detail": "Converted leads cannot change stage."}, status=status.HTTP_409_CONFLICT)
+            previous = lead.stage
+            lead.stage = serializer.validated_data["stage"]
+            lead.save(update_fields=["stage", "updated_at"])
+            record(request.user, ChangeRecord.Action.UPDATE, "leads", instance=lead, before={"stage": previous}, after={"stage": lead.stage}, product_id=lead.product_id)
+        return Response(self.get_serializer(lead).data)
+
+    @action(detail=True, methods=["post"], permission_classes=[IsOwner])
+    def convert(self, request, pk=None):
+        serializer = LeadConversionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            lead = self.get_queryset().select_for_update().get(pk=self.get_object().pk)
+            if lead.opportunity_id or lead.stage != Lead.Stage.QUALIFIED:
+                return Response({"detail": "The lead must be qualified and not already converted."}, status=status.HTTP_409_CONFLICT)
+            client = serializer.validated_data.get("client")
+            opportunity = Opportunity.objects.create(
+                party_name=client.name if client else (lead.company or lead.name),
+                client=client, product=lead.product, service=lead.service,
+                next_action=serializer.validated_data["next_action"],
+                follow_up_date=serializer.validated_data["follow_up_date"],
+            )
+            lead.client = client
+            lead.opportunity = opportunity
+            lead.stage = Lead.Stage.CONVERTED
+            lead.save(update_fields=["client", "opportunity", "stage", "updated_at"])
+            record(request.user, ChangeRecord.Action.UPDATE, "leads", instance=lead, before={"stage": Lead.Stage.QUALIFIED}, after={"stage": lead.stage, "opportunity_id": opportunity.pk}, product_id=lead.product_id)
+        return Response(self.get_serializer(lead).data)
 
 
 class OpportunityViewSet(GovernedViewSet):

@@ -7,43 +7,56 @@ permissions:
   contents: read
 
 jobs:
+  # Container dependencies standard: nothing Python installs on the runner.
+  # The checks run in the `dev` stage of Dockerfile, built from the shared
+  # BuildKit cache, so only a lockfile change reinstalls dependencies.
   verify:
     name: Django checks, tests and CSS build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      DJANGO_DEBUG: "true"
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the dev image
+        uses: docker/build-push-action@v6
         with:
-          python-version-file: .python-version
-          cache: pip
-      - run: pip install -r requirements.txt
-      - run: python manage.py check
-      - run: python manage.py makemigrations --check --dry-run
-      - run: python manage.py test -v 2
+          context: .
+          target: dev
+          load: true
+          push: false
+          tags: os-back-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-dev
+          cache-to: type=gha,mode=max,scope=ci-dev
+      - name: Django checks and tests in the dev image
+        run: |
+          docker run --rm -e DJANGO_DEBUG=true \
+            -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
+            --entrypoint bash "os-back-dev:${{ github.sha }}" -euo pipefail -c '
+            python manage.py check
+            python manage.py makemigrations --check --dry-run
+            python manage.py test -v 2
+            DJANGO_DEBUG=false \
+            DJANGO_ALLOWED_HOSTS=os.example.test \
+            DJANGO_TRUST_X_FORWARDED_PROTO=true \
+            DJANGO_SECURE_SSL_REDIRECT=true \
+            DJANGO_SECURE_HSTS_SECONDS=31536000 \
+            DATABASE_URL=postgresql://ci@127.0.0.1:5432/ci \
+            DJANGO_SECRET_KEY="$(python -c "import secrets; print(secrets.token_urlsafe(50))")" \
+              python manage.py check --deploy --fail-level WARNING
+          '
       - name: Deploy scripts (syntax and encrypted backup)
         run: |
           for f in deploy/scripts/*.sh deploy/tests/*.sh; do bash -n "$f"; done
           bash deploy/tests/backup-db.test.sh
-      - name: Deployment checks with production settings
-        env:
-          DJANGO_DEBUG: "false"
-          DJANGO_ALLOWED_HOSTS: os.example.test
-          DJANGO_TRUST_X_FORWARDED_PROTO: "true"
-          DJANGO_SECURE_SSL_REDIRECT: "true"
-          DJANGO_SECURE_HSTS_SECONDS: "31536000"
-          DATABASE_URL: postgresql://ci@127.0.0.1:5432/ci
-        run: |
-          DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" \
-            python manage.py check --deploy --fail-level WARNING
-      - uses: actions/setup-node@v4
+      # The runtime stage holds the Tailwind build (assets stage) and
+      # collectstatic, so building it proves the CSS and the image CD publishes.
+      - name: Build the runtime image (CSS build included)
+        uses: docker/build-push-action@v6
         with:
-          node-version: "20"
-          cache: npm
-      - run: npm ci
-      - run: npm run css:build
+          context: .
+          target: runtime
+          push: false
+          cache-from: type=gha,scope=cd-runtime
 
   gate:
     name: gate

@@ -20,7 +20,9 @@ from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
+from integrations.client import ProducerClient, ProducerError
 from integrations.models import ProductSource, SyncKind, SyncRun
+from integrations.sync import TECHNICAL_FIELDS, update_technical
 from integrations.tasks import refresh_source
 from integrations.scheduler import last_run
 from integrations.selectors import Health, product_commercial_snapshot, source_health
@@ -116,6 +118,7 @@ def _serialize_catalog(catalog):
         "features": catalog.features,
         "plans": catalog.plans,
         "faqs": catalog.faqs,
+        "technical": catalog.technical or None,
         "updated_at": catalog.updated_at.isoformat() if catalog.updated_at else None,
         "synced_at": catalog.synced_at.isoformat(),
     }
@@ -488,6 +491,43 @@ class ProductViewSet(GovernedViewSet):
         except AlreadyEnqueued:
             pass
         return Response({"queued": True}, status=status.HTTP_202_ACCEPTED)
+
+    @action(detail=True, methods=["patch"], url_path="technical", permission_classes=[IsOwner])
+    def technical(self, request, pk=None):
+        """Write the product's technical profile through its producer (mikairo-back ADR 0017).
+
+        The producer validates and stores it; the replica keeps the producer's answer. Lists
+        given replace the stored ones. Field errors come back as the producer reported them.
+        """
+        product = self.get_object()
+        source = ProductSource.objects.filter(product=product, enabled=True).exclude(catalog_base_url="").first()
+        if source is None:
+            return Response({"detail": "This product has no catalog source."}, status=status.HTTP_409_CONFLICT)
+        changes = request.data if isinstance(request.data, dict) else None
+        if not changes or set(changes) - set(TECHNICAL_FIELDS):
+            return Response({"detail": "Unknown or empty technical fields."}, status=status.HTTP_400_BAD_REQUEST)
+        before = getattr(getattr(source, "catalog", None), "technical", None) or None
+        try:
+            with ProducerClient(source) as client:
+                technical = update_technical(source, client, dict(changes))
+        except ProducerError as exc:
+            if exc.status == 400:
+                return Response({"detail": "The product rejected the change.", "errors": exc.errors}, status=status.HTTP_400_BAD_REQUEST)
+            if exc.status == 409:
+                return Response({"detail": "The profile changed meanwhile. Reload and try again."}, status=status.HTTP_409_CONFLICT)
+            logger.warning("technical profile write failed source=%s code=%s status=%s request_id=%s", source.slug, exc.code, exc.status, exc.request_id)
+            return Response({"detail": "The product did not accept the change. Try again later."}, status=status.HTTP_502_BAD_GATEWAY)
+        record(
+            request.user,
+            ChangeRecord.Action.UPDATE,
+            "product-technical",
+            object_id=product.pk,
+            object_label=product.name,
+            before=before,
+            after=technical,
+            product_id=product.pk,
+        )
+        return Response(technical)
 
     @action(detail=True, methods=["post"], url_path="clients", permission_classes=[IsOwner])
     def add_client(self, request, pk=None):

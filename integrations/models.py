@@ -161,8 +161,10 @@ class ProductProfile(models.Model):
 class ProductCatalog(models.Model):
     """The producer's product catalog as last read from `/internal/catalog/v1` (ADR 0016).
 
-    Producer-owned, like the profile: Lúmina OS shows it and never edits the replica;
-    a sync replaces every resource whole. Localized texts keep both languages.
+    Producer-owned, like the profile: a sync replaces every resource whole and Lúmina OS
+    never edits the replica directly. The technical profile is written through the
+    producer's API (`integrations.sync.update_technical`) and the replica takes its answer.
+    Localized texts keep both languages.
     """
 
     source = models.OneToOneField(ProductSource, on_delete=models.CASCADE, related_name="catalog")
@@ -170,6 +172,8 @@ class ProductCatalog(models.Model):
     features = models.JSONField(default=list, blank=True)
     plans = models.JSONField(default=list, blank=True)
     faqs = models.JSONField(default=list, blank=True)
+    # Commercial status and technical map (mikairo-back ADR 0017); empty when the producer does not offer it.
+    technical = models.JSONField(default=dict, blank=True)
     updated_at = models.DateTimeField(null=True, blank=True, help_text="Latest updated_at the producer reported across the resources.")
     synced_at = models.DateTimeField(auto_now=True)
 

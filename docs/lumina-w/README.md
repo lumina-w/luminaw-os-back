@@ -9,6 +9,8 @@ holds public documentation.
 - `business-model-*.md` is protected: edit it only on an explicit decision by the owner.
 - `secrets-organizacion-*.md` names secrets and where they are used; it must never contain a
   value.
+- `infrastructure-*.md` is the state of the servers, firewalls, tunnel, backups and their keys
+  (where each key lives, never its value). Edited by hand; the sync does not build it.
 - `docs-sync.config.yml` drives the daily docs sync (`.github/workflows/docs-sync.yml`, calling
   `lumina-w/agents` `docs-sync.yml`), which opens a PR against `dev` that merges itself. It reads
   the `dev` branch of the source repos (and `agents` on `main`) and updates the code-driven docs; `changelog` and

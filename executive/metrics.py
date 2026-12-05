@@ -10,8 +10,11 @@ from finance import services as finance
 from infra.models import Resource
 from infra.operations import availability
 from integrations.models import ActivityDaily, ProductSource
+from marketing.models import ChannelMetric
 from os_ui.models import Opportunity
 from security.models import Vulnerability
+from support import services as support
+from support.models import Ticket
 from work.models import Run, Task
 
 ZERO = Decimal(0)
@@ -115,6 +118,36 @@ def ai_cost(month, product):
     return (queryset.aggregate(total=Sum("cost_usd"))["total"] or ZERO).quantize(Decimal("0.0001"))
 
 
+def _month_range(month):
+    return month, finance.month_end(month)
+
+
+def csat(month, product):
+    start, end = _month_range(month)
+    value = support.satisfaction(start, end, product)["csat_satisfied_share"]
+    return (Decimal(str(value)) * 100).quantize(Decimal("0.01")) if value is not None else None
+
+
+def nps(month, product):
+    start, end = _month_range(month)
+    value = support.satisfaction(start, end, product)["nps"]
+    return Decimal(str(value)) if value is not None else None
+
+
+def tickets_opened(month, product):
+    start, end = _month_range(month)
+    tickets = Ticket.objects.filter(created_at__date__gte=start, created_at__date__lte=end)
+    return tickets.filter(product=product).count() if product is not None else tickets.count()
+
+
+def marketing_leads(month, product):
+    start, end = _month_range(month)
+    rows = ChannelMetric.objects.filter(date__gte=start, date__lte=end)
+    if product is not None:
+        rows = rows.filter(product=product)
+    return rows.aggregate(total=Sum("leads"))["total"] if rows.exists() else None
+
+
 REGISTRY = {
     metric.key: metric
     for metric in [
@@ -131,6 +164,10 @@ REGISTRY = {
         Metric("uptime_month", "Average 30-day uptime, percent", "percent", True, uptime),
         Metric("tasks_completed", "Tasks completed in the month", "count", True, tasks_completed),
         Metric("ai_cost_usd", "AI cost of the month, in USD", "usd", True, ai_cost),
+        Metric("csat", "Satisfied customers (CSAT 4 or 5), percent", "percent", True, csat),
+        Metric("nps", "Net promoter score", "count", True, nps),
+        Metric("tickets_opened", "Support tickets opened in the month", "count", True, tickets_opened),
+        Metric("marketing_leads", "Leads from marketing channels", "count", True, marketing_leads),
     ]
 }
 

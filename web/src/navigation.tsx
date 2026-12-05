@@ -77,7 +77,7 @@ import {
 } from './pages/SecurityPages';
 import { IntegrationsPage } from './pages/IntegrationsPage';
 import { ObjectivesPage } from './pages/ObjectivesPage';
-import { ContactsPage, PipelinePage, RolesMatrixPage } from './pages/CommercialPages';
+import { PipelinePage, RolesMatrixPage } from './pages/CommercialPages';
 import { KnowledgePage } from './pages/OrchestrationPages';
 import {
   AiCostPage,
@@ -95,6 +95,7 @@ import {
 import { CompanySettingsPage, DepartmentsPage, OfficeLivePage } from './pages/OfficePages';
 import { OfficeFloorPage } from './pages/OfficeFloorPage';
 import { InvitationsPage } from './pages/InvitationsPage';
+import { LeadsPage } from './pages/LeadsPage';
 import { OpportunitiesPage } from './pages/OpportunitiesPage';
 import { PeoplePage } from './pages/PeoplePage';
 import { ProcessesPage } from './pages/ProcessesPage';
@@ -500,7 +501,8 @@ export const modules: ModuleDefinition[] = [
     visible: canSee('commercial'),
     tabs: [
       { value: 'companies', path: '/crm', icon: 'briefcase', element: <ClientsPage /> },
-      { value: 'contacts', path: '/crm/contacts', icon: 'user', element: <ContactsPage /> },
+      { value: 'leads', path: '/crm/leads', icon: 'list-bullets', element: <LeadsPage /> },
+      { value: 'contacts', path: '/crm/contacts', icon: 'user', stage: '1.7' },
     ],
   },
   {

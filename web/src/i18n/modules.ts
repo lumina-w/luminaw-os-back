@@ -277,6 +277,7 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
         label: 'CRM',
         tabs: {
           companies: { label: 'Companies' },
+          leads: { label: 'Leads' },
           contacts: {
             label: 'Contacts',
             description: 'People at each company, separate from the company record.',
@@ -780,6 +781,7 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
         label: 'CRM',
         tabs: {
           companies: { label: 'Empresas' },
+          leads: { label: 'Prospectos' },
           contacts: {
             label: 'Contactos',
             description: 'Las personas de cada empresa, separadas del registro de la empresa.',

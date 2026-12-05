@@ -2,6 +2,14 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Lúmina W agent standard
+
+@.agents/agent-standard.md
+
+Byte-for-byte copy of `docs/agent-standard.md` in
+`lumina-w/engineering-standards` (`v0.12.0`). Not edited here. The rest of
+this file is specific to this repo and wins where they overlap.
+
 ## Project
 
 Marketing site for **Lúmina W S.A.S** (`luminaw.co`) — software-agency landing built on **Astro 7 + Tailwind v4 + TypeScript**, with React installed as a dependency but not registered or used. **Bilingual**: Spanish (Colombia, `es-CO`) is the default at `/`; English (`en`) is served under `/en/*`. Copy lives in `src/i18n/es.ts` + `src/i18n/en.ts` (every key must exist in both); locale/anchor helpers in `src/i18n/utils.ts`. Deploys to **Vercel** (`vercel.json` for headers and redirects, `api/contact.ts` for the contact form).
@@ -94,6 +102,14 @@ The TOC is **sticky on the left at ≥1024px** (`position: sticky; top: 88px`) a
 ### Path alias
 
 `@/` resolves to `/src` (configured in both `tsconfig.json` paths and `astro.config.mjs` Vite resolver). Always import via `@/components/...`, `@/scripts/...`, `@/layouts/...`, `@/styles/...` rather than relative paths.
+
+## Lúmina W agent standard
+
+@.agents/agent-standard.md
+
+Byte-for-byte copy of `docs/agent-standard.md` in
+`lumina-w/engineering-standards` (`v0.12.0`). Not edited here. The rest of
+this file is specific to this repo and wins where they overlap.
 
 ## Editing conventions
 

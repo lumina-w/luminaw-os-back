@@ -102,7 +102,7 @@ Vercel genera además un preview por cada PR abierto.
 Todos los jobs de CI y automatización corren en `ubuntu-latest`, los runners de
 GitHub. El repo es público: esos runners son gratis y no dependen de la
 facturación de la org. Los workflows compartidos (de `lumina-w/engineering-standards`, fijados a un tag
-`vX.Y.Z`, y el agente y la revisión de código de `lumina-w/agents@v4`) reciben
+`vX.Y.Z`, y el agente y la revisión de código de `lumina-w/agents@v5`) reciben
 `runner-label: ubuntu-latest`.
 
 No vuelvas a `[self-hosted, build, lumina-w]`: ese runner está en el grupo

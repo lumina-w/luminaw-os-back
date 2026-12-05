@@ -59,6 +59,11 @@ export interface Move {
   primary?: boolean;
   /** Ask for these fields in a dialog before posting. */
   fields?: FieldSpec[];
+  /** PATCH instead of POST, for edits; `initial` fills the dialog. */
+  method?: 'POST' | 'PATCH';
+  initial?: Record<string, string>;
+  /** A fixed body: posted as is, or sent with the dialog's fields. */
+  body?: Record<string, unknown>;
 }
 
 /** Buttons for the state changes the API allows; a move with fields opens a form first. */
@@ -76,7 +81,10 @@ export function Moves({ moves, onDone }: { moves: Move[]; onDone: () => void }) 
     setBusy(move.key);
     setError(null);
     try {
-      await apiRequest(move.url, { method: 'POST', body: '{}' });
+      await apiRequest(move.url, {
+        method: move.method ?? 'POST',
+        body: JSON.stringify(move.body ?? {}),
+      });
       onDone();
     } catch (err) {
       setError(apiMessage(err, t.work.actionError));
@@ -111,6 +119,9 @@ export function Moves({ moves, onDone }: { moves: Move[]; onDone: () => void }) 
           title={asking.label}
           fields={asking.fields}
           url={asking.url}
+          method={asking.method}
+          initial={asking.initial}
+          extra={asking.body}
           submitLabel={asking.label}
           onClose={() => setAsking(null)}
           onSaved={onDone}

@@ -36,6 +36,24 @@ import { IntegrationLimitsPage } from './pages/GovernancePages';
 import { ProductIntelligencePage, RoadmapPage } from './pages/IntelligencePages';
 import { KnowledgeAskPage, KnowledgeLibraryPage } from './pages/KnowledgeBasePages';
 import {
+  CancellationsPage,
+  ChurnRiskPage,
+  HelpCenterPage,
+  OnboardingPage,
+  SatisfactionPage,
+  SupportOverviewPage,
+  SupportPolicyPage,
+  TicketsPage,
+} from './pages/CustomerSuccessPages';
+import {
+  CampaignsPage,
+  ChannelMetricsPage,
+  ContentCalendarPage,
+  KeywordsPage,
+  MarketingOverviewPage,
+  SocialAccountsPage,
+} from './pages/MarketingPages';
+import {
   AvailabilityPage,
   BackupsPage,
   DeploysPage,
@@ -628,8 +646,112 @@ export const modules: ModuleDefinition[] = [
       { value: 'team', path: '/client-projects/team', icon: 'users', element: <ProjectTeamPage /> },
     ],
   },
-  { key: 'marketing', path: '/marketing', icon: 'rss', plannedPhase: 5 },
-  { key: 'customerSuccess', path: '/customer-success', icon: 'chat-circle', plannedPhase: 5 },
+  {
+    key: 'marketing',
+    path: '/marketing',
+    icon: 'rss',
+    visible: canSee('commercial'),
+    tabs: [
+      {
+        value: 'overview',
+        path: '/marketing',
+        icon: 'chart-line-up',
+        element: <MarketingOverviewPage />,
+      },
+      {
+        value: 'campaigns',
+        path: '/marketing/campaigns',
+        icon: 'compass',
+        element: <CampaignsPage />,
+      },
+      {
+        value: 'calendar',
+        path: '/marketing/calendar',
+        icon: 'calendar-blank',
+        element: <ContentCalendarPage />,
+      },
+      {
+        value: 'review',
+        path: '/marketing/review',
+        icon: 'check',
+        element: <ContentCalendarPage review />,
+      },
+      {
+        value: 'accounts',
+        path: '/marketing/accounts',
+        icon: 'share-network',
+        element: <SocialAccountsPage />,
+      },
+      {
+        value: 'metrics',
+        path: '/marketing/metrics',
+        icon: 'list-bullets',
+        element: <ChannelMetricsPage />,
+      },
+      {
+        value: 'seo',
+        path: '/marketing/seo',
+        icon: 'magnifying-glass',
+        element: <KeywordsPage />,
+      },
+    ],
+  },
+  {
+    key: 'customerSuccess',
+    path: '/customer-success',
+    icon: 'chat-circle',
+    visible: canSee('commercial'),
+    tabs: [
+      {
+        value: 'overview',
+        path: '/customer-success',
+        icon: 'chart-line-up',
+        element: <SupportOverviewPage />,
+      },
+      {
+        value: 'tickets',
+        path: '/customer-success/tickets',
+        icon: 'mailbox',
+        element: <TicketsPage />,
+      },
+      {
+        value: 'onboarding',
+        path: '/customer-success/onboarding',
+        icon: 'user-plus',
+        element: <OnboardingPage />,
+      },
+      {
+        value: 'satisfaction',
+        path: '/customer-success/satisfaction',
+        icon: 'heart',
+        element: <SatisfactionPage />,
+      },
+      {
+        value: 'churn',
+        path: '/customer-success/churn',
+        icon: 'bell',
+        element: <ChurnRiskPage />,
+      },
+      {
+        value: 'cancellations',
+        path: '/customer-success/cancellations',
+        icon: 'x',
+        element: <CancellationsPage />,
+      },
+      {
+        value: 'help',
+        path: '/customer-success/help',
+        icon: 'article',
+        element: <HelpCenterPage />,
+      },
+      {
+        value: 'policy',
+        path: '/customer-success/policy',
+        icon: 'clock',
+        element: <SupportPolicyPage />,
+      },
+    ],
+  },
   {
     key: 'agents',
     path: '/agents',

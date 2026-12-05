@@ -1,6 +1,7 @@
 import { moduleCopy } from './modules';
 import { phase3Copy } from './phase3';
 import { phase4Copy } from './phase4';
+import { phase5Copy } from './phase5';
 
 export type Locale = 'en' | 'es';
 
@@ -315,6 +316,14 @@ export const translations = {
         product: 'Product: drafts GitHub issues',
         operations: 'Operations: daily briefing',
         appsec: 'AppSec: security triage',
+        commercial: 'Commercial: drafts proposals and follow-ups',
+        finance: 'Finance: monthly report',
+        architecture: 'Architecture: drafts proposals and ADRs',
+        devops: 'DevOps: runs approved deploy workflows',
+        design: 'Design: UI and accessibility reviews',
+        knowledge: 'Knowledge: answers with cited sources',
+        marketing: 'Marketing: drafts content and calendars',
+        customer_success: 'Customer success: triage, churn and cancellations',
       } as Record<string, string>,
       modelHelp: 'Empty uses claude-opus-5-5.',
       cancelRequested: 'Cancel requested',
@@ -1239,6 +1248,7 @@ export const translations = {
     },
     phase3: phase3Copy.en,
     phase4: phase4Copy.en,
+    phase5: phase5Copy.en,
     finance: {
       income: 'Income',
       invoices: 'Paid invoices',
@@ -1801,6 +1811,14 @@ export const translations = {
         product: 'Producto: redacta issues de GitHub',
         operations: 'Operaciones: briefing diario',
         appsec: 'AppSec: triage de seguridad',
+        commercial: 'Comercial: redacta propuestas y seguimientos',
+        finance: 'Finanzas: informe mensual',
+        architecture: 'Arquitectura: redacta propuestas y ADR',
+        devops: 'DevOps: ejecuta despliegues aprobados',
+        design: 'Diseño: revisiones de UI y accesibilidad',
+        knowledge: 'Conocimiento: responde citando fuentes',
+        marketing: 'Marketing: redacta contenido y calendarios',
+        customer_success: 'Customer success: triage, churn y cancelaciones',
       } as Record<string, string>,
       modelHelp: 'Vacío usa claude-opus-5-5.',
       cancelRequested: 'Cancelación solicitada',
@@ -2743,6 +2761,7 @@ export const translations = {
     },
     phase3: phase3Copy.es,
     phase4: phase4Copy.es,
+    phase5: phase5Copy.es,
     finance: {
       income: 'Ingresos',
       invoices: 'Facturas pagadas',

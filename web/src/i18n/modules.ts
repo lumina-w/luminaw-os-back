@@ -364,10 +364,43 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
       marketing: {
         label: 'Marketing',
         description: 'Campaigns, editorial calendar, content, SEO and social media.',
+        tabs: {
+          overview: {
+            label: 'Overview',
+            description:
+              'What waits for approval, what is due, and what each campaign and channel produced.',
+          },
+          campaigns: { label: 'Campaigns' },
+          calendar: {
+            label: 'Calendar',
+            description: 'Every piece by date. Nothing is published before the owner approves it.',
+          },
+          review: { label: 'To approve' },
+          accounts: { label: 'Social accounts' },
+          metrics: { label: 'Channel figures' },
+          seo: { label: 'SEO' },
+        },
       },
       customerSuccess: {
         label: 'Customer success',
         description: 'Tickets, onboarding, satisfaction and churn risk.',
+        tabs: {
+          overview: { label: 'Overview' },
+          tickets: {
+            label: 'Tickets',
+            description: 'Open tickets with their deadlines. The agent suggests; a person answers.',
+          },
+          onboarding: { label: 'Onboarding' },
+          satisfaction: { label: 'Satisfaction' },
+          churn: { label: 'Churn risk' },
+          cancellations: {
+            label: 'Cancellations',
+            description:
+              'Reported by the products, analyzed, a recovery proposal, then the result.',
+          },
+          help: { label: 'Help center' },
+          policy: { label: 'Service levels' },
+        },
       },
       agents: {
         label: 'AI agents',
@@ -820,10 +853,45 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
       marketing: {
         label: 'Marketing',
         description: 'Campañas, calendario editorial, contenido, SEO y redes sociales.',
+        tabs: {
+          overview: {
+            label: 'Resumen',
+            description:
+              'Lo que espera aprobación, lo que viene y lo que produjo cada campaña y canal.',
+          },
+          campaigns: { label: 'Campañas' },
+          calendar: {
+            label: 'Calendario',
+            description:
+              'Cada pieza por fecha. Nada se publica antes de que la propietaria lo apruebe.',
+          },
+          review: { label: 'Por aprobar' },
+          accounts: { label: 'Cuentas sociales' },
+          metrics: { label: 'Cifras por canal' },
+          seo: { label: 'SEO' },
+        },
       },
       customerSuccess: {
         label: 'Customer success',
         description: 'Tickets, onboarding, satisfacción y riesgo de cancelación.',
+        tabs: {
+          overview: { label: 'Resumen' },
+          tickets: {
+            label: 'Tickets',
+            description:
+              'Tickets abiertos con sus plazos. El agente sugiere; una persona responde.',
+          },
+          onboarding: { label: 'Onboarding' },
+          satisfaction: { label: 'Satisfacción' },
+          churn: { label: 'Riesgo de cancelación' },
+          cancellations: {
+            label: 'Cancelaciones',
+            description:
+              'Reportadas por los productos, analizadas, una propuesta de recuperación y el resultado.',
+          },
+          help: { label: 'Centro de ayuda' },
+          policy: { label: 'Niveles de servicio' },
+        },
       },
       agents: {
         label: 'Agentes IA',

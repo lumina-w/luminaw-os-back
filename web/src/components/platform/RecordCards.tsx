@@ -52,6 +52,8 @@ export function RecordForm({
   url,
   initial,
   submitLabel,
+  method = 'POST',
+  extra,
   onClose,
   onSaved,
 }: {
@@ -61,6 +63,10 @@ export function RecordForm({
   url: string;
   initial?: Values;
   submitLabel?: string;
+  /** PATCH edits an existing record with the same field list. */
+  method?: 'POST' | 'PATCH';
+  /** Fixed values sent with the fields. */
+  extra?: Record<string, unknown>;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -84,7 +90,10 @@ export function RecordForm({
     setSaving(true);
     setError(null);
     try {
-      await apiRequest(url, { method: 'POST', body: JSON.stringify(toPayload(fields, values)) });
+      await apiRequest(url, {
+        method,
+        body: JSON.stringify({ ...extra, ...toPayload(fields, values) }),
+      });
       onSaved();
       onClose();
     } catch (err) {

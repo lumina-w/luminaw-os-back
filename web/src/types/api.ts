@@ -2177,3 +2177,343 @@ export interface KnowledgeAnswer {
   answered: boolean;
   created_at: string;
 }
+
+/* Phase 5: marketing and social media. */
+
+export type MarketingChannel =
+  | 'blog'
+  | 'linkedin'
+  | 'instagram'
+  | 'facebook'
+  | 'x'
+  | 'tiktok'
+  | 'youtube'
+  | 'email'
+  | 'search_ads'
+  | 'social_ads'
+  | 'seo'
+  | 'events'
+  | 'referral'
+  | 'other';
+
+export interface Campaign {
+  id: number;
+  name: string;
+  product: number | null;
+  product_name: string | null;
+  objective: string;
+  channels: MarketingChannel[];
+  status: 'planned' | 'active' | 'paused' | 'finished';
+  starts_on: string;
+  ends_on: string | null;
+  budget: string | null;
+  currency: string;
+  utm_campaign: string;
+  owner: number | null;
+  owner_name: string | null;
+  content_count: number;
+  created_at: string;
+}
+
+export interface SocialAccount {
+  id: number;
+  channel: MarketingChannel;
+  handle: string;
+  product: number | null;
+  product_name: string | null;
+  profile_url: string;
+  publisher: 'manual' | 'webhook';
+  webhook_url: string;
+  active: boolean;
+  created_at: string;
+}
+
+export type ContentStatus =
+  'idea' | 'draft' | 'in_review' | 'approved' | 'published' | 'failed' | 'rejected';
+
+export interface ContentItem {
+  id: number;
+  campaign: number | null;
+  campaign_name: string | null;
+  product: number | null;
+  product_name: string | null;
+  channel: MarketingChannel;
+  kind: 'post' | 'article' | 'email' | 'video' | 'ad';
+  social_account: number | null;
+  social_account_label: string | null;
+  title: string;
+  brief: string;
+  body: string;
+  keyword: string;
+  language: 'es' | 'en';
+  scheduled_for: string | null;
+  status: ContentStatus;
+  drafted_by_agent: boolean;
+  approved_by_name: string | null;
+  approved_at: string | null;
+  review_note: string;
+  publish_task: number | null;
+  publish_task_status: string | null;
+  published_at: string | null;
+  published_url: string;
+  publish_error: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChannelMetricRecord {
+  id: number;
+  date: string;
+  channel: MarketingChannel;
+  campaign: number | null;
+  campaign_name: string | null;
+  product: number | null;
+  product_name: string | null;
+  impressions: number;
+  clicks: number;
+  leads: number;
+  conversions: number;
+  spend: string;
+  currency: string;
+  created_at: string;
+}
+
+export interface KeywordRecord {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  keyword: string;
+  language: 'es' | 'en';
+  target_url: string;
+  monthly_searches: number | null;
+  position: number | null;
+  previous_position: number | null;
+  change: number | null;
+  checked_on: string | null;
+  created_at: string;
+}
+
+export interface MarketingOverview {
+  waiting_approval: number;
+  due_7d: number;
+  published_30d: number;
+  failed: number;
+  active_campaigns: number;
+  agent_publishes_alone: boolean;
+  channels: { key: MarketingChannel; label: string; social: boolean }[];
+}
+
+export interface CampaignAttribution {
+  id: number;
+  name: string;
+  product: string | null;
+  status: Campaign['status'];
+  utm_campaign: string;
+  spend_cop: string;
+  leads: number;
+  conversions: number;
+  signups: number;
+  paying_accounts: number;
+  opportunities: number;
+  won: number;
+  won_value_cop: string;
+  cost_per_lead_cop: string | null;
+  cost_per_paying_account_cop: string | null;
+  return_on_spend: string | null;
+}
+
+export interface MarketingAttribution {
+  start: string;
+  end: string;
+  campaigns: CampaignAttribution[];
+  channels: {
+    channel: MarketingChannel;
+    impressions: number;
+    clicks: number;
+    leads: number;
+    conversions: number;
+    spend_cop: string;
+    click_rate: string | null;
+    cost_per_lead_cop: string | null;
+  }[];
+  signups_by_source: { source: string; signups: number }[];
+}
+
+/* Phase 5: support and customer success. */
+
+export type TicketPriority = 'low' | 'medium' | 'high' | 'critical';
+export type TicketStatus = 'new' | 'open' | 'waiting' | 'resolved' | 'closed';
+export type TicketCategory =
+  'question' | 'bug' | 'incident' | 'billing' | 'account' | 'feature' | 'cancellation' | 'other';
+
+export interface Ticket {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  client: number | null;
+  client_name: string | null;
+  account: number | null;
+  requester_name: string;
+  requester_email: string;
+  subject: string;
+  body: string;
+  channel: 'email' | 'web' | 'in_app' | 'whatsapp' | 'phone' | 'other';
+  category: TicketCategory;
+  priority: TicketPriority;
+  status: TicketStatus;
+  assignee: number | null;
+  assignee_name: string | null;
+  first_response_due: string | null;
+  resolution_due: string | null;
+  first_responded_at: string | null;
+  resolved_at: string | null;
+  breached: boolean;
+  overdue: boolean;
+  engineering_task: number | null;
+  engineering_task_status: string | null;
+  incident: number | null;
+  incident_title: string | null;
+  triage_summary: string;
+  suggested_reply: string;
+  triaged_by_agent: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TicketMessageRecord {
+  id: number;
+  author_name: string | null;
+  from_customer: boolean;
+  internal: boolean;
+  body: string;
+  created_at: string;
+}
+
+export interface SupportPolicy {
+  targets: Record<TicketPriority, [number, number]>;
+  survey_after_resolution: boolean;
+  updated_at: string;
+}
+
+export interface OnboardingRecord {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  client: number | null;
+  client_name: string | null;
+  account: number | null;
+  customer: string;
+  owner: number | null;
+  owner_name: string | null;
+  status: 'active' | 'done' | 'stalled';
+  started_on: string;
+  target_on: string | null;
+  completed_on: string | null;
+  notes: string;
+  steps: {
+    id: number;
+    position: number;
+    title: string;
+    due_on: string | null;
+    done_at: string | null;
+  }[];
+  progress: { done: number; total: number };
+  created_at: string;
+}
+
+export interface SatisfactionRecord {
+  id: number;
+  kind: 'csat' | 'nps';
+  score: number;
+  comment: string;
+  product: number | null;
+  product_name: string | null;
+  client: number | null;
+  client_name: string | null;
+  account: number | null;
+  ticket: number | null;
+  responded_at: string;
+  created_at: string;
+}
+
+export interface SatisfactionSummary {
+  start?: string;
+  end?: string;
+  csat_responses: number;
+  csat_average: number | null;
+  csat_satisfied_share: number | null;
+  nps_responses: number;
+  nps: number | null;
+  promoters: number;
+  detractors: number;
+}
+
+export interface ChurnRiskRecord {
+  id: number;
+  customer: string;
+  product: number | null;
+  product_name: string | null;
+  client: number | null;
+  client_name: string | null;
+  account: number | null;
+  score: number;
+  level: 'low' | 'medium' | 'high';
+  signals: { key: string; points: number; detail: string }[];
+  analysis: string;
+  actions: string[];
+  analyzed_at: string | null;
+  computed_at: string;
+}
+
+export interface HelpArticleRecord {
+  id: number;
+  product: number | null;
+  product_name: string | null;
+  slug: string;
+  language: 'es' | 'en';
+  title: string;
+  summary: string;
+  body: string;
+  published: boolean;
+  position: number;
+  updated_at: string;
+}
+
+export interface CancellationRecord {
+  id: number;
+  customer: string;
+  product: number | null;
+  product_name: string | null;
+  client: number | null;
+  client_name: string | null;
+  account: number | null;
+  scheduled: boolean;
+  reported_at: string;
+  status: 'reported' | 'analyzed' | 'recovery' | 'recovered' | 'lost';
+  crm_updated_at: string | null;
+  reason: string;
+  analysis: string;
+  recoverable: boolean | null;
+  recovery_offer: string;
+  opportunity: number | null;
+  proposal: number | null;
+  proposal_status: string | null;
+  proposal_title: string | null;
+  result_note: string;
+  closed_at: string | null;
+  created_at: string;
+}
+
+export interface SupportOverview {
+  open: number;
+  by_priority: Partial<Record<TicketPriority, number>>;
+  by_category: Partial<Record<TicketCategory, number>>;
+  breached_open: number;
+  created_30d: number;
+  resolved_30d: number;
+  median_first_response_hours: number | null;
+  satisfaction_30d: SatisfactionSummary;
+  onboardings_active: number;
+  churn_risk: Partial<Record<ChurnRiskRecord['level'], number>>;
+  cancellations_open: number;
+}

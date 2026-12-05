@@ -148,23 +148,22 @@ describe('Phase 1 module navigation', () => {
     expect(screen.getByRole('tab', { name: 'Companies' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('marks planned modules with their phase', async () => {
+  it('opens the growth modules of Phase 5 with their tabs', async () => {
     mockSession('owner');
-    renderAt('/marketing');
-    expect(await screen.findByText('Planned module: Marketing')).toBeInTheDocument();
-    expect(screen.getByText('Phase 5')).toBeInTheDocument();
-  });
-
-  it('shows planned modules in the sidebar as disabled with their phase', async () => {
-    mockSession('owner');
-    renderAt('/');
-    const sidebar = await screen.findByRole('navigation', { name: 'Sidebar' });
-    const marketing = within(sidebar).getByRole('link', { name: /Marketing/ });
-    expect(marketing).toHaveAttribute('aria-disabled', 'true');
-    expect(marketing).not.toHaveAttribute('href');
-    expect(marketing).toHaveTextContent('Planned');
-    expect(marketing).toHaveAccessibleDescription('Arrives in Phase 5');
-    expect(within(sidebar).getByRole('link', { name: 'CRM' })).toHaveAttribute('href', '/crm');
+    renderAt('/marketing/calendar');
+    expect(await screen.findByRole('tab', { name: 'Calendar' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    const sidebar = screen.getByRole('navigation', { name: 'Sidebar' });
+    expect(within(sidebar).getByRole('link', { name: /Marketing/ })).toHaveAttribute(
+      'href',
+      '/marketing',
+    );
+    expect(within(sidebar).getByRole('link', { name: /Customer success/ })).toHaveAttribute(
+      'href',
+      '/customer-success',
+    );
   });
 
   it('redirects legacy paths into their module tab', async () => {

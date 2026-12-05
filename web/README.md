@@ -20,7 +20,7 @@ Start `luminaw-os-back` on `http://luminaw-os-back.localhost:8001`, then run:
 ```bash
 pnpm install
 cp .env.local.example .env.local
-pnpm dev -- --host 127.0.0.1 --port 5173
+pnpm dev
 ```
 
 Open `http://luminaw-os-front.localhost:5173`. The ignored `.env.local` points the Vite proxy to the local OS API.
@@ -35,7 +35,7 @@ access under **Manage Actions access**.
 
 ## Scripts
 
-- `pnpm dev -- --host 127.0.0.1 --port 5173`: `http://luminaw-os-front.localhost:5173`
+- `pnpm dev`: `http://luminaw-os-front.localhost:5173`
 - `pnpm build`: typecheck and production bundle to `dist/`
 - `pnpm typecheck`: TypeScript check
 - `pnpm lint`: ESLint (`--max-warnings=0`)

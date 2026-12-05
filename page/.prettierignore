@@ -3,3 +3,6 @@ node_modules/
 .astro/
 # Shared byte-identical across the eight Lúmina W repos (see CLAUDE.md § Git)
 .commitlintrc.json
+
+# Byte-for-byte copy of lumina-w/engineering-standards docs/agent-standard.md.
+.agents/

@@ -92,6 +92,24 @@ PUBLIC_MESSAGES = frozenset(
         "Write what was decided.",
         "Only a decided decision can be reversed.",
         "A computed KPI takes its values from the data.",
+        # marketing/services.py
+        "Only an idea, a draft, a rejected or a failed piece can be submitted.",
+        "Write the piece before submitting it.",
+        "Only a piece waiting for approval can be approved or rejected.",
+        "Only an approved piece can be published.",
+        "The publishing webhook must use HTTPS.",
+        "MARKETING_WEBHOOK_SECRET is not set.",
+        "Only an idea, a draft or a rejected piece can be drafted.",
+        # support/services.py
+        "A closed ticket takes no more messages; reopen it first.",
+        "Only an open ticket can be resolved.",
+        "Only a resolved ticket can be closed.",
+        "Only a resolved or closed ticket can be reopened.",
+        "This ticket is already linked to an engineering task.",
+        "Only a bug or an incident goes to engineering.",
+        "This cancellation is already closed.",
+        "Link the cancellation to a product first.",
+        "A cancellation closes as recovered or lost.",
         # knowledgebase/actions.py
         "The answer cited a source it was not given.",
         # orchestration/claude.py and governance.Agent.dispatch_block

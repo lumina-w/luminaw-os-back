@@ -174,6 +174,7 @@ class Opportunity(models.Model):
         NEW = "new", "New business"
         RENEWAL = "renewal", "Renewal"
         UPSELL = "upsell", "Upsell"
+        RECOVERY = "recovery", "Recovery after cancellation"
 
     party_name = models.CharField(max_length=160)
     client = models.ForeignKey(Client, on_delete=models.SET_NULL, null=True, blank=True, related_name="opportunities")
@@ -186,6 +187,7 @@ class Opportunity(models.Model):
     expected_close_date = models.DateField(null=True, blank=True)
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.NEW)
     contract = models.ForeignKey("commercial.Contract", on_delete=models.SET_NULL, null=True, blank=True, related_name="follow_on_opportunities", help_text="The contract a renewal or upsell grows from.")
+    campaign = models.ForeignKey("marketing.Campaign", on_delete=models.SET_NULL, null=True, blank=True, related_name="opportunities", help_text="The marketing campaign the lead came from.")
     next_action = models.TextField()
     follow_up_date = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)

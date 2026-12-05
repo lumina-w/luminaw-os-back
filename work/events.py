@@ -31,6 +31,13 @@ CATALOG = {
     "proposal.accepted": "A client accepted a proposal.",
     "contract.renewal_due": "An active contract reached its renewal notice window.",
     "opportunity.won": "An opportunity was won.",
+    "content.submitted": "A marketing piece waits for the owner's approval before it is published.",
+    "content.published": "A marketing piece was published.",
+    "ticket.created": "A customer opened a support ticket.",
+    "ticket.sla_breached": "A support ticket missed its first answer or resolution deadline.",
+    "customer.churn_risk_high": "A customer reached a high churn risk.",
+    "customer.cancellation_reported": "A product reported a cancellation; the cancellation process started.",
+    "customer.recovered": "A customer who canceled was recovered.",
 }
 
 

@@ -223,6 +223,8 @@ class Agent(models.Model):
         DEVOPS = "devops", "DevOps"
         DESIGN = "design", "Design"
         KNOWLEDGE = "knowledge", "Knowledge"
+        MARKETING = "marketing", "Marketing"
+        CUSTOMER_SUCCESS = "customer_success", "Customer success"
 
     class Autonomy(models.IntegerChoices):
         OBSERVATION = 0, "Observation"

@@ -21,5 +21,6 @@ urlpatterns = [
     path("api/public/v1/services/", public_api_views.public_service_list, name="public-api-service-list"),
     path("api/public/v1/products/", public_api_views.public_product_list, name="public-api-product-list"),
     path("api/public/v1/products/<slug:slug>/", public_api_views.public_product_detail, name="public-api-product-detail"),
+    path("api/public/v1/help/", public_api_views.public_help_articles, name="public-api-help"),
     path("api/public/v1/landing/", public_api_views.public_landing_payload, name="public-api-landing"),
 ]

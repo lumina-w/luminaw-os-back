@@ -2,6 +2,7 @@ import hmac
 from functools import wraps
 
 from django.conf import settings
+from django.db.models import Q
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 
@@ -78,3 +79,24 @@ def public_landing_payload(request):
             "products": [serialize_product(item, lang=lang) for item in _public_products()],
         }
     )
+
+
+@public_catalog_endpoint
+def public_help_articles(request):
+    """Published help articles of public products (and company-wide ones) for customer help centers. ?product=<slug> filters."""
+    from support.models import HelpArticle
+
+    lang = _requested_lang(request)
+    articles = HelpArticle.objects.filter(published=True).filter(
+        Q(product=None) | Q(product__in=_public_products())
+    ).select_related("product")
+    if lang != "all":
+        articles = articles.filter(language=lang)
+    slug = request.GET.get("product", "").strip()
+    if slug:
+        articles = articles.filter(product__slug=slug)
+    items = [
+        {"product": article.product.slug if article.product_id else None, "slug": article.slug, "language": article.language, "title": article.title, "summary": article.summary, "body": article.body, "updated_at": article.updated_at.isoformat()}
+        for article in articles
+    ]
+    return JsonResponse({"version": "1", "lang": lang, "articles": items})

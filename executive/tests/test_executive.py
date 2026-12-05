@@ -71,7 +71,7 @@ class KPITests(ExecutiveBase):
     def test_a_company_metric_cannot_be_scoped_to_a_product_and_unknown_metrics_are_refused(self):
         self.assertEqual(self.post("/api/v1/executive/kpis/", {"key": "x", "name": "x", "metric": "revenue_cop", "product": self.product.pk}).status_code, 400)
         self.assertEqual(self.post("/api/v1/executive/kpis/", {"key": "y", "name": "y", "metric": "made_up"}).status_code, 400)
-        self.assertEqual(len(self.client.get("/api/v1/executive/metrics/").json()), 13)
+        self.assertEqual(len(self.client.get("/api/v1/executive/metrics/").json()), 17)
 
     def test_a_manual_kpi_keeps_its_monthly_history(self):
         nps = self.kpi(key="nps", name="NPS", unit="count", target="40")

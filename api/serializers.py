@@ -246,6 +246,7 @@ class OpportunitySerializer(serializers.ModelSerializer):
             "expected_close_date",
             "kind",
             "contract",
+            "campaign",
             "next_action",
             "follow_up_date",
             "created_at",

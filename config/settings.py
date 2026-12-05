@@ -23,7 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "drf_spectacular", "drf_spectacular_sidecar",
-    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "infra", "orchestration", "commercial", "projects", "finance", "engineering", "security", "design", "product_intel", "executive", "knowledgebase", "integrations", "public_api", "handbook", "api",
+    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "infra", "orchestration", "commercial", "projects", "finance", "engineering", "security", "design", "product_intel", "executive", "knowledgebase", "marketing", "support", "integrations", "public_api", "handbook", "api",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
@@ -150,6 +150,8 @@ GITHUB_WEBHOOK_SECRET = os.environ.get("GITHUB_WEBHOOK_SECRET", "").strip()
 GITHUB_PROJECT_TEMPLATES = [item.strip() for item in os.environ.get("GITHUB_PROJECT_TEMPLATES", "").split(",") if item.strip()]
 GITHUB_PROJECT_OWNER = os.environ.get("GITHUB_PROJECT_OWNER", "").strip()
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+# Signs (HMAC-SHA256, X-Lumina-Signature) what marketing posts to a social account's publishing webhook. Empty: webhook publishing fails and nothing is sent.
+MARKETING_WEBHOOK_SECRET = os.environ.get("MARKETING_WEBHOOK_SECRET", "").strip()
 # Official TRM (pesos per US dollar), published daily by the Superintendencia Financiera on datos.gov.co. Empty disables the fetch.
 TRM_SOURCE_URL = os.environ.get("TRM_SOURCE_URL", "https://www.datos.gov.co/resource/32sa-8pi3.json").strip()
 VERCEL_TOKEN = os.environ.get("VERCEL_TOKEN", "").strip()
@@ -207,6 +209,10 @@ SPECTACULAR_SETTINGS = {
         "KnowledgeEntrySourceEnum": "knowledgebase.models.Entry.Source",
         "ProjectMemberRoleEnum": "projects.models.Member.Role",
         "InvitableRoleEnum": "governance.models.Invitation.INVITABLE_CHOICES",
+        "ImpactEnum": "engineering.models.TechDebt.Impact",
+        "MarketingChannelEnum": "marketing.models.Channel",
+        "SocialChannelEnum": "marketing.models.SOCIAL_CHANNEL_CHOICES",
+        "TicketChannelEnum": "support.models.Ticket.Channel",
     },
 }
 

@@ -49,6 +49,17 @@ from .projects import (
     team_candidates,
 )
 from .finance import ExchangeRateViewSet, ExpenseViewSet, FinanceReportViewSet, InvoiceViewSet, cash_flow, overview, profitability, subscriptions
+from .marketing import CampaignViewSet, ChannelMetricViewSet, ContentViewSet, KeywordViewSet, SocialAccountViewSet, marketing_attribution, marketing_overview
+from .support import (
+    CancellationViewSet,
+    ChurnRiskViewSet,
+    HelpArticleViewSet,
+    OnboardingViewSet,
+    SatisfactionViewSet,
+    TicketViewSet,
+    support_overview,
+    support_policy,
+)
 from .design import BrandAssetViewSet, DesignReleaseViewSet, DesignReviewViewSet, TokenChangeViewSet, design_catalog
 from .engineering import (
     ArchitectureProposalViewSet,
@@ -134,6 +145,17 @@ router.register("design/assets", BrandAssetViewSet, basename="api-design-asset")
 router.register("executive/kpis", KPIViewSet, basename="api-executive-kpi")
 router.register("executive/decisions", DecisionViewSet, basename="api-executive-decision")
 router.register("knowledge/entries", EntryViewSet, basename="api-knowledge-entry")
+router.register("marketing/campaigns", CampaignViewSet, basename="api-marketing-campaign")
+router.register("marketing/content", ContentViewSet, basename="api-marketing-content")
+router.register("marketing/accounts", SocialAccountViewSet, basename="api-marketing-account")
+router.register("marketing/metrics", ChannelMetricViewSet, basename="api-marketing-metric")
+router.register("marketing/keywords", KeywordViewSet, basename="api-marketing-keyword")
+router.register("support/tickets", TicketViewSet, basename="api-support-ticket")
+router.register("support/onboardings", OnboardingViewSet, basename="api-support-onboarding")
+router.register("support/satisfaction", SatisfactionViewSet, basename="api-support-satisfaction")
+router.register("support/churn-risks", ChurnRiskViewSet, basename="api-support-churn-risk")
+router.register("support/help-articles", HelpArticleViewSet, basename="api-support-help-article")
+router.register("support/cancellations", CancellationViewSet, basename="api-support-cancellation")
 router.register("roadmap", RoadmapItemViewSet, basename="api-roadmap")
 router.register("handbook/sections", HandbookSectionViewSet, basename="api-handbook-section")
 router.register("handbook/articles", HandbookArticleViewSet, basename="api-handbook-article")
@@ -187,6 +209,10 @@ urlpatterns = [
     path("executive/refresh/", refresh_kpis, name="api-executive-refresh"),
     path("knowledge/search/", knowledge_search, name="api-knowledge-search"),
     path("knowledge/ask/", knowledge_ask, name="api-knowledge-ask"),
+    path("marketing/overview/", marketing_overview, name="api-marketing-overview"),
+    path("marketing/attribution/", marketing_attribution, name="api-marketing-attribution"),
+    path("support/overview/", support_overview, name="api-support-overview"),
+    path("support/policy/", support_policy, name="api-support-policy"),
     path("product-intel/", product_portfolio, name="api-product-portfolio"),
     path("product-intel/<int:product_id>/", product_intelligence, name="api-product-intelligence"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),

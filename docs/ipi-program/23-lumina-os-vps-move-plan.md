@@ -17,6 +17,20 @@ repos and sessions.
 | Shared edge | Not installed (`/opt/shared-edge` has old nginx files, no compose project) |
 | Networks | `terracore-edge` 172.30.10.0/24 (no members), `mikairo-edge` 172.30.30.0/24, `okroot-edge` on 172.16.1.0/24 (must move to 172.30.20.0/24), no `luminaw-os-edge` or `luminaw-os-mikairo` |
 
+## Rehearsal (02-12-2026)
+
+- Dump: Railway's Postgres has no public endpoint, so the dump runs inside its
+  container (`railway ssh -s Postgres -- pg_dump --format=custom ... | base64`),
+  read-only. 62 KB: 1 user, 1 product, 1 external link, 1 session, Django
+  tables. Railway runs PostgreSQL 18.6.
+- Restored into a throwaway PostgreSQL 18 and migrated with the `dev` image:
+  every migration up to `os_ui.0006` and `integrations.0004` applied, rows
+  intact. The dump was shredded afterwards.
+- Gap found: `deploy/app/compose.yml` uses PostgreSQL 16, and a PostgreSQL 18
+  custom dump (format 1.16) cannot be read by `pg_restore` 16. Either move the
+  VPS stack to PostgreSQL 18 before the first deploy (no data on the VPS yet,
+  so no upgrade cost) or dump as plain SQL. Recommended: PostgreSQL 18.
+
 ## Blocking dependency
 
 The edge can only take 80/443 once `terracore-nginx` releases them, which

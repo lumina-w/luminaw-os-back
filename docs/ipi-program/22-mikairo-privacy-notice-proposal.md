@@ -85,3 +85,16 @@ English (`en.ts`), same three changes:
 2. E-mail notice to users with the agreed lead time.
 3. If decided, `PRIVACY_POLICY_VERSION=2` in mikairo-back production.
 4. Only after the effective date: Mikairo's flag on (doc 20, production step 5).
+
+## Owner decision (03-12-2026)
+
+The owner, as controller, decided without external counsel:
+
+1. A new authorization is required (Decree 1377 art. 5). `PRIVACY_POLICY_VERSION`
+   moves to `2`; only accounts that accepted version 2 or later are served at
+   account level (mikairo-back #43, `INTERNAL_COMMERCIAL_CONSENT_POLICY_VERSION`).
+   Daily activity counts stay aggregates of every user.
+2. Mikairo has no production users (0 on 03-12-2026), so no e-mail notice or
+   lead time applies: every account signs up on version 2.
+3. The proposed text is published as written (mikairo-page #17), with the
+   legal pages moved from `kairo.co` to `mikairo.co`.

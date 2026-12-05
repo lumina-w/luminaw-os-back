@@ -14,7 +14,7 @@ de `lumina-w/dev-standards`. Aquí solo está lo propio de este repo.
 - **Archivo de versión:** `package.json` (y `package-lock.json`). Su versión debe
   coincidir con el tag.
 - **Workflow:** `.github/workflows/release.yml`, que llama a `shared-release.yml`
-  de `lumina-w/agents` y corre en `ubuntu-latest`. Se
+  de `lumina-w/engineering-standards` (tag `v0.12.0`) y corre en `ubuntu-latest`. Se
   lanza desde la pestaña Actions, en `Release`, `Run workflow`. Corre desde `dev`
   (la rama por defecto) pero siempre toma `main`.
 - **Versión actual:** `1.0.0`. Es la primera; antes el repo no tenía tags ni

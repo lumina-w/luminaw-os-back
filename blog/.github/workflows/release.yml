@@ -1,6 +1,6 @@
 name: Release
 
-# Thin caller. The logic lives once in lumina-w/agents (shared-release.yml) and
+# Thin caller. The logic lives once in lumina-w/engineering-standards (shared-release.yml) and
 # implements the release standard of lumina-w/dev-standards. Run it by hand from
 # the Actions tab; it always checks out main. See docs/RELEASING.md.
 on:
@@ -23,7 +23,7 @@ permissions: {}
 
 jobs:
   release:
-    uses: lumina-w/agents/.github/workflows/shared-release.yml@v4
+    uses: lumina-w/engineering-standards/.github/workflows/shared-release.yml@v0.12.0
     permissions:
       contents: write
     with:

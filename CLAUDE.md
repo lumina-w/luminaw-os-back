@@ -15,7 +15,7 @@ python manage.py sync_integrations due              # the due pulls by hand; the
 python manage.py procrastinate worker --queues sync,work  # job queue worker (procrastinate, PostgreSQL only; on SQLite the queue migrations are skipped)
 ```
 
-CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations commands, `check --deploy --fail-level WARNING` with production-like settings, `npm ci && npm run css:build`, and gitleaks on every PR commit. A test key or secret must never appear as a literal in any commit, not only the final tree.
+CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations commands, `check --deploy --fail-level WARNING` with production-like settings, `npm ci && npm run css:build`, and gitleaks on every PR commit. A test key or secret must never appear as a literal in any commit, not only the final tree. `qa.yml` runs the QA agent (`lumina-w/agents` `qa-agent.yml`) when an issue gets `testing-qa-ready`: it validates what is on `dev`, closes the issue when it passes and files a `bug` + `dev-ft-ready` issue when it fails.
 
 ## Architecture
 

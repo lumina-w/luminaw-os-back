@@ -1971,3 +1971,209 @@ export interface IntegrationCatalogRow {
   } | null;
   credential_ref: string;
 }
+
+// Phase 4: product management, executive direction, business knowledge.
+
+export interface RoadmapItem {
+  id: number;
+  product: number;
+  product_name: string;
+  title: string;
+  description: string;
+  status: 'idea' | 'planned' | 'in_progress' | 'released' | 'dropped';
+  horizon: 'now' | 'next' | 'later';
+  target_quarter: string;
+  feature_key: string;
+  objective: number | null;
+  objective_title: string | null;
+  release: number | null;
+  release_tag: string | null;
+  position: number;
+  created_at: string;
+  released_at: string | null;
+}
+
+export interface ProductUsers {
+  date: string;
+  registered: number;
+  active_30d: number;
+  inactive_30d: number;
+  dau: number;
+  wau: number;
+  mau: number;
+  new: number;
+  stickiness: number | null;
+  active_share: number | null;
+}
+
+export interface ProductAccounts {
+  total: number;
+  active: number;
+  inactive: number;
+  canceled_subscriptions: number;
+  by_plan: Record<string, number>;
+}
+
+export interface ProductIntelligence {
+  product: number;
+  name: string;
+  source: string | null;
+  plans: number | null;
+  features: number | null;
+  roadmap: Partial<Record<RoadmapItem['status'], number>>;
+  versions: {
+    releases: Record<string, { tag: string; at: string; url: string }>;
+    environments: {
+      repository: string;
+      environment: string;
+      ref: string;
+      status: string;
+      at: string;
+    }[];
+  };
+  users: ProductUsers | null;
+  accounts: ProductAccounts | null;
+  feature_adoption: {
+    key: string;
+    active_accounts_30d: number | null;
+    events_1d: number | null;
+    adoption: number | null;
+  }[];
+  retention: { month: string; accounts: number; retained: number; rate: number | null }[];
+  trend: { date: string; dau: number; wau: number; mau: number; new: number; registered: number }[];
+}
+
+export type ProductPortfolioRow = Pick<
+  ProductIntelligence,
+  'product' | 'name' | 'source' | 'plans' | 'features' | 'roadmap' | 'users' | 'accounts'
+>;
+
+export interface KPIRecord {
+  id: number;
+  key: string;
+  name: string;
+  description: string;
+  metric: string;
+  product: number | null;
+  product_name: string | null;
+  objective: number | null;
+  objective_title: string | null;
+  unit: 'cop' | 'usd' | 'percent' | 'count';
+  direction: 'higher' | 'lower';
+  target: string | null;
+  active: boolean;
+  position: number;
+}
+
+export interface MetricDefinition {
+  key: string;
+  label: string;
+  unit: KPIRecord['unit'];
+  product_scoped: boolean;
+}
+
+export interface KPIRow {
+  id: number;
+  key: string;
+  name: string;
+  unit: KPIRecord['unit'];
+  direction: KPIRecord['direction'];
+  product: string | null;
+  target: string | null;
+  value: string | null;
+  status: 'on_track' | 'off_track' | 'no_target' | 'unknown';
+  history: { period: string; value: string }[];
+}
+
+export interface ExecutiveDashboard {
+  month: string;
+  kpis: KPIRow[];
+  finance: {
+    income_cop: string;
+    costs_cop: string;
+    net_cop: string;
+    receivable_cop: string;
+    overdue_cop: string;
+  };
+  profitability: { product: string; margin_cop: string }[];
+  products: {
+    product: number;
+    name: string;
+    uptime_month: number | null;
+    resources_down: number;
+    open_vulnerabilities: number;
+    failing_ci: number;
+    repositories: number;
+    open_incidents: number;
+    active_users_30d: number | null;
+  }[];
+  alerts: Record<string, Record<string, number>>;
+  decisions: { to_decide: number; to_review: number; approvals: number; plans: number };
+}
+
+export interface ExecutiveDecision {
+  id: number;
+  title: string;
+  context: string;
+  decision: string;
+  status: 'proposed' | 'decided' | 'reversed';
+  objective: number | null;
+  objective_title: string | null;
+  product: number | null;
+  product_name: string | null;
+  kpi: number | null;
+  kpi_name: string | null;
+  review_on: string | null;
+  decided_by_name: string | null;
+  decided_at: string | null;
+  created_at: string;
+}
+
+export type KnowledgeKind =
+  | 'documentation'
+  | 'standards'
+  | 'guide'
+  | 'procedure'
+  | 'policy'
+  | 'adr'
+  | 'manual'
+  | 'context'
+  | 'handbook';
+
+export interface KnowledgeEntry {
+  id: number;
+  ref: string;
+  source: 'github' | 'handbook' | 'process' | 'adr' | 'manual';
+  kind: KnowledgeKind;
+  title: string;
+  url: string;
+  content?: string;
+  product: number | null;
+  product_name: string | null;
+  owner: number | null;
+  owner_name: string | null;
+  source_updated_at: string | null;
+  reviewed_at: string | null;
+  review_every_days: number;
+  review_due: string | null;
+  indexed_at: string;
+}
+
+export interface KnowledgePassage {
+  entry: number;
+  title: string;
+  kind: KnowledgeKind;
+  url: string;
+  chunk: number;
+  text: string;
+  score: number;
+}
+
+export interface KnowledgeAnswer {
+  id: number;
+  question: string;
+  answer: string;
+  citations: { n: number; entry: number; title: string; url: string; chunk: number }[];
+  answered: boolean;
+  created_at: string;
+}

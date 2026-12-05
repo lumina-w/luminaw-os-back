@@ -82,6 +82,13 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description:
               'Every agent and automation run with model, tokens, cost, duration, logs and evidence. Intervene, cancel, approve or reject from here.',
           },
+          executive: {
+            label: 'Executive',
+            description:
+              'KPIs against their targets, money, product health, open alerts and pending decisions.',
+          },
+          kpis: { label: 'KPIs' },
+          decisions: { label: 'Decisions' },
         },
       },
       objectives: {
@@ -132,6 +139,12 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
           products: { label: 'Products' },
           services: { label: 'Services' },
           publicCatalog: { label: 'Public catalog' },
+          intelligence: {
+            label: 'Product intelligence',
+            description:
+              'Users, accounts, feature adoption, retention, versions and the activity trend per product.',
+          },
+          roadmap: { label: 'Roadmap' },
         },
       },
       engineering: {
@@ -396,6 +409,13 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
           },
           procedures: { label: 'Procedures' },
           tools: { label: 'Tools' },
+          library: {
+            label: 'Knowledge base',
+            description:
+              'Documentation, procedures, policies, ADRs, manuals and business context in one index.',
+          },
+          ask: { label: 'Ask' },
+          freshness: { label: 'To review' },
         },
       },
       integrations: {
@@ -506,6 +526,13 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description:
               'Cada ejecución de agentes y automatizaciones con modelo, tokens, costo, duración, logs y evidencia. Desde aquí se interviene, cancela, aprueba o rechaza.',
           },
+          executive: {
+            label: 'Dirección',
+            description:
+              'KPIs frente a sus metas, dinero, salud de los productos, alertas abiertas y decisiones pendientes.',
+          },
+          kpis: { label: 'KPIs' },
+          decisions: { label: 'Decisiones' },
         },
       },
       objectives: {
@@ -556,6 +583,12 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
           products: { label: 'Productos' },
           services: { label: 'Servicios' },
           publicCatalog: { label: 'Catálogo público' },
+          intelligence: {
+            label: 'Inteligencia de producto',
+            description:
+              'Usuarios, cuentas, adopción de funcionalidades, retención, versiones y tendencia de actividad por producto.',
+          },
+          roadmap: { label: 'Roadmap' },
         },
       },
       engineering: {
@@ -832,6 +865,13 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
           },
           procedures: { label: 'Procedimientos' },
           tools: { label: 'Herramientas' },
+          library: {
+            label: 'Base de conocimiento',
+            description:
+              'Documentación, procedimientos, políticas, ADR, manuales y contexto de negocio en un solo índice.',
+          },
+          ask: { label: 'Preguntar' },
+          freshness: { label: 'Por revisar' },
         },
       },
       integrations: {

@@ -1,5 +1,6 @@
 import { moduleCopy } from './modules';
 import { phase3Copy } from './phase3';
+import { phase4Copy } from './phase4';
 
 export type Locale = 'en' | 'es';
 
@@ -1237,6 +1238,7 @@ export const translations = {
       reached: 'Reached',
     },
     phase3: phase3Copy.en,
+    phase4: phase4Copy.en,
     finance: {
       income: 'Income',
       invoices: 'Paid invoices',
@@ -2740,6 +2742,7 @@ export const translations = {
       reached: 'Alcanzado',
     },
     phase3: phase3Copy.es,
+    phase4: phase4Copy.es,
     finance: {
       income: 'Ingresos',
       invoices: 'Facturas pagadas',

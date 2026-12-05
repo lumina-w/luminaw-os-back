@@ -63,6 +63,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
       office: {
         label: 'Virtual office',
         tabs: {
+          floor: {
+            label: 'Floor',
+            description:
+              'Every agent at its desk, moving while it works. Click one to talk to it; its messages arrive in real time.',
+          },
           live: {
             label: 'Live',
             description:
@@ -77,6 +82,13 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description:
               'Every agent and automation run with model, tokens, cost, duration, logs and evidence. Intervene, cancel, approve or reject from here.',
           },
+          executive: {
+            label: 'Executive',
+            description:
+              'KPIs against their targets, money, product health, open alerts and pending decisions.',
+          },
+          kpis: { label: 'KPIs' },
+          decisions: { label: 'Decisions' },
         },
       },
       objectives: {
@@ -127,6 +139,12 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
           products: { label: 'Products' },
           services: { label: 'Services' },
           publicCatalog: { label: 'Public catalog' },
+          intelligence: {
+            label: 'Product intelligence',
+            description:
+              'Users, accounts, feature adoption, retention, versions and the activity trend per product.',
+          },
+          roadmap: { label: 'Roadmap' },
         },
       },
       engineering: {
@@ -142,6 +160,22 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description: 'Open pull requests across repositories, by a person or by an agent.',
           },
           ci: { label: 'CI', description: 'Failed workflow runs per repository.' },
+          history: {
+            label: 'History',
+            description:
+              'Releases, deployments per environment, test trend, standards and open debt per repository.',
+          },
+          releases: { label: 'Releases' },
+          deployments: { label: 'Deployments' },
+          debt: { label: 'Technical debt' },
+          standards: {
+            label: 'Standards conformance',
+            description: 'dev-standards rules checked per repository, with drift alerts.',
+          },
+          architecture: {
+            label: 'Architecture',
+            description: 'Implementation proposals and ADRs drafted by the architecture agent.',
+          },
         },
       },
       design: {
@@ -160,6 +194,17 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'Standards',
             description: 'The engineering and design standards from dev-standards.',
           },
+          catalog: {
+            label: 'Versions',
+            description: 'Releases of each design system and the repositories that consume it.',
+          },
+          tokens: { label: 'Token changes' },
+          reviews: {
+            label: 'UI reviews',
+            description:
+              'UI and accessibility reviews and feature requirements by the design agent.',
+          },
+          assets: { label: 'Visual identity' },
         },
       },
       infrastructure: {
@@ -179,6 +224,14 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description: 'Domain and certificate expiry dates.',
           },
           alerts: { label: 'Alerts', description: 'Open infrastructure alerts and their tasks.' },
+          availability: { label: 'Availability' },
+          backups: { label: 'Backups and drills' },
+          observability: { label: 'Observability' },
+          deploys: {
+            label: 'Deploys',
+            description:
+              'Deploys and rollbacks through approved workflows; production needs the owner.',
+          },
         },
       },
       security: {
@@ -199,6 +252,19 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'Credentials',
             description:
               'Credential references with owner, scope and rotation date; never the values.',
+          },
+          overview: {
+            label: 'Overview',
+            description: 'Open vulnerabilities, deadlines, audits and the deadlines policy.',
+          },
+          vulnerabilities: { label: 'Vulnerabilities' },
+          audits: { label: 'AppSec audits' },
+          dependencies: { label: 'Dependency policy' },
+          access: { label: 'Access reviews' },
+          rotations: { label: 'Secret rotation' },
+          privacy: {
+            label: 'Privacy and compliance',
+            description: 'Personal data inventory, retention and legal notices.',
           },
         },
       },
@@ -343,6 +409,13 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
           },
           procedures: { label: 'Procedures' },
           tools: { label: 'Tools' },
+          library: {
+            label: 'Knowledge base',
+            description:
+              'Documentation, procedures, policies, ADRs, manuals and business context in one index.',
+          },
+          ask: { label: 'Ask' },
+          freshness: { label: 'To review' },
         },
       },
       integrations: {
@@ -359,6 +432,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description: 'Repositories with CI, open pull requests, releases and security alerts.',
           },
           activity: { label: 'Activity', description: 'Activity log of every integration.' },
+          limits: {
+            label: 'Limits and credentials',
+            description:
+              'Scopes, health, consumption limits and credential rotation of each integration.',
+          },
         },
       },
       users: {
@@ -428,6 +506,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
       office: {
         label: 'Oficina virtual',
         tabs: {
+          floor: {
+            label: 'Piso',
+            description:
+              'Cada agente en su escritorio, moviéndose mientras trabaja. Haz clic en uno para hablarle; sus mensajes llegan en tiempo real.',
+          },
           live: {
             label: 'En vivo',
             description:
@@ -443,6 +526,13 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description:
               'Cada ejecución de agentes y automatizaciones con modelo, tokens, costo, duración, logs y evidencia. Desde aquí se interviene, cancela, aprueba o rechaza.',
           },
+          executive: {
+            label: 'Dirección',
+            description:
+              'KPIs frente a sus metas, dinero, salud de los productos, alertas abiertas y decisiones pendientes.',
+          },
+          kpis: { label: 'KPIs' },
+          decisions: { label: 'Decisiones' },
         },
       },
       objectives: {
@@ -493,6 +583,12 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
           products: { label: 'Productos' },
           services: { label: 'Servicios' },
           publicCatalog: { label: 'Catálogo público' },
+          intelligence: {
+            label: 'Inteligencia de producto',
+            description:
+              'Usuarios, cuentas, adopción de funcionalidades, retención, versiones y tendencia de actividad por producto.',
+          },
+          roadmap: { label: 'Roadmap' },
         },
       },
       engineering: {
@@ -509,6 +605,24 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
               'Pull requests abiertos en todos los repositorios, de personas o de agentes.',
           },
           ci: { label: 'CI', description: 'Workflows fallidos por repositorio.' },
+          history: {
+            label: 'Historial',
+            description:
+              'Versiones, despliegues por entorno, tendencia de pruebas, estándares y deuda abierta por repositorio.',
+          },
+          releases: { label: 'Versiones' },
+          deployments: { label: 'Despliegues' },
+          debt: { label: 'Deuda técnica' },
+          standards: {
+            label: 'Cumplimiento de estándares',
+            description:
+              'Reglas de dev-standards verificadas por repositorio, con alertas de desviación.',
+          },
+          architecture: {
+            label: 'Arquitectura',
+            description:
+              'Propuestas de implementación y ADR redactados por el agente de arquitectura.',
+          },
         },
       },
       design: {
@@ -527,6 +641,17 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'Estándares',
             description: 'Los estándares de ingeniería y diseño de dev-standards.',
           },
+          catalog: {
+            label: 'Versiones',
+            description: 'Versiones de cada sistema de diseño y los repositorios que lo usan.',
+          },
+          tokens: { label: 'Cambios de tokens' },
+          reviews: {
+            label: 'Revisiones de UI',
+            description:
+              'Revisiones de UI y accesibilidad y requisitos de funcionalidades del agente de diseño.',
+          },
+          assets: { label: 'Identidad visual' },
         },
       },
       infrastructure: {
@@ -549,6 +674,14 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'Alertas',
             description: 'Alertas de infraestructura abiertas y sus tareas.',
           },
+          availability: { label: 'Disponibilidad' },
+          backups: { label: 'Copias y simulacros' },
+          observability: { label: 'Observabilidad' },
+          deploys: {
+            label: 'Despliegues',
+            description:
+              'Despliegues y reversiones por workflows aprobados; producción requiere aprobación explícita.',
+          },
         },
       },
       security: {
@@ -569,6 +702,19 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'Credenciales',
             description:
               'Referencias de credenciales con responsable, alcance y fecha de rotación; nunca los valores.',
+          },
+          overview: {
+            label: 'Resumen',
+            description: 'Vulnerabilidades abiertas, plazos, auditorías y la política de plazos.',
+          },
+          vulnerabilities: { label: 'Vulnerabilidades' },
+          audits: { label: 'Auditorías AppSec' },
+          dependencies: { label: 'Política de dependencias' },
+          access: { label: 'Revisión de accesos' },
+          rotations: { label: 'Rotación de secretos' },
+          privacy: {
+            label: 'Privacidad y cumplimiento',
+            description: 'Inventario de datos personales, retención y avisos legales.',
           },
         },
       },
@@ -719,6 +865,13 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
           },
           procedures: { label: 'Procedimientos' },
           tools: { label: 'Herramientas' },
+          library: {
+            label: 'Base de conocimiento',
+            description:
+              'Documentación, procedimientos, políticas, ADR, manuales y contexto de negocio en un solo índice.',
+          },
+          ask: { label: 'Preguntar' },
+          freshness: { label: 'Por revisar' },
         },
       },
       integrations: {
@@ -738,6 +891,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
           activity: {
             label: 'Actividad',
             description: 'Registro de actividad de cada integración.',
+          },
+          limits: {
+            label: 'Límites y credenciales',
+            description:
+              'Scopes, salud, límites de consumo y rotación de credenciales de cada integración.',
           },
         },
       },

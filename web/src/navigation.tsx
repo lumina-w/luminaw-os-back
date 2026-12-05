@@ -17,6 +17,39 @@ import {
 import { HubIntegrationsPage, IntegrationActivityPage, RepositoriesPage } from './pages/HubPages';
 import { ClientsPage } from './pages/ClientsPage';
 import { DashboardPage } from './pages/DashboardPage';
+import {
+  BrandAssetsPage,
+  DesignCatalogPage,
+  DesignReviewsPage,
+  TokenChangesPage,
+} from './pages/DesignPages';
+import {
+  ArchitecturePage,
+  DeploymentsPage,
+  EngineeringHistoryPage,
+  ReleasesPage,
+  StandardsPage,
+  TechDebtPage,
+} from './pages/EngineeringPages';
+import { DecisionsPage, ExecutiveDashboardPage, KPIsPage } from './pages/ExecutivePages';
+import { IntegrationLimitsPage } from './pages/GovernancePages';
+import { ProductIntelligencePage, RoadmapPage } from './pages/IntelligencePages';
+import { KnowledgeAskPage, KnowledgeLibraryPage } from './pages/KnowledgeBasePages';
+import {
+  AvailabilityPage,
+  BackupsPage,
+  DeploysPage,
+  ObservabilityPage,
+} from './pages/OperationsPages';
+import {
+  AccessReviewsPage,
+  AuditsPage,
+  DependencyPolicyPage,
+  PrivacyPage,
+  RotationsPage,
+  SecurityOverviewPage,
+  VulnerabilitiesPage,
+} from './pages/SecurityPages';
 import { IntegrationsPage } from './pages/IntegrationsPage';
 import { ObjectivesPage } from './pages/ObjectivesPage';
 import { ContactsPage, PipelinePage, RolesMatrixPage } from './pages/CommercialPages';
@@ -35,6 +68,7 @@ import {
   SubscriptionsPage,
 } from './pages/PlatformPages';
 import { CompanySettingsPage, DepartmentsPage, OfficeLivePage } from './pages/OfficePages';
+import { OfficeFloorPage } from './pages/OfficeFloorPage';
 import { InvitationsPage } from './pages/InvitationsPage';
 import { OpportunitiesPage } from './pages/OpportunitiesPage';
 import { PeoplePage } from './pages/PeoplePage';
@@ -121,7 +155,8 @@ export const modules: ModuleDefinition[] = [
     icon: 'compass',
     visible: (user) => isOwner(user) || user?.role === 'read_only',
     tabs: [
-      { value: 'live', path: '/office', icon: 'clock', element: <OfficeLivePage /> },
+      { value: 'floor', path: '/office', icon: 'house', element: <OfficeFloorPage /> },
+      { value: 'live', path: '/office/live', icon: 'clock', element: <OfficeLivePage /> },
       {
         value: 'departments',
         path: '/office/departments',
@@ -129,6 +164,14 @@ export const modules: ModuleDefinition[] = [
         element: <DepartmentsPage />,
       },
       { value: 'runs', path: '/office/runs', icon: 'cpu', element: <RunsPage scope="all" /> },
+      {
+        value: 'executive',
+        path: '/office/executive',
+        icon: 'chart-line-up',
+        element: <ExecutiveDashboardPage />,
+      },
+      { value: 'kpis', path: '/office/kpis', icon: 'hash', element: <KPIsPage /> },
+      { value: 'decisions', path: '/office/decisions', icon: 'check', element: <DecisionsPage /> },
     ],
   },
   {
@@ -200,6 +243,20 @@ export const modules: ModuleDefinition[] = [
         icon: 'list-bullets',
         element: <PublicCatalogPage />,
       },
+      {
+        value: 'intelligence',
+        path: '/product-intelligence',
+        icon: 'chart-line-up',
+        element: <ProductIntelligencePage />,
+        visible: (user) => readsAll(user) || Boolean(user?.sections.includes('catalog')),
+      },
+      {
+        value: 'roadmap',
+        path: '/roadmap',
+        icon: 'arrow-right',
+        element: <RoadmapPage />,
+        visible: (user) => readsAll(user) || Boolean(user?.sections.includes('catalog')),
+      },
     ],
   },
   {
@@ -222,6 +279,37 @@ export const modules: ModuleDefinition[] = [
         visible: isOwner,
       },
       { value: 'ci', path: '/engineering/ci', icon: 'check', element: <EngineeringPage ciFirst /> },
+      {
+        value: 'history',
+        path: '/engineering/history',
+        icon: 'chart-line-up',
+        element: <EngineeringHistoryPage />,
+      },
+      {
+        value: 'releases',
+        path: '/engineering/releases',
+        icon: 'bookmark-simple',
+        element: <ReleasesPage />,
+      },
+      {
+        value: 'deployments',
+        path: '/engineering/deployments',
+        icon: 'paper-plane-tilt',
+        element: <DeploymentsPage />,
+      },
+      { value: 'debt', path: '/engineering/debt', icon: 'list-bullets', element: <TechDebtPage /> },
+      {
+        value: 'standards',
+        path: '/engineering/standards',
+        icon: 'shield-check',
+        element: <StandardsPage />,
+      },
+      {
+        value: 'architecture',
+        path: '/engineering/architecture',
+        icon: 'stack',
+        element: <ArchitecturePage />,
+      },
     ],
   },
   {
@@ -248,6 +336,20 @@ export const modules: ModuleDefinition[] = [
         icon: 'file-text',
         element: <DesignSystemsPage kind="standards" />,
       },
+      {
+        value: 'catalog',
+        path: '/design/catalog',
+        icon: 'bookmark-simple',
+        element: <DesignCatalogPage />,
+      },
+      { value: 'tokens', path: '/design/tokens', icon: 'hash', element: <TokenChangesPage /> },
+      {
+        value: 'reviews',
+        path: '/design/reviews',
+        icon: 'eye-slash',
+        element: <DesignReviewsPage />,
+      },
+      { value: 'assets', path: '/design/assets', icon: 'heart', element: <BrandAssetsPage /> },
     ],
   },
   {
@@ -275,6 +377,25 @@ export const modules: ModuleDefinition[] = [
         element: <ResourcesPage view="domains" />,
       },
       { value: 'alerts', path: '/infrastructure/alerts', icon: 'bell', element: <OpsAlertsPage /> },
+      {
+        value: 'availability',
+        path: '/infrastructure/availability',
+        icon: 'clock',
+        element: <AvailabilityPage />,
+      },
+      { value: 'backups', path: '/infrastructure/backups', icon: 'copy', element: <BackupsPage /> },
+      {
+        value: 'observability',
+        path: '/infrastructure/observability',
+        icon: 'magnifying-glass',
+        element: <ObservabilityPage />,
+      },
+      {
+        value: 'deploys',
+        path: '/infrastructure/deploys',
+        icon: 'paper-plane-tilt',
+        element: <DeploysPage />,
+      },
     ],
   },
   {
@@ -302,6 +423,43 @@ export const modules: ModuleDefinition[] = [
         icon: 'shield-check',
         element: <CredentialsPage />,
       },
+      {
+        value: 'overview',
+        path: '/security/overview',
+        icon: 'squares-four',
+        element: <SecurityOverviewPage />,
+      },
+      {
+        value: 'vulnerabilities',
+        path: '/security/vulnerabilities',
+        icon: 'bell',
+        element: <VulnerabilitiesPage />,
+      },
+      {
+        value: 'audits',
+        path: '/security/audits',
+        icon: 'magnifying-glass',
+        element: <AuditsPage />,
+      },
+      {
+        value: 'dependencies',
+        path: '/security/dependencies',
+        icon: 'stack',
+        element: <DependencyPolicyPage />,
+      },
+      {
+        value: 'access',
+        path: '/security/access',
+        icon: 'user-check',
+        element: <AccessReviewsPage />,
+      },
+      {
+        value: 'rotations',
+        path: '/security/rotations',
+        icon: 'clock',
+        element: <RotationsPage />,
+      },
+      { value: 'privacy', path: '/security/privacy', icon: 'eye-slash', element: <PrivacyPage /> },
     ],
   },
   {
@@ -523,6 +681,19 @@ export const modules: ModuleDefinition[] = [
         element: <ProcessesPage />,
       },
       { value: 'tools', path: '/knowledge/tools', icon: 'calculator', element: <ToolsPage /> },
+      {
+        value: 'library',
+        path: '/knowledge/library',
+        icon: 'article',
+        element: <KnowledgeLibraryPage />,
+      },
+      { value: 'ask', path: '/knowledge/ask', icon: 'chat-circle', element: <KnowledgeAskPage /> },
+      {
+        value: 'freshness',
+        path: '/knowledge/freshness',
+        icon: 'clock',
+        element: <KnowledgeLibraryPage stale />,
+      },
     ],
   },
   {
@@ -550,6 +721,13 @@ export const modules: ModuleDefinition[] = [
         path: '/integrations/activity',
         icon: 'list',
         element: <IntegrationActivityPage />,
+      },
+      {
+        value: 'limits',
+        path: '/integrations/limits',
+        icon: 'chart-line-up',
+        element: <IntegrationLimitsPage />,
+        visible: readsAll,
       },
     ],
   },

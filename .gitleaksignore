@@ -1,2 +1,6 @@
-# integrations/signer.py:24 is the type annotation `private_key: Ed25519PrivateKey`, not a secret.
+# integrations/signer.py:24 declares the Ed25519 signing key field by its type
+# annotation; it holds no secret value. Each commit that touched that line (and
+# the earlier wording of this comment) is listed by its gitleaks fingerprint.
 8619b53b9bea5dd4cd9978ae21c2d6b9faff1d73:integrations/signer.py:generic-api-key:24
+25281f9a0ce558c368e61d7a480f39081368bd52:integrations/signer.py:generic-api-key:24
+88f043e5349d301d55d827e474adf9d37cf832f5:.gitleaksignore:generic-api-key:1

@@ -31,6 +31,9 @@ from .security import (
     policy,
     security_overview,
 )
+from .executive import DecisionViewSet, KPIViewSet, executive_dashboard, metric_registry, refresh_kpis
+from .knowledgebase import EntryViewSet, knowledge_ask, knowledge_search
+from .product_intel import RoadmapItemViewSet, product_intelligence, product_portfolio
 from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
 from .office import agent_messages, company_settings, executive_summary, office_floor, office_overview, roles_matrix
 from .commercial import ContractViewSet, DemoViewSet, ProposalTemplateViewSet, ProposalViewSet, commercial_summary, draft_proposal
@@ -128,6 +131,10 @@ router.register("design/releases", DesignReleaseViewSet, basename="api-design-re
 router.register("design/token-changes", TokenChangeViewSet, basename="api-design-token-change")
 router.register("design/reviews", DesignReviewViewSet, basename="api-design-review")
 router.register("design/assets", BrandAssetViewSet, basename="api-design-asset")
+router.register("executive/kpis", KPIViewSet, basename="api-executive-kpi")
+router.register("executive/decisions", DecisionViewSet, basename="api-executive-decision")
+router.register("knowledge/entries", EntryViewSet, basename="api-knowledge-entry")
+router.register("roadmap", RoadmapItemViewSet, basename="api-roadmap")
 router.register("handbook/sections", HandbookSectionViewSet, basename="api-handbook-section")
 router.register("handbook/articles", HandbookArticleViewSet, basename="api-handbook-article")
 
@@ -175,6 +182,13 @@ urlpatterns = [
     path("commercial/opportunities/<int:pk>/draft-proposal/", draft_proposal, name="api-commercial-draft-proposal"),
     path("design/catalog/", design_catalog, name="api-design-catalog"),
     path("engineering/history/", engineering_history, name="api-engineering-history"),
+    path("executive/dashboard/", executive_dashboard, name="api-executive-dashboard"),
+    path("executive/metrics/", metric_registry, name="api-executive-metrics"),
+    path("executive/refresh/", refresh_kpis, name="api-executive-refresh"),
+    path("knowledge/search/", knowledge_search, name="api-knowledge-search"),
+    path("knowledge/ask/", knowledge_ask, name="api-knowledge-ask"),
+    path("product-intel/", product_portfolio, name="api-product-portfolio"),
+    path("product-intel/<int:product_id>/", product_intelligence, name="api-product-intelligence"),
     path("dashboard/", views.dashboard_overview, name="api-dashboard"),
     path("public-catalog/", views.public_catalog_overview, name="api-public-catalog"),
     path("integrations/", views.integrations_overview, name="api-integrations"),

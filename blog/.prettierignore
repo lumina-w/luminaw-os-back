@@ -1,2 +1,5 @@
 .next/
 node_modules/
+
+# Byte-for-byte copy of lumina-w/engineering-standards docs/agent-standard.md.
+.agents/agent-standard.md

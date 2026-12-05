@@ -1,9 +1,11 @@
 from datetime import date, timedelta
+from uuid import uuid4
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.test import TestCase
+from django.utils import timezone
 from procrastinate import testing
 from procrastinate.contrib.django import app as procrastinate_app
 from django_otp.plugins.otp_totp.models import TOTPDevice
@@ -12,7 +14,7 @@ from governance.models import Agent, AgentToken, Approval, ChangeRecord, Invitat
 from integrations.client import ProducerError
 from integrations.models import ProductSource
 
-from os_ui.models import AuditEvent, Client, CommercialRelationship, Opportunity, ProcessGuide, Product, PublishState, Service, ToolLink
+from os_ui.models import AuditEvent, Client, CommercialRelationship, Lead, Opportunity, ProcessGuide, Product, PublishState, Service, ToolLink
 
 User = get_user_model()
 
@@ -65,6 +67,27 @@ class APITestCaseBase(TestCase):
 
 
 class InternalAPITests(APITestCaseBase):
+    def test_lead_conversion_requires_qualification_and_is_idempotent(self):
+        self._make_user("lead_owner", "os-owner")
+        lead = Lead.objects.create(submission_id=uuid4(), name="Example", email="example@example.test", product=self.product, form_type="waitlist", source="/", locale="es", consent_at=timezone.now(), consent_version="v1")
+        url = f"/api/v1/leads/{lead.pk}/convert/"
+        payload = {"client": self.client_obj.pk, "next_action": "Follow up", "follow_up_date": date.today().isoformat()}
+        self.assertEqual(self.client.post(url, payload, content_type="application/json").status_code, 409)
+        self.assertEqual(self.client.post(f"/api/v1/leads/{lead.pk}/qualify/", {"stage": "qualified"}, content_type="application/json").status_code, 200)
+        self.assertEqual(self.client.post(url, payload, content_type="application/json").status_code, 200)
+        self.assertEqual(self.client.post(url, payload, content_type="application/json").status_code, 409)
+        lead.refresh_from_db()
+        self.assertEqual(lead.opportunity.stage, Opportunity.Stage.NEW)
+        self.assertEqual(lead.client, self.client_obj)
+        self.assertEqual(Client.objects.count(), 1)
+
+    def test_lead_visibility_and_mutation_follow_permissions(self):
+        lead = Lead.objects.create(submission_id=uuid4(), name="Example", email="example@example.test", product=self.product, form_type="waitlist", source="/", locale="es", consent_at=timezone.now(), consent_version="v1")
+        self.assertIn(self.client.get("/api/v1/leads/").status_code, (401, 403))
+        self._make_user("lead_reader", "os-read-only", products=[])
+        self.assertEqual(self.client.get("/api/v1/leads/").json(), [])
+        self.assertEqual(self.client.post(f"/api/v1/leads/{lead.pk}/qualify/", {"stage": "qualified"}, content_type="application/json").status_code, 403)
+
     def test_product_refresh_is_owner_only(self):
         self._make_user("refresh_reader", "os-read-only")
         ProductSource.objects.create(slug="terracore", name="TerraCore", product=self.product, enabled=True, base_url="https://example.test")

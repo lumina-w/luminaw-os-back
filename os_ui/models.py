@@ -227,6 +227,55 @@ class Contact(models.Model):
         return f"{self.name} ({self.client})"
 
 
+class Lead(models.Model):
+    """A submitted inquiry, separate from customers and sales opportunities."""
+
+    class Stage(models.TextChoices):
+        NEW = "new", "New"
+        QUALIFIED = "qualified", "Qualified"
+        DISQUALIFIED = "disqualified", "Disqualified"
+        CONVERTED = "converted", "Converted"
+
+    submission_id = models.UUIDField(unique=True)
+    submission_hash = models.CharField(max_length=64, blank=True)
+    name = models.CharField(max_length=200)
+    email = models.EmailField(max_length=254)
+    company = models.CharField(max_length=200, blank=True)
+    phone = models.CharField(max_length=50, blank=True)
+    region = models.CharField(max_length=100, blank=True)
+    operation_type = models.CharField(max_length=20, blank=True)
+    site_count = models.PositiveIntegerField(null=True, blank=True)
+    person_count = models.PositiveIntegerField(null=True, blank=True)
+    records_system = models.CharField(max_length=200, blank=True)
+    plan_interest = models.TextField(blank=True)
+    product = models.ForeignKey(Product, on_delete=models.PROTECT, null=True, blank=True, related_name="leads")
+    service = models.ForeignKey(Service, on_delete=models.PROTECT, null=True, blank=True, related_name="leads")
+    interest = models.CharField(max_length=80, blank=True)
+    declared_stage = models.CharField(max_length=80, blank=True)
+    form_type = models.CharField(max_length=40)
+    origin = models.CharField(max_length=255, blank=True)
+    source = models.CharField(max_length=200)
+    locale = models.CharField(max_length=20)
+    message = models.TextField(blank=True)
+    consent_at = models.DateTimeField()
+    consent_version = models.CharField(max_length=80)
+    stage = models.CharField(max_length=20, choices=Stage.choices, default=Stage.NEW)
+    client = models.ForeignKey(Client, on_delete=models.SET_NULL, null=True, blank=True, related_name="leads")
+    opportunity = models.OneToOneField(Opportunity, on_delete=models.PROTECT, null=True, blank=True, related_name="lead")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [models.CheckConstraint(
+            condition=(Q(product__isnull=False, service__isnull=True) | Q(product__isnull=True, service__isnull=False)),
+            name="lead_one_interest",
+        )]
+
+    def __str__(self):
+        return f"Lead {self.pk}"
+
+
 class ToolLink(models.Model):
     name = models.CharField(max_length=120, unique=True)
     url = models.URLField()

@@ -19,6 +19,10 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+if DEBUG:
+    CSRF_TRUSTED_ORIGINS = list(
+        dict.fromkeys([*CSRF_TRUSTED_ORIGINS, "http://localhost:5173", "http://127.0.0.1:5173"])
+    )
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
@@ -161,8 +165,14 @@ HOSTINGER_API_TOKEN = os.environ.get("HOSTINGER_API_TOKEN", "").strip()
 # Recipients of the operations agent's daily briefing; empty keeps it in the OS only.
 OS_BRIEFING_EMAILS = [a.strip() for a in os.environ.get("OS_BRIEFING_EMAILS", "").split(",") if a.strip()]
 
-# Public catalog API (/api/public/v1/) for luminaw-page. When set, callers must send Authorization: Bearer <token>.
+# Public catalog endpoints for luminaw-page. When set, callers must send Authorization: Bearer <token>.
 PUBLIC_CATALOG_TOKEN = os.environ.get("PUBLIC_CATALOG_TOKEN", "").strip()
+
+# Map exact landing origins to their public product slug. An empty map disables intake.
+PUBLIC_LEAD_ORIGINS = json.loads(os.environ.get("PUBLIC_LEAD_ORIGINS", "{}"))
+PUBLIC_LEAD_TURNSTILE_SECRET = os.environ.get("PUBLIC_LEAD_TURNSTILE_SECRET", "").strip()
+PUBLIC_LEAD_TURNSTILE_VERIFY_URL = os.environ.get("PUBLIC_LEAD_TURNSTILE_VERIFY_URL", "").strip()
+PUBLIC_LEAD_NOTIFICATION_EMAILS = env_list("PUBLIC_LEAD_NOTIFICATION_EMAILS")
 
 # Internal panel API (/api/v1/) for luminaw-os-front. Session + CSRF + MFA + role permissions, JSON only.
 REST_FRAMEWORK = {

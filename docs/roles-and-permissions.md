@@ -28,7 +28,7 @@
 ## Commercial
 
 - Access only to the assigned products and the authorized commercial sections.
-- Views the clients, opportunities and commercial metrics available for those products, according to the granted permissions.
+- Views the leads, clients, opportunities and commercial metrics available for those products, according to the granted permissions. Lead qualification and conversion are owner-only.
 - The owner can enable permissions to request the management of commercial and sales information.
 - Every creation, edit or deletion needs the owner's prior approval to apply.
 

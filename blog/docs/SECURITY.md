@@ -207,9 +207,11 @@ cuenta existe, así que distingue una cuenta existente de una inexistente. Se
 aceptó por usabilidad (quien se equivoca necesita saber que debe esperar). El
 riesgo se acota con el límite por IP de 30 intentos cada 15 minutos.
 
-**Pendiente: `secrets: inherit` hacia workflows con tag mutable.** `claude.yml` y
-`automerge-dev.yml` pasan todos los secretos (`secrets: inherit`) a workflows de
-`lumina-w/agents` referenciados por el tag mutable `@v4`. No se cambió porque los
+**Pendiente: `secrets: inherit` hacia workflows con tag mutable.** `claude.yml` pasa
+todos los secretos (`secrets: inherit`) al workflow de `lumina-w/agents`
+referenciado por el tag mutable `@v4`. `automerge-dev.yml` también usa
+`secrets: inherit`, pero hacia `lumina-w/engineering-standards` fijado al tag
+inmutable `v0.12.0`. No se cambió porque los
 workflows compartidos son idénticos en los ocho repos de Lúmina W y viven fuera de
 este repositorio. Fijar un commit exacto o pasar solo los secretos necesarios
 requiere coordinarlo en los ocho repos.

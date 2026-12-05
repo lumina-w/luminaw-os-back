@@ -85,6 +85,8 @@ class Alert(models.Model):
         VULNERABILITY = "vulnerability", "Vulnerability past its deadline"
         COMPLIANCE = "compliance", "Compliance review due"
         CONSUMPTION = "consumption", "Integration near its limit"
+        AUTONOMY = "autonomy", "Agent autonomy lowered"
+        AI_BUDGET = "ai_budget", "AI spend near its budget"
 
     class Severity(models.TextChoices):
         CRITICAL = "critical", "Critical"

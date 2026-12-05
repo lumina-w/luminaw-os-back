@@ -62,7 +62,8 @@ class ClaudeRuntimeTests(TestCase):
         self.assertEqual(answer.headline, "All green")
         self.assertEqual((run.status, run.model, run.input_tokens, run.output_tokens, run.cost_usd), ("succeeded", "claude-opus-5-5", 1000, 500, Decimal("0.0140")))
         self.assertEqual((fake.calls[0]["fallbacks"], fake.calls[0]["betas"]), ("default", ["server-side-fallback-2026-07-01"]))
-        self.assertIn("Operations", fake.calls[0]["system"])
+        self.assertIn("Operations", fake.calls[0]["system"][0]["text"])
+        self.assertEqual(fake.calls[0]["system"][0]["cache_control"], {"type": "ephemeral"})
 
     def test_pause_budget_refusal_and_missing_key_stop_the_run(self):
         self.agent.paused = True

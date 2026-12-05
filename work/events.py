@@ -38,6 +38,9 @@ CATALOG = {
     "customer.churn_risk_high": "A customer reached a high churn risk.",
     "customer.cancellation_reported": "A product reported a cancellation; the cancellation process started.",
     "customer.recovered": "A customer who canceled was recovered.",
+    "agent.promotion_requested": "An agent's promotion to a higher autonomy level waits for the owner.",
+    "agent.promoted": "The owner raised an agent's autonomy level.",
+    "agent.autonomy_lowered": "An agent's autonomy went back down (expired, over budget or below its record, or by the owner).",
 }
 
 

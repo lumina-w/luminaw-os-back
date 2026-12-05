@@ -221,7 +221,7 @@ class WorkflowTests(AutonomyBase):
         catalog = self.client.get("/api/v1/autonomy/workflows/").json()["catalog"]
         self.assertEqual({item["key"] for item in catalog}, {"feature_development", "cancellation_recovery", "project_delivery"})
         self.assertEqual(self.post("/api/v1/autonomy/workflows/", {"template": "feature_development", "inputs": {"product": self.product.pk}}).json()["detail"], "A required input of the workflow is missing.")
-        started = self.post("/api/v1/autonomy/workflows/", {"template": "feature_development", "inputs": {"product": self.product.pk, "title": "Harvest export", "description": "Export the harvest to CSV"}})
+        started = self.post("/api/v1/autonomy/workflows/", {"template": "feature_development", "inputs.product": str(self.product.pk), "inputs.title": "Harvest export", "inputs.description": "Export the harvest to CSV"})
         self.assertEqual(started.status_code, 201, started.content)
         steps = {step["title"].split(":")[0]: step for step in started.json()["steps"]}
         self.assertEqual(steps["Feature issue"]["status"], "queued")

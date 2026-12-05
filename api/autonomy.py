@@ -287,7 +287,7 @@ def ai_costs(request):
 
 class StartWorkflowSerializer(serializers.Serializer):
     template = serializers.ChoiceField(choices=sorted(workflows.REGISTRY))
-    inputs = serializers.DictField()
+    inputs = serializers.DictField(required=False, help_text="The workflow's inputs; flat `inputs.<name>` keys are accepted too.")
 
 
 def _workflow_row(run):
@@ -318,7 +318,8 @@ def workflow_runs(request):
     serializer = StartWorkflowSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     try:
-        run = workflows.start(serializer.validated_data["template"], serializer.validated_data["inputs"], request.user)
+        inputs = serializer.validated_data.get("inputs") or {key.removeprefix("inputs."): value for key, value in request.data.items() if key.startswith("inputs.")}
+        run = workflows.start(serializer.validated_data["template"], inputs, request.user)
     except workflows.WorkflowInputError as exc:
         return conflict(exc, "workflow_input")
     record(request.user, ChangeRecord.Action.CREATE, "workflows", instance=run.objective, object_label=run.objective.title)

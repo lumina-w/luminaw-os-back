@@ -222,6 +222,7 @@ class Agent(models.Model):
         ARCHITECTURE = "architecture", "Architecture"
         DEVOPS = "devops", "DevOps"
         DESIGN = "design", "Design"
+        KNOWLEDGE = "knowledge", "Knowledge"
 
     class Autonomy(models.IntegerChoices):
         OBSERVATION = 0, "Observation"

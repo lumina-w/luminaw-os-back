@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Entry point of the CD deploy job on the lumina-os-vps runner.
+#
+# The runner user (lumina-os-runner) has no Docker access and cannot read the
+# checkouts or their .env files. A sudoers rule (deploy/runner/sudoers) lets it
+# run only this script, as deploy:
+#   sudo -n -u deploy /usr/local/sbin/luminaw-os-deploy <stg|prod> <commit sha> <sha256:digest>
+# The script checks out the commit in the environment's checkout and runs
+# deploy/scripts/deploy-app.sh there. It refuses a commit that is not on the
+# environment's branch, so the runner can only deploy what reached stg or main.
+#
+# Installed by root (docs/operations.md, "Deploy runner"). LUMINAW_OS_ROOT is
+# for tests only; sudo resets the environment, so it cannot be set from a job.
+set -euo pipefail
+
+usage="usage: luminaw-os-deploy <stg|prod> <40-hex commit sha> <sha256:64-hex digest>"
+[ $# -eq 3 ] || { echo "$usage" >&2; exit 2; }
+ENVIRONMENT="$1" SHA="$2" DIGEST="$3"
+
+case "$ENVIRONMENT" in
+  stg) LONG=staging BRANCH=stg ;;
+  prod) LONG=production BRANCH=main ;;
+  *) echo "$usage" >&2; exit 2 ;;
+esac
+[[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "$usage" >&2; exit 2; }
+[[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "$usage" >&2; exit 2; }
+
+CHECKOUT="${LUMINAW_OS_ROOT:-/opt/luminaw-os}/$LONG"
+cd "$CHECKOUT"
+git fetch -q origin "$BRANCH"
+git merge-base --is-ancestor "$SHA" "origin/$BRANCH" \
+  || { echo "commit $SHA is not on origin/$BRANCH" >&2; exit 1; }
+git checkout -q --detach "$SHA"
+exec bash deploy/scripts/deploy-app.sh "$ENVIRONMENT" "$DIGEST"

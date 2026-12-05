@@ -100,7 +100,7 @@ From rounds 5 and 6:
 - **The work of 2026-11-13 is not verified outside the test suites** (back#283 and front#250). Nothing of it was run against a deployed environment or against PostgreSQL locally, and the scheduler (`manage.py runscheduler`, which carries the two vaccine reminder jobs) was not run end to end.
 - **Expired-trial notice to old users**: the first run of `check_trial_notifications` in an environment with old tenants in `trial` with an expired date sends the notice and the plan recommendation to all their users at once. It does not apply if there are no real users.
 - **Tenants damaged by the earlier billing behavior** (license with the card deleted during the trial, wrong `past_due` or `cancelled`) were not repaired; it needs a data fix. It does not apply if there are no real users.
-- **Landing contradictions with the business model and with the product** (the landing is being corrected in parallel in `terracore-page`; not edited here). Audit section 6 and annex 07 A.2 list 20 points; the claims the audit refutes are in `commercial.md`, "No autorizados" and "Contradicciones abiertas". A copy decision.
+- **Landing contradictions with the business model and with the product** (the landing is being corrected in parallel in `terracore-page`; not edited here). Audit section 6 and annex 07 A.2 list 20 points; the claims the audit refutes are in `commercial`, "No autorizados" and "Contradicciones abiertas". A copy decision.
 
 ## Low priority
 
@@ -136,7 +136,7 @@ Infrastructure and CI: log rotation and persistence are in `operations-2026-10-0
 
 ## Product decisions
 
-Decided by the owner on 2026-10-03, and so removed from this file: Semilla does not export CSV and Excel import is planned; the batch notice offline, a mandatory facility (which also settles the default facility of a new account), the rule that an administrator cannot modify another administrator (which settles several administrators in Semilla and the "last admin" rule) and the Hortalizas crop type (which settles the landing's "hortalizas" question) are work items; vaccine reminders exist in the app and the open work is the automatic notifications. As of 2026-10-04 all of those items are implemented in `dev` (back and front) and wait for promotion to `stg` and `main`; what is still open is listed in `roadmap-2026-10-19.md` (Now and Next). Current behavior: `product-2026-10-04.md`; offer: `commercial.md`.
+Decided by the owner on 2026-10-03, and so removed from this file: Semilla does not export CSV and Excel import is planned; the batch notice offline, a mandatory facility (which also settles the default facility of a new account), the rule that an administrator cannot modify another administrator (which settles several administrators in Semilla and the "last admin" rule) and the Hortalizas crop type (which settles the landing's "hortalizas" question) are work items; vaccine reminders exist in the app and the open work is the automatic notifications. As of 2026-10-04 all of those items are implemented in `dev` (back and front) and wait for promotion to `stg` and `main`; what is still open is listed in `roadmap-2026-10-19.md` (Now and Next). Current behavior: `product-2026-10-04.md`; offer: `commercial`.
 
 Left open by the audit (section 9.1), not decided and not invented here:
 

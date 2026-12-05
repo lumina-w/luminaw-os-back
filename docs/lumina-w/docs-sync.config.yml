@@ -30,5 +30,9 @@ sources:
     branch: main
 
 docs:
-  managed: [context, status, roadmap, product, changelog, checkpoint, design, git-flow, secrets-organizacion, dev-agent]
-  protected: [business-model]
+  # Carpeta de estos docs dentro de luminaw-os-back.
+  dir: docs/lumina-w
+  managed: [context, status, roadmap, product, changelog, checkpoint, design, git-flow, secrets-organizacion, dev-agent, commercial]
+  # Solo se cambia lo que depende del código (funcionalidades por plan, límites, URLs, contradicciones).
+  bounded: [commercial]
+  protected: [business-model, brand]

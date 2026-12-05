@@ -4,6 +4,13 @@ import { matchPath } from 'react-router-dom';
 import { AgentsPage } from './pages/AgentsPage';
 import { ApprovalsPage } from './pages/ApprovalsPage';
 import { AuditLogPage } from './pages/AuditLogPage';
+import {
+  AICostsPage,
+  AutonomyPage,
+  PromotionsPage,
+  RunReviewsPage,
+  WorkflowsPage,
+} from './pages/AutonomyPages';
 import { EventsPage, RunsPage, SchedulesPage, TriggersPage } from './pages/AutomationsPages';
 import {
   ExchangeRatesPage,
@@ -199,6 +206,12 @@ export const modules: ModuleDefinition[] = [
     visible: (user) => isOwner(user) || user?.role === 'read_only',
     tabs: [
       { value: 'all', path: '/objectives', icon: 'list-bullets', element: <ObjectivesPage /> },
+      {
+        value: 'workflows',
+        path: '/objectives/workflows',
+        icon: 'share-network',
+        element: <WorkflowsPage />,
+      },
     ],
   },
   {
@@ -760,6 +773,15 @@ export const modules: ModuleDefinition[] = [
     tabs: [
       { value: 'registry', path: '/agents', icon: 'list-bullets', element: <AgentsPage /> },
       { value: 'runs', path: '/agents/runs', icon: 'cpu', element: <RunsPage scope="agents" /> },
+      { value: 'autonomy', path: '/agents/autonomy', icon: 'arrow-up', element: <AutonomyPage /> },
+      { value: 'reviews', path: '/agents/reviews', icon: 'check', element: <RunReviewsPage /> },
+      {
+        value: 'promotions',
+        path: '/agents/promotions',
+        icon: 'shield-check',
+        element: <PromotionsPage />,
+      },
+      { value: 'costs', path: '/agents/costs', icon: 'coin', element: <AICostsPage /> },
     ],
   },
   {

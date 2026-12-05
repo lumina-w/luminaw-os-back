@@ -926,6 +926,7 @@ export interface AgentSpec {
   model: string;
   budget_per_run_usd: string | null;
   budget_per_month_usd: string | null;
+  daily_run_limit: number | null;
   github_repository: string;
   github_workflow: string;
   github_label: string;
@@ -1391,6 +1392,7 @@ export interface CompanyProfile {
   country: string;
   default_currency: string;
   website: string;
+  ai_budget_per_month_usd?: string | null;
   updated_at: string;
 }
 
@@ -2516,4 +2518,185 @@ export interface SupportOverview {
   onboardings_active: number;
   churn_risk: Partial<Record<ChurnRiskRecord['level'], number>>;
   cancellations_open: number;
+}
+
+/* Phase 6: business autonomy. */
+
+export interface Scorecard {
+  start: string;
+  end: string;
+  runs: number;
+  succeeded: number;
+  failed: number;
+  success_rate: number | null;
+  cost_usd: string;
+  cost_per_success_usd: string | null;
+  cost_per_outcome_usd: string | null;
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_tokens: number;
+  reviews: number;
+  average_score: number | null;
+  accepted: number;
+  corrected: number;
+  rejected: number;
+  interventions: number;
+  correction_rate: number | null;
+}
+
+export interface Eligibility {
+  level: number;
+  eligible: boolean;
+  checks: { key: string; required: number | string; actual: number | string | null; ok: boolean }[];
+  scorecard: Scorecard;
+}
+
+export interface AutonomyAgent {
+  id: number;
+  name: string;
+  department: string;
+  runtime: AgentRuntime;
+  capability: string;
+  autonomy_level: number;
+  paused: boolean;
+  model: string;
+  budget_per_month_usd: string | null;
+  daily_run_limit: number | null;
+  scorecard: Scorecard;
+  next_level: Eligibility | null;
+  open_promotion: number | null;
+}
+
+export interface AutonomyScorecards {
+  days: number;
+  agents: AutonomyAgent[];
+}
+
+export interface RunReviewRecord {
+  id: number;
+  run: number;
+  run_title: string;
+  agent_name: string | null;
+  score: number;
+  outcome: 'accepted' | 'corrected' | 'rejected';
+  note: string;
+  reviewer_name: string | null;
+  created_at: string;
+}
+
+export interface ReviewableRun {
+  id: number;
+  agent: number | null;
+  agent_name: string | null;
+  action: string;
+  title: string;
+  status: string;
+  model: string;
+  cost_usd: string;
+  started_at: string;
+  finished_at: string | null;
+  error: string;
+  review: RunReviewRecord | null;
+}
+
+export interface PromotionRecord {
+  id: number;
+  agent: number;
+  agent_name: string;
+  from_level: number;
+  to_level: number;
+  status: 'requested' | 'approved' | 'rejected' | 'reverted';
+  justification: string;
+  evidence: Partial<Eligibility>;
+  budget_per_run_usd: string | null;
+  budget_per_month_usd: string;
+  daily_run_limit: number;
+  expires_on: string | null;
+  override_reason: string;
+  decision_note: string;
+  requested_by_name: string | null;
+  decided_by_name: string | null;
+  decided_at: string | null;
+  reverted_at: string | null;
+  revert_reason: string;
+  created_at: string;
+}
+
+export interface ModelRouteRecord {
+  id: number;
+  action: string;
+  model: string;
+  enabled: boolean;
+  note: string;
+  updated_by_name: string | null;
+  updated_at: string;
+}
+
+export interface AICostReport {
+  month: string;
+  spend_usd: string;
+  budget_usd: string | null;
+  budget_share: number | null;
+  cache_read_tokens: number;
+  cache_saving_usd: string;
+  agents: {
+    agent: number;
+    name: string;
+    autonomy_level: number;
+    spend_usd: string;
+    budget_usd: string | null;
+    budget_share: number | null;
+    runs: number;
+  }[];
+  by_action: { action: string; spend_usd: string; runs: number }[];
+  by_model: { model: string; spend_usd: string; runs: number }[];
+  suggestions: {
+    action: string;
+    model: string;
+    suggested_model: string;
+    runs: number;
+    success_rate: number;
+    average_score: number | null;
+    spend_usd: string;
+    estimated_saving_usd: string;
+  }[];
+  models: string[];
+}
+
+export interface WorkflowInputSpec {
+  type: 'product' | 'int' | 'str' | 'text';
+  label: string;
+  required: boolean;
+}
+
+export interface WorkflowRunRecord {
+  id: number;
+  template: string;
+  label: string;
+  objective: number;
+  title: string;
+  status: string;
+  product: string | null;
+  started_by: string | null;
+  created_at: string;
+  steps: {
+    task: number;
+    title: string;
+    department: string;
+    status: string;
+    assignee: string | null;
+    automated: boolean;
+  }[];
+  done: number;
+  total: number;
+}
+
+export interface WorkflowOverview {
+  catalog: {
+    key: string;
+    label: string;
+    description: string;
+    inputs: Record<string, WorkflowInputSpec>;
+  }[];
+  runs: WorkflowRunRecord[];
 }

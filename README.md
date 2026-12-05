@@ -10,7 +10,7 @@ Prerequisites: Python 3.11+, Node.js 20+, and PostgreSQL 15+.
 createdb luminaw_os
 python3 -m venv .venv
 . .venv/bin/activate
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.txt
 npm ci
 cp .env.example .env
 export $(grep -v '^#' .env | xargs)

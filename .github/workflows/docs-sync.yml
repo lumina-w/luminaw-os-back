@@ -1,0 +1,61 @@
+name: Docs daily sync
+
+# Thin caller. Logic in lumina-w/agents (docs-sync.yml). One job per docs
+# folder, each with its own docs-sync.config.yml. The schedules are an hour
+# apart because dev requires branches to be up to date: a second sync PR
+# opened while the first is still running its checks would wait behind it.
+on:
+  schedule:
+    - cron: "0 11 * * *" # 06:00 America/Bogota: lumina-w
+    - cron: "0 12 * * *" # 07:00: okroot
+    - cron: "0 13 * * *" # 08:00: terracore
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Docs folder to sync
+        type: choice
+        options: [lumina-w, okroot, terracore]
+        default: lumina-w
+      force:
+        description: Run even if the source repos have no new commits
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  lumina-w:
+    if: github.event.schedule == '0 11 * * *' || inputs.project == 'lumina-w'
+    uses: lumina-w/agents/.github/workflows/docs-sync.yml@v5
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    secrets: inherit
+    with:
+      config_path: docs/lumina-w/docs-sync.config.yml
+      force: ${{ inputs.force || false }}
+
+  okroot:
+    if: github.event.schedule == '0 12 * * *' || inputs.project == 'okroot'
+    uses: lumina-w/agents/.github/workflows/docs-sync.yml@v5
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    secrets: inherit
+    with:
+      config_path: docs/products/okroot/docs-sync.config.yml
+      force: ${{ inputs.force || false }}
+
+  terracore:
+    if: github.event.schedule == '0 13 * * *' || inputs.project == 'terracore'
+    uses: lumina-w/agents/.github/workflows/docs-sync.yml@v5
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    secrets: inherit
+    with:
+      config_path: docs/products/terracore/docs-sync.config.yml
+      force: ${{ inputs.force || false }}

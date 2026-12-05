@@ -15,5 +15,9 @@ sources:
     branch: dev
 
 docs:
-  managed: [context, status, roadmap, data-model, product, changelog, checkpoint, design]
-  protected: [business-model]
+  # Carpeta de estos docs dentro de luminaw-os-back.
+  dir: docs/products/okroot
+  managed: [context, status, roadmap, data-model, product, changelog, checkpoint, design, commercial]
+  # Solo se cambia lo que depende del código (funcionalidades por plan, límites, URLs, contradicciones).
+  bounded: [commercial]
+  protected: [business-model, decisions, brand]

@@ -128,4 +128,4 @@ What to know to work in `terracore-back`, `terracore-front` and `terracore-page`
 2. Body in English with `## What`, `## Why`, `## Test plan` and `## Not verified`; tick `[x]` only what you ran, with the command and its result.
 3. If you touch dependencies, migrations, models, endpoints, routes, environment variables, commands or CI: update the repo `CLAUDE.md` and `docs/API.md` or `docs/DEPLOYMENT.md`.
 4. Never touch `.env`, secrets or `secrets.*` values; never run `deploy.sh` or destructive `ops/` commands against a database that is not local.
-5. Documents in this repo are written in English, named `<type>-YYYY-MM-DD.md`, and start with a `Last updated` line. The commercial documents (`commercial.md`, `brand.md` and `business-model-YYYY-MM-DD.md`) are in Spanish; `commercial.md` and `brand.md` carry no date in the name.
+5. Documents in this repo are written in English, named `<type>-YYYY-MM-DD.md`, and start with a `Last updated` line. The commercial documents (`commercial`, `brand` and `business-model-YYYY-MM-DD.md`) are in Spanish; `commercial` and `brand` carry no date in the name.

@@ -1,11 +1,10 @@
 # TerraCore - Comercial
 
 > Última actualización: 2026-11-17
-> Documento vivo, sin fecha en el nombre. La fecha de modificación va en esta cabecera.
 > Contrastado con el audit de producto del plan Semilla (2026-10-02), hecho sobre la rama `stg` (back `64c2956`, front `14f4a59`, page `90e810f`). Donde este documento o `business-model-2026-10-04.md` contradecían al audit, manda el audit. La landing se corrige en paralelo en `terracore-page` y no se toca desde aquí.
 > Fuentes: `product-2026-10-04.md` (manda sobre funcionalidades disponibles), `business-model-2026-10-04.md` (oferta comercial y precios), `context-2026-10-04.md`, `status-2026-10-04.md`, `roadmap-2026-10-19.md`, `data-model-2026-10-04.md`, y las decisiones editoriales del 2026-09-29.
 > Regla: solo se documenta lo respaldado por el proyecto o por una decisión editorial fechada. Lo que no puede determinarse queda como [PENDIENTE].
-> Este documento es el canónico de las reglas editoriales, de los claims comerciales y de la formulación de la oferta de Profesional; `brand.md` las referencia en vez de repetirlas. Las funcionalidades, los planes, los límites y el flujo de trial y cobro viven en `product-2026-10-04.md`, y los precios de lista en `business-model-2026-10-04.md`; aquí solo se referencian.
+> Este documento es el canónico de las reglas editoriales, de los claims comerciales y de la formulación de la oferta de Profesional; `brand` las referencia en vez de repetirlas. Las funcionalidades, los planes, los límites y el flujo de trial y cobro viven en `product-2026-10-04.md`, y los precios de lista en `business-model-2026-10-04.md`; aquí solo se referencian.
 > Trato al cliente: de tú a tú (decisión de la dueña, 2026-10-03).
 > Actualización del 2026-10-04: se ajustaron los claims de Excel, WhatsApp, notificaciones del dispositivo y exportación según lo integrado en `dev` (pendiente de promoción).
 > Actualización del 2026-11-17 (decisión de la dueña: los documentos internos siguen la app de las ramas de trabajo, back y front `feature/app-improvements` y landing `feature/app-ui-components`): Enterprise se ofrece públicamente por WhatsApp; solo Semilla tiene prueba gratuita; pasan a autorizados las finanzas de Semilla (Ventas, Gastos, Personal, Histórico, Rentabilidad por animal y por cultivo), los eventos de salud (tratamientos, revisiones y cambios de estado), la importación desde Excel y, en Profesional, el ranking de lotes por margen, el aviso de sobrecosto y la mano de obra por lote. Lo que está en esas ramas y aún no en producción se marca en la columna Fuente; en qué rama está cada cosa lo dice `product-2026-10-04.md`. WhatsApp y Web Push existen pero siguen no autorizados porque están apagados.
@@ -22,7 +21,7 @@
 
 ## Posicionamiento y voz comercial
 
-Ver `brand.md` (Posicionamiento, Voz y tono, Pilares de contenido): declaración de posicionamiento, voz, tratamiento de tú a tú, recorrido de contenido y la alerta sobre "trazabilidad".
+Ver `brand` (Posicionamiento, Voz y tono, Pilares de contenido): declaración de posicionamiento, voz, tratamiento de tú a tú, recorrido de contenido y la alerta sobre "trazabilidad".
 
 ## Objetivo comercial
 
@@ -94,7 +93,7 @@ Documentado:
 
 ## Problemas que resolvemos
 
-Documentado: el problema que TerraCore reemplaza (registro en Excel, cuadernos y WhatsApp, y la fragmentación de la operación) está en `product-2026-10-04.md` (Qué es TerraCore) y en `brand.md` (Posicionamiento).
+Documentado: el problema que TerraCore reemplaza (registro en Excel, cuadernos y WhatsApp, y la fragmentación de la operación) está en `product-2026-10-04.md` (Qué es TerraCore) y en `brand` (Posicionamiento).
 
 [PENDIENTE] Dolores del cliente en sus propias palabras. No hay investigación documentada.
 [PENDIENTE] Costo del problema en cifras verificadas.

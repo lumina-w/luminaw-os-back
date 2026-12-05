@@ -252,13 +252,14 @@ class OnboardingSerializer(serializers.ModelSerializer):
     steps = StepSerializer(many=True, read_only=True)
     progress = serializers.SerializerMethodField()
     step_titles = serializers.ListField(child=serializers.CharField(max_length=300), write_only=True, required=False, help_text="The steps, in order.")
+    steps_text = serializers.CharField(write_only=True, required=False, allow_blank=True, help_text="The steps, one per line.")
     guide = serializers.PrimaryKeyRelatedField(queryset=ProcessGuide.objects.all(), write_only=True, required=False, allow_null=True, help_text="Copy the steps of a process guide.")
 
     class Meta:
         model = Onboarding
         fields = [
             "id", "product", "product_name", "client", "client_name", "account", "customer", "owner", "owner_name", "status", "started_on", "target_on",
-            "completed_on", "notes", "steps", "progress", "step_titles", "guide", "created_at",
+            "completed_on", "notes", "steps", "progress", "step_titles", "steps_text", "guide", "created_at",
         ]
         read_only_fields = ["completed_on", "created_at"]
 
@@ -270,7 +271,8 @@ class OnboardingSerializer(serializers.ModelSerializer):
         return {"done": sum(1 for step in steps if step.done_at), "total": len(steps)}
 
     def create(self, validated):
-        titles = validated.pop("step_titles", None) or []
+        titles = validated.pop("step_titles", None) or [line.strip()[:300] for line in validated.pop("steps_text", "").splitlines() if line.strip()]
+        validated.pop("steps_text", None)
         guide = validated.pop("guide", None)
         if guide is not None and not titles:
             titles = [step.content[:300] for step in guide.steps.order_by("position")]
@@ -279,8 +281,8 @@ class OnboardingSerializer(serializers.ModelSerializer):
         return onboarding
 
     def update(self, instance, validated):
-        validated.pop("step_titles", None)
-        validated.pop("guide", None)
+        for name in ("step_titles", "steps_text", "guide"):
+            validated.pop(name, None)
         if validated.get("status") == Onboarding.Status.DONE and instance.status != Onboarding.Status.DONE:
             validated["completed_on"] = timezone.localdate()
         return super().update(instance, validated)

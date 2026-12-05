@@ -223,6 +223,8 @@ class CustomerSuccessTests(SupportBase):
         for step in created["steps"]:
             result = self.post(f"/api/v1/support/onboardings/{created['id']}/step/", {"step": step["id"], "done": True}).json()
         self.assertEqual((result["status"], result["progress"]["done"]), ("done", 2))
+        typed = self.post("/api/v1/support/onboardings/", {"customer": "Agro Sur", "started_on": "2026-12-01", "steps_text": "Crear usuarios\n\nCapacitar"}).json()
+        self.assertEqual([step["title"] for step in typed["steps"]], ["Crear usuarios", "Capacitar"])
         reopened = self.post(f"/api/v1/support/onboardings/{created['id']}/step/", {"step": created["steps"][0]["id"], "done": False}).json()
         self.assertEqual((reopened["status"], reopened["completed_on"]), ("active", None))
 

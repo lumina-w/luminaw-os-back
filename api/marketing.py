@@ -41,6 +41,8 @@ class CampaignSerializer(serializers.ModelSerializer):
         return user_name(obj.owner)
 
     def validate_channels(self, value):
+        if isinstance(value, str):
+            value = [item.strip().lower() for item in value.split(",") if item.strip()]
         if not isinstance(value, list) or any(item not in Channel.values for item in value):
             raise serializers.ValidationError("A list of channel keys.")
         return sorted(set(value))

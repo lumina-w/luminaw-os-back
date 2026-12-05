@@ -165,9 +165,11 @@ class AttributionAndScopeTests(MarketingBase):
         self.assertEqual([row["name"] for row in self.client.get("/api/v1/marketing/campaigns/").json()], ["Q4 launch"])
         self.assertEqual(self.post("/api/v1/marketing/campaigns/", {"name": "Mine", "product": other.pk, "objective": "x", "starts_on": "2026-12-04"}).status_code, 400)
         self.assertEqual(self.post("/api/v1/marketing/accounts/", {"channel": "x", "handle": "luminaw"}).status_code, 403)
+        typed = self.post("/api/v1/marketing/campaigns/", {"name": "Typed", "product": self.product.pk, "objective": "x", "starts_on": "2026-12-04", "channels": "LinkedIn, blog"})
+        self.assertEqual(typed.json()["channels"], ["blog", "linkedin"])
         reader = self._make_user("reader", "os-read-only")
         self.login(reader)
-        self.assertEqual(len(self.client.get("/api/v1/marketing/campaigns/").json()), 2)
+        self.assertEqual(len(self.client.get("/api/v1/marketing/campaigns/").json()), 3)
         self.assertEqual(self.post("/api/v1/marketing/campaigns/", {"name": "x", "objective": "x", "starts_on": "2026-12-04"}).status_code, 403)
 
     def test_a_keyword_keeps_its_previous_position(self):

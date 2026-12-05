@@ -2,6 +2,14 @@
 
 Lúmina W OS: private Django panel (server-rendered templates, Tailwind CSS) for Lúmina W products, services, clients, sales, tools and process guides. Deployed on the shared Hostinger VPS: CD (`cd.yml`) builds the `Dockerfile` image on push to `stg`/`main`, pushes it to GHCR and deploys it by digest with `deploy/`; this repo also versions the VPS shared edge (`deploy/edge`, ports 80 and 443, installed by root into `/opt/shared-edge`) in front of Lúmina OS, TerraCore, Mikairo and OKroot. It is the destination of the Lumina OS commercial integration (product data pulled from TerraCore, OKRoot and Mikairo internal APIs), so treat it as a system that will hold consolidated commercial data.
 
+## Lúmina W agent standard
+
+@.agents/agent-standard.md
+
+Byte-for-byte copy of `docs/agent-standard.md` in
+`lumina-w/engineering-standards` (`v0.16.1`). Not edited here. The rest of
+this file is specific to this repo and wins where they overlap.
+
 ## Commands
 
 ```bash

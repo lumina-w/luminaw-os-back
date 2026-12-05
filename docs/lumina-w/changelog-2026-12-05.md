@@ -1,7 +1,21 @@
 # Lúmina W - Changelog
 
-> Última actualización: 2026-11-28
+> Última actualización: 2026-12-05
 > Generado por el sync desde `git log` de la rama de cada repo fuente.
+
+## 2026-12-05
+
+| Repo | PR | Cambio |
+|---|---|---|
+| blog-w | - | Primer sync: estado base en `fa73a54` |
+| luminaw-page | - | Primer sync: estado base en `43c69b3` |
+| terracore-back | - | Primer sync: estado base en `53c973f` |
+| terracore-front | - | Primer sync: estado base en `5ae0b1d` |
+| terracore-page | - | Primer sync: estado base en `1344c92` |
+| okroot-back | - | Primer sync: estado base en `dd36c14` |
+| okroot-front | - | Primer sync: estado base en `e67299b` |
+| okroot-page | - | Primer sync: estado base en `65d1092` |
+| agents | - | Primer sync: estado base en `bc80c74` |
 
 ## 2026-11-28
 

@@ -253,7 +253,7 @@ class FreshnessTests(ProducerTestCase):
 
 class AccountDataAuditTests(ProducerTestCase):
     def test_reading_replicated_accounts_is_audited(self):
-        admin = make_user("ops", "os-admin")
+        admin = make_user("ops", "os-owner")
         admin.is_staff = admin.is_superuser = True
         admin.save()
         sign_in_verified(self.client, admin)

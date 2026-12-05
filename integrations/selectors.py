@@ -9,11 +9,11 @@ never shown as "no accounts" or "no activity".
 from django.db.models import Count, Q
 from django.utils import timezone
 
-from .models import ProductSource, SyncKind, SyncRun
+from .models import ProductCatalog, ProductProfile, ProductSource, SyncKind, SyncRun
 from .scheduler import is_stale
 
-# The `capabilities` enum of contract 1.0.2 (`/meta`).
-CONTRACT_CAPABILITIES = ("accounts", "events", "activity", "plans", "subscriptions", "payments", "contacts", "organizations")
+# The `capabilities` enum of contract 1.1.0 (`/meta`).
+CONTRACT_CAPABILITIES = ("accounts", "events", "activity", "plans", "subscriptions", "payments", "contacts", "organizations", "profile")
 
 
 class Health:
@@ -60,6 +60,9 @@ def source_health(source, now=None):
     }
 
 
+ACTIVITY_TREND_DAYS = 30
+
+
 def product_commercial_snapshot(product, now=None):
     """What Lúmina OS knows about one product, with its freshness. None when no source feeds it."""
     source = ProductSource.objects.filter(product=product).order_by("-enabled", "pk").first()
@@ -74,12 +77,19 @@ def product_commercial_snapshot(product, now=None):
             active=Count("id", filter=Q(erased=False, status="active")),
             deleted=Count("id", filter=Q(erased=True) | Q(status="deleted")),
         )
-    activity = source.activity.order_by("-date").first() if source.supports("activity") else None
+    trend = list(source.activity.order_by("-date")[:ACTIVITY_TREND_DAYS]) if source.supports("activity") else []
+    activity = trend[0] if trend else None
+    profile = ProductProfile.objects.filter(source=source).first() if source.supports("profile") else None
+    catalog = ProductCatalog.objects.filter(source=source).first() if source.catalog_base_url else None
     return {
         "source": source.slug,
         "health": health,
         "accounts": accounts,
         "activity": activity,
+        # Oldest first, at most ACTIVITY_TREND_DAYS days, as the producer aggregated them.
+        "activity_trend": trend[::-1],
+        "profile": profile,
+        "catalog": catalog,
         # Data from these resources is not offered by the producer: unknown, not zero.
         "unsupported": sorted(set(CONTRACT_CAPABILITIES) - set(source.capabilities)),
     }

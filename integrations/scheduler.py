@@ -13,7 +13,7 @@ from .client import ProducerClient, ProducerError
 from .metrics import compute_metrics
 from .models import AlertNotice, SyncKind, SyncRun, destination_problem
 from .signer import AssertionSigner
-from .sync import SourceBusy, enabled_sources, leased, reconcile_full, record_tick, refresh_meta, sync_activity, sync_events, sync_incremental
+from .sync import SourceBusy, enabled_sources, leased, reconcile_full, record_tick, refresh_meta, sync_activity, sync_catalog, sync_events, sync_incremental, sync_profile
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +25,8 @@ INTERVALS = {
     SyncKind.FULL: timedelta(hours=24),
     SyncKind.ACTIVITY: timedelta(hours=6),
     SyncKind.METRICS: timedelta(hours=6),
+    SyncKind.PROFILE: timedelta(hours=6),
+    SyncKind.CATALOG: timedelta(hours=1),
 }
 # A failed job is retried on a later tick, but not more often than this.
 RETRY_FLOOR = timedelta(minutes=15)
@@ -80,6 +82,10 @@ def jobs(source):
         yield SyncKind.FULL, lambda client: reconcile_full(source, client)
     if source.supports("activity"):
         yield SyncKind.ACTIVITY, lambda client: sync_activity(source, client)
+    if source.supports("profile"):
+        yield SyncKind.PROFILE, lambda client: sync_profile(source, client)
+    if source.catalog_base_url:
+        yield SyncKind.CATALOG, lambda client: sync_catalog(source, client)
     yield SyncKind.METRICS, lambda client: compute_metrics(source)
 
 

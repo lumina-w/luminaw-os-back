@@ -10,7 +10,7 @@ Prerequisites: Python 3.11+, Node.js 20+, and PostgreSQL 15+.
 createdb luminaw_os
 python3 -m venv .venv
 . .venv/bin/activate
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.txt
 npm ci
 cp .env.example .env
 export $(grep -v '^#' .env | xargs)
@@ -18,14 +18,14 @@ python manage.py migrate
 python manage.py createsuperuser
 python manage.py load_portfolio_data
 npm run css:build
-python manage.py runserver
+DJANGO_DEBUG=true DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,luminaw-os-back.localhost DJANGO_CSRF_TRUSTED_ORIGINS=http://luminaw-os-front.localhost:5173 python manage.py runserver 127.0.0.1:8001
 ```
 
 Settings fail closed. `DJANGO_DEBUG` defaults to `false`, and with it off the app refuses to start without `DJANGO_SECRET_KEY` and `DATABASE_URL`. Local development sets `DJANGO_DEBUG=true` (as `.env.example` does), which enables a development secret key and the SQLite fallback for isolated component work and tests. `DATABASE_URL` query parameters such as `?sslmode=require` are passed to PostgreSQL. Passwords need at least 12 characters and must not be common or numeric only.
 
 ## Deployment
 
-Lúmina OS runs on the shared Hostinger VPS, one Docker Compose project per environment (`luminaw-os-production` from `main`, `luminaw-os-staging` from `stg`): PostgreSQL 18, `web` (Gunicorn; the entrypoint applies migrations) and, in production only, `sync` (product pulls every 5 minutes over a private network per product). CD (`.github/workflows/cd.yml`) builds and scans the image, pushes it to GHCR and deploys it by digest. This repo also versions the VPS shared edge (`deploy/edge`, installed by root into `/opt/shared-edge`): the only nginx on ports 80 and 443, terminating TLS for Lúmina OS, TerraCore, OKroot and Mikairo. Setup, variables, cutover and recovery: `docs/operations.md`. Template of the per-environment variables: `deploy/env.example`.
+Lúmina OS runs on the shared Hostinger VPS, one Docker Compose project per environment (`luminaw-os-production` from `main`, `luminaw-os-staging` from `stg`): PostgreSQL 18, `web` (Gunicorn; the entrypoint applies migrations) and, in production only, `sync` (job queue worker: product pulls every 5 minutes over a private network per product, and the scheduled and event-triggered automations). CD (`.github/workflows/cd.yml`) builds and scans the image, pushes it to GHCR and deploys it by digest. This repo also versions the VPS shared edge (`deploy/edge`, installed by root into `/opt/shared-edge`): the only nginx on ports 80 and 443, terminating TLS for Lúmina OS, TerraCore, OKroot and Mikairo. Setup, variables, cutover and recovery: `docs/operations.md`. Template of the per-environment variables: `deploy/env.example`.
 
 Variables (in `deploy/.env.<env>` on the VPS, never committed):
 
@@ -39,17 +39,20 @@ Variables (in `deploy/.env.<env>` on the VPS, never committed):
 - `DJANGO_SECURE_HSTS_SECONDS=31536000` after HTTPS is verified.
 - `WEB_CONCURRENCY=2`
 - Product integrations: `INTEGRATIONS_ENVIRONMENT` (`dev`, `stg` or `prod`; default `dev`), `INTEGRATIONS_SIGNING_KEY` (Ed25519 private key, PEM), `INTEGRATIONS_SIGNING_KEY_ID`, `INTEGRATIONS_ALLOWED_HOSTS` (hosts a producer base URL may use; empty allows none), `INTEGRATIONS_ALERT_EMAILS`; production only, see `docs/operations.md`.
+- Public catalog API: `PUBLIC_CATALOG_TOKEN` (optional bearer token for `/api/public/v1/`; empty serves published catalog records read-only).
+- Agents and integrations hub: `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_WEBHOOK_SECRET` (GitHub App for repositories, PRs, security alerts and agent dispatch), `ANTHROPIC_API_KEY` (orchestrator and Claude agents), `OS_BRIEFING_EMAILS` (daily briefing recipients). Client project repositories: `GITHUB_PROJECT_TEMPLATES` (dev-standards template repositories, owner/name, comma separated) and `GITHUB_PROJECT_OWNER`. Finance: `TRM_SOURCE_URL` (official TRM on datos.gov.co; empty disables the daily fetch). Platform status: `VERCEL_TOKEN`, `VERCEL_TEAM_ID`, `CLOUDFLARE_API_TOKEN`, `HOSTINGER_API_TOKEN`. Each is optional: without it the feature reports itself as not configured.
+- Public catalog API: `PUBLIC_CATALOG_TOKEN` (optional bearer token for the read-only catalog endpoints). The separate lead submission endpoint is disabled until its origin and Turnstile settings are configured; see [operations](docs/operations.md#lead-intake-configuration).
 - Email (alerts): `EMAIL_HOST` (Brevo SMTP relay in production; empty prints to the console), `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`.
 - Backups (`deploy/.env.<env>` only): `BACKUP_GPG_RECIPIENT_FILE`, `BACKUP_RCLONE_REMOTE`, `BACKUP_RCLONE_CONFIG`.
 - Optional: `DJANGO_SESSION_COOKIE_AGE` (seconds, default 28800), `DJANGO_LOG_LEVEL` (default `INFO`), `DJANGO_CONN_MAX_AGE` (seconds, default 60), `DJANGO_LOGIN_FAILURE_LIMIT` (default 5), `DJANGO_LOGIN_COOLOFF_MINUTES` (default 15).
 
-Every account signs in with a password and a TOTP code from an authenticator app; the first sign-in enrols the app. Access is by role (`os-viewer`, `os-analyst`, `os-admin` groups, described in `docs/architecture.md`); an account without a group sees nothing. Recovery steps (lost phone, locked username) are in `docs/operations.md`.
+Every account signs in with a password and a TOTP code from an authenticator app; the first sign-in enrols the app. Access is by business role (`os-owner`, `os-development`, `os-commercial`, `os-read-only` groups plus assigned products and sections, described in `docs/architecture.md`); an account without a group sees nothing. Recovery steps (lost phone, locked username) are in `docs/operations.md`.
 
 The container runs as the unprivileged `app` user (uid 10001). Every response carries a Content Security Policy that allows only the panel's own origin plus the logo from `https://www.luminaw.co`; adding a script, style or image from elsewhere needs a change to `CONTENT_SECURITY_POLICY` in `config/settings.py`.
 
 After the first healthy deployment, create the administrator on the VPS: `docker exec -it luminaw-os-production-web-1 python manage.py createsuperuser`.
 
-Open `http://127.0.0.1:8000/login/`, sign in with the administrator account, then open:
+Open `http://luminaw-os-back.localhost:8001/login/`, sign in with the administrator account, then open:
 
 - Home: `/`
 - TerraCore detail: `/terracore/`
@@ -74,8 +77,9 @@ os_ui/
   templates/pages/              Module pages and reference screens
   static/os_ui/css/             Tailwind source and generated stylesheet
 integrations/                   Product data replica, signed pulls, sync jobs and their status page
+public_api/                     Read-only public catalog and separate lead intake (/api/public/v1/)
 contract/internal-commercial/   Vendored internal commercial API contract (OpenAPI, checksum)
-docs/                           Design system, architecture, and operations guides; ipi-program/ holds the product-integration program records (audits, standard, ADRs, phase reports)
+docs/                           Design system, architecture, and operations guides; ipi-program/ holds the product-integration program records; products/terracore/ holds TerraCore internal and commercial product documentation
 ```
 
 Add a component at the lowest valid Atomic Design level, accept explicit include parameters, document it in `docs/components.md`, and add it to `/catalog/` if no product screen renders it. Do not introduce raw color values in components; use the semantic tokens documented in `docs/design-tokens.md`.
@@ -101,3 +105,4 @@ The test flow signs in, creates a TerraCore opportunity, verifies its same-day v
 - `docs/operations.md`: deployment, PostgreSQL backup, and restore procedures.
 - `docs/integrations.md`: product integrations reference (data dictionary, flows, rollback, limitations).
 - `docs/roadmap.md`: product data synchronization status and what remains.
+- `docs/products/terracore/`: internal and commercial product documentation for TerraCore (moved from `terracore-docs`), including `roadmap-2026-12-03.md` and the protected `business-model-2026-10-04.md`.

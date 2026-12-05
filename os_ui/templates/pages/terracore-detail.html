@@ -1,6 +1,175 @@
-{% extends "layouts/panel.html" %}{% block content %}
+{% extends "layouts/panel.html" %}{% load i18n %}
+{% block content %}
 {% include "molecules/page-header.html" with eyebrow=product.get_product_type_display title=product.name description=product.description %}
-<section class="mb-6 grid gap-4 md:grid-cols-3">{% include "molecules/summary-card.html" with label="Status" value=product.get_state_display detail="Active product record." %}{% include "molecules/summary-card.html" with label="Clients" value=clients|length detail="Commercial relationships." %}{% include "molecules/summary-card.html" with label="Type" value=product.get_product_type_display detail="Product directory." %}</section>
-<section class="ui-card mb-6"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold text-ink">{{ product.name }}</h2><p class="mt-1 text-sm text-slate-600">{{ product.get_product_type_display }}</p></div><div class="flex flex-wrap gap-3">{% if 'product-link-create'|allowed:user %}<a class="ui-button ui-button-secondary" href="{% url 'product-link-create' product.pk %}">Add link</a>{% endif %}{% if 'product-edit'|allowed:user %}<a class="ui-button ui-button-primary" href="{% url 'product-edit' product.pk %}">Edit product</a>{% endif %}</div></div><div class="mt-5 border-t border-slate-200 pt-5"><h3 class="font-semibold text-ink">External links</h3><ul class="mt-3 divide-y divide-slate-100">{% for link in external_links %}<li class="flex flex-wrap items-center justify-between gap-3 py-3"><div><a href="{{ link.url }}" target="_blank" rel="noopener" class="font-medium text-ink underline decoration-brand-blue decoration-2 underline-offset-4">{{ link.name }}</a>{% if link.description %}<p class="mt-1 text-sm text-slate-600">{{ link.description }}</p>{% endif %}</div>{% if 'external-link-edit'|allowed:user %}<a class="text-sm text-ink underline decoration-brand-blue decoration-2 underline-offset-4" href="{% url 'external-link-edit' link.pk %}">Edit</a>{% endif %}</li>{% empty %}<li class="py-3 text-sm text-slate-600">No external links yet.</li>{% endfor %}</ul></div></section>
-<section id="clients" class="ui-card"><div class="mb-4 flex items-center justify-between"><h2 class="text-lg font-bold text-ink">Clients</h2>{% if 'client-create'|allowed:user %}<a class="ui-button ui-button-secondary" href="{% url 'client-create' %}">Add client</a>{% endif %}</div><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="border-b border-slate-200 text-xs uppercase text-slate-600"><tr><th class="px-4 py-3">Client</th><th class="px-4 py-3">Contact</th><th class="px-4 py-3">Source</th>{% if is_terracore %}<th class="px-4 py-3">Original account</th>{% endif %}</tr></thead><tbody>{% for relationship in clients %}<tr class="border-b border-slate-100"><td class="px-4 py-3 font-medium">{{ relationship.client.name }}</td><td class="px-4 py-3">{{ relationship.client.contact_name }}</td><td class="px-4 py-3">{{ relationship.get_source_display }}</td>{% if is_terracore %}<td class="px-4 py-3">{% if relationship.terra_account_url %}{% include "atoms/link.html" with href=relationship.terra_account_url label="Open account" external=True %}{% else %}Not recorded{% endif %}</td>{% endif %}</tr>{% empty %}<tr><td colspan="4" class="px-4 py-8 text-center text-slate-600">No clients are associated yet.</td></tr>{% endfor %}</tbody></table></div>{% if 'product-add-client'|allowed:user %}<form method="post" action="{% url 'product-add-client' product.pk %}" class="mt-5 border-t border-slate-200 pt-5">{% csrf_token %}<h3 class="font-semibold text-ink">Associate an existing client</h3><div class="mt-3 grid gap-4 md:grid-cols-2">{% for field in relationship_form %}<div><label class="ui-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<p class="ui-error" role="alert">{{ error }}</p>{% endfor %}</div>{% endfor %}</div><button class="ui-button ui-button-secondary mt-4" type="submit">Save client relationship</button></form>{% endif %}</section>
+<section class="mb-6 grid gap-4 md:grid-cols-4">
+  {% trans "Operational state" as l_state %}{% trans "Internal catalog state." as d_state %}
+  {% include "molecules/summary-card.html" with label=l_state value=product.get_state_display detail=d_state %}
+  {% trans "Commercial status" as l_comm %}{% trans "Public launch stage." as d_comm %}
+  {% include "molecules/summary-card.html" with label=l_comm value=product.get_commercial_status_display detail=d_comm %}
+  {% trans "Clients" as l_clients %}{% trans "Commercial relationships." as d_clients %}
+  {% include "molecules/summary-card.html" with label=l_clients value=clients|length detail=d_clients %}
+  {% trans "Public API" as l_api %}
+  {% if product.is_public and product.state == "active" %}
+    {% trans "Published" as v_pub %}{% trans "Exposed in /api/public/v1/." as d_pub %}
+    {% include "molecules/summary-card.html" with label=l_api value=v_pub detail=d_pub %}
+  {% else %}
+    {% trans "Internal" as v_int %}{% trans "Hidden from public API." as d_int %}
+    {% include "molecules/summary-card.html" with label=l_api value=v_int detail=d_int %}
+  {% endif %}
+</section>
+
+<nav aria-label="{% trans 'Product sections' %}" class="mb-6 flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+  {% for key, label in product_tabs %}
+    <a href="?tab={{ key }}" class="rounded-ui-sm px-3 py-1.5 text-sm font-medium transition {% if active_tab == key %}bg-ink text-white dark:bg-brand-blue dark:text-white{% else %}text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800{% endif %}">{{ label }}</a>
+  {% endfor %}
+</nav>
+
+{% if active_tab == "overview" or active_tab == "links" %}
+<section class="ui-card mb-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-lg font-bold text-ink dark:text-slate-100">{{ product.name }}</h2>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ product.get_product_type_display }} | Slug: <code class="text-xs">{{ product.slug }}</code></p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      {% if 'product-link-create'|allowed:user %}<a class="ui-button ui-button-secondary" href="{% url 'product-link-create' product.pk %}">{% trans "Add link" %}</a>{% endif %}
+      {% if 'product-edit'|allowed:user %}<a class="ui-button ui-button-primary" href="{% url 'product-edit' product.pk %}">{% trans "Edit product" %}</a>{% endif %}
+    </div>
+  </div>
+  <div class="mt-5 border-t border-slate-200 pt-5 dark:border-slate-800">
+    <h3 class="font-semibold text-ink dark:text-slate-100">{% trans "External links" %}</h3>
+    <ul class="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+      {% for link in external_links %}
+        <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+          <div>
+            <a href="{{ link.url }}" target="_blank" rel="noopener" class="font-medium text-ink underline decoration-brand-blue decoration-2 underline-offset-4 dark:text-slate-100">{{ link.name }}</a>
+            {% if link.description %}<p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ link.description }}</p>{% endif %}
+          </div>
+          {% if 'external-link-edit'|allowed:user %}<a class="text-sm text-ink underline decoration-brand-blue decoration-2 underline-offset-4 dark:text-slate-100" href="{% url 'external-link-edit' link.pk %}">{% trans "Edit" %}</a>{% endif %}
+        </li>
+      {% empty %}
+        <li class="py-3 text-sm text-slate-600 dark:text-slate-400">{% trans "No external links yet." %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% if active_tab == "metrics" %}
+<section class="ui-card mb-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-lg font-bold text-ink dark:text-slate-100">{% trans "Live commercial metrics" %}</h2>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% trans "Read from the local replica populated by signed pulls." %}</p>
+    </div>
+    {% if 'integration-status'|allowed:user %}<a class="ui-button ui-button-secondary" href="{% url 'integration-status' %}">{% trans "Integrations status" %}</a>{% endif %}
+  </div>
+  {% if snapshot %}
+    <div class="mt-5 grid gap-4 md:grid-cols-3">
+      <div class="rounded-ui-sm border border-slate-200 p-4 dark:border-slate-800">
+        <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{% trans "Integration health" %}</p>
+        <p class="mt-1 text-lg font-bold text-ink dark:text-slate-100">{{ snapshot.health.state }}</p>
+        <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">{% trans "Data as of" %}: {% if snapshot.health.data_as_of %}{{ snapshot.health.data_as_of }}{% else %}{% trans "Not synced yet" %}{% endif %}</p>
+      </div>
+      <div class="rounded-ui-sm border border-slate-200 p-4 dark:border-slate-800">
+        <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{% trans "Accounts" %}</p>
+        {% if snapshot.accounts %}
+          <p class="mt-1 text-lg font-bold text-ink dark:text-slate-100">{% blocktrans with active=snapshot.accounts.active total=snapshot.accounts.total %}{{ active }} active / {{ total }} total{% endblocktrans %}</p>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">{% blocktrans with deleted=snapshot.accounts.deleted %}Deleted or erased: {{ deleted }}{% endblocktrans %}</p>
+        {% else %}
+          <p class="mt-1 text-lg font-bold text-ink dark:text-slate-100">{% trans "Not synced" %}</p>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">{% trans "Unknown until first successful sync." %}</p>
+        {% endif %}
+      </div>
+      <div class="rounded-ui-sm border border-slate-200 p-4 dark:border-slate-800">
+        <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">{% trans "Latest daily activity" %}</p>
+        {% if snapshot.activity %}
+          <p class="mt-1 text-lg font-bold text-ink dark:text-slate-100">{{ snapshot.activity.active_users_1d }} active today, {% if snapshot.activity.active_accounts_30d is not None %}{{ snapshot.activity.active_accounts_30d }}{% else %}{{ snapshot.activity.active_users_30d }}{% endif %} in 30 days</p>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">{% trans "Date" %}: {{ snapshot.activity.date }}</p>
+        {% else %}
+          <p class="mt-1 text-lg font-bold text-ink dark:text-slate-100">{% trans "No data" %}</p>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">{% trans "No daily activity snapshot yet." %}</p>
+        {% endif %}
+      </div>
+    </div>
+    {% if snapshot.unsupported %}
+      <p class="mt-4 text-xs text-slate-600 dark:text-slate-400">{% trans "Unsupported capabilities from producer" %}: {{ snapshot.unsupported|join:", " }}</p>
+    {% endif %}
+  {% else %}
+    <p class="mt-4 text-sm text-slate-600 dark:text-slate-400">{% trans "No integration source is linked to this product yet." %}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if active_tab == "public" %}
+<section class="ui-card mb-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-lg font-bold text-ink dark:text-slate-100">{% trans "Public landing payload" %}</h2>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{% blocktrans with slug=product.slug %}Controlled fields exposed via <code>/api/public/v1/products/{{ slug }}/</code> when active and public.{% endblocktrans %}</p>
+    </div>
+    {% if 'product-edit'|allowed:user %}<a class="ui-button ui-button-primary" href="{% url 'product-edit' product.pk %}">{% trans "Edit public copy" %}</a>{% endif %}
+  </div>
+  <dl class="mt-5 grid gap-4 text-sm md:grid-cols-2">
+    <div><dt class="font-semibold text-ink dark:text-slate-200">{% trans "Public URL" %}</dt><dd class="mt-1 text-slate-600 dark:text-slate-400">{% if product.public_url %}{{ product.public_url }}{% else %}{% trans "Not set" %}{% endif %}</dd></div>
+    <div><dt class="font-semibold text-ink dark:text-slate-200">{% trans "Docs URL" %}</dt><dd class="mt-1 text-slate-600 dark:text-slate-400">{% if product.docs_url %}{{ product.docs_url }}{% else %}{% trans "Not set" %}{% endif %}</dd></div>
+    <div><dt class="font-semibold text-ink dark:text-slate-200">{% trans "Tagline (ES)" %}</dt><dd class="mt-1 text-slate-600 dark:text-slate-400">{% if product.public_tagline_es %}{{ product.public_tagline_es }}{% else %}{% trans "Not set" %}{% endif %}</dd></div>
+    <div><dt class="font-semibold text-ink dark:text-slate-200">{% trans "Tagline (EN)" %}</dt><dd class="mt-1 text-slate-600 dark:text-slate-400">{% if product.public_tagline_en %}{{ product.public_tagline_en }}{% else %}{% trans "Not set" %}{% endif %}</dd></div>
+    <div><dt class="font-semibold text-ink dark:text-slate-200">{% trans "Status label (ES)" %}</dt><dd class="mt-1 text-slate-600 dark:text-slate-400">{% if product.public_status_label_es %}{{ product.public_status_label_es }}{% else %}{% trans "Not set" %}{% endif %}</dd></div>
+    <div><dt class="font-semibold text-ink dark:text-slate-200">{% trans "Status label (EN)" %}</dt><dd class="mt-1 text-slate-600 dark:text-slate-400">{% if product.public_status_label_en %}{{ product.public_status_label_en }}{% else %}{% trans "Not set" %}{% endif %}</dd></div>
+  </dl>
+</section>
+{% endif %}
+
+{% if active_tab == "overview" or active_tab == "clients" %}
+<section id="clients" class="ui-card">
+  <div class="mb-4 flex items-center justify-between">
+    <h2 class="text-lg font-bold text-ink dark:text-slate-100">{% trans "Clients" %}</h2>
+    {% if 'client-create'|allowed:user %}<a class="ui-button ui-button-secondary" href="{% url 'client-create' %}">{% trans "Add client" %}</a>{% endif %}
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-slate-200 text-xs uppercase text-slate-600 dark:border-slate-800 dark:text-slate-400">
+        <tr>
+          <th class="px-4 py-3">{% trans "Client" %}</th>
+          <th class="px-4 py-3">{% trans "Contact" %}</th>
+          <th class="px-4 py-3">{% trans "Source" %}</th>
+          {% if is_terracore %}<th class="px-4 py-3">{% trans "Original account" %}</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for relationship in clients %}
+          <tr class="border-b border-slate-100 dark:border-slate-800/80">
+            <td class="px-4 py-3 font-medium text-ink dark:text-slate-100">{{ relationship.client.name }}</td>
+            <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ relationship.client.contact_name }}</td>
+            <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ relationship.get_source_display }}</td>
+            {% if is_terracore %}
+              {% trans "Open account" as l_open_account %}
+              <td class="px-4 py-3">{% if relationship.terra_account_url %}{% include "atoms/link.html" with href=relationship.terra_account_url label=l_open_account external=True %}{% else %}{% trans "Not recorded" %}{% endif %}</td>
+            {% endif %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="px-4 py-8 text-center text-slate-600 dark:text-slate-400">{% trans "No clients are associated yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if 'product-add-client'|allowed:user %}
+    <form method="post" action="{% url 'product-add-client' product.pk %}" class="mt-5 border-t border-slate-200 pt-5 dark:border-slate-800">
+      {% csrf_token %}
+      <h3 class="font-semibold text-ink dark:text-slate-100">{% trans "Associate an existing client" %}</h3>
+      <div class="mt-3 grid gap-4 md:grid-cols-2">
+        {% for field in relationship_form %}
+          <div>
+            <label class="ui-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<p class="ui-error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      <button class="ui-button ui-button-secondary mt-4" type="submit">{% trans "Save client relationship" %}</button>
+    </form>
+  {% endif %}
+</section>
+{% endif %}
 {% endblock %}

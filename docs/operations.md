@@ -1,5 +1,17 @@
 # Deployment and PostgreSQL operations
 
+## Lead intake configuration
+
+Lead intake is disabled when `PUBLIC_LEAD_ORIGINS`, `PUBLIC_LEAD_TURNSTILE_SECRET`, or `PUBLIC_LEAD_TURNSTILE_VERIFY_URL` is unset. Configure each OS environment independently. `PUBLIC_LEAD_ORIGINS` is a JSON object keyed by exact browser origins, each mapping to `product` (an existing active product slug), `form_type` (`contact` or `waitlist`) and `consent_version` (the version of the consent text deployed with that form). Do not put preview, wildcard or development origins in the production map. Production rejects localhost and Vercel preview origins; development origins require debug mode. Register the matching hostnames and action `lead` with Turnstile; set the verify URL from the provider's documentation and keep the secret only in the OS environment. Configure `PUBLIC_LEAD_NOTIFICATION_EMAILS` and SMTP to enable queue notifications. The `work` worker must run; enqueue or mail failure does not roll back the lead. Enqueue failure is logged and requires operator follow-up.
+
+The shared edge applies the lead rate limit and request size limit. Only publish the backend through the trusted edge. Each landing requires `PUBLIC_LEAD_API_URL`, `PUBLIC_LEAD_SITE_ORIGIN`, `PUBLIC_TURNSTILE_SITE_KEY` and `PUBLIC_TURNSTILE_SCRIPT_URL` at build time. The origin must match the exact browser origin and the API URL must be the HTTPS lead endpoint of the same environment. Current landing code enables intake only for Vercel Production builds; preview and local builds do not send. Leave settings blank until OS, the consent version, Turnstile and the allowed origins are configured. The standardized consent text changed, so set a new consent version for each origin when deploying the corresponding form; never label the new text with an older version.
+
+## Historical shared Supabase leads
+
+Do not run an import against production as part of deployment. `public.leads` remains in place for wavival.dev and must not be modified. A future controlled import must read only rows where `product IN ('luminaw', 'okroot', 'terracore')` and explicitly exclude `product = 'wavival'`; do not query all products and filter afterward. Do not export or print contact data. Use a read-only source connection and a separate restricted OS destination connection.
+
+For each eligible source row, derive a deterministic UUIDv5 from a fixed import namespace and the original row UUID, use it as `Lead.submission_id`, and insert only if that ID does not already exist. Run each batch transactionally and retain the namespace across retries; never deduplicate by email. Map the product to its existing OS product, preserve contact fields and region, `need` as `interest`, `stage` as `declared_stage`, `source`, `locale`, `message`, and original consent time. Use empty strings for missing optional values and `legacy` for the unknown form type. Set the CRM stage to `new`; never create a client or opportunity. Historical records have no consent-text version, so use an explicit `legacy-unversioned` marker rather than inventing one. Historical fields without a corresponding Lead field remain in Supabase. Stop and report counts only when a required source value or product mapping is missing; do not invent consent or timestamps. Re-running the same import must leave existing IDs untouched. Verify counts and reconciliation using IDs only, without printing PII, before any separate production change is approved.
+
 ## Deployment
 
 Lúmina OS runs on the shared Hostinger VPS (the same machine as TerraCore, Mikairo and OKroot), one Docker Compose project per environment from `deploy/app/compose.yml`:
@@ -10,17 +22,30 @@ Lúmina OS runs on the shared Hostinger VPS (the same machine as TerraCore, Mika
 | Checkout on the VPS | `/opt/luminaw-os/production` | `/opt/luminaw-os/staging` |
 | Variables | `deploy/.env.prod` (mode 600) | `deploy/.env.stg` (mode 600) |
 | Compose project | `luminaw-os-production` | `luminaw-os-staging` |
-| Hostname | `os.luminaw.co` | `os-stg.luminaw.co` (one level under `luminaw.co`, so Cloudflare's Universal SSL covers it) |
+| Hostname | `os.luminaw.co` | none: not published on the edge. `DJANGO_ALLOWED_HOSTS=os-stg.luminaw.co` only names the host the health check sends |
 | Edge alias of `web` | `luminaw-os-production-web` | `luminaw-os-staging-web` |
 
-Services: `db` (PostgreSQL 18, the major of the Railway database it replaces; volume `luminaw-os-<staging|production>_postgres_data`), `web` (Gunicorn on 8000; the entrypoint applies migrations; WhiteNoise serves static files) and, in production only, `sync` (`sync_integrations due` every 5 minutes, see "Product integrations"; `deploy/app/compose.production.yml`). Nothing publishes a host port: the edge reaches `web` over the `luminaw-os-edge` network. The VPS never builds the image.
+Services: `db` (PostgreSQL 18, the major of the Railway database it replaces; volume `luminaw-os-<staging|production>_postgres_data`), `web` (Gunicorn on 8000; the entrypoint applies migrations; WhiteNoise serves static files) and, in production only, `sync` (the procrastinate job queue worker, which runs the periodic `integrations.sync_due` task every 5 minutes, see "Product integrations", and the `work` queue of the task and automation engine; `deploy/app/compose.production.yml`). Nothing publishes a host port: the edge reaches `web` over the `luminaw-os-edge` network. The VPS never builds the image.
 
-CD (`.github/workflows/cd.yml`), on push to `stg` or `main`: builds the image, scans it with Trivy (critical, fixed vulnerabilities fail the run), pushes it to GHCR, then over SSH checks out the built commit in the environment's checkout and runs `deploy/scripts/deploy-app.sh <env> <digest>`. That script pulls the image by digest, brings the stack up, waits for the `web` health check (`/login/` with the first allowed host) and, if it fails, redeploys the previous digest (`deploy/.deployed-digest.<env>`).
+CD (`.github/workflows/cd.yml`), on push to `stg` or `main`: builds the image, scans it with Trivy (critical, fixed vulnerabilities fail the run), pushes it to GHCR, then the `deploy` job runs on the VPS's own runner `lumina-os-vps` (see "Deploy runner") and calls `/usr/local/sbin/luminaw-os-deploy <env> <sha> <digest>` as `deploy`, which checks out the built commit in the environment's checkout and runs `deploy/scripts/deploy-app.sh <env> <digest>`. That script pulls the image by digest, brings the stack up, waits for the `web` health check (`/login/` with the first allowed host) and, if it fails, redeploys the previous digest (`deploy/.deployed-digest.<env>`).
 
 Repository settings (private repo on the Free plan: no GitHub environments, so repository variables and secrets with a suffix):
 
-- Variables: `DEPLOY_ENABLED_STG`, `DEPLOY_ENABLED_PROD` (`false` until the VPS is ready, then `true`; while false, CD pushes the image and deploys nothing), `LUMINAW_OS_REPO_PATH_STG`, `LUMINAW_OS_REPO_PATH_PROD`, `VPS_HOST`, `VPS_USER` (`deploy`).
-- Secrets: `VPS_SSH_KEY` (a key only for this repo, in `~deploy/.ssh/authorized_keys`), `VPS_KNOWN_HOSTS` (output of `ssh-keyscan <host>`, checked strictly).
+- Variables: `DEPLOY_ENABLED_STG`, `DEPLOY_ENABLED_PROD` (`false` until the VPS is ready, then `true`; while false, CD pushes the image and deploys nothing).
+- No deploy secret: the deploy job runs on the VPS, so GitHub holds no SSH key to it. The checkouts are fixed at `/opt/luminaw-os/staging` and `/opt/luminaw-os/production` in `deploy/runner/luminaw-os-deploy`. The old `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER` and `LUMINAW_OS_REPO_PATH_*` are unused once this workflow is on `stg` and `main`; delete them then, and remove that key from `~deploy/.ssh/authorized_keys`.
+
+### Deploy runner
+
+`lumina-os-vps` is a persistent self-hosted runner on the VPS, registered at the organization level in the runner group `lumina-os-deploy` (`docs/runner-standard.md` in `lumina-w/engineering-standards`). The group admits only this repo and only `cd.yml` on `stg` and `main`, so no pull request reaches it; `main` is added to the allowlist when `cd.yml` first lands there, otherwise the production deploy job waits for a runner. It runs as the system user `lumina-os-runner`, which is not in the `docker` group and cannot read the checkouts: the only thing it may run is the deploy entry point, as `deploy`.
+
+Setup, as root on the VPS:
+
+1. Register the runner: `bash register-deploy-runner.sh --product lumina-os` (the script of `runners/` in `lumina-w/engineering-standards`; it reads the registration token without echoing it).
+2. Install the entry point: `install -o root -g root -m 0755 deploy/runner/luminaw-os-deploy /usr/local/sbin/luminaw-os-deploy`.
+3. Install the sudoers rule: `visudo -cf deploy/runner/sudoers && install -o root -g root -m 0440 deploy/runner/sudoers /etc/sudoers.d/luminaw-os-deploy`.
+4. Check it as the runner user: `sudo -u lumina-os-runner sudo -n -l` lists only `/usr/local/sbin/luminaw-os-deploy` as `deploy`.
+
+The entry point validates its arguments and refuses a commit that is not on the environment's branch (`stg` or `main`). Reinstall it from this repo after any change to `deploy/runner/`.
 
 First setup of an environment (as `deploy`, staging first):
 
@@ -40,7 +65,7 @@ Rollback: `bash deploy/scripts/deploy-app.sh <env> <older digest>` (every digest
 
 | Hostname | Upstream alias | Network (fixed subnet) | Behind Cloudflare |
 |---|---|---|---|
-| `os.luminaw.co`, `os-stg.luminaw.co` | `luminaw-os-production-web:8000`, `luminaw-os-staging-web:8000` | `luminaw-os-edge` (172.30.40.0/24) | yes |
+| `os.luminaw.co` | `luminaw-os-production-web:8000` | `luminaw-os-edge` (172.30.40.0/24) | yes |
 | `app.terracoreapp.co` | `terracore-production-nginx:80` | `terracore-edge` (172.30.10.0/24) | yes |
 | `app.okroot.co`, `stg.okroot.co` | `okroot-production-nginx:80`, `okroot-staging-nginx:80` | `okroot-edge` (172.30.20.0/24) | no |
 | `app.mikairo.co` | `mikairo-production-nginx:80` | `mikairo-edge` (172.30.30.0/24) | no |
@@ -62,7 +87,7 @@ The order, the window and the rollback are in the VPS plan (step 4: TerraCore's 
 
 ## Access
 
-A new account needs a role: in Django admin, open the user and add exactly one of the groups `os-viewer`, `os-analyst` or `os-admin`. Superusers already have every permission. Who did what is in Django admin under Audit events.
+Collaborators join by invitation from the front (Users module, `/api/v1/invitations/`): the owner sets the email, role, products, sections and `can_request_changes`, and shares the single-use link or its QR code (shown once, valid 1 to 30 days). The person creates the account, enrols TOTP and stays pending until the owner approves or rejects it under Users (`/api/v1/people/`), where the owner also edits grants, suspends and reactivates accounts. Owner accounts are still created in Django admin: add the user to the `os-owner` group. Superusers already have every permission. Who did what is in Django admin under Audit events.
 
 Recovery commands run inside the web container (`docker exec -it luminaw-os-<staging|production>-web-1 python manage.py ...`):
 
@@ -73,7 +98,7 @@ Do not use `load_portfolio_data` in production. Do not store credentials in Tool
 
 ## Product integrations
 
-Production only (LW-STD-IPI 1.1.0, ADR-013): staging has no integrations and no `sync` service. The pulls run in the `sync` service of the production Compose project (`deploy/app/compose.production.yml`, same image), which runs `python manage.py sync_integrations due` every 5 minutes; a failed tick is logged and the next one runs anyway.
+Production only (LW-STD-IPI 1.1.0, ADR-013): staging has no integrations and no `sync` service. The pulls run in the `sync` service of the production Compose project (`deploy/app/compose.production.yml`, same image), which runs the procrastinate worker (`python manage.py procrastinate worker --queues sync,work`). The same worker runs the `work` queue: `work.tick` every minute fires due schedules, dispatches new events to triggers and runs automated tasks with retries, plus the GitHub hub refresh, the platform checks, the orchestrator jobs (daily briefing, security triage, knowledge index), contract renewal reminders and commercial follow-ups, the daily TRM and the monthly finance report, the standards conformance check, the security checks (vulnerability deadlines, dependency policy, access reviews, legal notices) the integration consumption check, the KPI refresh and the knowledge index rebuild with its freshness check; staging has no worker, so automations do not run there. The worker defers the periodic task `integrations.sync_due` every 5 minutes and runs it with up to 3 attempts; a queueing lock keeps at most one pending tick. The job queue tables live in the same PostgreSQL (created by `migrate`) and the job history is in Django admin under Procrastinate. To run the due pulls by hand: `python manage.py sync_integrations due`.
 
 The call never leaves the VPS. Each product has a private network, `luminaw-os-<product>`, joined only by production `web` and `sync` and by that product's production proxy, which allows `/internal/` only from the subnet; the edge answers `404` to `/internal/` on every public hostname. No Cloudflare Access.
 

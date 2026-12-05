@@ -1,1 +1,22 @@
-{% extends "layouts/base.html" %}{% block body %}<main id="main" class="mx-auto flex min-h-screen max-w-md items-center p-4"><form method="post" class="ui-card w-full">{% csrf_token %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<img src="https://www.luminaw.co/brand/logo.webp" alt="Lúmina W" class="h-10 w-auto" width="61" height="40"><p class="mt-5 text-sm font-semibold text-amber-ink">Private panel</p><h1 class="mt-1 text-2xl font-bold text-ink">Set up two-step verification</h1><p class="mt-2 text-sm text-ink">Every account needs a second step. Scan the code with an authenticator app, then enter the six digits it shows.</p><div class="mx-auto mt-5 h-48 w-48" role="img" aria-label="QR code for your authenticator app">{{ qr_code }}</div><p class="mt-4 text-sm text-ink">Cannot scan it? Enter this key by hand:</p><p class="mt-1 break-all font-mono text-sm text-ink" data-mfa-secret>{{ secret }}</p><div class="mt-6"><label class="ui-label" for="{{ form.token.id_for_label }}">{{ form.token.label }}</label>{{ form.token }}{% for error in form.token.errors %}<p class="ui-error" role="alert">{{ error }}</p>{% endfor %}</div><button class="ui-button ui-button-primary mt-6 w-full" type="submit">Turn on two-step verification</button></form></main>{% endblock %}
+{% extends "layouts/base.html" %}{% load i18n %}
+{% block body %}
+<main id="main" class="mx-auto flex min-h-screen max-w-md items-center p-4">
+  <form method="post" class="ui-card w-full">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <img src="https://www.luminaw.co/brand/logo.webp" alt="Lúmina W" class="h-10 w-auto" width="61" height="40">
+    <p class="mt-5 text-sm font-semibold text-amber-ink dark:text-action">{% trans "Private panel" %}</p>
+    <h1 class="mt-1 text-2xl font-bold text-ink dark:text-slate-100">{% trans "Set up two-step verification" %}</h1>
+    <p class="mt-2 text-sm text-ink dark:text-slate-300">{% trans "Every account needs a second step. Scan the code with an authenticator app, then enter the six digits it shows." %}</p>
+    <div class="mx-auto mt-5 h-48 w-48 rounded-ui-sm bg-white p-2" role="img" aria-label="{% trans 'QR code for your authenticator app' %}">{{ qr_code }}</div>
+    <p class="mt-4 text-sm text-ink dark:text-slate-300">{% trans "Cannot scan it? Enter this key by hand:" %}</p>
+    <p class="mt-1 break-all font-mono text-sm text-ink dark:text-slate-100" data-mfa-secret>{{ secret }}</p>
+    <div class="mt-6">
+      <label class="ui-label" for="{{ form.token.id_for_label }}">{{ form.token.label }}</label>
+      {{ form.token }}
+      {% for error in form.token.errors %}<p class="ui-error" role="alert">{{ error }}</p>{% endfor %}
+    </div>
+    <button class="ui-button ui-button-primary mt-6 w-full" type="submit">{% trans "Turn on two-step verification" %}</button>
+  </form>
+</main>
+{% endblock %}

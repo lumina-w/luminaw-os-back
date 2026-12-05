@@ -25,7 +25,9 @@ def destination_problem(url):
     host = (parts.hostname or "").lower()
     if parts.username is not None or parts.password is not None:
         return "Producer base URLs must not carry credentials."
-    if parts.scheme == "http":
+    if parts.scheme == "http" and settings.DEBUG and host in {"localhost", "127.0.0.1", "::1"}:
+        pass
+    elif parts.scheme == "http":
         if not host or "." in host or ":" in host or host == "localhost":
             return "Plain HTTP is allowed only to a private network alias such as mikairo-production-nginx."
     elif parts.scheme != "https":
@@ -49,6 +51,8 @@ class SyncKind(models.TextChoices):
     FULL = "full", "Full reconciliation"
     ACTIVITY = "activity", "Daily activity"
     METRICS = "metrics", "Metric computation"
+    PROFILE = "profile", "Commercial profile"
+    CATALOG = "catalog", "Product catalog"
 
 
 class ProductSource(models.Model):
@@ -60,6 +64,12 @@ class ProductSource(models.Model):
     # CharField, not URLField: Django's URLValidator refuses single-label hosts such as
     # mikairo-production-nginx, the private network alias production uses (ADR-013).
     base_url = models.CharField(max_length=200, validators=[validate_https], help_text="Up to and including /internal/commercial/v1, without a trailing slash.")
+    # The producer's catalog API (mikairo-back ADR 0016) lives beside the commercial one and
+    # carries the product's public facts: copy, availability, plans, features and FAQs.
+    catalog_base_url = models.CharField(
+        max_length=200, blank=True, default="", db_default="", validators=[validate_https],
+        help_text="Up to and including /internal/catalog/v1, without a trailing slash. Blank: no catalog is pulled.",
+    )
     enabled = models.BooleanField(default=False, help_text="Only enabled sources are pulled by the scheduler.")
     environment = models.CharField(max_length=8, blank=True, editable=False)
     contract_version = models.CharField(max_length=20, blank=True, editable=False)
@@ -122,6 +132,53 @@ class SyncRun(models.Model):
 
     def __str__(self):
         return f"{self.source} {self.kind} {self.status}"
+
+
+class ProductProfile(models.Model):
+    """The producer's commercial profile as last reported by `/profile` (contract 1.1.0).
+
+    Producer-owned: the product sets every value from its deployment configuration.
+    Lúmina OS never edits it, and a sync replaces it whole.
+    """
+
+    source = models.OneToOneField(ProductSource, on_delete=models.CASCADE, related_name="profile")
+    display_name = models.CharField(max_length=120, blank=True)
+    summary = models.TextField(blank=True)
+    value_proposition = models.TextField(blank=True)
+    commercial_status = models.CharField(max_length=16, blank=True)
+    in_production = models.BooleanField(null=True)
+    launched_on = models.DateField(null=True, blank=True)
+    environments = models.JSONField(default=list, blank=True)
+    clients = models.JSONField(default=list, blank=True)
+    links = models.JSONField(default=list, blank=True)
+    generated_at = models.DateTimeField()
+    synced_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.source} profile"
+
+
+class ProductCatalog(models.Model):
+    """The producer's product catalog as last read from `/internal/catalog/v1` (ADR 0016).
+
+    Producer-owned, like the profile: a sync replaces every resource whole and Lúmina OS
+    never edits the replica directly. The technical profile is written through the
+    producer's API (`integrations.sync.update_technical`) and the replica takes its answer.
+    Localized texts keep both languages.
+    """
+
+    source = models.OneToOneField(ProductSource, on_delete=models.CASCADE, related_name="catalog")
+    product = models.JSONField(default=dict, blank=True)
+    features = models.JSONField(default=list, blank=True)
+    plans = models.JSONField(default=list, blank=True)
+    faqs = models.JSONField(default=list, blank=True)
+    # Commercial status and technical map (mikairo-back ADR 0017); empty when the producer does not offer it.
+    technical = models.JSONField(default=dict, blank=True)
+    updated_at = models.DateTimeField(null=True, blank=True, help_text="Latest updated_at the producer reported across the resources.")
+    synced_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.source} catalog"
 
 
 class ExternalAccount(models.Model):

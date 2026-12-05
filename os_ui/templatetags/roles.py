@@ -25,3 +25,16 @@ def allowed(url_name, user):
         return True
     role = role_of(user)
     return role is not None and role >= required
+
+
+@register.filter
+def initials(user):
+    """Return two uppercase initials for the signed-in user's avatar."""
+    if not user or not getattr(user, "is_authenticated", False):
+        return "?"
+    first = (getattr(user, "first_name", "") or "").strip()
+    last = (getattr(user, "last_name", "") or "").strip()
+    if first and last:
+        return f"{first[0]}{last[0]}".upper()
+    name = (first or getattr(user, "username", "") or "").strip()
+    return (name[:2] or "?").upper()

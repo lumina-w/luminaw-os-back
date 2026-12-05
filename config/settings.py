@@ -1,4 +1,5 @@
 import os
+import json
 from datetime import timedelta
 from pathlib import Path
 
@@ -18,14 +19,20 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+if DEBUG:
+    CSRF_TRUSTED_ORIGINS = list(
+        dict.fromkeys([*CSRF_TRUSTED_ORIGINS, "http://localhost:5173", "http://127.0.0.1:5173"])
+    )
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
-    "django_otp", "django_otp.plugins.otp_totp", "axes", "os_ui", "integrations",
+    "drf_spectacular", "drf_spectacular_sidecar",
+    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "infra", "orchestration", "commercial", "projects", "finance", "engineering", "security", "design", "product_intel", "executive", "knowledgebase", "marketing", "support", "autonomy", "integrations", "public_api", "handbook", "api",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware", "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware", "django_otp.middleware.OTPMiddleware", "os_ui.middleware.RequireMFAMiddleware",
     "os_ui.audit.AuditMiddleware", "django.contrib.messages.middleware.MessageMiddleware",
@@ -34,7 +41,7 @@ MIDDLEWARE = [
 ]
 AUTHENTICATION_BACKENDS = ["axes.backends.AxesStandaloneBackend", "django.contrib.auth.backends.ModelBackend"]
 ROOT_URLCONF = "config.urls"
-TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [], "APP_DIRS": True, "OPTIONS": {"builtins": ["os_ui.templatetags.roles"], "context_processors": ["django.template.context_processors.request", "django.contrib.auth.context_processors.auth", "django.contrib.messages.context_processors.messages"]}}]
+TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": [], "APP_DIRS": True, "OPTIONS": {"builtins": ["os_ui.templatetags.roles"], "context_processors": ["django.template.context_processors.request", "django.template.context_processors.i18n", "django.contrib.auth.context_processors.auth", "django.contrib.messages.context_processors.messages"]}}]
 WSGI_APPLICATION = "config.wsgi.application"
 
 database_url = os.environ.get("DATABASE_URL", "").strip()
@@ -45,6 +52,9 @@ elif DEBUG:
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 else:
     raise ImproperlyConfigured("DATABASE_URL is required when DJANGO_DEBUG is false.")
+if DATABASES["default"]["ENGINE"].endswith("sqlite3"):
+    # The job queue schema is PL/pgSQL; on SQLite the queue is only reachable through procrastinate's in-memory connector.
+    MIGRATION_MODULES = {"procrastinate": None}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -53,7 +63,12 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "en"
+LANGUAGES = [
+    ("en", "English"),
+    ("es", "Español"),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "America/Bogota"
 USE_I18N = True
 USE_TZ = True
@@ -116,8 +131,100 @@ INTEGRATIONS_SIGNING_KEY = os.environ.get("INTEGRATIONS_SIGNING_KEY", "").strip(
 INTEGRATIONS_SIGNING_KEY_ID = os.environ.get("INTEGRATIONS_SIGNING_KEY_ID", "").strip()
 # The only hosts a producer base URL may point to (SSRF guard). Empty allows none, so no source can be pulled.
 INTEGRATIONS_ALLOWED_HOSTS = [h.strip().lower() for h in os.environ.get("INTEGRATIONS_ALLOWED_HOSTS", "").split(",") if h.strip()]
+# Local integration credentials are kept outside version control. Production uses environment variables.
+if DEBUG and (BASE_DIR / ".env.integration.json").is_file():
+    with (BASE_DIR / ".env.integration.json").open(encoding="utf-8") as local_env:
+        local_integrations = json.load(local_env).get("integrations", {})
+    INTEGRATIONS_SIGNING_KEY = INTEGRATIONS_SIGNING_KEY or local_integrations.get("signing_key", "")
+    INTEGRATIONS_SIGNING_KEY_ID = INTEGRATIONS_SIGNING_KEY_ID or local_integrations.get("key_id", "")
+    if not INTEGRATIONS_ALLOWED_HOSTS:
+        INTEGRATIONS_ALLOWED_HOSTS = local_integrations.get("allowed_hosts", [])
+
 # Integration alerts (IPI-OBS-04). Empty: alerts are only logged.
 INTEGRATIONS_ALERT_EMAILS = [a.strip() for a in os.environ.get("INTEGRATIONS_ALERT_EMAILS", "").split(",") if a.strip()]
+
+# Business OS providers. Every value is read from the environment; none is stored in the database.
+GITHUB_APP_ID = os.environ.get("GITHUB_APP_ID", "").strip()
+# PEM private key of the GitHub App; literal "\n" sequences are accepted for one-line env files.
+GITHUB_APP_PRIVATE_KEY = os.environ.get("GITHUB_APP_PRIVATE_KEY", "").replace("\\n", "\n").strip()
+GITHUB_APP_INSTALLATION_ID = os.environ.get("GITHUB_APP_INSTALLATION_ID", "").strip()
+GITHUB_WEBHOOK_SECRET = os.environ.get("GITHUB_WEBHOOK_SECRET", "").strip()
+# Client projects get their repositories from these dev-standards template repositories (owner/name, comma separated),
+# created under GITHUB_PROJECT_OWNER (the organization the GitHub App is installed on).
+GITHUB_PROJECT_TEMPLATES = [item.strip() for item in os.environ.get("GITHUB_PROJECT_TEMPLATES", "").split(",") if item.strip()]
+GITHUB_PROJECT_OWNER = os.environ.get("GITHUB_PROJECT_OWNER", "").strip()
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+# Signs (HMAC-SHA256, X-Lumina-Signature) what marketing posts to a social account's publishing webhook. Empty: webhook publishing fails and nothing is sent.
+MARKETING_WEBHOOK_SECRET = os.environ.get("MARKETING_WEBHOOK_SECRET", "").strip()
+# Official TRM (pesos per US dollar), published daily by the Superintendencia Financiera on datos.gov.co. Empty disables the fetch.
+TRM_SOURCE_URL = os.environ.get("TRM_SOURCE_URL", "https://www.datos.gov.co/resource/32sa-8pi3.json").strip()
+VERCEL_TOKEN = os.environ.get("VERCEL_TOKEN", "").strip()
+VERCEL_TEAM_ID = os.environ.get("VERCEL_TEAM_ID", "").strip()
+CLOUDFLARE_API_TOKEN = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
+HOSTINGER_API_TOKEN = os.environ.get("HOSTINGER_API_TOKEN", "").strip()
+# Recipients of the operations agent's daily briefing; empty keeps it in the OS only.
+OS_BRIEFING_EMAILS = [a.strip() for a in os.environ.get("OS_BRIEFING_EMAILS", "").split(",") if a.strip()]
+
+# Public catalog endpoints for luminaw-page. When set, callers must send Authorization: Bearer <token>.
+PUBLIC_CATALOG_TOKEN = os.environ.get("PUBLIC_CATALOG_TOKEN", "").strip()
+
+# Map exact landing origins to their public product slug. An empty map disables intake.
+PUBLIC_LEAD_ORIGINS = json.loads(os.environ.get("PUBLIC_LEAD_ORIGINS", "{}"))
+PUBLIC_LEAD_TURNSTILE_SECRET = os.environ.get("PUBLIC_LEAD_TURNSTILE_SECRET", "").strip()
+PUBLIC_LEAD_TURNSTILE_VERIFY_URL = os.environ.get("PUBLIC_LEAD_TURNSTILE_VERIFY_URL", "").strip()
+PUBLIC_LEAD_NOTIFICATION_EMAILS = env_list("PUBLIC_LEAD_NOTIFICATION_EMAILS")
+
+# Internal panel API (/api/v1/) for luminaw-os-front. Session + CSRF + MFA + role permissions, JSON only.
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+        "api.authentication.AgentTokenAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "api.permissions.IsVerifiedOSUser",
+    ],
+    "DEFAULT_RENDERER_CLASSES": [
+        "rest_framework.renderers.JSONRenderer",
+    ],
+    "DEFAULT_PARSER_CLASSES": [
+        "rest_framework.parsers.JSONParser",
+    ],
+    "EXCEPTION_HANDLER": "api.exceptions.exception_handler",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+# OpenAPI reference for Lúmina W developers (/api/v1/docs/): staff with a verified MFA session only.
+# Swagger UI assets come from the sidecar package, so the page loads nothing from outside the origin.
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Lúmina OS internal API",
+    "DESCRIPTION": "Panel API consumed by luminaw-os-front. Session + CSRF + TOTP MFA + role permissions.",
+    "VERSION": "1.0.0",
+    "SCHEMA_PATH_PREFIX": r"/api/v1",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "SERVE_PERMISSIONS": ["api.permissions.IsLuminaDeveloper"],
+    "SWAGGER_UI_DIST": "SIDECAR",
+    "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
+    "REDOC_DIST": "SIDECAR",
+    "ENUM_NAME_OVERRIDES": {
+        "TaskStatusEnum": "work.models.Task.Status",
+        "ObjectiveStatusEnum": "work.models.Objective.Status",
+        "RunStatusEnum": "work.models.Run.Status",
+        "PriorityEnum": "work.models.Priority",
+        "SecurityAlertSeverityEnum": "hub.models.SecurityAlert.Severity",
+        "IncidentSeverityEnum": "infra.models.Incident.Severity",
+        "IncidentStatusEnum": "infra.models.Incident.Status",
+        "VulnerabilityStatusEnum": "security.models.Vulnerability.Status",
+        "SecurityAuditStatusEnum": "security.models.SecurityAudit.Status",
+        "KnowledgeEntryKindEnum": "knowledgebase.models.Entry.Kind",
+        "KnowledgeEntrySourceEnum": "knowledgebase.models.Entry.Source",
+        "ProjectMemberRoleEnum": "projects.models.Member.Role",
+        "InvitableRoleEnum": "governance.models.Invitation.INVITABLE_CHOICES",
+        "ImpactEnum": "engineering.models.TechDebt.Impact",
+        "MarketingChannelEnum": "marketing.models.Channel",
+        "SocialChannelEnum": "marketing.models.SOCIAL_CHANNEL_CHOICES",
+        "TicketChannelEnum": "support.models.Ticket.Channel",
+    },
+}
 
 # Outgoing email: the Brevo SMTP relay in production, with a key used by Lúmina OS only. Console when unset.
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "").strip()

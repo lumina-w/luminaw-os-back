@@ -1,44 +1,77 @@
-{% extends "layouts/panel.html" %}
+{% extends "layouts/panel.html" %}{% load i18n %}
 {% block content %}
-{% include "molecules/page-header.html" with eyebrow="Operations" title="Integrations" description="Product data pulled into Lúmina OS. This page reads the local copy only; the cron service does the pulling." %}
+{% trans "Operations" as h_eyebrow %}
+{% trans "Integrations" as h_title %}
+{% trans "Product data pulled into Lúmina OS. This page reads the local copy only; the cron service does the pulling." as h_desc %}
+{% include "molecules/page-header.html" with eyebrow=h_eyebrow title=h_title description=h_desc %}
 {% for item in sources %}
 <section class="ui-card mb-6" data-source="{{ item.source.slug }}">
   <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h2 class="text-lg font-bold text-ink">{{ item.source.name }}</h2>
-      <p class="text-sm text-slate-600">{{ item.source.base_url }}{% if item.source.contract_version %} · contract {{ item.source.contract_version }}{% endif %}{% if item.source.environment %} · {{ item.source.environment }}{% endif %}</p>
+      <h2 class="text-lg font-bold text-ink dark:text-slate-100">{{ item.source.name }}</h2>
+      <p class="text-sm text-slate-600 dark:text-slate-400">{{ item.source.base_url }}{% if item.source.contract_version %} · {% trans "contract" %} {{ item.source.contract_version }}{% endif %}{% if item.source.environment %} · {{ item.source.environment }}{% endif %}</p>
     </div>
     <div class="flex flex-wrap gap-2">
       {% with state=item.health.state %}
-      {% if state == "disabled" %}{% include "atoms/status-badge.html" with label="Disabled" tone="neutral" %}
-      {% elif state == "pending" %}{% include "atoms/status-badge.html" with label="Waiting for the first sync" tone="info" %}
-      {% elif state == "circuit_open" %}{% include "atoms/status-badge.html" with label="Paused after failures" tone="error" %}
-      {% elif state == "stale" %}{% include "atoms/status-badge.html" with label="Stale: no event pull in 30 minutes" tone="error" %}
-      {% elif state == "reconciling" %}{% include "atoms/status-badge.html" with label="Reconciliation pending" tone="info" %}
-      {% elif state == "degraded" %}{% include "atoms/status-badge.html" with label="Degraded: last tick failed" tone="error" %}
-      {% else %}{% include "atoms/status-badge.html" with label="Healthy" tone="success" %}{% endif %}
+      {% if state == "disabled" %}{% trans "Disabled" as badge_label %}{% include "atoms/status-badge.html" with label=badge_label tone="neutral" %}
+      {% elif state == "pending" %}{% trans "Waiting for the first sync" as badge_label %}{% include "atoms/status-badge.html" with label=badge_label tone="info" %}
+      {% elif state == "circuit_open" %}{% trans "Paused after failures" as badge_label %}{% include "atoms/status-badge.html" with label=badge_label tone="error" %}
+      {% elif state == "stale" %}{% trans "Stale: no event pull in 30 minutes" as badge_label %}{% include "atoms/status-badge.html" with label=badge_label tone="error" %}
+      {% elif state == "reconciling" %}{% trans "Reconciliation pending" as badge_label %}{% include "atoms/status-badge.html" with label=badge_label tone="info" %}
+      {% elif state == "degraded" %}{% trans "Degraded: last tick failed" as badge_label %}{% include "atoms/status-badge.html" with label=badge_label tone="error" %}
+      {% else %}{% trans "Healthy" as badge_label %}{% include "atoms/status-badge.html" with label=badge_label tone="success" %}{% endif %}
       {% endwith %}
     </div>
   </div>
   <dl class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-    {% for label, run in item.last_success %}<div><dt class="ui-label">Last {{ label|lower }}</dt><dd class="mt-1 text-sm text-slate-700">{% if run %}{{ run.started_at }} ({{ run.records }} records){% else %}Never{% endif %}</dd></div>{% endfor %}
-    <div><dt class="ui-label">Drift in last reconciliation</dt><dd class="mt-1 text-sm text-slate-700">{{ item.drift|default_if_none:"No reconciliation yet" }}</dd></div>
-    <div><dt class="ui-label">Data as of</dt><dd class="mt-1 text-sm text-slate-700">{{ item.health.data_as_of|default_if_none:"No successful sync yet" }}</dd></div>
-    <div><dt class="ui-label">Event cursor</dt><dd class="mt-1 text-sm text-slate-700">{{ item.source.event_cursor|default:"Start" }}</dd></div>
-    <div><dt class="ui-label">Capabilities</dt><dd class="mt-1 text-sm text-slate-700">{{ item.source.capabilities|join:", "|default:"Unknown until the first metadata pull" }}</dd></div>
+    {% for label, run in item.last_success %}<div><dt class="ui-label">{% blocktrans with kind=label|lower %}Last {{ kind }}{% endblocktrans %}</dt><dd class="mt-1 text-sm text-slate-700 dark:text-slate-300">{% if run %}{% blocktrans with ts=run.started_at count=run.records %}{{ ts }} ({{ count }} records){% endblocktrans %}{% else %}{% trans "Never" %}{% endif %}</dd></div>{% endfor %}
+    <div><dt class="ui-label">{% trans "Drift in last reconciliation" %}</dt><dd class="mt-1 text-sm text-slate-700 dark:text-slate-300">{% if item.drift is not None %}{{ item.drift }}{% else %}{% trans "No reconciliation yet" %}{% endif %}</dd></div>
+    <div><dt class="ui-label">{% trans "Data as of" %}</dt><dd class="mt-1 text-sm text-slate-700 dark:text-slate-300">{% if item.health.data_as_of %}{{ item.health.data_as_of }}{% else %}{% trans "No successful sync yet" %}{% endif %}</dd></div>
+    <div><dt class="ui-label">{% trans "Event cursor" %}</dt><dd class="mt-1 text-sm text-slate-700 dark:text-slate-300">{% if item.source.event_cursor %}{{ item.source.event_cursor }}{% else %}{% trans "Start" %}{% endif %}</dd></div>
+    <div><dt class="ui-label">{% trans "Capabilities" %}</dt><dd class="mt-1 text-sm text-slate-700 dark:text-slate-300">{% if item.source.capabilities %}{{ item.source.capabilities|join:", " }}{% else %}{% trans "Unknown until the first metadata pull" %}{% endif %}</dd></div>
   </dl>
-  {% if item.last_failure %}<p class="mt-4 text-sm text-slate-600">Last failure: {{ item.last_failure.kind }} at {{ item.last_failure.started_at }}, code <code>{{ item.last_failure.error_code }}</code>{% if item.last_failure.detail %} ({{ item.last_failure.detail }}){% endif %}.</p>{% endif %}
+  {% if item.last_failure %}<p class="mt-4 text-sm text-slate-600 dark:text-slate-400">{% trans "Last failure" %}: {{ item.last_failure.kind }} {{ item.last_failure.started_at }}, <code>{{ item.last_failure.error_code }}</code>{% if item.last_failure.detail %} ({{ item.last_failure.detail }}){% endif %}.</p>{% endif %}
   {% if item.metrics %}
-  <h3 class="mt-6 text-sm font-bold text-ink">Latest indicators</h3>
-  <ul class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{% for metric in item.metrics %}<li class="text-sm text-slate-700">{{ metric.metric }}: <strong>{{ metric.value.normalize }}</strong> <span class="text-slate-600">({{ metric.date }})</span></li>{% endfor %}</ul>
+  <h3 class="mt-6 text-sm font-bold text-ink dark:text-slate-100">{% trans "Latest indicators" %}</h3>
+  <ul class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{% for metric in item.metrics %}<li class="text-sm text-slate-700 dark:text-slate-300">{{ metric.metric }}: <strong>{{ metric.value.normalize }}</strong> <span class="text-slate-600 dark:text-slate-400">({{ metric.date }})</span></li>{% endfor %}</ul>
   {% endif %}
 </section>
 {% empty %}
-<section class="ui-card"><p class="py-8 text-center text-slate-600">No sources yet. Add one in Django admin under Product sources.</p></section>
+<section class="ui-card"><p class="py-8 text-center text-slate-600 dark:text-slate-400">{% trans "No sources yet. Add one in Django admin under Product sources." %}</p></section>
 {% endfor %}
 <section class="ui-card">
-  <h2 class="mb-4 text-lg font-bold text-ink">Recent sync runs</h2>
-  <div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="border-b border-slate-200 text-xs uppercase text-slate-600"><tr><th class="px-4 py-3">Started</th><th class="px-4 py-3">Source</th><th class="px-4 py-3">Job</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Read</th><th class="px-4 py-3">Created / updated / skipped</th><th class="px-4 py-3">Retries</th><th class="px-4 py-3">Error</th></tr></thead>
-  <tbody>{% for run in runs %}<tr class="border-b border-slate-100"><td class="px-4 py-3">{{ run.started_at }}</td><td class="px-4 py-3">{{ run.source.slug }}</td><td class="px-4 py-3">{{ run.get_kind_display }}</td><td class="px-4 py-3">{{ run.get_status_display }}</td><td class="px-4 py-3">{{ run.records }}</td><td class="px-4 py-3">{{ run.created }} / {{ run.updated }} / {{ run.skipped }}</td><td class="px-4 py-3">{{ run.retries }}</td><td class="px-4 py-3">{{ run.error_code|default:"" }}</td></tr>{% empty %}<tr><td colspan="8" class="px-4 py-8 text-center text-slate-600">No runs yet.</td></tr>{% endfor %}</tbody></table></div>
+  <h2 class="mb-4 text-lg font-bold text-ink dark:text-slate-100">{% trans "Recent sync runs" %}</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-slate-200 text-xs uppercase text-slate-600 dark:border-slate-800 dark:text-slate-400">
+        <tr>
+          <th class="px-4 py-3">{% trans "Started" %}</th>
+          <th class="px-4 py-3">{% trans "Source" %}</th>
+          <th class="px-4 py-3">{% trans "Job" %}</th>
+          <th class="px-4 py-3">{% trans "Status" %}</th>
+          <th class="px-4 py-3">{% trans "Read" %}</th>
+          <th class="px-4 py-3">{% trans "Created / updated / skipped" %}</th>
+          <th class="px-4 py-3">{% trans "Retries" %}</th>
+          <th class="px-4 py-3">{% trans "Error" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for run in runs %}
+          <tr class="border-b border-slate-100 dark:border-slate-800/80">
+            <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ run.started_at }}</td>
+            <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ run.source.slug }}</td>
+            <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ run.get_kind_display }}</td>
+            <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ run.get_status_display }}</td>
+            <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ run.records }}</td>
+            <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ run.created }} / {{ run.updated }} / {{ run.skipped }}</td>
+            <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ run.retries }}</td>
+            <td class="px-4 py-3 text-slate-700 dark:text-slate-300">{{ run.error_code|default:"" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="px-4 py-8 text-center text-slate-600 dark:text-slate-400">{% trans "No runs yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </section>
 {% endblock %}

@@ -7,6 +7,9 @@
 - `reconcile_full`: every account, plus a detail lookup of local accounts the
   list no longer returns; differences are corrected and counted as drift.
 - `sync_activity`: daily aggregates, never recomputed from raw events.
+- `sync_profile`: the product's commercial profile (contract 1.1.0), replaced whole.
+- `sync_catalog`: the product catalog (product copy, features, plans, FAQs) from the
+  producer's `/internal/catalog/v1` (mikairo-back ADR 0016), replaced whole.
 
 Every job records a `SyncRun` with what it read, created, updated and
 skipped. A malformed record fails its whole batch and the cursor stays put:
@@ -19,7 +22,7 @@ import logging
 import uuid
 from contextlib import contextmanager
 from datetime import timedelta
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -31,9 +34,15 @@ from django.utils.dateparse import parse_date, parse_datetime
 from os_ui.audit import record as audit
 from os_ui.models import AuditEvent
 
+from infra.surfaces import apply_catalog_surfaces
+
+from . import catalog as catalog_contract
 from .alerts import alert
 from .client import ProducerError
-from .models import AlertNotice, ActivityDaily, CommercialEvent, ExternalAccount, ProductSource, SyncKind, SyncRun
+from .models import (
+    AlertNotice, ActivityDaily, CommercialEvent, ExternalAccount, ProductCatalog, ProductProfile, ProductSource, SyncKind, SyncRun,
+    destination_problem,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +67,12 @@ SCOPE_META = "commercial.meta:read"
 SCOPE_ACCOUNTS = "commercial.accounts:read"
 SCOPE_EVENTS = "commercial.events:read"
 SCOPE_ACTIVITY = "commercial.activity:read"
+
+# Enums of contract 1.1.0 (`ProductProfile`); anything else fails the run instead of reaching a page.
+PROFILE_STATUSES = ("internal", "beta", "presale", "live", "paused", "discontinued")
+PROFILE_ENVIRONMENTS = ("prod", "stg", "dev", "local")
+PROFILE_LINK_KINDS = ("repository", "documentation", "design", "dashboard", "monitoring", "status", "support", "legal", "marketing", "other")
+PROFILE_MAX_ITEMS = 100
 
 
 def instant(raw):
@@ -134,6 +149,17 @@ def _finish(run, status, code="", detail=""):
     if run.client is not None:
         run.retries = run.client.retries - run.retries_before
     run.save()
+    if status == SyncRun.Status.FAILED:
+        from work.events import publish
+
+        publish(
+            "integrations.sync_failed",
+            source="integrations",
+            instance=run,
+            object_type="sync_run",
+            product=run.source.product_id,
+            payload={"source": run.source.slug, "kind": run.kind, "error_code": code},
+        )
 
 
 def record_tick(source, succeeded):
@@ -399,6 +425,185 @@ def sync_activity(source, client):
                         source.activity_through = day
                 source.save(update_fields=["activity_through"])
             start = end + timedelta(days=1)
+
+
+def _profile_text(value, name, max_length, required=False):
+    if value is None and not required:
+        return ""
+    if not isinstance(value, str) or len(value) > max_length or (required and not value.strip()):
+        raise ProducerError("invalid_response", detail=f"Bad profile {name}.")
+    return value
+
+
+def _profile_url(value, name, required=False):
+    """Only absolute http(s) URLs reach the replica: the panel renders them as links."""
+    if value is None and not required:
+        return None
+    text = _profile_text(value, name, 2000, required=True)
+    parts = urlsplit(text)
+    if parts.scheme not in ("http", "https") or not parts.netloc:
+        raise ProducerError("invalid_response", detail=f"Bad profile {name}.")
+    return text
+
+
+def _profile_list(body, name):
+    value = body.get(name)
+    if not isinstance(value, list) or len(value) > PROFILE_MAX_ITEMS or not all(isinstance(item, dict) for item in value):
+        raise ProducerError("invalid_response", detail=f"Bad profile {name}.")
+    return value
+
+
+def parse_profile(source, body):
+    """Validate a `ProductProfile` body into replica fields; ProducerError on anything off contract."""
+    if not isinstance(body, dict) or body.get("product") != source.slug:
+        raise ProducerError("product_mismatch", detail="Profile of another product.")
+    status = body.get("commercial_status")
+    if status is not None and status not in PROFILE_STATUSES:
+        raise ProducerError("invalid_response", detail="Bad profile commercial_status.")
+    in_production = body.get("in_production")
+    if in_production is not None and not isinstance(in_production, bool):
+        raise ProducerError("invalid_response", detail="Bad profile in_production.")
+    launched_on = None
+    if body.get("launched_on") is not None:
+        launched_on = parse_date(_profile_text(body["launched_on"], "launched_on", 10))
+        if launched_on is None:
+            raise ProducerError("invalid_response", detail="Bad profile launched_on.")
+    environments, seen = [], set()
+    for item in _profile_list(body, "environments"):
+        name = item.get("name")
+        if name not in PROFILE_ENVIRONMENTS or name in seen:
+            raise ProducerError("invalid_response", detail="Bad profile environment.")
+        seen.add(name)
+        environments.append({"name": name, **{kind: _profile_url(item.get(kind), f"environments.{kind}") for kind in ("app_url", "docs_url", "api_url")}})
+    clients = [
+        {
+            "name": _profile_text(item.get("name"), "clients.name", 160, required=True),
+            "url": _profile_url(item.get("url"), "clients.url"),
+            "segment": _profile_text(item.get("segment"), "clients.segment", 80) or None,
+        }
+        for item in _profile_list(body, "clients")
+    ]
+    links = []
+    for item in _profile_list(body, "links"):
+        if item.get("kind") not in PROFILE_LINK_KINDS:
+            raise ProducerError("invalid_response", detail="Bad profile links.kind.")
+        links.append({
+            "kind": item["kind"],
+            "label": _profile_text(item.get("label"), "links.label", 120, required=True),
+            "url": _profile_url(item.get("url"), "links.url", required=True),
+        })
+    return {
+        "display_name": _profile_text(body.get("display_name"), "display_name", 120),
+        "summary": _profile_text(body.get("summary"), "summary", 1000),
+        "value_proposition": _profile_text(body.get("value_proposition"), "value_proposition", 2000),
+        "commercial_status": status or "",
+        "in_production": in_production,
+        "launched_on": launched_on,
+        "environments": environments,
+        "clients": clients,
+        "links": links,
+        "generated_at": instant(body.get("generated_at")),
+    }
+
+
+def sync_profile(source, client):
+    with tracked(source, SyncKind.PROFILE, client) as run:
+        fields = parse_profile(source, client.get("/profile", SCOPE_META))
+        if fields["generated_at"] is None:
+            raise ProducerError("invalid_response", detail="Bad profile generated_at.")
+        run.records = 1
+        profile = ProductProfile.objects.filter(source=source).first()
+        if profile is None:
+            ProductProfile.objects.create(source=source, **fields)
+            count(run, CREATED)
+            return
+        changed = [name for name, value in fields.items() if name != "generated_at" and getattr(profile, name) != value]
+        for name, value in fields.items():
+            setattr(profile, name, value)
+        profile.save()
+        count(run, UPDATED if changed else SKIPPED)
+
+
+def sync_catalog(source, client):
+    """Replace the catalog replica with the producer's product, features, plans and FAQs.
+
+    The catalog API is a sibling of the commercial one on the same private server and
+    trusts the same signing key; the client reaches it by absolute URL, checked against
+    the destination allowlist like the commercial base URL.
+    """
+    with tracked(source, SyncKind.CATALOG, client) as run:
+        base = source.catalog_base_url.rstrip("/")
+        problem = destination_problem(base) if base else "No catalog base URL."
+        if problem:
+            raise ProducerError("destination_not_allowed", detail=problem)
+
+        def read(path):
+            run.pages += 1
+            return client.get(f"{base}{path}", catalog_contract.SCOPE_CATALOG)
+
+        product = catalog_contract.parse_product(read("/product"), source.slug)
+        features = catalog_contract.ordered(catalog_contract.parse_feature(row) for row in catalog_contract.items(read("/features"), "features"))
+        plans = catalog_contract.ordered(catalog_contract.parse_plan(row) for row in catalog_contract.items(read("/plans"), "plans"))
+        faqs = catalog_contract.ordered(catalog_contract.parse_faq(row) for row in catalog_contract.items(read("/faqs"), "faqs"))
+        try:
+            technical = catalog_contract.parse_technical(read("/technical"))
+        except ProducerError as exc:
+            # A producer before ADR 0017 answers 404: the rest of the catalog still syncs.
+            if exc.status != 404:
+                raise
+            technical = {}
+        stamps = [product["updated_at"], *(row["updated_at"] for row in (*features, *plans, *faqs))]
+        if technical:
+            stamps.append(technical["updated_at"])
+        fields = {
+            "product": product, "features": features, "plans": plans, "faqs": faqs, "technical": technical,
+            "updated_at": max(parse_datetime(stamp) for stamp in stamps),
+        }
+        run.records = 1 + len(features) + len(plans) + len(faqs)
+        replica = ProductCatalog.objects.filter(source=source).first()
+        if replica is None:
+            ProductCatalog.objects.create(source=source, **fields)
+            if technical:
+                apply_catalog_surfaces(source.product, technical["surfaces"])
+            count(run, CREATED)
+            return
+        changed = any(getattr(replica, name) != value for name, value in fields.items())
+        for name, value in fields.items():
+            setattr(replica, name, value)
+        replica.save()
+        if technical:
+            apply_catalog_surfaces(source.product, technical["surfaces"])
+        count(run, UPDATED if changed else SKIPPED)
+
+
+TECHNICAL_FIELDS = ("commercial_status", "in_production", "launched_on", "surfaces", "repositories", "stack", "clients", "links")
+
+
+def update_technical(source, client, changes):
+    """Write a partial technical profile through the producer and keep its answer in the replica.
+
+    The producer validates and owns the data; `If-Unmodified-Since` carries the replica's
+    `updated_at`, so an edit made elsewhere since the last read answers 409 instead of
+    being overwritten.
+    """
+    unknown = set(changes) - set(TECHNICAL_FIELDS)
+    if unknown:
+        raise ValueError(f"Unknown technical fields: {', '.join(sorted(unknown))}.")
+    base = source.catalog_base_url.rstrip("/")
+    problem = destination_problem(base) if base else "No catalog base URL."
+    if problem:
+        raise ProducerError("destination_not_allowed", detail=problem)
+    replica = ProductCatalog.objects.filter(source=source).first()
+    stamp = (replica.technical or {}).get("updated_at") if replica else None
+    body = client.patch(f"{base}/technical", catalog_contract.SCOPE_CATALOG_WRITE, changes, if_unmodified_since=stamp)
+    technical = catalog_contract.parse_technical(body)
+    if replica is None:
+        replica = ProductCatalog.objects.create(source=source, technical=technical)
+    else:
+        replica.technical = technical
+        replica.save(update_fields=["technical", "synced_at"])
+    apply_catalog_surfaces(source.product, technical["surfaces"])
+    return technical
 
 
 def enabled_sources():

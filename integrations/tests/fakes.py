@@ -13,6 +13,76 @@ from integrations.models import ProductSource
 from integrations.signer import AssertionSigner, generate_private_key_pem
 
 PREFIX = "/internal/commercial/v1"
+CATALOG_PREFIX = "/internal/catalog/v1"
+
+
+def localized(es, en):
+    return {"es": es, "en": en}
+
+
+def technical_fixture():
+    """A technical profile shaped like mikairo-back's `/internal/catalog/v1/technical` (ADR 0017)."""
+    return {
+        "commercial_status": "beta", "in_production": True, "launched_on": "2026-11-20",
+        "surfaces": [
+            {"code": "app_prod", "environment": "prod", "kind": "app", "label": "App", "url": "https://app.mikairo.test",
+             "provider": "vps", "service": "mikairo-production-nginx", "internal_port": 8081, "health_url": "https://app.mikairo.test/health",
+             "repository": "front"},
+            {"code": "landing_stg", "environment": "stg", "kind": "landing", "label": "Landing", "url": "https://stg.mikairo.test",
+             "provider": "vercel", "service": None, "internal_port": None, "health_url": None, "repository": None},
+            {"code": "api_local", "environment": "local", "kind": "api", "label": "API", "url": "http://localhost:8000",
+             "provider": None, "service": None, "internal_port": None, "health_url": None, "repository": None},
+        ],
+        "repositories": [
+            {"code": "front", "name": "mikairo-front", "role": "frontend", "url": "https://github.test/mikairo-front", "default_branch": "dev", "description": None},
+        ],
+        "stack": [
+            {"code": "react", "layer": "frontend", "category": "framework", "name": "React", "version": "19", "url": None, "repository": "front"},
+        ],
+        "clients": [{"name": "Acme", "url": None, "segment": "students"}],
+        "links": [{"kind": "status", "label": "Status", "url": "https://status.mikairo.test"}],
+        "runtime": {"python": "3.12.8", "django": "5.2", "djangorestframework": "3.16", "postgresql": "17.2"},
+        "updated_at": stamp(29),
+    }
+
+
+def catalog_fixture(slug):
+    """A catalog shaped like mikairo-back's `/internal/catalog/v1` answers."""
+    item = lambda code, title: {"code": code, "title": localized(title, title), "description": localized("Descripcion", "Description")}
+    return {
+        "/product": {
+            "slug": slug, "name": "Mikairo", "availability": "beta", "waitlist_url": None,
+            "app_url": "https://app.mikairo.test", "docs_url": "https://docs.mikairo.test", "support_email": "hola@mikairo.test",
+            "contact_whatsapp": "573001112233", "supported_locales": ["es", "en"],
+            "tagline": localized("Habitos que duran", "Habits that last"), "summary": localized("Resumen", "Summary"),
+            "value_proposition": {
+                "headline": localized("Titular", "Headline"), "subheadline": localized("Subtitulo", "Subheadline"),
+                "differentiators": [item("offline_first", "Offline")], "audiences": [item("students", "Students")],
+            },
+            "announcement": {"is_active": True, "text": localized("Lanzamiento", "Launch"), "cta_label": None, "cta_url": None},
+            "updated_at": stamp(28),
+        },
+        "/features": {"items": [
+            {"code": "streaks", "category": "habits", "status": "available", "is_highlighted": True, "sort_order": 2,
+             "name": localized("Rachas", "Streaks"), "summary": localized("Rachas", "Streaks"), "description": localized("Rachas", "Streaks"),
+             "docs_path": "/guide/streaks", "updated_at": stamp(27)},
+            {"code": "calendar", "category": "calendar", "status": "coming_soon", "is_highlighted": False, "sort_order": 1,
+             "name": localized("Calendario", "Calendar"), "summary": localized("Calendario", "Calendar"), "description": localized("Calendario", "Calendar"),
+             "docs_path": None, "updated_at": stamp(26)},
+        ]},
+        "/plans": {"items": [
+            {"code": "free", "status": "active", "is_featured": False, "sort_order": 0, "name": localized("Gratis", "Free"),
+             "description": localized("Gratis", "Free"), "badge": None, "pricing_mode": "free",
+             "prices": [{"currency": "COP", "interval": "month", "amount": "0.00", "launch_amount": None}],
+             "limits": [{"key": "habits", "value": 5, "value_type": "integer", "label": localized("Habitos", "Habits")}],
+             "feature_codes": ["streaks"], "cta_label": localized("Empezar", "Start"), "updated_at": stamp(29)},
+        ]},
+        "/technical": technical_fixture(),
+        "/faqs": {"items": [
+            {"code": "offline", "category": "offline", "surfaces": ["landing", "docs"], "is_published": True, "sort_order": 0,
+             "question": localized("Funciona sin red?", "Does it work offline?"), "answer": localized("Si", "Yes"), "updated_at": stamp(25)},
+        ]},
+    }
 SIGNING_KEY = generate_private_key_pem()
 
 
@@ -45,10 +115,21 @@ class FakeProducer:
         self.requests = []
         self.responses = []
         self.seen_jti = set()
+        self.catalog = catalog_fixture(slug)
+        self.patches = []
+        self.reject_patch = None
         self.meta = {
             "product": slug, "environment": environment, "contract_version": "1.0.2", "standard_version": "1.0.2",
             "capabilities": ["accounts", "events", "activity"], "reporting_timezone": "America/Bogota",
             "event_retention_days": 90, "server_time": stamp(30),
+        }
+        self.profile = {
+            "product": slug, "display_name": "Mi Kairo", "summary": "Habit tracking.", "value_proposition": "Build habits that last.",
+            "commercial_status": "beta", "in_production": False, "launched_on": None,
+            "environments": [{"name": "prod", "app_url": "https://app.mikairo.test", "docs_url": "https://docs.mikairo.test", "api_url": None}],
+            "clients": [{"name": "Pilot Co", "url": None, "segment": "pilot"}],
+            "links": [{"kind": "repository", "label": "API", "url": "https://git.mikairo.test/api"}],
+            "generated_at": stamp(30),
         }
 
     # Producer-side state changes, each written to the outbox like Mikairo does.
@@ -82,14 +163,25 @@ class FakeProducer:
         )
         assert claims["jti"] not in self.seen_jti, "a jti was reused"
         self.seen_jti.add(claims["jti"])
-        path = request.url.path.removeprefix(PREFIX)
-        self.requests.append({"path": path, "params": dict(request.url.params), "scope": claims["scope"], "headers": dict(request.headers)})
+        catalog = request.url.path.startswith(CATALOG_PREFIX)
+        path = request.url.path.removeprefix(CATALOG_PREFIX if catalog else PREFIX)
+        self.requests.append({"path": request.url.path if catalog else path, "params": dict(request.url.params), "scope": claims["scope"], "headers": dict(request.headers)})
         if self.failures:
             status, code, headers = self.failures.pop(0)
             return self.problem(status, code, headers)
         params = dict(request.url.params)
+        if catalog and request.method == "PATCH":
+            return self.patch_technical(path, claims, request)
+        if catalog:
+            if path not in self.catalog:
+                return self.problem(404, "not_found")
+            return self.ok(self.catalog[path], f"{CATALOG_PREFIX}{path}")
         if path == "/meta":
             return self.ok(self.meta, "/meta")
+        if path == "/profile":
+            if "profile" not in self.meta["capabilities"]:
+                return self.problem(404, "capability_not_supported")
+            return self.ok(self.profile, "/profile")
         if path == "/accounts":
             return self.page(self.account_list(params), params, "/accounts")
         if path.startswith("/accounts/"):
@@ -126,6 +218,22 @@ class FakeProducer:
         chunk = rows[:limit]
         next_cursor = chunk[-1]["sequence"] if chunk else str(after)
         return self.ok({"data": chunk, "page": {"next_cursor": next_cursor, "has_more": len(rows) > limit}}, "/events")
+
+    def patch_technical(self, path, claims, request):
+        if path != "/technical" or "/technical" not in self.catalog:
+            return self.problem(404, "not_found")
+        if claims["scope"] != "catalog:write":
+            return self.problem(403, "insufficient_scope")
+        current = self.catalog["/technical"]
+        if request.headers.get("if-unmodified-since") != current["updated_at"]:
+            return self.problem(409, "stale_resource")
+        changes = json.loads(request.content)
+        self.patches.append(changes)
+        if self.reject_patch:
+            body = {"type": "about:blank", "title": "Problem", "status": 400, "code": "validation_error", "errors": self.reject_patch}
+            return httpx.Response(400, json=body, headers={"content-type": "application/problem+json"})
+        self.catalog["/technical"] = {**current, **changes, "updated_at": stamp(30)}
+        return self.ok(self.catalog["/technical"], f"{CATALOG_PREFIX}/technical")
 
     def ok(self, body, path):
         self.responses.append((path, json.loads(json.dumps(body))))

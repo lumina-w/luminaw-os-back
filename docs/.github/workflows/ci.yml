@@ -1,6 +1,6 @@
 name: CI
 
-# Thin caller. Logic in lumina-w/agents (shared-gitleaks.yml).
+# Thin caller. Logic in lumina-w/engineering-standards (shared-gitleaks.yml).
 # Markdown only, no package.json: no build, test or dependency audit to run
 # until the repo becomes an Astro site like terracore-docs.
 on:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   gitleaks:
-    uses: lumina-w/agents/.github/workflows/shared-gitleaks.yml@v4
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v0.14.0
     # gitleaks-action lists the PR's commits to scan only the diff, which
     # needs pull-requests: read. GITLEAKS_LICENSE has to exist in both the
     # Actions and the Dependabot secret stores (see shared-gitleaks.yml).

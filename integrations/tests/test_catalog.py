@@ -33,7 +33,7 @@ class CatalogContractTests(ProducerTestCase):
         doc = load_catalog_contract()
         for path, body in self.producer.catalog.items():
             schema = doc["paths"][f"{CATALOG_PREFIX}{path}"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
-            if path == "/product":
+            if path in ("/product", "/technical"):
                 self.assertEqual(mismatches(doc, schema, body, path), [])
                 continue
             item_schema = schema["properties"]["items"]["items"]
@@ -56,7 +56,7 @@ class CatalogSyncTests(ProducerTestCase):
         self.assertEqual(catalog.faqs[0]["code"], "offline")
         self.assertEqual(catalog.updated_at.isoformat().replace("+00:00", "Z"), stamp(29))
         catalog_requests = [r for r in self.producer.requests if r["path"].startswith(CATALOG_PREFIX)]
-        self.assertEqual({r["path"] for r in catalog_requests}, {f"{CATALOG_PREFIX}{p}" for p in ("/product", "/features", "/plans", "/faqs")})
+        self.assertEqual({r["path"] for r in catalog_requests}, {f"{CATALOG_PREFIX}{p}" for p in ("/product", "/features", "/plans", "/faqs", "/technical")})
         self.assertEqual({r["scope"] for r in catalog_requests}, {"catalog:read"})
         run = SyncRun.objects.get(source=self.source, kind=SyncKind.CATALOG)
         self.assertEqual((run.status, run.created, run.records), (SyncRun.Status.SUCCEEDED, 1, 5))

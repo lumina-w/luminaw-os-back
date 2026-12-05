@@ -2,6 +2,7 @@
 
 import json
 
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -13,7 +14,7 @@ from rest_framework.response import Response
 
 from governance.audit import record
 from governance.models import ChangeRecord
-from hub import webhooks
+from hub import catalog, webhooks
 from hub.models import Integration, IntegrationActivity, PullRequest, Repository, SecurityAlert
 from hub.tasks import refresh
 
@@ -41,10 +42,19 @@ class IntegrationSerializer(serializers.ModelSerializer):
             "last_checked_at",
             "rate_limit_remaining",
             "rate_limit_reset_at",
+            "consumption_limit",
+            "consumption_unit",
+            "consumption_used",
+            "consumption_updated_at",
             "notes",
             "created_at",
         ]
-        read_only_fields = ["product_source", "health", "health_detail", "last_checked_at", "rate_limit_remaining", "rate_limit_reset_at", "created_at"]
+        read_only_fields = ["product_source", "health", "health_detail", "last_checked_at", "rate_limit_remaining", "rate_limit_reset_at", "consumption_updated_at", "created_at"]
+
+    def validate(self, attrs):
+        if "consumption_used" in attrs:
+            attrs["consumption_updated_at"] = timezone.now()
+        return attrs
 
     def validate_kind(self, value):
         if value == Integration.Kind.PRODUCT:
@@ -227,3 +237,11 @@ def github_webhook(request):
     return Response(webhooks.handle(request.headers.get("X-GitHub-Event", ""), payload))
 
 
+
+
+@extend_schema(tags=["hub"], responses=OpenApiTypes.OBJECT)
+@api_view(["GET"])
+@permission_classes([OfficeReader])
+def integrations_catalog(request):
+    """Every integration with its scopes, health, rate and consumption limits, and its credential's rotation."""
+    return Response(catalog.catalog())

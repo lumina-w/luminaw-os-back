@@ -20,6 +20,32 @@ def localized(es, en):
     return {"es": es, "en": en}
 
 
+def technical_fixture():
+    """A technical profile shaped like mikairo-back's `/internal/catalog/v1/technical` (ADR 0017)."""
+    return {
+        "commercial_status": "beta", "in_production": True, "launched_on": "2026-11-20",
+        "surfaces": [
+            {"code": "app_prod", "environment": "prod", "kind": "app", "label": "App", "url": "https://app.mikairo.test",
+             "provider": "vps", "service": "mikairo-production-nginx", "internal_port": 8081, "health_url": "https://app.mikairo.test/health",
+             "repository": "front"},
+            {"code": "landing_stg", "environment": "stg", "kind": "landing", "label": "Landing", "url": "https://stg.mikairo.test",
+             "provider": "vercel", "service": None, "internal_port": None, "health_url": None, "repository": None},
+            {"code": "api_local", "environment": "local", "kind": "api", "label": "API", "url": "http://localhost:8000",
+             "provider": None, "service": None, "internal_port": None, "health_url": None, "repository": None},
+        ],
+        "repositories": [
+            {"code": "front", "name": "mikairo-front", "role": "frontend", "url": "https://github.test/mikairo-front", "default_branch": "dev", "description": None},
+        ],
+        "stack": [
+            {"code": "react", "layer": "frontend", "category": "framework", "name": "React", "version": "19", "url": None, "repository": "front"},
+        ],
+        "clients": [{"name": "Acme", "url": None, "segment": "students"}],
+        "links": [{"kind": "status", "label": "Status", "url": "https://status.mikairo.test"}],
+        "runtime": {"python": "3.12.8", "django": "5.2", "djangorestframework": "3.16", "postgresql": "17.2"},
+        "updated_at": stamp(29),
+    }
+
+
 def catalog_fixture(slug):
     """A catalog shaped like mikairo-back's `/internal/catalog/v1` answers."""
     item = lambda code, title: {"code": code, "title": localized(title, title), "description": localized("Descripcion", "Description")}
@@ -51,6 +77,7 @@ def catalog_fixture(slug):
              "limits": [{"key": "habits", "value": 5, "value_type": "integer", "label": localized("Habitos", "Habits")}],
              "feature_codes": ["streaks"], "cta_label": localized("Empezar", "Start"), "updated_at": stamp(29)},
         ]},
+        "/technical": technical_fixture(),
         "/faqs": {"items": [
             {"code": "offline", "category": "offline", "surfaces": ["landing", "docs"], "is_published": True, "sort_order": 0,
              "question": localized("Funciona sin red?", "Does it work offline?"), "answer": localized("Si", "Yes"), "updated_at": stamp(25)},
@@ -89,6 +116,8 @@ class FakeProducer:
         self.responses = []
         self.seen_jti = set()
         self.catalog = catalog_fixture(slug)
+        self.patches = []
+        self.reject_patch = None
         self.meta = {
             "product": slug, "environment": environment, "contract_version": "1.0.2", "standard_version": "1.0.2",
             "capabilities": ["accounts", "events", "activity"], "reporting_timezone": "America/Bogota",
@@ -141,6 +170,8 @@ class FakeProducer:
             status, code, headers = self.failures.pop(0)
             return self.problem(status, code, headers)
         params = dict(request.url.params)
+        if catalog and request.method == "PATCH":
+            return self.patch_technical(path, claims, request)
         if catalog:
             if path not in self.catalog:
                 return self.problem(404, "not_found")
@@ -187,6 +218,22 @@ class FakeProducer:
         chunk = rows[:limit]
         next_cursor = chunk[-1]["sequence"] if chunk else str(after)
         return self.ok({"data": chunk, "page": {"next_cursor": next_cursor, "has_more": len(rows) > limit}}, "/events")
+
+    def patch_technical(self, path, claims, request):
+        if path != "/technical" or "/technical" not in self.catalog:
+            return self.problem(404, "not_found")
+        if claims["scope"] != "catalog:write":
+            return self.problem(403, "insufficient_scope")
+        current = self.catalog["/technical"]
+        if request.headers.get("if-unmodified-since") != current["updated_at"]:
+            return self.problem(409, "stale_resource")
+        changes = json.loads(request.content)
+        self.patches.append(changes)
+        if self.reject_patch:
+            body = {"type": "about:blank", "title": "Problem", "status": 400, "code": "validation_error", "errors": self.reject_patch}
+            return httpx.Response(400, json=body, headers={"content-type": "application/problem+json"})
+        self.catalog["/technical"] = {**current, **changes, "updated_at": stamp(30)}
+        return self.ok(self.catalog["/technical"], f"{CATALOG_PREFIX}/technical")
 
     def ok(self, body, path):
         self.responses.append((path, json.loads(json.dumps(body))))

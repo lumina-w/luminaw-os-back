@@ -1,0 +1,40 @@
+# Shared edge of the VPS ("propuesta v3" in /home/deploy/vps-coordination):
+# the only listener on 80 and 443. It terminates TLS for every product and
+# proxies each hostname to that product's own Docker network; products never
+# share a network. Versioned here, installed by root into /opt/shared-edge by
+# deploy/scripts/deploy-edge.sh, never run by a product runner or by CD.
+
+name: shared-edge
+
+services:
+  shared-edge:
+    image: nginx:1.31-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+    container_name: shared-edge
+    command: ["nginx", "-c", "/etc/nginx/edge/nginx.conf", "-g", "daemon off;"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # A directory, not single files: a single-file bind keeps the old inode
+      # after the file is replaced, so a reload would not see the change.
+      - ./nginx:/etc/nginx/edge:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./acme:/var/www/certbot:ro
+    restart: unless-stopped
+    networks:
+      - terracore-edge
+      - okroot-edge
+      - mikairo-edge
+      - luminaw-os-edge
+
+# Created once by root with fixed subnets; external everywhere, so no
+# `compose down` ever removes one while another stack is attached.
+networks:
+  terracore-edge:
+    external: true
+  okroot-edge:
+    external: true
+  mikairo-edge:
+    external: true
+  luminaw-os-edge:
+    external: true

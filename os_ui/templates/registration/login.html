@@ -1,1 +1,43 @@
-{% extends "layouts/base.html" %}{% block body %}<main id="main" class="mx-auto flex min-h-screen max-w-md items-center p-4"><form method="post" class="ui-card w-full">{% csrf_token %}<img src="https://www.luminaw.co/brand/logo.webp" alt="Lúmina W" class="h-10 w-auto" width="61" height="40"><p class="mt-5 text-sm font-semibold text-amber-ink">Private panel</p><h1 class="mt-1 text-2xl font-bold text-ink">Sign in to Lúmina W OS</h1>{% if form.non_field_errors %}<div class="ui-error mt-4" role="alert">{{ form.non_field_errors }}</div>{% endif %}<div class="mt-6 space-y-5">{% for field in form %}<div><label class="ui-label" for="{{ field.id_for_label }}">{{ field.label }}</label><input class="ui-input" id="{{ field.id_for_label }}" name="{{ field.html_name }}" type="{% if field.name == 'password' %}password{% else %}text{% endif %}" required>{% if field.name == 'password' %}<button type="button" data-password-toggle data-password-target="{{ field.id_for_label }}" class="mt-2 text-sm font-medium text-ink underline decoration-brand-blue decoration-2 underline-offset-4" aria-pressed="false">Show password</button>{% endif %}{% for error in field.errors %}<p class="ui-error" role="alert">{{ error }}</p>{% endfor %}</div>{% endfor %}</div><button class="ui-button ui-button-primary mt-6 w-full" type="submit">Sign in</button></form></main>{% endblock %}
+{% extends "layouts/base.html" %}{% load i18n %}
+{% block body %}{% get_current_language as CURRENT_LANG %}
+<div class="fixed right-4 top-4 flex items-center gap-2">
+  <button type="button" class="ui-icon-button" data-theme-toggle aria-pressed="false" aria-label="{% trans 'Switch to dark mode' %}" title="{% trans 'Switch to dark mode' %}" data-label-light="{% trans 'Switch to light mode' %}" data-label-dark="{% trans 'Switch to dark mode' %}">
+    <svg data-theme-icon-moon class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg data-theme-icon-sun class="hidden size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+  </button>
+  <form method="post" action="{% url 'set_language' %}" class="inline-flex">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    {% if CURRENT_LANG|slice:":2" == "es" %}
+      <input type="hidden" name="language" value="en">
+      <button type="submit" class="ui-icon-button w-auto gap-1.5 px-2.5 text-xs font-semibold" aria-label="{% trans 'Switch language to English' %}" title="{% trans 'Switch language to English' %}"><span>EN</span></button>
+    {% else %}
+      <input type="hidden" name="language" value="es">
+      <button type="submit" class="ui-icon-button w-auto gap-1.5 px-2.5 text-xs font-semibold" aria-label="{% trans 'Cambiar idioma a español' %}" title="{% trans 'Cambiar idioma a español' %}"><span>ES</span></button>
+    {% endif %}
+  </form>
+</div>
+<main id="main" class="mx-auto flex min-h-screen max-w-md items-center p-4">
+  <form method="post" class="ui-card w-full">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <img src="https://www.luminaw.co/brand/logo.webp" alt="Lúmina W" class="h-10 w-auto" width="61" height="40">
+    <p class="mt-5 text-sm font-semibold text-amber-ink dark:text-action">{% trans "Private panel" %}</p>
+    <h1 class="mt-1 text-2xl font-bold text-ink dark:text-slate-100">{% trans "Sign in to Lúmina W OS" %}</h1>
+    {% if form.non_field_errors %}<div class="ui-error mt-4" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="mt-6 space-y-5">
+      {% for field in form %}
+        <div>
+          <label class="ui-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          <input class="ui-input" id="{{ field.id_for_label }}" name="{{ field.html_name }}" type="{% if field.name == 'password' %}password{% else %}text{% endif %}" required>
+          {% if field.name == 'password' %}
+            <button type="button" data-password-toggle data-password-target="{{ field.id_for_label }}" data-label-show="{% trans 'Show password' %}" data-label-hide="{% trans 'Hide password' %}" class="mt-2 text-sm font-medium text-ink underline decoration-brand-blue decoration-2 underline-offset-4 dark:text-slate-200" aria-pressed="false">{% trans "Show password" %}</button>
+          {% endif %}
+          {% for error in field.errors %}<p class="ui-error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+    <button class="ui-button ui-button-primary mt-6 w-full" type="submit">{% trans "Sign in" %}</button>
+  </form>
+</main>
+{% endblock %}

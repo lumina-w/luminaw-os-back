@@ -1,0 +1,112 @@
+name: CD
+
+# Push to stg or main: build, scan and push the image to GHCR, then deploy it
+# by digest on the VPS from the lumina-os-vps runner (docs/operations.md).
+# The edge (deploy/edge) is never deployed from here: it serves every product,
+# so a person runs deploy/scripts/deploy-edge.sh.
+
+on:
+  push:
+    branches: [stg, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: Build, scan and push image to GHCR
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # BuildKit with the GitHub Actions cache: a push that leaves the lockfiles
+      # alone reuses the dependency layers instead of reinstalling them.
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          cache-from: type=gha,scope=cd-runtime
+          cache-to: type=gha,mode=max,scope=cd-runtime
+          load: true
+          push: false
+          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ github.sha }}
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ github.sha }}
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+
+      - name: Push image
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          cache-from: type=gha,scope=cd-runtime
+          cache-to: type=gha,mode=max,scope=cd-runtime
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ github.sha }}
+
+      - name: Report the digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::the push returned no sha256 digest"; exit 1; }
+          {
+            echo "### Image pushed"
+            echo "- \`ghcr.io/${{ github.repository }}@$DIGEST\`"
+            echo "- Rollback: \`deploy/scripts/deploy-app.sh <env> <older digest>\` on the VPS"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy to the VPS
+    needs: image
+    # Persistent runner on the VPS, group lumina-os-deploy, which only admits
+    # this workflow on stg and main (docs/runner-standard.md in
+    # lumina-w/engineering-standards). It never runs for a pull request.
+    runs-on: [lumina-os-vps]
+    timeout-minutes: 15
+    # The suffix comes from the branch as a literal, so a missing _PROD value
+    # stays empty instead of falling back to staging.
+    env:
+      ENVIRONMENT: ${{ github.ref_name == 'main' && 'prod' || 'stg' }}
+      ENABLED: ${{ github.ref_name == 'main' && vars.DEPLOY_ENABLED_PROD || vars.DEPLOY_ENABLED_STG }}
+      DIGEST: ${{ needs.image.outputs.digest }}
+      DEPLOY_SHA: ${{ github.sha }}
+    steps:
+      - name: Skip until the VPS is ready
+        if: env.ENABLED != 'true'
+        run: echo "::notice::DEPLOY_ENABLED_${ENVIRONMENT^^} is not true; image pushed, nothing deployed."
+
+      # The runner user has no Docker access: the only thing it may run is the
+      # deploy entry point, as deploy (deploy/runner/sudoers), which checks out
+      # the built commit and deploys that image by digest.
+      - name: Deploy on the VPS
+        if: env.ENABLED == 'true'
+        run: sudo -n -u deploy /usr/local/sbin/luminaw-os-deploy "$ENVIRONMENT" "$DEPLOY_SHA" "$DIGEST"

@@ -1,0 +1,20 @@
+name: PR title
+
+# Thin caller. Logic in lumina-w/engineering-standards (shared-pr-title.yml).
+# PRs are merged with a merge commit whose message carries the PR title, so
+# the title is checked with the same .commitlintrc.json as every commit.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-pr-title.yml@v0.14.0
+    with:
+      runner-label: ubuntu-latest
+      dev-standards-ref: v0.6.0
+    secrets:
+      DEV_STANDARDS_DEPLOY_KEY: ${{ secrets.DEV_STANDARDS_DEPLOY_KEY }}

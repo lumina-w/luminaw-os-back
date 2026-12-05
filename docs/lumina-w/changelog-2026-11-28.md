@@ -1,7 +1,13 @@
 # Lúmina W - Changelog
 
-> Última actualización: 2026-11-28
+> Última actualización: 2026-12-05
 > Generado por el sync desde `git log` de la rama de cada repo fuente.
+
+## 2026-12-05
+
+| Repo | PR | Cambio |
+|---|---|---|
+| terracore-back | #320 | ci(deploy): deploy stg and main from the terracore-vps runner |
 
 ## 2026-11-28
 

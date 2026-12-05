@@ -223,11 +223,74 @@ export interface CatalogFaq {
   updated_at: string;
 }
 
+export type TechnicalEnvironment = 'prod' | 'stg' | 'dev' | 'local';
+
+export interface TechnicalSurface {
+  code: string;
+  environment: TechnicalEnvironment;
+  kind: 'landing' | 'app' | 'api' | 'api_docs' | 'docs' | 'storybook' | 'admin' | 'other';
+  label: string;
+  url: string;
+  provider: 'vercel' | 'vps' | 'cloudflare' | 'github' | 'other' | null;
+  service: string | null;
+  internal_port: number | null;
+  health_url: string | null;
+  repository: string | null;
+}
+
+export interface TechnicalRepository {
+  code: string;
+  name: string;
+  role: 'backend' | 'frontend' | 'landing' | 'docs' | 'design_system' | 'infrastructure' | 'other';
+  url: string;
+  default_branch: string | null;
+  description: string | null;
+}
+
+export interface TechnicalStackItem {
+  code: string;
+  layer:
+    'backend' | 'frontend' | 'landing' | 'docs' | 'design_system' | 'infrastructure' | 'tooling';
+  category:
+    | 'language'
+    | 'framework'
+    | 'library'
+    | 'component_library'
+    | 'database'
+    | 'cache'
+    | 'queue'
+    | 'hosting'
+    | 'ci'
+    | 'monitoring'
+    | 'analytics'
+    | 'email'
+    | 'payments'
+    | 'design'
+    | 'testing'
+    | 'other';
+  name: string;
+  version: string | null;
+  url: string | null;
+  repository: string | null;
+}
+
+/** Producer-owned technical map (mikairo-back ADR 0017), written through `PATCH /products/<id>/technical/`. */
+export interface CatalogTechnical {
+  commercial_status: string | null;
+  in_production: boolean | null;
+  launched_on: string | null;
+  surfaces: TechnicalSurface[];
+  repositories: TechnicalRepository[];
+  stack: TechnicalStackItem[];
+  updated_at: string | null;
+}
+
 export interface ProductCatalog {
   product: CatalogProduct | null;
   features: CatalogFeature[];
   plans: CatalogPlan[];
   faqs: CatalogFaq[];
+  technical?: CatalogTechnical | null;
   updated_at: string | null;
   synced_at: string;
 }

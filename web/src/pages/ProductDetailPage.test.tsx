@@ -280,6 +280,40 @@ describe('ProductDetailPage fed by the product API', () => {
     expect(within(panel).getByText('Works offline')).toBeInTheDocument();
   });
 
+  it('offers the technical profile tab from the catalog replica', async () => {
+    const user = userEvent.setup();
+    renderDetail(
+      product(profile, {
+        ...catalog,
+        technical: {
+          commercial_status: 'beta',
+          in_production: true,
+          launched_on: null,
+          surfaces: [
+            {
+              code: 'app_prod',
+              environment: 'prod',
+              kind: 'app',
+              label: 'Production app',
+              url: 'https://app.example.test',
+              provider: 'vps',
+              service: null,
+              internal_port: null,
+              health_url: null,
+              repository: null,
+            },
+          ],
+          repositories: [],
+          stack: [],
+          updated_at: '2026-12-05T10:00:00Z',
+        },
+      }),
+    );
+    await user.click(await screen.findByRole('tab', { name: /technical profile/i }));
+    expect(screen.getByText('Production app')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /add surface/i })).toBeInTheDocument();
+  });
+
   it('says so when the product has not published its catalog', async () => {
     const user = userEvent.setup();
     renderDetail(product(null, null));

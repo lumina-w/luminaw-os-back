@@ -26,6 +26,10 @@ Every product repository has, committed:
 
 Templates for `AGENTS.md` and `CLAUDE.md` are in `templates/agents/`.
 
+Formatters and linters skip `.agents/` (for example a `.agents/` line in
+`.prettierignore`); otherwise they rewrap the copy and it stops being
+byte-for-byte.
+
 Precedence, most specific first: the repo's `AGENTS.md` and `CLAUDE.md`, then
 this standard, then the person's own user-level config. A user-level config may
 make an agent stricter, never looser: it cannot lift a rule of this file.

@@ -116,7 +116,7 @@ CI and automation jobs run on ephemeral JIT runners of the `lumina-w` org on the
 (VPS A). One listener (`gha-listener-lumina-w.service`, system user `gha-runner`, rootless
 Docker) registers a single-use runner per job inside a `--rm` container with no volumes, no
 host Docker socket, `cap-drop ALL` and `no-new-privileges`. One job at a time: jobs from every
-repo in the org share one queue. The shared workflows in `lumina-w/agents` get the runner
+repo in the org share one queue. The shared workflows (`lumina-w/engineering-standards`, pinned to a release tag, and the agents in `lumina-w/agents@v4`) get the runner
 through their `runner-label: '["self-hosted", "build", "lumina-w"]'` input.
 
 | Moved to `[self-hosted, build, lumina-w]`                                                                                                                                                          | Still on `ubuntu-latest` | Why |

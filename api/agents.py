@@ -43,6 +43,7 @@ SPEC_FIELDS = [
     "model",
     "budget_per_run_usd",
     "budget_per_month_usd",
+    "daily_run_limit",
     "github_repository",
     "github_workflow",
     "github_label",
@@ -150,6 +151,9 @@ class AgentSerializer(serializers.ModelSerializer):
         successor = attrs.get("hands_off_to")
         if successor is not None and self.instance is not None and successor.pk == self.instance.pk:
             raise serializers.ValidationError({"hands_off_to": "An agent cannot hand off to itself."})
+        level, current = attrs.get("autonomy_level"), getattr(self.instance, "autonomy_level", Agent.Autonomy.OBSERVATION)
+        if level is not None and level >= Agent.Autonomy.LIMITED and level > current:
+            raise serializers.ValidationError({"autonomy_level": "Levels 3 and 4 are granted through a promotion in Autonomy, with its limits."})
         runtime = attrs.get("runtime", getattr(self.instance, "runtime", Agent.Runtime.EXTERNAL))
         if runtime == Agent.Runtime.GITHUB and not attrs.get("github_workflow", getattr(self.instance, "github_workflow", "")):
             raise serializers.ValidationError({"github_workflow": "A GitHub agent needs the workflow file whose runs are its own."})

@@ -167,7 +167,7 @@ def executive_summary(request):
 class CompanySerializer(serializers.ModelSerializer):
     class Meta:
         model = CompanySettings
-        fields = ["name", "legal_name", "tax_id", "country", "default_currency", "website", "updated_at"]
+        fields = ["name", "legal_name", "tax_id", "country", "default_currency", "website", "ai_budget_per_month_usd", "updated_at"]
         read_only_fields = ["updated_at"]
 
     def validate_country(self, value):
@@ -182,13 +182,13 @@ class CompanySerializer(serializers.ModelSerializer):
 
 
 @extend_schema(tags=["office"], request=CompanySerializer, responses=CompanySerializer)
-@api_view(["GET", "PUT"])
+@api_view(["GET", "PUT", "PATCH"])
 @permission_classes([IsOwner])
 def company_settings(request):
     company = CompanySettings.current()
-    if request.method == "PUT":
+    if request.method in ("PUT", "PATCH"):
         before = CompanySerializer(company).data
-        serializer = CompanySerializer(company, data=request.data)
+        serializer = CompanySerializer(company, data=request.data, partial=request.method == "PATCH")
         serializer.is_valid(raise_exception=True)
         company = serializer.save()
         record(request.user, ChangeRecord.Action.UPDATE, "company", instance=company, object_label=company.name or "Company", before=before, after=CompanySerializer(company).data)

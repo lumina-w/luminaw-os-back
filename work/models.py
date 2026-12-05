@@ -264,6 +264,8 @@ class Run(models.Model):
     model = models.CharField(max_length=60, blank=True)
     input_tokens = models.PositiveIntegerField(default=0)
     output_tokens = models.PositiveIntegerField(default=0)
+    cache_read_tokens = models.PositiveIntegerField(default=0, help_text="Input tokens served from the prompt cache.")
+    cache_write_tokens = models.PositiveIntegerField(default=0, help_text="Input tokens written to the prompt cache.")
     cost_usd = models.DecimalField(max_digits=10, decimal_places=4, default=0)
     external_id = models.CharField(max_length=60, blank=True)
     url = models.URLField(max_length=500, blank=True)

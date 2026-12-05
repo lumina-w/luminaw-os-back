@@ -250,6 +250,7 @@ class Agent(models.Model):
     model = models.CharField(max_length=60, blank=True, help_text="Claude model for worker agents.")
     budget_per_run_usd = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
     budget_per_month_usd = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    daily_run_limit = models.PositiveIntegerField(null=True, blank=True, help_text="Most worker runs a day; empty means no limit.")
     github_repository = models.CharField(max_length=140, blank=True, help_text="owner/name where its issues are opened.")
     github_workflow = models.CharField(max_length=120, blank=True, help_text="Workflow file whose runs are this agent's, for example dev-agent.yml.")
     github_label = models.CharField(max_length=50, blank=True, help_text="Label that dispatches work to it, for example dev-ft-ready.")
@@ -354,6 +355,7 @@ class CompanySettings(models.Model):
     country = models.CharField(max_length=2, blank=True, help_text="ISO 3166-1 alpha-2.")
     default_currency = models.CharField(max_length=3, blank=True, help_text="ISO 4217.")
     website = models.URLField(blank=True)
+    ai_budget_per_month_usd = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, help_text="Monthly AI spend of every agent together; an alert opens at 80%.")
     updated_at = models.DateTimeField(auto_now=True)
 
     @classmethod

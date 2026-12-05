@@ -49,6 +49,7 @@ from .projects import (
     team_candidates,
 )
 from .finance import ExchangeRateViewSet, ExpenseViewSet, FinanceReportViewSet, InvoiceViewSet, cash_flow, overview, profitability, subscriptions
+from .autonomy import ModelRouteViewSet, PromotionViewSet, ReviewableRunViewSet, agent_detail, ai_costs, lower_agent, scorecards, workflow_runs
 from .marketing import CampaignViewSet, ChannelMetricViewSet, ContentViewSet, KeywordViewSet, SocialAccountViewSet, marketing_attribution, marketing_overview
 from .support import (
     CancellationViewSet,
@@ -145,6 +146,9 @@ router.register("design/assets", BrandAssetViewSet, basename="api-design-asset")
 router.register("executive/kpis", KPIViewSet, basename="api-executive-kpi")
 router.register("executive/decisions", DecisionViewSet, basename="api-executive-decision")
 router.register("knowledge/entries", EntryViewSet, basename="api-knowledge-entry")
+router.register("autonomy/runs", ReviewableRunViewSet, basename="api-autonomy-run")
+router.register("autonomy/promotions", PromotionViewSet, basename="api-autonomy-promotion")
+router.register("autonomy/model-routes", ModelRouteViewSet, basename="api-autonomy-model-route")
 router.register("marketing/campaigns", CampaignViewSet, basename="api-marketing-campaign")
 router.register("marketing/content", ContentViewSet, basename="api-marketing-content")
 router.register("marketing/accounts", SocialAccountViewSet, basename="api-marketing-account")
@@ -209,6 +213,11 @@ urlpatterns = [
     path("executive/refresh/", refresh_kpis, name="api-executive-refresh"),
     path("knowledge/search/", knowledge_search, name="api-knowledge-search"),
     path("knowledge/ask/", knowledge_ask, name="api-knowledge-ask"),
+    path("autonomy/scorecards/", scorecards, name="api-autonomy-scorecards"),
+    path("autonomy/agents/<int:agent_id>/", agent_detail, name="api-autonomy-agent"),
+    path("autonomy/agents/<int:agent_id>/lower/", lower_agent, name="api-autonomy-lower"),
+    path("autonomy/costs/", ai_costs, name="api-autonomy-costs"),
+    path("autonomy/workflows/", workflow_runs, name="api-autonomy-workflows"),
     path("marketing/overview/", marketing_overview, name="api-marketing-overview"),
     path("marketing/attribution/", marketing_attribution, name="api-marketing-attribution"),
     path("support/overview/", support_overview, name="api-support-overview"),

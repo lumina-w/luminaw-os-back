@@ -109,7 +109,10 @@ def approve(objective, user):
                 department=item["department"],
                 objective=objective,
                 product=objective.product,
-                assignee=agent.user if agent else None,
+                assignee=agent.user if agent and not item.get("action") else None,
+                action=item.get("action", ""),
+                params=item.get("params") or {},
+                max_attempts=2 if item.get("action") else 3,
                 created_by=user,
                 depends_on=[created[key] for key in item["depends_on"] if key in created],
             )

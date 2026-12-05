@@ -12,6 +12,7 @@ from governance.audit import record
 from governance.models import ChangeRecord
 from integrations.models import CommercialEvent, ExternalAccount
 from os_ui.models import Client, CommercialRelationship, Opportunity
+from autonomy import workflows
 from work import engine
 from work.engine import TaskStateError
 from work.events import publish
@@ -278,11 +279,8 @@ def open_cancellations(now=None):
                 record(owner_user(), ChangeRecord.Action.UPDATE, "clients", instance=cancellation.client, product_id=cancellation.product_id, note=f"Cancellation reported by {event.source.name}")
             cancellation.crm_updated_at = now
             cancellation.save(update_fields=["crm_updated_at"])
-            owner = owner_user()
-            engine.spawn(
-                title=f"Cancellation analysis: {cancellation.customer}"[:200], department=Department.CUSTOMER_SUCCESS, product=cancellation.product,
-                action="agents.cancellation_analysis", params={"cancellation": cancellation.pk}, created_by=owner, max_attempts=2,
-            )
+            # The orchestrator coordinates the rest across customer success, finance and commercial.
+            workflows.start("cancellation_recovery", {"cancellation": cancellation.pk}, owner_user())
             publish("customer.cancellation_reported", source="support", product=cancellation.product, instance=cancellation, payload={"customer": cancellation.customer, "scheduled": cancellation.scheduled})
         opened.append(cancellation)
     for cancellation in Cancellation.objects.exclude(status__in=Cancellation.CLOSED).exclude(account=None).select_related("account__source"):

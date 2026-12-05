@@ -27,15 +27,32 @@ PRICING = {
     "claude-haiku-5-5": (Decimal("0.10"), Decimal("0.50")),
 }
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+# Prompt cache prices relative to the model's input price.
+CACHE_READ_FACTOR = Decimal("0.1")
+CACHE_WRITE_FACTOR = Decimal("1.25")
 
 
 class AgentRunError(Exception):
     """The agent could not run or its answer was unusable; the message is shown to people."""
 
 
-def cost(model, input_tokens, output_tokens):
+def cost(model, input_tokens, output_tokens, cache_read_tokens=0, cache_write_tokens=0):
     price_in, price_out = PRICING.get(model, PRICING[DEFAULT_MODEL])
-    return (price_in * input_tokens + price_out * output_tokens) / Decimal(1_000_000)
+    cached = price_in * (CACHE_READ_FACTOR * cache_read_tokens + CACHE_WRITE_FACTOR * cache_write_tokens)
+    return (price_in * input_tokens + price_out * output_tokens + cached) / Decimal(1_000_000)
+
+
+def runs_today(agent):
+    start = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+    return Run.objects.filter(agent=agent, source=Run.Source.WORKER, started_at__gte=start).count()
+
+
+def model_for(agent, action):
+    """The action's route when the owner set one, else the agent's model, else the default."""
+    from autonomy.models import ModelRoute
+
+    route = ModelRoute.objects.filter(action=action, enabled=True).values_list("model", flat=True).first() if action else None
+    return route or agent.model or DEFAULT_MODEL
 
 
 def worker_agent(capability):
@@ -84,7 +101,9 @@ def ask(agent, prompt, schema, *, title, context="", task=None, action="", clien
         raise AgentRunError("ANTHROPIC_API_KEY is not set.")
     if agent.budget_per_month_usd is not None and month_spend(agent) >= agent.budget_per_month_usd:
         raise AgentRunError("The agent reached its monthly budget.")
-    model = agent.model or DEFAULT_MODEL
+    if agent.daily_run_limit is not None and runs_today(agent) >= agent.daily_run_limit:
+        raise AgentRunError("The agent reached its daily run limit.")
+    model = model_for(agent, action)
     max_tokens = _max_tokens(agent, model)
     run = Run.objects.create(agent=agent, task=task, source=Run.Source.WORKER, status=Run.Status.RUNNING, model=model, title=title[:200], action=action)
     try:
@@ -92,7 +111,8 @@ def ask(agent, prompt, schema, *, title, context="", task=None, action="", clien
         response = client.beta.messages.parse(
             model=model,
             max_tokens=max_tokens,
-            system=system_prompt(agent, context),
+            # The system prompt (instructions and knowledge context) repeats across runs: cache it.
+            system=[{"type": "text", "text": system_prompt(agent, context), "cache_control": {"type": "ephemeral"}}],
             messages=[{"role": "user", "content": prompt}],
             output_config={"effort": "medium"},
             output_format=schema,
@@ -106,7 +126,9 @@ def ask(agent, prompt, schema, *, title, context="", task=None, action="", clien
     usage = response.usage
     run.model = response.model or model
     run.input_tokens, run.output_tokens = usage.input_tokens, usage.output_tokens
-    run.cost_usd = cost(run.model, usage.input_tokens, usage.output_tokens)
+    run.cache_read_tokens = getattr(usage, "cache_read_input_tokens", 0) or 0
+    run.cache_write_tokens = getattr(usage, "cache_creation_input_tokens", 0) or 0
+    run.cost_usd = cost(run.model, usage.input_tokens, usage.output_tokens, run.cache_read_tokens, run.cache_write_tokens)
     if response.stop_reason == "refusal":
         return _failed(run, "Claude declined the request.")
     if response.stop_reason == "max_tokens" or response.parsed_output is None:

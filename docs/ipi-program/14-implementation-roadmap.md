@@ -123,6 +123,35 @@ and every VPS change are owner steps.
 - **Risks:** a new inbound endpoint on Lúmina OS (signed, private network only).
 - **Rollback:** disable nudge handling; scheduled pulls continue.
 
+## Product page fed by the producer API (added 2026-12-04)
+
+- **Objective:** every tab of the Mikairo product page in Lúmina OS shows production data from Mikairo's internal APIs only.
+- **Already done:** luminaw-os-back #43 and luminaw-os-front #27 on `dev` (catalog replica, producer tabs); mikairo-back `main` (`909e95e`) carries the internal catalog and `/profile`; Mikairo's internal commercial API is on in production (`private-network`, `mikairo:prod`).
+- **State found 2026-12-04:** Mikairo production still runs image `6078328` (2026-12-02), without the catalog or `/profile`, because `VPS_DEPLOY_ENABLED` is not `true` in the `production` environment, so CD builds `main` but skips the deploy. `docs.mikairo.co` does not resolve.
+
+| Step | Work | Who |
+|---|---|---|
+| P.1 | Decide Mikairo's `PRODUCT_PROFILE_COMMERCIAL_STATUS` (`beta` proposed) | Owner |
+| P.2 | Mikairo production: back up `.env.prod`, add `INTERNAL_CATALOG_API_ENABLED=true` and the `PRODUCT_PROFILE_*` values, check out `909e95e`, `deploy/scripts/deploy.sh prod sha256:5523a589...`, `seed_catalog`. Prepared as a script; the auto-mode classifier refused to run it | Owner runs it |
+| P.3 | Decide whether `VPS_DEPLOY_ENABLED=true` in mikairo-back's `production` environment, so `main` deploys by itself | Owner |
+| P.4 | Promote luminaw-os-back (82 commits) and luminaw-os-front (94 commits) `dev -> stg -> main` | Owner merges |
+| P.5 | OS admin: Mikairo source `catalog_base_url=http://mikairo-production-nginx:8081/internal/catalog/v1`, then a manual catalog sync | After P.2 and P.4 |
+| P.6 | Check every product page tab against production data | After P.5 |
+
+### Internal commercial API: proposed additions (to decide)
+
+1. Deployment map per environment in `/profile` (`surfaces`): kind (landing, app, api, docs, admin), provider (Vercel, VPS, Cloudflare), domain, service or container, internal port, health URL, deployed version and date. Feeds `infra.Resource` in Lúmina OS.
+2. Start commands stay in each repo's README or runbook; the API only links them (link kind `runbook`).
+3. Profile stored in the database and edited from Lúmina OS through the internal catalog API, instead of `PRODUCT_PROFILE_*` environment variables that need a redeploy.
+4. Commercial state per account: `last_active_on` (day), derived `activated`, `active`, `dormant` (30 days without use), `churned`; weekly retention cohorts and the signup to activation funnel.
+5. Prospects: the waitlist is a Google Form today and never reaches mikairo-back. Decide whether prospects live in mikairo-back (consented endpoint, counts exposed to Lúmina OS) or in the Lúmina OS leads module.
+6. Plans, subscriptions and payments stay `capability_not_supported` until Mikairo charges.
+
+### Loose findings
+
+- mikairo-page `dev` still uses `kairo.co` in `SITE_URL`, `robots.txt`, `llms.txt` and `DOCS_URL`.
+- Private Django repos: the shared CI `Docker build` job is pinned to `ubuntu-latest`, which billing blocks (the `gate` moved to the caller runner in agents `v4.16.1`).
+
 ## Cross-cutting: one email path for every product
 
 - **Objective:** every product and Lúmina OS send transactional email through the Brevo SMTP relay, each with its own revocable SMTP key, through Django's SMTP backend (owner wish, 2026-12-02).

@@ -26,6 +26,9 @@ Read this first when resuming. Last updated: 02-12-2026, Phase 5 closed in code 
 - 02-12-2026 later: Lúmina OS production runs today on Railway (project `luminaw-os`, service plus Postgres, auto-deploys from `main`, last deploy 15-11-2026) behind Cloudflare at `os.luminaw.co`. No plan exists yet to move its data to the VPS. Merging luminaw-os `main` redeploys Railway with the VPS-era code. Do not repoint `os.luminaw.co` before the data moves.
 - Promotion PRs opened: mikairo-back #42 (`stg -> main`), luminaw-os #17 (`dev -> stg`). The luminaw-os promote workflow exists only on `dev`, so the PR was opened by hand. The owner merges them.
 - DNS: no Cloudflare credential on this machine; `os-stg.luminaw.co` does not exist yet.
+- 03-12-2026: docs PR luminaw-os #18 (`docs/ipi-program/`), PostgreSQL 18 PR #19. Railway rehearsal dump restored and migrated OK (doc 23). VPS: networks `luminaw-os-edge` 172.30.40.0/24 and `luminaw-os-mikairo` 172.30.50.0/24 created, `/opt/luminaw-os` owned by deploy, logged in the coordination doc. Blocked on owner approval: creating the repo deploy key (VPS checkout) and the CI SSH key plus GitHub variables and secrets (the auto-mode classifier refuses credential creation without it).
+- 03-12-2026 (approved by owner): read-only deploy key on luminaw-os (VPS alias `github-luminaw-os`), checkouts `/opt/luminaw-os/production` (main) and `/opt/luminaw-os/staging` (stg), `deploy/.env.prod` and `.env.stg` (600, generated secrets, backups and SMTP empty), CI key `luminaw-os-ci` in deploy's authorized_keys, repo secrets `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, variables `VPS_HOST`, `VPS_USER`, `LUMINAW_OS_REPO_PATH_*`. #17, #18, #19 and mikairo-back #42 merged; #20 promotes #18 and #19 to stg. Pending: GHCR login on the VPS (owner token, read:packages), `DEPLOY_ENABLED_STG`, cutover window.
+- 03-12-2026 window: owner pointed `os.luminaw.co` (DNS only) to the VPS and removed the Railway project before the final dump; its data (1 user, 1 product, 1 link) is lost (the rehearsal dump had been shredded). No staging for Lúmina OS (owner): `DEPLOY_ENABLED_STG` stays off, edge drops `os-stg` (#21). okroot-edge recreated on 172.30.20.0/24 by the owner's run of the session script; OKroot 200 before and after. Production stack up on the VPS from the `stg` image (`sha256:0356c2a1...`), empty database, portfolio loaded; not reachable until the edge takes 80/443 after terracore-back reaches main (#311 dev -> stg pending CI).
 - Phase 6 not started: needs explicit authorization.
 
 ## Phase 4 (02-12-2026, done; stopped before Phase 5)
@@ -131,3 +134,19 @@ Before the owner promotes step 5 to `main`: production users without a group los
 - Branch type prefixes allowed by the hook: `feature|fix|chore|refactor|docs|test|security` (not `feat`).
 - `gh` and `git fetch/push` only work outside the sandbox.
 - Mikairo: design before code; dates `DD-MM-YYYY` in docs; never edit an accepted ADR without the owner.
+
+### Cutover result (03-12-2026)
+
+- terracore-back #311 and #312 merged; TerraCore CD recreated `terracore-nginx` without host ports.
+- Shared edge on 80/443. `os.luminaw.co` certificate issued (expires 03-03-2027). Renewals of `app.terracoreapp.co` and `app.mikairo.co` moved to `/opt/shared-edge/acme`, dry-run ok, backups `*.conf.before-shared-edge`.
+- Public check: `os.luminaw.co/login/`, `app.terracoreapp.co`, `app.mikairo.co`, `app.okroot.co`, `stg.okroot.co` all 200. TerraCore logs the client IP; TerraCore `/lw-console/` 403; unknown hosts closed on 80 and 443.
+- Incident: `deploy-edge.sh` replaced the config directory and the container kept the deleted bind mount; recreated by hand. Fix in luminaw-os #22.
+- Open: `app.okroot.co` renewal fails because Cloudflare sends the HTTP challenge to `okroot-edge` (400), not to the shared edge (OKroot session; certificate valid until 01-03-2027). The edge comment in `okroot.conf` saying OKroot is not proxied by Cloudflare is wrong. Mikairo is proxied by Cloudflare but the edge logs Cloudflare's IP. Lúmina OS gunicorn logs the edge IP.
+
+### Product page from the producer API (04-12-2026)
+
+- luminaw-os-back #43 and luminaw-os-front #27 merged into dev: `ProductCatalog` replica of `/internal/catalog/v1` (hourly, scope `catalog:read`, contract vendored in `contract/catalog/v1`), product page of a source-fed product renders every tab from the replica (overview, metrics with 30-day activity, plans, features, FAQs, clients, links, public copy). Fixed the snapshot activity fields (it read `dau`/`wau`/`mau`, which do not exist).
+- To light it up in production: Mikairo `INTERNAL_CATALOG_API_ENABLED=true`, `INTERNAL_COMMERCIAL_API_ENABLED=true`, `PRODUCT_PROFILE_*`; OS admin: Mikairo source `catalog_base_url=http://mikairo-production-nginx:8081/internal/catalog/v1`; promote both repos dev -> stg -> main.
+
+### Roadmap (04-12-2026)
+- Pending work for the producer-fed product page and the proposed internal commercial API additions are in `14-implementation-roadmap.md`, section "Product page fed by the producer API".

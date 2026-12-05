@@ -184,6 +184,12 @@ class CostTests(AutonomyBase):
         ModelRoute.objects.create(action="agents.draft_content", model=SONNET)
         self.assertEqual(self.client.get("/api/v1/autonomy/costs/").json()["suggestions"], [])
 
+    def test_the_owner_sets_the_company_ai_budget(self):
+        self.login(self.owner)
+        response = self.client.patch("/api/v1/settings/company/", {"ai_budget_per_month_usd": "50.00"}, content_type=JSON)
+        self.assertEqual(response.json()["ai_budget_per_month_usd"], "50.00")
+        self.assertEqual(self.client.get("/api/v1/autonomy/costs/").json()["budget_usd"], "50.00")
+
     def test_budget_alerts_open_at_80_percent_and_close_below(self):
         Agent.objects.filter(pk=self.agent.pk).update(budget_per_month_usd=Decimal("1.00"))
         settings_row = CompanySettings.current()

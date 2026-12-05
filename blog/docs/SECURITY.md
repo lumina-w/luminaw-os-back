@@ -209,7 +209,7 @@ riesgo se acota con el límite por IP de 30 intentos cada 15 minutos.
 
 **Pendiente: `secrets: inherit` hacia workflows con tag mutable.** `claude.yml` pasa
 todos los secretos (`secrets: inherit`) al workflow de `lumina-w/agents`
-referenciado por el tag mutable `@v4`. `automerge-dev.yml` también usa
+referenciado por el tag mutable `@v5`. `automerge-dev.yml` también usa
 `secrets: inherit`, pero hacia `lumina-w/engineering-standards` fijado al tag
 inmutable `v0.12.0`. No se cambió porque los
 workflows compartidos son idénticos en los ocho repos de Lúmina W y viven fuera de

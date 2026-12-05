@@ -2,6 +2,7 @@ import { moduleCopy } from './modules';
 import { phase3Copy } from './phase3';
 import { phase4Copy } from './phase4';
 import { phase5Copy } from './phase5';
+import { phase6Copy } from './phase6';
 
 export type Locale = 'en' | 'es';
 
@@ -288,6 +289,8 @@ export const translations = {
       model: 'Claude model',
       budgetPerRun: 'Budget per run (USD)',
       budgetPerMonth: 'Budget per month (USD)',
+      dailyRunLimit: 'Runs per day (empty: no limit)',
+      autonomyPromotionHelp: 'Levels 3 and 4 come from a promotion in AI agents, Autonomy.',
       githubRepository: 'Repository (owner/name)',
       githubWorkflow: 'Workflow file',
       githubLabel: 'Dispatch label',
@@ -1249,6 +1252,7 @@ export const translations = {
     phase3: phase3Copy.en,
     phase4: phase4Copy.en,
     phase5: phase5Copy.en,
+    phase6: phase6Copy.en,
     finance: {
       income: 'Income',
       invoices: 'Paid invoices',
@@ -1783,6 +1787,9 @@ export const translations = {
       model: 'Modelo de Claude',
       budgetPerRun: 'Presupuesto por ejecución (USD)',
       budgetPerMonth: 'Presupuesto mensual (USD)',
+      dailyRunLimit: 'Ejecuciones por día (vacío: sin límite)',
+      autonomyPromotionHelp:
+        'Los niveles 3 y 4 se otorgan con un ascenso en Agentes IA, Autonomía.',
       githubRepository: 'Repositorio (dueño/nombre)',
       githubWorkflow: 'Archivo del workflow',
       githubLabel: 'Etiqueta de despacho',
@@ -2762,6 +2769,7 @@ export const translations = {
     phase3: phase3Copy.es,
     phase4: phase4Copy.es,
     phase5: phase5Copy.es,
+    phase6: phase6Copy.es,
     finance: {
       income: 'Ingresos',
       invoices: 'Facturas pagadas',

@@ -99,6 +99,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description:
               'Objectives by status (draft, plan proposed, approved, running, done), each with its plan, tasks, runs and activity.',
           },
+          workflows: {
+            label: 'Workflows',
+            description:
+              'Feature development, cancellation and project delivery across departments, coordinated by the orchestrator.',
+          },
         },
       },
       tasks: {
@@ -415,6 +420,21 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description:
               'GitHub workflow runs and worker runs of every agent, with tokens and cost.',
           },
+          autonomy: {
+            label: 'Autonomy',
+            description:
+              'Each agent’s record against the rules of the next level, and promotions with their limits.',
+          },
+          reviews: {
+            label: 'Reviews',
+            description: 'Score agent runs; the scores and corrections decide promotions.',
+          },
+          promotions: { label: 'Promotions' },
+          costs: {
+            label: 'AI costs',
+            description:
+              'Spend by agent, action and model, cache savings, budgets and the model each action runs on.',
+          },
         },
       },
       automations: {
@@ -575,6 +595,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'Objetivos',
             description:
               'Objetivos por estado (borrador, plan propuesto, aprobado, en ejecución, hecho), cada uno con su plan, tareas, ejecuciones y actividad.',
+          },
+          workflows: {
+            label: 'Flujos',
+            description:
+              'Desarrollo de funcionalidades, cancelación y entrega de proyectos entre departamentos, coordinados por el orquestador.',
           },
         },
       },
@@ -905,6 +930,22 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'Ejecuciones',
             description:
               'Ejecuciones de workflows de GitHub y del worker de cada agente, con tokens y costo.',
+          },
+          autonomy: {
+            label: 'Autonomía',
+            description:
+              'El historial de cada agente frente a las reglas del siguiente nivel, y los ascensos con sus límites.',
+          },
+          reviews: {
+            label: 'Revisiones',
+            description:
+              'Califica las ejecuciones de los agentes; los puntajes y correcciones deciden los ascensos.',
+          },
+          promotions: { label: 'Ascensos' },
+          costs: {
+            label: 'Costos de IA',
+            description:
+              'Gasto por agente, acción y modelo, ahorro del caché, presupuestos y el modelo de cada acción.',
           },
         },
       },

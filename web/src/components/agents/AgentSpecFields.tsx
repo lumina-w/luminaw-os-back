@@ -15,6 +15,7 @@ export const emptySpec: AgentSpec = {
   model: '',
   budget_per_run_usd: null,
   budget_per_month_usd: null,
+  daily_run_limit: null,
   github_repository: '',
   github_workflow: '',
   github_label: '',
@@ -74,12 +75,14 @@ export function AgentSpecFields({
           />
         )}
       </Field>
-      <Field label={g.autonomy}>
+      <Field label={g.autonomy} helper={g.autonomyPromotionHelp}>
         {(control) => (
           <Select
             {...control}
             name="autonomy_level"
-            options={g.autonomyLevels.map((label, level) => ({ value: String(level), label }))}
+            options={g.autonomyLevels
+              .map((label, level) => ({ value: String(level), label }))
+              .filter((option) => Number(option.value) <= Math.max(2, value.autonomy_level))}
             emptyText={t.common.noOptions}
             value={String(value.autonomy_level)}
             onValueChange={(next) => set({ autonomy_level: Number(next) })}
@@ -213,6 +216,21 @@ export function AgentSpecFields({
             step="0.01"
             value={value.budget_per_month_usd ?? ''}
             onChange={(event) => set({ budget_per_month_usd: event.target.value || null })}
+          />
+        )}
+      </Field>
+      <Field label={g.dailyRunLimit}>
+        {(control) => (
+          <Input
+            {...control}
+            name="daily_run_limit"
+            type="number"
+            min={1}
+            step="1"
+            value={value.daily_run_limit ?? ''}
+            onChange={(event) =>
+              set({ daily_run_limit: event.target.value ? Number(event.target.value) : null })
+            }
           />
         )}
       </Field>

@@ -560,7 +560,7 @@ export const es = {
     fieldPhone: 'Teléfono',
     fieldPhonePh: '+57 300 000 0000',
     needLegend: '¿Qué describe mejor lo que buscas?',
-    // Keyed by the stable codes in api/contact.ts (NEED_VALUES): the code is
+    // Keyed by the stable codes in src/lib/contact.ts (NEED_VALUES): the code is
     // what gets stored, the label is only what the visitor reads.
     needOptions: {
       automate_process: 'Automatizar un proceso manual',
@@ -570,17 +570,19 @@ export const es = {
       needs_guidance: 'No sé exactamente, necesito orientación',
     },
     stageLegend: '¿En qué etapa estás?',
-    // Keyed by the stable codes in api/contact.ts (STAGE_VALUES).
+    // Keyed by the stable codes in src/lib/contact.ts (STAGE_VALUES).
     stageOptions: {
       exploring: 'Explorando opciones, sin urgencia',
       evaluating_vendors: 'Evaluando proveedores activamente',
       ready_to_start: 'Listo para empezar pronto',
     },
-    fieldMessage: 'Cuéntanos brevemente el problema',
+    fieldMessage: 'Cuéntanos brevemente el problema (opcional)',
+    submitUnavailable: 'El formulario no está disponible en este entorno.',
     fieldMessagePh: 'El contexto que quieras compartir.',
-    consentPre: 'Acepto la ',
+    consentPre:
+      'Autorizo el tratamiento de mis datos personales conforme a la ',
     consentLink: 'Política de privacidad',
-    consentPost: ' y el tratamiento de mis datos.',
+    consentPost: '.',
     submit: 'Enviar mensaje',
     submitSending: 'Enviando...',
     submitError: 'No se pudo enviar el mensaje. Intenta de nuevo.',

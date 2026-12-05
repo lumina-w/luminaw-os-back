@@ -1,10 +1,50 @@
 ---
 import Icon from '@/components/ui/Icon.astro';
 import { useTranslations, anchorId, localizePath } from '@/i18n/utils';
-import { NEED_VALUES, STAGE_VALUES } from '../../../api/contact';
+import { NEED_VALUES, STAGE_VALUES } from '@/lib/contact';
 const loc = Astro.currentLocale;
 const t = useTranslations(loc).contact;
 const privacyHref = localizePath('/privacy', loc);
+function secureUrl(
+  value: string | undefined,
+  path?: string,
+  originOnly = false
+): string {
+  try {
+    const url = new URL(value || '');
+    return url.protocol === 'https:' &&
+      !url.username &&
+      !url.password &&
+      !url.search &&
+      !url.hash &&
+      (!path || url.pathname === path) &&
+      (!originOnly || url.origin === value)
+      ? url.href
+      : '';
+  } catch {
+    return '';
+  }
+}
+const leadEndpoint =
+  process.env.VERCEL_ENV === 'production'
+    ? secureUrl(import.meta.env.PUBLIC_LEAD_API_URL, '/api/public/v1/leads/')
+    : '';
+const leadOrigin =
+  process.env.VERCEL_ENV === 'production'
+    ? secureUrl(
+        import.meta.env.PUBLIC_LEAD_SITE_ORIGIN,
+        undefined,
+        true
+      ).replace(/\/$/, '')
+    : '';
+const turnstileKey =
+  process.env.VERCEL_ENV === 'production'
+    ? import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
+    : '';
+const turnstileScript =
+  process.env.VERCEL_ENV === 'production'
+    ? secureUrl(import.meta.env.PUBLIC_TURNSTILE_SCRIPT_URL)
+    : '';
 ---
 
 <section class="section surface-dark" id={anchorId('contact', loc)}>
@@ -78,6 +118,8 @@ const privacyHref = localizePath('/privacy', loc);
           class="contact__form"
           data-sending={t.submitSending}
           data-error={t.submitError}
+          data-endpoint={leadEndpoint}
+          data-origin={leadOrigin}
         >
           {/* Honeypot anti-spam: oculto para humanos, los bots lo rellenan */}
           <div class="contact__hp" aria-hidden="true">
@@ -205,16 +247,12 @@ const privacyHref = localizePath('/privacy', loc);
             <p class="contact__field-err" id="stage-err" aria-live="polite"></p>
           </fieldset>
           <div class="contact__field">
-            <label for="c-message"
-              >{t.fieldMessage}<span class="req" aria-hidden="true">*</span
-              ></label
-            >
+            <label for="c-message">{t.fieldMessage}</label>
             <textarea
               id="c-message"
               name="message"
               rows="4"
               placeholder={t.fieldMessagePh}
-              required
               aria-describedby="c-message-err"></textarea>
             <p class="contact__field-err" id="c-message-err" aria-live="polite">
             </p>
@@ -242,9 +280,37 @@ const privacyHref = localizePath('/privacy', loc);
             <p class="contact__field-err" id="c-consent-err" aria-live="polite">
             </p>
           </div>
-          <button id="submit-btn" type="submit" class="btn-primary">
+          {
+            turnstileKey && leadEndpoint && leadOrigin && turnstileScript && (
+              <>
+                <div
+                  class="cf-turnstile"
+                  data-sitekey={turnstileKey}
+                  data-action="lead"
+                />
+                <script is:inline src={turnstileScript} async defer />
+              </>
+            )
+          }
+          <button
+            id="submit-btn"
+            type="submit"
+            class="btn-primary"
+            disabled={!turnstileKey ||
+              !leadEndpoint ||
+              !leadOrigin ||
+              !turnstileScript}
+          >
             {t.submit}
           </button>
+          {
+            !turnstileKey ||
+            !leadEndpoint ||
+            !leadOrigin ||
+            !turnstileScript ? (
+              <p role="status">{t.submitUnavailable}</p>
+            ) : null
+          }
           <p id="form-error" class="contact__error" role="alert" hidden></p>
           <ul class="contact__assurances">
             {t.assurances.map((a) => <li>{a}</li>)}

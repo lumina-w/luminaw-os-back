@@ -4,6 +4,8 @@ const submitBtn = document.getElementById(
 ) as HTMLButtonElement | null;
 const success = document.getElementById('form-success');
 const errorBox = document.getElementById('form-error');
+let submissionId = '';
+let submissionFingerprint = '';
 
 // Cadenas traducidas inyectadas como data-* desde el componente (i18n)
 const labelSending = form?.dataset.sending ?? 'Enviando...';
@@ -75,19 +77,48 @@ form?.addEventListener('submit', async (e) => {
   const data: Record<string, unknown> = Object.fromEntries(
     new FormData(form).entries()
   );
-  // El backend exige consent === true (casilla obligatoria) y fija product y
-  // consent_at por su cuenta. need/stage viajan como códigos estables en
-  // inglés (el value de cada radio), no como la etiqueta traducida.
-  data.consent = form.querySelector<HTMLInputElement>('#c-consent')?.checked;
-  // Metadatos para triage en el backend propio (Supabase + Brevo)
-  data.locale = document.documentElement.lang || null;
-  data.source = window.location.pathname;
-
+  const token = data['cf-turnstile-response'];
+  const payload = {
+    name: data.name,
+    company: data.company,
+    email: data.email,
+    phone: data.phone,
+    interest: data.need,
+    declared_stage: data.stage,
+    message: data.message,
+    consent: form.querySelector<HTMLInputElement>('#c-consent')?.checked,
+    locale: document.documentElement.lang,
+    source: window.location.pathname,
+  };
   try {
-    const res = await fetch('/api/contact', {
+    const endpoint = form.dataset.endpoint;
+    if (
+      !endpoint ||
+      window.location.origin !== form.dataset.origin ||
+      data.website ||
+      !token
+    )
+      throw new Error('unavailable');
+    const target = new URL(endpoint);
+    if (
+      target.protocol !== 'https:' ||
+      target.pathname !== '/api/public/v1/leads/'
+    )
+      throw new Error('unavailable');
+    const fingerprint = JSON.stringify(payload);
+    if (fingerprint !== submissionFingerprint) {
+      submissionFingerprint = fingerprint;
+      submissionId = crypto.randomUUID();
+    }
+    const res = await fetch(target, {
       method: 'POST',
+      credentials: 'omit',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        ...payload,
+        submission_id: submissionId,
+        bot_token: token,
+      }),
     });
 
     if (res.ok) {
@@ -105,9 +136,15 @@ form?.addEventListener('submit', async (e) => {
         success.focus();
       }
     } else {
+      (
+        window as typeof window & { turnstile?: { reset: () => void } }
+      ).turnstile?.reset();
       showError();
     }
   } catch {
+    (
+      window as typeof window & { turnstile?: { reset: () => void } }
+    ).turnstile?.reset();
     showError();
   }
 });

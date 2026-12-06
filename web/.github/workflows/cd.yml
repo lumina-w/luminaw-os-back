@@ -34,6 +34,9 @@ jobs:
 
       - uses: docker/setup-buildx-action@v3
 
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -47,6 +50,7 @@ jobs:
         with:
           context: .
           target: runtime
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
           secrets: npm_token=${{ secrets.GITHUB_TOKEN }}
           cache-from: type=gha,scope=cd-runtime
           cache-to: type=gha,mode=max,scope=cd-runtime
@@ -59,7 +63,7 @@ jobs:
         with:
           image-ref: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ github.sha }}
           scanners: vuln
-          severity: CRITICAL
+          severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
           format: table
@@ -70,6 +74,7 @@ jobs:
         with:
           context: .
           target: runtime
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
           secrets: npm_token=${{ secrets.GITHUB_TOKEN }}
           cache-from: type=gha,scope=cd-runtime
           cache-to: type=gha,mode=max,scope=cd-runtime

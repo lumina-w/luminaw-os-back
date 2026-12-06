@@ -143,6 +143,10 @@ renders visible text between decorative rules ("Or").
 Label above, control, then helper or error text below. Connect them with `htmlFor`/`id` and
 `aria-describedby`.
 
+`PasswordInput` is an Input for passwords with a reveal button (`revealLabel`, pressed while the
+password shows); its icon keeps the icon blue
+(`--w-color-action-primary`), like every icon outside a button.
+
 | Atom                      | Use it for                                                                        |
 | ------------------------- | --------------------------------------------------------------------------------- |
 | `Label`                   | Every control. `required` adds the asterisk; `optionalText` marks optional fields |
@@ -344,7 +348,9 @@ route never changes.
 
 Label, control, helper and error wired together: ids, `aria-describedby`, invalid and required
 state. The control comes from a render function, `{(control) => <Input {...control} />}`, so it
-works with Input, Textarea, Select and Slider. Every form field uses it.
+works with Input, PasswordInput, Textarea, Select and Slider. Every form field uses it. Give every
+text field a `placeholder`, an example of what to type ("name@luminaw.co", "123456"), never the label
+again; Field hands it to the control.
 
 ## Dropdown menu
 

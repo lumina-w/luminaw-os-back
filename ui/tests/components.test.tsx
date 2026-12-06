@@ -42,6 +42,8 @@ import {
   iconNames,
   ConfirmDialog,
   Dialog,
+  PasswordInput,
+  Field,
 } from '@/.';
 
 describe('Button', () => {
@@ -782,6 +784,32 @@ describe('SSR', () => {
     );
     expect(markup).toContain('w-button');
     expect(markup).toContain('w-icon-button');
+  });
+});
+
+describe('PasswordInput', () => {
+  it('reveals and hides what was typed', async () => {
+    render(
+      <PasswordInput aria-label="Password" revealLabel="Show password" defaultValue="secret" />,
+    );
+    const input = screen.getByLabelText('Password');
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+    expect(input).toHaveAttribute('type', 'password');
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(toggle);
+    expect(input).toHaveAttribute('type', 'text');
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+describe('Field placeholder', () => {
+  it('hands the placeholder to the control', () => {
+    render(
+      <Field label="Email" placeholder="name@luminaw.co">
+        {(control) => <input {...control} />}
+      </Field>,
+    );
+    expect(screen.getByLabelText('Email')).toHaveAttribute('placeholder', 'name@luminaw.co');
   });
 });
 

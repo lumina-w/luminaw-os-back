@@ -7,6 +7,7 @@ export interface FieldControlProps {
   'aria-describedby'?: string;
   invalid?: boolean;
   required?: boolean;
+  placeholder?: string;
 }
 
 export interface FieldProps {
@@ -16,6 +17,8 @@ export interface FieldProps {
   /** Error under the control; also marks it invalid. */
   error?: ReactNode;
   required?: boolean;
+  /** Example of what to type ("name@luminaw.co"), handed to the control; never a second label. */
+  placeholder?: string;
   /** Marks an optional field ("Optional"). */
   optionalText?: string;
   /** Control id; generated when omitted. */
@@ -34,6 +37,7 @@ export function Field({
   helper,
   error,
   required,
+  placeholder,
   optionalText,
   id,
   children,
@@ -55,6 +59,7 @@ export function Field({
         'aria-describedby': describedBy || undefined,
         invalid: error ? true : undefined,
         required,
+        placeholder,
       })}
       {helper && <HelperText id={helperId}>{helper}</HelperText>}
       {error && <ErrorText id={errorId}>{error}</ErrorText>}

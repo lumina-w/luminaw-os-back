@@ -55,6 +55,7 @@ export {
   HelperText,
   Input,
   Label,
+  PasswordInput,
   Radio,
   Textarea,
 } from '@/components/atoms/form/form';
@@ -65,6 +66,7 @@ export type {
   FieldTextProps,
   InputProps,
   LabelProps,
+  PasswordInputProps,
   RadioProps,
   TextareaProps,
 } from '@/components/atoms/form/form';

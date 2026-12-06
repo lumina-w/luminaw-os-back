@@ -617,6 +617,32 @@
     text-transform: none;
   }
 
+  .w-password-input {
+    position: relative;
+    display: block;
+  }
+  .w-password-input > .w-input,
+  .w-password-input > * > .w-input {
+    padding-inline-end: var(--w-space-12);
+  }
+  .w-password-input__toggle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    width: var(--w-space-12);
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .w-password-input__toggle:focus-visible {
+    outline: var(--w-border-width-thick) solid var(--w-color-focus-ring);
+    outline-offset: calc(-1 * var(--w-space-1));
+  }
+  .w-password-input__toggle:disabled {
+    cursor: not-allowed;
+  }
   .w-input {
     width: 100%;
     min-width: var(--w-size-input-min-width);

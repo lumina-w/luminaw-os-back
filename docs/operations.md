@@ -143,6 +143,8 @@ Recovery:
 
 `deploy/scripts/backup-db.sh <env>` runs from cron at 03:15 (prod) and 03:25 (stg) UTC (LW-STD-IPI IPI-LOS-11, IPI-LOS-12): `pg_dump --format=custom` from the environment's `db` container, encrypted with `gpg` to the public key in `BACKUP_GPG_RECIPIENT_FILE` while it streams (no plaintext copy touches the disk), into `/opt/backups/luminaw-os/<env>/daily/` (kept 14 days) plus a Sunday copy in `weekly/` (kept 8 weeks), then copied with `rclone` to Cloudflare R2 (`BACKUP_RCLONE_REMOTE`, `daily/` and `weekly/`). Files are mode 600 and the log is `~deploy/luminaw-os-cron.log`. The script refuses to run without the public key and fails (after the local copy) without the remote, so cron logs the gap. `deploy/tests/backup-db.test.sh` covers it in CI.
 
+State on the VPS since 2026-12-05: Lúmina OS has no staging environment, so only the 03:15 prod backup and the 03:45 prod audit purge are in the `deploy` crontab. `BACKUP_GPG_RECIPIENT_FILE=/home/deploy/luminaw-os-backup-public.asc`, `BACKUP_RCLONE_REMOTE=r2:lumina-w-backups/luminaw-os/prod` and `BACKUP_RCLONE_CONFIG=/home/deploy/.config/rclone/rclone.conf` are set in `deploy/.env.prod`; the bucket `lumina-w-backups` is shared with the other products' backups (`docs/lumina-w/infrastructure-2026-12-05.md`, "Backups"). The private key is in the owner's password manager.
+
 One-time setup (owner, outside the repo):
 
 1. On a trusted machine, not the VPS: `gpg --quick-gen-key "Lúmina OS backups" default default never`, then `gpg --armor --export "Lúmina OS backups" > luminaw-os-backup-public.asc`. Keep the private key in two places off the VPS; without it no backup can be restored.

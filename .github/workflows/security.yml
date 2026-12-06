@@ -28,4 +28,4 @@ jobs:
     with:
       runner-label: ubuntu-latest
       python-version-file: .python-version
-      requirements-file: requirements.txt
+      uv-lock: true

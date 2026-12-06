@@ -3,8 +3,8 @@
 People talk to an agent with `send`: while the agent has a dispatched task in flight on the chosen repository
 (or on any, when none is chosen) the text reaches that run as an intervention, otherwise it becomes a new task
 dispatched to the agent. A GitHub agent gets an issue; a worker agent (sales, marketing, finance and the other
-business departments) answers from the OS worker through the Claude API in `reply`. Agents talk back through `say`, which the dispatch and the GitHub webhooks call as
-their work moves.
+business departments) answers from the OS worker through the Claude API in `reply`. Agents talk back through
+`say`, which the dispatch and the GitHub webhooks call as their work moves.
 """
 
 import logging

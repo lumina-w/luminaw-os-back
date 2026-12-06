@@ -343,6 +343,8 @@ class PersonProfile(models.Model):
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True, related_name="person_profile")
     job_title = models.CharField(max_length=120, blank=True)
+    id_document = models.CharField(max_length=40, blank=True)
+    birth_date = models.DateField(null=True, blank=True)
     language = models.CharField(max_length=2, choices=Language.choices, blank=True, help_text="Blank follows the browser.")
     timezone = models.CharField(max_length=64, default="America/Bogota")
     password_changed_at = models.DateTimeField(null=True, blank=True)

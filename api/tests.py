@@ -883,9 +883,9 @@ class SelfServiceProfileTests(APITestCaseBase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("email", response.json())
 
-    def test_only_the_owner_changes_names_username_and_email(self):
+    def test_only_the_owner_changes_company_and_personal_data(self):
         reader = self._make_user("reader_person", "os-read-only")
-        for change in ({"first_name": "X"}, {"last_name": "Y"}, {"username": "reader.p"}):
+        for change in ({"first_name": "X"}, {"last_name": "Y"}, {"email": "reader.p@luminaw.co"}, {"job_title": "Boss"}, {"id_document": "123"}, {"birth_date": "1990-01-01"}):
             response = self.client.patch("/api/v1/profile/", change, content_type="application/json")
             self.assertEqual(response.status_code, 403, change)
             self.assertEqual(response.json()["code"], "owner_only")
@@ -952,22 +952,68 @@ class SelfServiceProfileTests(APITestCaseBase):
 
     def test_activity_lists_my_changes_and_sign_ins(self):
         self.client.patch("/api/v1/profile/", {"first_name": "Sam"}, content_type="application/json")
-        kinds = {item["kind"] for item in self.client.get("/api/v1/profile/activity/").json()}
+        kinds = {item["kind"] for item in self.client.get("/api/v1/profile/activity/").json()["results"]}
         self.assertEqual(kinds, {"change", "sign_in"})
 
-    def test_username_changes_without_a_code_and_must_be_unique_and_well_formed(self):
-        response = self.client.patch("/api/v1/profile/", {"username": " sam.lee "}, content_type="application/json")
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["user"]["username"], "sam.lee")
-        self.assertEqual(ChangeRecord.objects.get(object_type="profile").changes["username"], {"before": "self_service", "after": "sam.lee"})
+    def test_activity_pages_through_the_whole_history(self):
+        for index in range(12):
+            self.client.patch("/api/v1/profile/", {"timezone": "UTC" if index % 2 else "America/Bogota"}, content_type="application/json")
+        first = self.client.get("/api/v1/profile/activity/").json()
+        total = first["count"]
+        self.assertGreaterEqual(total, 12)
+        self.assertEqual(len(first["results"]), 10)
+        seen = [item["at"] for item in first["results"]]
+        page = 2
+        while len(seen) < total:
+            rows = self.client.get(f"/api/v1/profile/activity/?page={page}").json()["results"]
+            self.assertTrue(rows)
+            seen += [item["at"] for item in rows]
+            page += 1
+        self.assertEqual(seen, sorted(seen, reverse=True))
+        self.assertEqual(self.client.get("/api/v1/profile/activity/?page=x").json()["page"], 1)
 
-        self._make_user("taken_name", "os-read-only", verified=False)
-        for bad in ("TAKEN_NAME", "someone@example.com", "ab", "has space"):
-            response = self.client.patch("/api/v1/profile/", {"username": bad}, content_type="application/json")
-            self.assertEqual(response.status_code, 400, bad)
-            self.assertIn("username", response.json())
+    def test_the_owner_sets_id_document_and_birth_date(self):
+        payload = {"id_document": "1020304050", "birth_date": "1990-05-17"}
+        response = self.client.patch("/api/v1/profile/", payload, content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        details = self.client.get("/api/v1/profile/details/").json()
+        self.assertEqual((details["id_document"], details["birth_date"]), ("1020304050", "1990-05-17"))
+        for bad in ({"birth_date": "2999-01-01"}, {"id_document": " "}):
+            self.assertEqual(self.client.patch("/api/v1/profile/", bad, content_type="application/json").status_code, 400, bad)
+
+    def test_the_username_follows_the_email_and_is_never_set_alone(self):
+        self.client.patch("/api/v1/profile/", {"username": "custom"}, content_type="application/json")
         self.user.refresh_from_db()
-        self.assertEqual(self.user.username, "sam.lee")
+        self.assertEqual(self.user.username, "self_service", "a username alone is ignored")
+        response = self.client.patch("/api/v1/profile/", {"email": "a.rivera@luminaw.co", "token": self._code()}, content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["user"]["username"], "a.rivera")
+        self._make_user("taken", "os-read-only", verified=False)
+        self.client.force_login(self.user)
+        session = self.client.session
+        session["otp_device_id"] = self.device.persistent_id
+        session.save()
+        clash = self.client.patch("/api/v1/profile/", {"email": "taken@luminaw.co", "token": self._code()}, content_type="application/json")
+        self.assertEqual(clash.status_code, 400)
+        self.assertIn("email", clash.json())
+
+    def test_every_identity_field_is_required(self):
+        for blank in ({"first_name": ""}, {"last_name": ""}, {"job_title": "  "}):
+            self.assertEqual(self.client.patch("/api/v1/profile/", blank, content_type="application/json").status_code, 400, blank)
+
+    def test_existing_usernames_are_aligned_with_their_email(self):
+        from importlib import import_module
+
+        from django.apps import apps
+
+        migration = import_module("governance.migrations.0022_username_from_email")
+        mismatched = User.objects.create_user(username="old_name", email="vramirez@luminaw.co")
+        clash = User.objects.create_user(username="other", email="self_service@luminaw.co")
+        migration.username_from_email(apps, None)
+        mismatched.refresh_from_db()
+        clash.refresh_from_db()
+        self.assertEqual(mismatched.username, "vramirez")
+        self.assertEqual(clash.username, "other", "a username another account holds is left alone")
 
     def _totp(self, device):
         from django_otp.oath import TOTP

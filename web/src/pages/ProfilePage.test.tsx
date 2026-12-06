@@ -75,13 +75,18 @@ function renderProfile(answer: (call: Call) => [number, unknown] = () => [200, a
   return calls;
 }
 
+async function openEditor(tab?: 'Security') {
+  await userEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
+  if (tab) await userEvent.click(screen.getByRole('tab', { name: tab }));
+}
+
 describe('ProfilePage', () => {
   beforeEach(() => {
     localStorage.clear();
     setAuthState.mockReset();
   });
 
-  it('shows the account details and leaves the role to the owner', () => {
+  it('only shows the account details until the editor is opened', () => {
     renderProfile();
     expect(screen.getByText('The owner assigns roles in Users and roles.')).toBeInTheDocument();
     expect(
@@ -89,19 +94,59 @@ describe('ProfilePage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Authenticator app enabled')).toBeInTheDocument();
     expect(screen.getByText('Never')).toBeInTheDocument();
-    expect(screen.queryByRole('combobox', { name: /role/i })).not.toBeInTheDocument();
+    expect(screen.getByText('alex')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /first name/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
   });
 
-  it('saves the name without a code', async () => {
+  it('groups personal data and security in two tabs and keeps the role read-only', async () => {
+    renderProfile();
+    await openEditor();
+    expect(screen.getByRole('tab', { name: 'Personal data' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    const role = screen.getByRole('textbox', { name: /^role/i });
+    await userEvent.type(role, 'Owner');
+    expect(role).toHaveValue('Development');
+    await userEvent.click(screen.getByRole('tab', { name: 'Security' }));
+    expect(
+      screen.getByRole('button', { name: 'Set up a new authenticator app' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/^new password/i)).toBeInTheDocument();
+  });
+
+  it('saves the name and username without a code', async () => {
     const calls = renderProfile();
+    await openEditor();
     const first = screen.getByRole('textbox', { name: /first name/i });
     await userEvent.clear(first);
     await userEvent.type(first, 'Sam');
+    const username = screen.getByRole('textbox', { name: /^username/i });
+    await userEvent.clear(username);
+    await userEvent.type(username, 'sam.r');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await screen.findByText('Changes saved.');
     expect(calls[0]).toMatchObject({ url: '/api/v1/profile/', method: 'PATCH' });
-    expect(JSON.parse(calls[0].body as string)).toEqual({ first_name: 'Sam', last_name: 'Rivera' });
+    expect(JSON.parse(calls[0].body as string)).toEqual({
+      first_name: 'Sam',
+      last_name: 'Rivera',
+      username: 'sam.r',
+    });
     expect(setAuthState).toHaveBeenCalledWith(auth);
+  });
+
+  it('shows a username the API refused next to its field', async () => {
+    renderProfile(() => [400, { username: ['Another account already uses this username.'] }]);
+    await openEditor();
+    const username = screen.getByRole('textbox', { name: /^username/i });
+    await userEvent.clear(username);
+    await userEvent.type(username, 'taken');
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(
+      await screen.findByText('Another account already uses this username.'),
+    ).toBeInTheDocument();
+    expect(setAuthState).not.toHaveBeenCalled();
   });
 
   it('sends the authenticator code with a new email and shows a rejected code', async () => {
@@ -109,9 +154,9 @@ describe('ProfilePage', () => {
       400,
       { token: ['That code is not valid.'], code: 'invalid_token' },
     ]);
+    await openEditor();
     await userEvent.type(screen.getByRole('textbox', { name: /new email/i }), 'new@example.com');
-    const codes = screen.getAllByRole('textbox', { name: /authenticator code/i });
-    await userEvent.type(codes[0], '123456');
+    await userEvent.type(screen.getByRole('textbox', { name: /authenticator code/i }), '123456');
     await userEvent.click(screen.getByRole('button', { name: 'Update email' }));
     expect(
       await screen.findByText('That code is not valid. Wait for a new code and try again.'),
@@ -123,14 +168,38 @@ describe('ProfilePage', () => {
     expect(setAuthState).not.toHaveBeenCalled();
   });
 
+  it('replaces the authenticator app with codes from both apps', async () => {
+    const calls = renderProfile((call) =>
+      call.method === 'GET'
+        ? [200, { secret: 'ABCDEF', otpauth_url: 'otpauth://x', qr_svg: '<svg/>' }]
+        : [200, auth],
+    );
+    await openEditor('Security');
+    await userEvent.click(screen.getByRole('button', { name: 'Set up a new authenticator app' }));
+    expect(await screen.findByText('ABCDEF')).toBeInTheDocument();
+    await userEvent.type(
+      screen.getByRole('textbox', { name: /code from your current app/i }),
+      '111111',
+    );
+    await userEvent.type(screen.getByRole('textbox', { name: /code from the new app/i }), '222222');
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm new app' }));
+    await screen.findByText('Authenticator app replaced. Your previous app no longer works.');
+    expect(calls.map((call) => [call.url, call.method])).toEqual([
+      ['/api/v1/profile/authenticator/', 'GET'],
+      ['/api/v1/profile/authenticator/', 'POST'],
+    ]);
+    expect(JSON.parse(calls[1].body as string)).toEqual({ token: '111111', new_token: '222222' });
+    expect(setAuthState).toHaveBeenCalledWith(auth);
+  });
+
   it('changes the password only when both entries match', async () => {
     const calls = renderProfile();
+    await openEditor('Security');
     await userEvent.type(screen.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
     await userEvent.type(screen.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-98');
     expect(screen.getByText('The passwords do not match.')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/confirm new password/i), '7');
-    const codes = screen.getAllByRole('textbox', { name: /authenticator code/i });
-    await userEvent.type(codes[1], '654321');
+    await userEvent.type(screen.getByRole('textbox', { name: /authenticator code/i }), '654321');
     await userEvent.click(screen.getByRole('button', { name: 'Update password' }));
     await screen.findByText('Password updated.');
     expect(calls[0]).toMatchObject({ url: '/api/v1/profile/password/', method: 'POST' });
@@ -142,6 +211,7 @@ describe('ProfilePage', () => {
 
   it('uploads a photo as multipart form data', async () => {
     const calls = renderProfile();
+    await openEditor();
     const file = new File(['img'], 'me.png', { type: 'image/png' });
     await userEvent.upload(screen.getByLabelText(/profile photo/i), file);
     await waitFor(() => expect(setAuthState).toHaveBeenCalled());

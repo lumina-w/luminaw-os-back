@@ -4,10 +4,12 @@ Lúmina W OS: private Django panel (server-rendered templates, Tailwind CSS) for
 
 ## Lúmina W agent standard
 
+@AGENTS.md
+
 @.agents/agent-standard.md
 
 Byte-for-byte copy of `docs/agent-standard.md` in
-`lumina-w/engineering-standards` (`v0.16.1`). Not edited here. The rest of
+`lumina-w/engineering-standards` (`v0.23.0`). Not edited here. The rest of
 this file is specific to this repo and wins where they overlap.
 
 ## Commands
@@ -24,7 +26,7 @@ python manage.py sync_integrations due              # the due pulls by hand; the
 python manage.py procrastinate worker --queues sync,work  # job queue worker (procrastinate, PostgreSQL only; on SQLite the queue migrations are skipped)
 ```
 
-CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations commands and `check --deploy --fail-level WARNING` with production-like settings inside the `dev` stage of `Dockerfile` (nothing Python installs on the runner), builds the `runtime` stage (which runs `npm ci && npm run css:build` in its `assets` stage), and runs gitleaks on every PR commit. A test key or secret must never appear as a literal in any commit, not only the final tree. `qa.yml` runs the QA agent (`lumina-w/agents` `qa-agent.yml`) when an issue gets `testing-qa-ready`: it validates what is on `dev`, closes the issue when it passes and files a `bug` + `dev-ft-ready` issue when it fails. `claude.yml` runs the dev agent (`lumina-w/agents` `dev-agent.yml`): an issue labeled `dev-ft-ready` or `dev-ft-small` becomes a PR against `dev`, `@claude` on a PR asks it to iterate, and a failed CI on its own PR (label `dev-agent`) triggers up to two fix rounds. It may only run the done-criteria commands of this file. `docs-sync.yml` (`lumina-w/agents` `docs-sync.yml`) keeps `docs/lumina-w/` and `docs/products/<product>/` current from the `dev` branch of each product's repos, one scheduled job per folder an hour apart, each driven by the folder's `docs-sync.config.yml`; it opens a PR against `dev` that merges itself.
+CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations commands and `check --deploy --fail-level WARNING` with production-like settings inside the `dev` stage of `Dockerfile` (nothing Python installs on the runner), builds the `runtime` stage (which runs `npm ci --omit=dev && npm run css:build` in its `assets` stage; `tailwindcss` is a runtime dependency so the private `@lumina-w/dev-standards` dev dependency never installs in the image), and runs gitleaks on every PR commit. A test key or secret must never appear as a literal in any commit, not only the final tree. `qa.yml` runs the QA agent (`lumina-w/agents` `qa-agent.yml`) when an issue gets `testing-qa-ready`: it validates what is on `dev`, closes the issue when it passes and files a `bug` + `dev-ft-ready` issue when it fails. `claude.yml` runs the dev agent (`lumina-w/agents` `dev-agent.yml`): an issue labeled `dev-ft-ready` or `dev-ft-small` becomes a PR against `dev`, `@claude` on a PR asks it to iterate, and a failed CI on its own PR (label `dev-agent`) triggers up to two fix rounds. It may only run the done-criteria commands of this file. `docs-sync.yml` (`lumina-w/agents` `docs-sync.yml`) keeps `docs/lumina-w/` and `docs/products/<product>/` current from the `dev` branch of each product's repos, one scheduled job per folder an hour apart, each driven by the folder's `docs-sync.config.yml`; it opens a PR against `dev` that merges itself.
 
 ## Architecture
 

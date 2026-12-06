@@ -1,3 +1,4 @@
+import { AttentionPanel } from './components/attention/AttentionPanel';
 import type { IconName } from '@lumina-w/w-ui';
 import type { ReactNode } from 'react';
 import { matchPath } from 'react-router-dom';
@@ -190,6 +191,12 @@ export const modules: ModuleDefinition[] = [
         element: <DepartmentsPage />,
       },
       { value: 'runs', path: '/office/runs', icon: 'cpu', element: <RunsPage scope="all" /> },
+      {
+        value: 'attention',
+        path: '/office/attention',
+        icon: 'bell',
+        element: <AttentionPanel />,
+      },
       {
         value: 'executive',
         path: '/office/executive',

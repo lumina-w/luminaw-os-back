@@ -2823,3 +2823,39 @@ export interface WorkflowOverview {
   }[];
   runs: WorkflowRunRecord[];
 }
+
+export type AttentionSeverity = 'critical' | 'high' | 'medium' | 'low';
+export type AttentionArea = 'engineering' | 'security' | 'operations' | 'approvals' | 'work';
+
+export interface AttentionReason {
+  severity: AttentionSeverity;
+  action: string;
+  code: string;
+  params: Record<string, string | number | string[]>;
+}
+
+export interface AttentionItem {
+  key: string;
+  area: AttentionArea;
+  kind: string;
+  severity: AttentionSeverity;
+  action: string;
+  title: string;
+  url: string;
+  since: string;
+  product_id: number | null;
+  product_name: string;
+  repository: string;
+  number: number | null;
+  reasons: AttentionReason[];
+  snoozed_until: string | null;
+}
+
+export interface AttentionInbox {
+  generated_at: string;
+  total: number;
+  by_severity: Record<AttentionSeverity, number>;
+  by_area: Record<AttentionArea, number>;
+  by_product: { id: number | null; name: string; count: number }[];
+  items: AttentionItem[];
+}

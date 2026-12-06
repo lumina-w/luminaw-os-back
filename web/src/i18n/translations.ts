@@ -3,6 +3,7 @@ import { phase3Copy } from './phase3';
 import { phase4Copy } from './phase4';
 import { phase5Copy } from './phase5';
 import { phase6Copy } from './phase6';
+import { attentionCopy } from './attention';
 import { technicalCopy } from './technical';
 
 export type Locale = 'en' | 'es';
@@ -1334,6 +1335,7 @@ export const translations = {
       noMilestones: 'No milestones yet.',
       reached: 'Reached',
     },
+    attention: attentionCopy.en,
     phase3: phase3Copy.en,
     phase4: phase4Copy.en,
     phase5: phase5Copy.en,
@@ -3024,6 +3026,7 @@ export const translations = {
       noMilestones: 'Aún no hay hitos.',
       reached: 'Alcanzado',
     },
+    attention: attentionCopy.es,
     phase3: phase3Copy.es,
     phase4: phase4Copy.es,
     phase5: phase5Copy.es,

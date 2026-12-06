@@ -68,6 +68,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             description:
               'Every agent at its desk, moving while it works. Click one to talk to it; its messages arrive in real time.',
           },
+          attention: {
+            label: 'Attention',
+            description:
+              'What waits on you: pull requests to approve or merge, failing checks and deploys, priority issues, security alerts, approvals, incidents and your tasks.',
+          },
           live: {
             label: 'Live',
             description:
@@ -564,6 +569,11 @@ export const moduleCopy: Record<'en' | 'es', ShellCopy> = {
             label: 'Piso',
             description:
               'Cada agente en su escritorio, moviéndose mientras trabaja. Haz clic en uno para hablarle; sus mensajes llegan en tiempo real.',
+          },
+          attention: {
+            label: 'Atención',
+            description:
+              'Lo que espera por ti: pull requests por aprobar o fusionar, checks y deploys en rojo, issues prioritarios, alertas de seguridad, aprobaciones, incidentes y tus tareas.',
           },
           live: {
             label: 'En vivo',

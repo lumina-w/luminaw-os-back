@@ -5,6 +5,7 @@
   "service": "web",
   "workspaceFolder": "/app",
   "shutdownAction": "stopCompose",
+  "postCreateCommand": "bash .devcontainer/install-standards.sh",
   "customizations": {
     "vscode": {
       "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]

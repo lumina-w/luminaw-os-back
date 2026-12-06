@@ -21,7 +21,7 @@ export NODE_VERSION=$(cat .nvmrc) NPM_TOKEN=<read:packages token>
 docker compose --env-file .env.local up --build   # Vite dev server (dev stage) on 127.0.0.1:5173
 ```
 
-The editor attaches to the same `web` service through `.devcontainer/devcontainer.json`. A change to `package.json` or `pnpm-lock.yaml` needs `docker compose up --build`. The git and Claude Code hooks of `@lumina-w/dev-standards` install once per clone with `docker compose run --rm -v "$PWD/.git:/app/.git" web bash node_modules/@lumina-w/dev-standards/setup.sh --claude` or from any machine that already has the repo's `node_modules`.
+The editor attaches to the same `web` service through `.devcontainer/devcontainer.json`. A change to `package.json` or `pnpm-lock.yaml` needs `docker compose up --build`. The dev container's `postCreateCommand` installs the git and Claude Code hooks of engineering-standards (`.devcontainer/install-standards.sh`: it fetches the pinned release into the gitignored `.lumina/` and runs its `setup.sh --claude`). Without the dev container, run `docker compose run --rm web bash .devcontainer/install-standards.sh` once per clone.
 
 Open `http://luminaw-os-front.localhost:5173`. The ignored `.env.local` points the Vite proxy to the local OS API.
 

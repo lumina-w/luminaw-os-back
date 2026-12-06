@@ -18,7 +18,7 @@ from rest_framework.response import Response
 
 from governance.access import account_status, is_agent, role_from_groups
 from governance.audit import record
-from governance.identity import company_identity
+from governance.identity import company_identity, is_person_name, split_full_name
 from governance.models import ChangeRecord
 from governance.models import Invitation, Membership, PersonProfile
 from governance.roles import GROUP_OF_ROLE, ROLE_GROUPS, OSRole
@@ -186,7 +186,7 @@ def accept_invitation(request, token):
 class PersonSerializer(serializers.ModelSerializer):
     """A user with an OS role, as the owner manages them."""
 
-    full_name = serializers.SerializerMethodField()
+    full_name = serializers.CharField(max_length=301, required=False)
     first_name = serializers.CharField(max_length=150, required=False)
     last_name = serializers.CharField(max_length=150, required=False)
     role = serializers.ChoiceField(choices=Invitation._meta.get_field("role").choices, required=False)
@@ -194,17 +194,29 @@ class PersonSerializer(serializers.ModelSerializer):
     products = serializers.PrimaryKeyRelatedField(queryset=Product.objects.all(), many=True, required=False)
     sections = serializers.ListField(child=serializers.CharField(), required=False)
     can_request_changes = serializers.BooleanField(required=False)
-    department = serializers.ChoiceField(choices=[("", "None"), *Department.choices], required=False)
-    job_title = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    departments = serializers.ListField(child=serializers.ChoiceField(choices=Department.choices), required=False, max_length=len(Department.choices))
+    job_title = serializers.CharField(max_length=120, required=False)
     mfa_enrolled = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "email", "full_name", "first_name", "last_name", "role", "status", "products", "sections", "can_request_changes", "department", "job_title", "mfa_enrolled", "last_login", "date_joined"]
+        fields = ["id", "email", "full_name", "first_name", "last_name", "role", "status", "products", "sections", "can_request_changes", "departments", "job_title", "mfa_enrolled", "last_login", "date_joined"]
         read_only_fields = ["email", "last_login", "date_joined"]
 
     def get_full_name(self, obj) -> str:
         return obj.get_full_name().strip() or obj.get_username()
+
+    def validate_first_name(self, value):
+        if not is_person_name(value):
+            raise serializers.ValidationError("Use letters only.")
+        return value
+
+    validate_last_name = validate_first_name
+
+    def validate_job_title(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("This field may not be blank.")
+        return value
 
     def get_status(self, obj) -> str | None:
         return account_status(obj)
@@ -228,7 +240,7 @@ class PersonSerializer(serializers.ModelSerializer):
             "products": list(membership.products.values_list("pk", flat=True)) if membership else None,
             "sections": membership.sections if membership else None,
             "can_request_changes": membership.can_request_changes if membership else False,
-            "department": membership.department if membership else "",
+            "departments": membership.departments if membership else [],
             "job_title": getattr(PersonProfile.objects.filter(user=instance).first(), "job_title", ""),
             "mfa_enrolled": self.get_mfa_enrolled(instance),
             "last_login": instance.last_login.isoformat() if instance.last_login else None,
@@ -243,6 +255,11 @@ class PersonSerializer(serializers.ModelSerializer):
         _validate_grants(role, sections, can_request)
         first_name = validated_data.get("first_name", instance.first_name).strip()
         last_name = validated_data.get("last_name", instance.last_name).strip()
+        if "full_name" in validated_data:
+            split = split_full_name(validated_data["full_name"])
+            if split is None:
+                raise serializers.ValidationError({"full_name": ["Enter a first name and a last name, with letters only."]})
+            first_name, last_name = split
         renamed = (first_name, last_name) != (instance.first_name, instance.last_name)
         identity = company_identity(first_name, last_name, exclude_pk=instance.pk) if renamed else None
         if renamed and identity is None:
@@ -256,8 +273,9 @@ class PersonSerializer(serializers.ModelSerializer):
             instance.groups.add(Group.objects.get_or_create(name=GROUP_OF_ROLE[role])[0])
             membership.sections = sections
             membership.can_request_changes = can_request
-            membership.department = validated_data.get("department", membership.department)
-            membership.save(update_fields=["sections", "can_request_changes", "department", "updated_at"])
+            if "departments" in validated_data:
+                membership.departments = list(dict.fromkeys(validated_data["departments"]))
+            membership.save(update_fields=["sections", "can_request_changes", "departments", "updated_at"])
             if "products" in validated_data:
                 membership.products.set(validated_data["products"])
             if "job_title" in validated_data:

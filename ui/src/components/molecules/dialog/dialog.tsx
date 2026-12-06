@@ -12,10 +12,49 @@ export interface DialogProps {
   className?: string;
 }
 
-/** Modal dialog using the browser's focus trapping and focus restoration. */
+/** True when the pointer is on the backdrop: the dialog itself is the target, outside its box. */
+function onBackdrop(dialog: HTMLDialogElement, event: MouseEvent) {
+  if (event.target !== dialog) return false;
+  const box = dialog.getBoundingClientRect();
+  return (
+    event.clientX < box.left ||
+    event.clientX > box.right ||
+    event.clientY < box.top ||
+    event.clientY > box.bottom
+  );
+}
+
+/**
+ * Modal dialog using the browser's focus trapping and focus restoration. Escape and a click on the
+ * backdrop call `onClose`; a press that starts inside (selecting text) and ends outside does not.
+ */
 export function Dialog({ open, title, children, onClose, className }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef(onClose);
   const titleId = useId();
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
+  // Pointer-only shortcut, so it is wired natively: Escape (onCancel) is the keyboard equivalent.
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    let pressedOnBackdrop = false;
+    const press = (event: MouseEvent) => {
+      pressedOnBackdrop = onBackdrop(dialog, event);
+    };
+    const release = (event: MouseEvent) => {
+      const closes = pressedOnBackdrop && onBackdrop(dialog, event);
+      pressedOnBackdrop = false;
+      if (closes) closeRef.current();
+    };
+    dialog.addEventListener('mousedown', press);
+    dialog.addEventListener('click', release);
+    return () => {
+      dialog.removeEventListener('mousedown', press);
+      dialog.removeEventListener('click', release);
+    };
+  }, []);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;

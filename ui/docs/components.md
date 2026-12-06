@@ -424,8 +424,9 @@ can be featured or wide. Article cards also support the tall layout.
 
 ## Dialog and pagination
 
-`Dialog` uses a native modal dialog and leaves its open state to the caller. `ConfirmDialog`
-adds confirmation and cancellation actions.
+`Dialog` uses a native modal dialog and leaves its open state to the caller. Escape and a click
+on the backdrop call `onClose` (a press that starts inside the dialog, such as a text selection,
+never closes it). `ConfirmDialog` adds confirmation and cancellation actions and closes the same way.
 
 - `tone="danger"` is for destructive confirmations: the confirm button becomes a red primary
   with the `trash` icon (override it with `confirmIcon`, for example for a revoke). The title asks

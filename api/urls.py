@@ -2,7 +2,7 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 
-from . import profile, views
+from . import profile, recovery, views
 from .agents import AgentViewSet
 from .approvals import ApprovalViewSet
 from .audit import ChangeRecordViewSet
@@ -173,6 +173,9 @@ urlpatterns = [
     path("auth/logout/", views.auth_logout, name="api-auth-logout"),
     path("auth/mfa/setup/", views.auth_mfa_setup, name="api-auth-mfa-setup"),
     path("auth/mfa/verify/", views.auth_mfa_verify, name="api-auth-mfa-verify"),
+    path("auth/password-reset/", recovery.password_reset, name="api-auth-password-reset"),
+    path("auth/recovery/admins/", recovery.recovery_admins, name="api-auth-recovery-admins"),
+    path("auth/recovery/requests/", recovery.reset_request, name="api-auth-recovery-requests"),
     path("auth/invitations/<str:token>/", accept_invitation, name="api-auth-invitation"),
     path("profile/", profile.profile_update, name="api-profile"),
     path("profile/password/", profile.profile_password, name="api-profile-password"),

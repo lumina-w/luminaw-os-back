@@ -1,0 +1,92 @@
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.core.cache import cache
+from unittest import mock
+
+from django.test import TestCase
+from django_otp.oath import TOTP
+from django_otp.plugins.otp_totp.models import TOTPDevice
+
+from api.recovery import RecoveryThrottle
+from governance.models import ChangeRecord, PersonProfile, SignInSession
+from work.models import Priority, Task
+
+User = get_user_model()
+PASSWORD = "Old-Valid-" + "Pass-123"
+NEW_PASSWORD = "Another-Valid-" + "Pass-987"
+
+
+def code_of(device):
+    totp = TOTP(device.bin_key, device.step, device.t0, device.digits, device.drift)
+    return f"{totp.token():06d}"
+
+
+class RecoveryTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.person = User.objects.create_user("dana", email="dana@luminaw.co", password=PASSWORD)
+        Group.objects.get_or_create(name="os-development")[0].user_set.add(self.person)
+        self.device = TOTPDevice.objects.create(user=self.person, name="Auth", confirmed=True)
+        owners = Group.objects.get_or_create(name="os-owner")[0]
+        self.owner = User.objects.create_user("owner", email="owner@luminaw.co", password=PASSWORD, first_name="Sam", last_name="Ríos")
+        owners.user_set.add(self.owner)
+
+    def reset(self, **overrides):
+        body = {"email": "Dana@luminaw.co", "token": code_of(self.device), "new_password": NEW_PASSWORD, **overrides}
+        return self.client.post("/api/v1/auth/password-reset/", body, content_type="application/json")
+
+    def test_email_and_a_fresh_code_set_a_new_password_and_end_every_session(self):
+        SignInSession.objects.create(user=self.person, session_key="old-session")
+        response = self.reset()
+        self.assertEqual(response.status_code, 200)
+        self.person.refresh_from_db()
+        self.assertTrue(self.person.check_password(NEW_PASSWORD))
+        self.assertFalse(SignInSession.objects.filter(user=self.person).exists())
+        self.assertIsNotNone(PersonProfile.objects.get(user=self.person).password_changed_at)
+        self.assertTrue(ChangeRecord.objects.filter(actor=self.person, note__startswith="Password reset").exists())
+
+    def test_a_wrong_code_or_an_unknown_email_answer_the_same(self):
+        wrong = self.reset(token="000000" if code_of(self.device) != "000000" else "111111")
+        unknown = self.reset(email="nobody@luminaw.co")
+        self.assertEqual(wrong.status_code, 400)
+        self.assertEqual(wrong.json(), unknown.json())
+        self.assertEqual(wrong.json()["code"], "invalid_recovery")
+        self.person.refresh_from_db()
+        self.assertTrue(self.person.check_password(PASSWORD))
+
+    def test_a_person_without_an_authenticator_cannot_reset(self):
+        self.device.delete()
+        self.assertEqual(self.reset(token="123456").json()["code"], "invalid_recovery")
+
+    def test_a_weak_password_is_refused_only_after_the_code_is_checked(self):
+        response = self.reset(new_password="123")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("new_password", response.json())
+
+    def test_recovery_calls_are_limited_per_address(self):
+        with mock.patch.object(RecoveryThrottle, "THROTTLE_RATES", {"recovery": "2/hour"}):
+            codes = [self.reset(token="999999").status_code for _ in range(3)]
+        self.assertEqual(codes, [400, 400, 429])
+
+    def test_the_admin_list_names_only_owners(self):
+        response = self.client.get("/api/v1/auth/recovery/admins/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), [{"id": self.owner.pk, "name": "Sam Ríos"}])
+
+    def test_a_reset_request_becomes_a_task_for_the_chosen_owner(self):
+        body = {"admin": self.owner.pk, "reason": "authenticator", "name": "Dana Dev", "email": "dana@luminaw.co", "details": "New phone, the app is gone."}
+        response = self.client.post("/api/v1/auth/recovery/requests/", body, content_type="application/json")
+        self.assertEqual(response.status_code, 202)
+        task = Task.objects.get(assignee=self.owner)
+        self.assertEqual(task.priority, Priority.HIGH)
+        self.assertIn("Lost the authenticator app", task.description)
+        self.assertIn("New phone, the app is gone.", task.description)
+        self.assertEqual(task.params, {"kind": "access_reset", "reason": "authenticator"})
+
+    def test_a_reset_request_needs_an_owner_and_an_email_unless_the_email_is_what_was_lost(self):
+        base = {"admin": self.owner.pk, "name": "Dana Dev", "details": "Locked out."}
+        post = lambda body: self.client.post("/api/v1/auth/recovery/requests/", body, content_type="application/json")  # noqa: E731
+        self.assertEqual(post({**base, "reason": "password"}).status_code, 400)
+        self.assertEqual(post({**base, "reason": "email"}).status_code, 202)
+        self.assertEqual(post({**base, "reason": "email", "admin": self.person.pk}).status_code, 400)
+        self.assertEqual(Task.objects.count(), 1)

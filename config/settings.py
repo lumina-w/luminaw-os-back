@@ -190,6 +190,8 @@ REST_FRAMEWORK = {
         "rest_framework.parsers.JSONParser",
     ],
     "EXCEPTION_HANDLER": "api.exceptions.exception_handler",
+    # Signed-out account recovery (api/recovery.py), per client address.
+    "DEFAULT_THROTTLE_RATES": {"recovery": os.environ.get("DJANGO_RECOVERY_RATE", "10/hour")},
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 

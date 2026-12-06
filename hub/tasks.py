@@ -22,3 +22,11 @@ def check_consumption(timestamp: int = 0):
     from .catalog import check_consumption as run
 
     run()
+
+
+@app.task(name="hub.answer_message", queue=WORK_QUEUE)
+def answer_message(message_id: int):
+    """A worker agent answers what someone wrote to it in the virtual office."""
+    from .office import reply
+
+    reply(message_id)

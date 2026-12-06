@@ -334,6 +334,38 @@ class ProfilePhoto(models.Model):
         return f"{self.user} photo"
 
 
+class PersonProfile(models.Model):
+    """What a person's profile adds to the user: the owner sets the job title, the person their preferences."""
+
+    class Language(models.TextChoices):
+        ENGLISH = "en", "English"
+        SPANISH = "es", "Spanish"
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True, related_name="person_profile")
+    job_title = models.CharField(max_length=120, blank=True)
+    language = models.CharField(max_length=2, choices=Language.choices, blank=True, help_text="Blank follows the browser.")
+    timezone = models.CharField(max_length=64, default="America/Bogota")
+    password_changed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.user} profile"
+
+
+class SignInSession(models.Model):
+    """A session a person opened, so they can see where they are signed in and end it."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="sign_in_sessions")
+    session_key = models.CharField(max_length=40, unique=True)
+    user_agent = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.user} session {self.pk}"
+
+
 class AgentControl(models.Model):
     """Singleton global kill switch for agents."""
 

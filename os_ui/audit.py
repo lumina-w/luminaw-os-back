@@ -58,6 +58,10 @@ class AuditMiddleware:
 @receiver(user_logged_in)
 def audit_login(sender, request, user, **kwargs):
     record(AuditEvent.Action.LOGIN, request, user)
+    if request is not None and hasattr(request, "session"):
+        from governance.sessions import remember
+
+        remember(request, user)
 
 
 @receiver(user_logged_out)

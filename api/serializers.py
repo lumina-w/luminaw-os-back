@@ -60,6 +60,8 @@ def serialize_user_summary(user, access):
         "initials": initials,
         "role": access.role.value if access is not None else None,
         "photo_url": photo_url(user),
+        "language": getattr(getattr(user, "person_profile", None), "language", ""),
+        "timezone": getattr(getattr(user, "person_profile", None), "timezone", "America/Bogota"),
         "date_joined": user.date_joined.isoformat(),
         "last_login": user.last_login.isoformat() if user.last_login else None,
         "account_status": account_status(user),

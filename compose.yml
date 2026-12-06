@@ -23,6 +23,12 @@ services:
       DATABASE_URL: postgresql://luminaw_os:luminaw_os@db:5432/luminaw_os
     volumes:
       - .:/app
+    # luminaw-os-front's Compose project joins this network and proxies /api
+    # to the role hostname, which DJANGO_ALLOWED_HOSTS already accepts.
+    networks:
+      default:
+        aliases:
+          - luminaw-os-back.localhost
     ports:
       - "127.0.0.1:8001:8001"
     depends_on:

@@ -47,10 +47,15 @@ export interface UserSummary {
 }
 
 /** `/api/v1/profile/details/`: read-only facts the profile shows beyond the summary. */
+export type DocumentType = 'cc' | 'ce' | 'ti' | 'pa' | 'ppt';
+
 export interface ProfileDetails {
   job_title: string;
-  department: string;
-  department_label: string;
+  id_document_type: DocumentType | '';
+  id_document: string;
+  phone: string;
+  birth_date: string | null;
+  departments: { key: string; label: string }[];
   all_products: boolean;
   products: { id: number; name: string }[];
   sections: Section[];
@@ -83,6 +88,13 @@ export interface ProfileActivityItem {
   object_label: string;
   note: string;
   at: string;
+}
+
+export interface ProfileActivityPage {
+  count: number;
+  page: number;
+  page_size: number;
+  results: ProfileActivityItem[];
 }
 
 export interface AuthState {
@@ -967,7 +979,7 @@ export interface Person {
   products: number[] | null;
   sections: Section[] | null;
   can_request_changes: boolean;
-  department: string;
+  departments: string[];
   job_title: string;
   mfa_enrolled: boolean;
   last_login: string | null;

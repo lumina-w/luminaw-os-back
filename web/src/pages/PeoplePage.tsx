@@ -3,20 +3,22 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   Dialog,
   EmptyState,
   Field,
   Heading,
   Input,
   Notice,
-  Select,
   StatusBadge,
   Text,
 } from '@lumina-w/w-ui';
 import { GrantsFields } from '../components/people/GrantsFields';
 import { LoadingPage } from '../components/layout/LoadingPage';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useToast } from '../contexts/ToastContext';
 import { apiRequest } from '../lib/api';
+import { errorMessage, onlyNameCharacters } from '../components/profile/profileFields';
 import { useWorkOptions } from '../lib/work';
 import type { AccountStatus, Grants, InvitableRole, Person, Product } from '../types/api';
 
@@ -52,9 +54,10 @@ export function PeoplePage() {
   const [revision, setRevision] = useState(0);
   const [editing, setEditing] = useState<Person | null>(null);
   const [grants, setGrants] = useState<Grants | null>(null);
-  const [names, setNames] = useState({ first_name: '', last_name: '', job_title: '' });
+  const [names, setNames] = useState({ full_name: '', job_title: '' });
+  const [departments, setDepartments] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
-  const [actionError, setActionError] = useState(false);
+  const { notify } = useToast();
 
   useEffect(() => {
     const request = new AbortController();
@@ -82,36 +85,22 @@ export function PeoplePage() {
     setRevision((previous) => previous + 1);
   }
 
-  async function setDepartment(person: Person, department: string) {
-    setActionError(false);
-    try {
-      await apiRequest(`/api/v1/people/${person.id}/`, {
-        method: 'PATCH',
-        body: JSON.stringify({ department }),
-      });
-      reload();
-    } catch {
-      setActionError(true);
-    }
-  }
-
   async function transition(person: Person, change: Transition) {
-    setActionError(false);
     try {
       await apiRequest(`/api/v1/people/${person.id}/${change}/`, { method: 'POST', body: '{}' });
       reload();
     } catch {
-      setActionError(true);
+      notify('danger', t.profile.errorTitle, p.actionError);
     }
   }
 
   function openEdit(person: Person) {
     setEditing(person);
     setNames({
-      first_name: person.first_name,
-      last_name: person.last_name,
+      full_name: [person.first_name, person.last_name].filter(Boolean).join(' '),
       job_title: person.job_title ?? '',
     });
+    setDepartments(person.departments ?? []);
     setGrants({
       role: person.role as InvitableRole,
       products: person.products ?? [],
@@ -123,21 +112,21 @@ export function PeoplePage() {
   async function save() {
     if (!editing || !grants || saving) return;
     setSaving(true);
-    setActionError(false);
     try {
       await apiRequest(`/api/v1/people/${editing.id}/`, {
         method: 'PATCH',
         body: JSON.stringify({
           ...grants,
-          first_name: names.first_name.trim(),
-          last_name: names.last_name.trim(),
+          full_name: names.full_name.trim().replace(/\s+/g, ' '),
           job_title: names.job_title.trim(),
+          departments,
         }),
       });
       setEditing(null);
+      notify('success', t.profile.savedTitle, t.profile.saved);
       reload();
-    } catch {
-      setActionError(true);
+    } catch (err) {
+      notify('danger', t.profile.errorTitle, errorMessage(err, p.actionError));
     } finally {
       setSaving(false);
     }
@@ -153,7 +142,6 @@ export function PeoplePage() {
 
   return (
     <div className="grid gap-(--w-space-6)">
-      {actionError && <Notice tone="danger">{p.actionError}</Notice>}
       <Dialog
         className="m-auto w-full max-w-(--w-breakpoint-md)"
         open={editing !== null}
@@ -168,29 +156,21 @@ export function PeoplePage() {
           <div className="w-form-layout mt-(--w-space-4)">
             <div className="w-form-layout__fields">
               <div className="grid gap-(--w-space-4) sm:grid-cols-2">
-                <Field label={t.profile.firstName} required>
+                <Field label={t.profile.fullName} required>
                   {(control) => (
                     <Input
                       {...control}
-                      name="first_name"
-                      maxLength={150}
-                      value={names.first_name}
-                      onChange={(event) => setNames({ ...names, first_name: event.target.value })}
+                      name="full_name"
+                      autoComplete="name"
+                      maxLength={301}
+                      value={names.full_name}
+                      onChange={(event) =>
+                        setNames({ ...names, full_name: onlyNameCharacters(event.target.value) })
+                      }
                     />
                   )}
                 </Field>
-                <Field label={t.profile.lastName} required>
-                  {(control) => (
-                    <Input
-                      {...control}
-                      name="last_name"
-                      maxLength={150}
-                      value={names.last_name}
-                      onChange={(event) => setNames({ ...names, last_name: event.target.value })}
-                    />
-                  )}
-                </Field>
-                <Field label={t.profile.jobTitle}>
+                <Field label={t.profile.jobTitle} required>
                   {(control) => (
                     <Input
                       {...control}
@@ -201,7 +181,7 @@ export function PeoplePage() {
                     />
                   )}
                 </Field>
-                <Field label={t.profile.username}>
+                <Field label={t.profile.username} required>
                   {(control) => (
                     <Input
                       {...control}
@@ -213,7 +193,7 @@ export function PeoplePage() {
                     />
                   )}
                 </Field>
-                <Field label={t.profile.email}>
+                <Field label={t.profile.email} required>
                   {(control) => (
                     <Input
                       {...control}
@@ -226,6 +206,31 @@ export function PeoplePage() {
                   )}
                 </Field>
               </div>
+              <fieldset className="grid gap-(--w-space-2)">
+                <legend>
+                  <Text as="span" variant="label-md">
+                    {t.profile.departments}
+                  </Text>
+                </legend>
+                <div className="flex flex-wrap gap-(--w-space-4)">
+                  {(catalog?.departments ?? []).map((item) => (
+                    <Checkbox
+                      key={item.value}
+                      name={`department-${item.value}`}
+                      checked={departments.includes(item.value)}
+                      onChange={(event) =>
+                        setDepartments(
+                          event.target.checked
+                            ? [...departments, item.value]
+                            : departments.filter((value) => value !== item.value),
+                        )
+                      }
+                    >
+                      {t.work.departments[item.value] ?? item.label}
+                    </Checkbox>
+                  ))}
+                </div>
+              </fieldset>
               <GrantsFields value={grants} products={products} onChange={setGrants} />
             </div>
             <div className="flex flex-wrap justify-end gap-(--w-space-3)">
@@ -237,8 +242,8 @@ export function PeoplePage() {
                 icon="check"
                 disabled={
                   grants.sections.length === 0 ||
-                  !names.first_name.trim() ||
-                  !names.last_name.trim()
+                  names.full_name.trim().split(/\s+/).length < 2 ||
+                  !names.job_title.trim()
                 }
                 disabledReason={t.common.completeFields}
                 loading={saving}
@@ -284,25 +289,10 @@ export function PeoplePage() {
                   {person.can_request_changes && `. ${p.canRequestChanges}`}
                 </Text>
               )}
-              {person.status !== 'owner' && person.kind !== 'agent' && (
-                <Field label={t.office.department}>
-                  {(control) => (
-                    <Select
-                      {...control}
-                      name={`department-${person.id}`}
-                      options={[
-                        { value: '', label: t.office.noDepartment },
-                        ...(catalog?.departments ?? []).map((item) => ({
-                          value: item.value,
-                          label: t.work.departments[item.value] ?? item.label,
-                        })),
-                      ]}
-                      emptyText={t.common.noOptions}
-                      value={person.department ?? ''}
-                      onValueChange={(next) => void setDepartment(person, next)}
-                    />
-                  )}
-                </Field>
+              {(person.departments ?? []).length > 0 && (
+                <Text variant="caption" tone="secondary">
+                  {person.departments.map((value) => t.work.departments[value] ?? value).join(', ')}
+                </Text>
               )}
               {person.kind !== 'agent' && !person.mfa_enrolled && (
                 <Text variant="caption" tone="secondary">

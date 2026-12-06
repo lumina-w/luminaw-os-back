@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../contexts/LanguageContext';
+import { ToastProvider } from '../contexts/ToastContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import type { Invitation, Person } from '../types/api';
 import { InvitationsPage } from './InvitationsPage';
@@ -41,8 +42,8 @@ const pendingPerson: Person = {
   products: [2],
   sections: ['catalog', 'technical'],
   can_request_changes: true,
-  department: '',
-  job_title: '',
+  departments: [],
+  job_title: 'Backend developer',
   mfa_enrolled: true,
   last_login: null,
   date_joined: '2026-12-04T15:00:00Z',
@@ -76,13 +77,15 @@ function renderWithProviders(node: React.ReactNode, path = '/') {
   return render(
     <ThemeProvider>
       <LanguageProvider>
-        <MemoryRouter initialEntries={[path]}>
-          <Routes>
-            <Route path="/invite/:token" element={node} />
-            <Route path="/mfa/setup" element={<p>MFA setup</p>} />
-            <Route path="*" element={node} />
-          </Routes>
-        </MemoryRouter>
+        <ToastProvider>
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              <Route path="/invite/:token" element={node} />
+              <Route path="/mfa/setup" element={<p>MFA setup</p>} />
+              <Route path="*" element={node} />
+            </Routes>
+          </MemoryRouter>
+        </ToastProvider>
       </LanguageProvider>
     </ThemeProvider>,
   );
@@ -148,6 +151,10 @@ describe('People and invitations', () => {
       'GET /api/v1/people/': [200, [pendingPerson]],
       'GET /api/v1/products/': [200, [product]],
       'PATCH /api/v1/people/9/': [200, pendingPerson],
+      'GET /api/v1/work/catalog/': [
+        200,
+        { departments: [{ value: 'engineering', label: 'Engineering' }] },
+      ],
     });
     const user = userEvent.setup();
     renderWithProviders(<PeoplePage />);
@@ -157,15 +164,17 @@ describe('People and invitations', () => {
     await user.type(username, 'x');
     expect(username).toHaveValue('ddev');
     expect(screen.getByRole('textbox', { name: /^email/i })).toHaveValue('ddev@luminaw.co');
-    const last = screen.getByRole('textbox', { name: /last name/i });
-    await user.clear(last);
-    await user.type(last, 'Ramírez Gómez');
+    const fullName = screen.getByRole('textbox', { name: /full name/i });
+    expect(fullName).toHaveValue('Dana Dev');
+    await user.clear(fullName);
+    await user.type(fullName, 'Dana Ramírez Gómez 2');
+    await user.click(screen.getByRole('checkbox', { name: /engineering|ingeniería/i }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(calls.some((call) => call.method === 'PATCH')).toBe(true));
     const patch = calls.find((call) => call.method === 'PATCH')!;
     expect(JSON.parse(patch.body!)).toMatchObject({
-      first_name: 'Dana',
-      last_name: 'Ramírez Gómez',
+      full_name: 'Dana Ramírez Gómez',
+      departments: ['engineering'],
     });
   });
 

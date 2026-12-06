@@ -23,4 +23,5 @@ jobs:
     with:
       runner-label: ubuntu-latest
     secrets:
+      AUTOMERGE_APP_PRIVATE_KEY: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY }}
       PROMOTE_TOKEN: ${{ secrets.PROMOTE_TOKEN }}

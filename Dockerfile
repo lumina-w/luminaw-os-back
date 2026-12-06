@@ -49,6 +49,11 @@ RUN --mount=from=uv,source=/uv,target=/bin/uv \
 
 FROM deps AS dev
 COPY --from=uv /uv /usr/local/bin/uv
+# git and jq: .devcontainer/install-standards.sh installs the
+# engineering-standards git and Claude Code hooks from the dev container.
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends git jq \
+    && rm -rf /var/lib/apt/lists/*
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-install-project
 ENV PYTHONDONTWRITEBYTECODE=1 \

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import {
+  Avatar,
   Button,
   Code,
   Dialog,
@@ -24,6 +25,9 @@ type ProfileEditDialogProps = {
   onClose: () => void;
 };
 
+/** Inputs sit in two columns, one on small screens. */
+const COLUMNS = 'grid gap-(--w-space-4) sm:grid-cols-2';
+
 function SectionTitle({ title, description }: { title: string; description?: string }) {
   return (
     <div className="grid gap-(--w-space-2)">
@@ -39,12 +43,39 @@ function SectionTitle({ title, description }: { title: string; description?: str
   );
 }
 
+function SaveButton({
+  loading,
+  disabled,
+  disabledReason,
+}: {
+  loading: boolean;
+  disabled: boolean;
+  disabledReason: string;
+}) {
+  const { t } = useLanguage();
+  return (
+    <Button
+      type="submit"
+      icon="check"
+      className="justify-self-end"
+      loading={loading}
+      loadingLabel={t.profile.saving}
+      disabled={disabled}
+      disabledReason={disabledReason}
+    >
+      {t.profile.save}
+    </Button>
+  );
+}
+
+/** The person as the navbar shows them, with the photo controls. */
 function PhotoSection({ user }: { user: UserSummary }) {
   const { setAuthState } = useAuth();
   const { t } = useLanguage();
   const p = t.profile;
   const [busy, setBusy] = useState<'upload' | 'remove' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const name = user.full_name || user.username;
 
   async function upload(files: File[]) {
     const file = files[0];
@@ -76,7 +107,34 @@ function PhotoSection({ user }: { user: UserSummary }) {
   }
 
   return (
-    <div className="grid gap-(--w-space-3)">
+    <div className="grid gap-(--w-space-4)">
+      <div className="flex min-w-0 items-center gap-(--w-space-3)">
+        {user.photo_url ? (
+          <Avatar src={user.photo_url} alt={name} name={name} size="lg" />
+        ) : (
+          <Avatar name={name} size="lg" />
+        )}
+        <div className="grid min-w-0">
+          <Text as="span" variant="label-md">
+            {name}
+          </Text>
+          <Text as="span" variant="caption" tone="secondary">
+            {p.roles[user.role ?? 'user']}
+          </Text>
+        </div>
+        {user.photo_url && (
+          <Button
+            type="button"
+            variant="tertiary"
+            className="ms-auto"
+            loading={busy === 'remove'}
+            loadingLabel={p.removingPhoto}
+            onClick={remove}
+          >
+            {p.removePhoto}
+          </Button>
+        )}
+      </div>
       <FileUpload
         label={p.photo}
         name="photo"
@@ -85,18 +143,6 @@ function PhotoSection({ user }: { user: UserSummary }) {
         onFiles={upload}
       />
       {error && <Notice tone="danger">{error}</Notice>}
-      {user.photo_url && (
-        <Button
-          type="button"
-          variant="tertiary"
-          className="justify-self-start"
-          loading={busy === 'remove'}
-          loadingLabel={p.removingPhoto}
-          onClick={remove}
-        >
-          {p.removePhoto}
-        </Button>
-      )}
     </div>
   );
 }
@@ -109,24 +155,25 @@ function PersonalDataTab({ user }: { user: UserSummary }) {
   const [firstName, setFirstName] = useState(user.first_name);
   const [lastName, setLastName] = useState(user.last_name);
   const [username, setUsername] = useState(user.username);
+  const [email, setEmail] = useState(user.email);
+  const [code, setCode] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [outcome, setOutcome] = useState<Outcome>(null);
 
-  const [email, setEmail] = useState('');
-  const [emailCode, setEmailCode] = useState('');
-  const [savingEmail, setSavingEmail] = useState(false);
-  const [emailError, setEmailError] = useState<unknown>(null);
-  const [emailOutcome, setEmailOutcome] = useState<Outcome>(null);
-
+  const emailChanged = email.trim().toLowerCase() !== user.email.toLowerCase();
   const changed =
+    emailChanged ||
     firstName.trim() !== user.first_name ||
     lastName.trim() !== user.last_name ||
     username.trim() !== user.username;
+  const complete =
+    Boolean(firstName.trim() && username.trim() && email.trim()) &&
+    (!emailChanged || CODE_PATTERN.test(code));
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (!changed || saving) return;
+    if (!changed || !complete || saving) return;
     setError(null);
     setOutcome(null);
     setSaving(true);
@@ -137,38 +184,17 @@ function PersonalDataTab({ user }: { user: UserSummary }) {
           first_name: firstName.trim(),
           last_name: lastName.trim(),
           username: username.trim(),
+          ...(emailChanged && { email: email.trim(), token: code }),
         }),
       });
       setAuthState(next);
       setOutcome({ tone: 'success', message: p.saved });
     } catch (err) {
       setError(err);
-      setOutcome(failure(err, p.saveError, ['first_name', 'last_name', 'username']));
+      setOutcome(failure(err, p.saveError, ['first_name', 'last_name', 'username', 'email']));
     } finally {
+      setCode('');
       setSaving(false);
-    }
-  }
-
-  async function saveEmail(event: FormEvent) {
-    event.preventDefault();
-    if (!email.trim() || !CODE_PATTERN.test(emailCode) || savingEmail) return;
-    setEmailError(null);
-    setEmailOutcome(null);
-    setSavingEmail(true);
-    try {
-      const next = await apiRequest<AuthState>('/api/v1/profile/', {
-        method: 'PATCH',
-        body: JSON.stringify({ email: email.trim(), token: emailCode }),
-      });
-      setAuthState(next);
-      setEmail('');
-      setEmailOutcome({ tone: 'success', message: p.emailUpdated });
-    } catch (err) {
-      setEmailError(err);
-      setEmailOutcome(failure(err, p.saveError, ['email']));
-    } finally {
-      setEmailCode('');
-      setSavingEmail(false);
     }
   }
 
@@ -178,115 +204,199 @@ function PersonalDataTab({ user }: { user: UserSummary }) {
 
       <Divider />
 
-      <form className="grid gap-(--w-space-4)" onSubmit={save}>
-        <SectionTitle title={p.details} />
-        <div className="grid gap-(--w-space-4) sm:grid-cols-2">
-          <Field label={p.firstName} error={fieldError(error, 'first_name')} required>
-            {(control) => (
-              <Input
-                {...control}
-                name="first_name"
-                autoComplete="given-name"
-                maxLength={150}
-                value={firstName}
-                onChange={(event) => setFirstName(event.target.value)}
-              />
-            )}
-          </Field>
-          <Field label={p.lastName} error={fieldError(error, 'last_name')}>
-            {(control) => (
-              <Input
-                {...control}
-                name="last_name"
-                autoComplete="family-name"
-                maxLength={150}
-                value={lastName}
-                onChange={(event) => setLastName(event.target.value)}
-              />
-            )}
-          </Field>
-          <Field
-            label={p.username}
-            helper={p.usernameHint}
-            error={fieldError(error, 'username')}
-            required
-          >
-            {(control) => (
-              <Input
-                {...control}
-                name="username"
-                autoComplete="username"
-                maxLength={150}
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-              />
-            )}
-          </Field>
-          <Field label={p.role} helper={p.roleHint}>
-            {(control) => (
-              <Input
-                {...control}
-                name="role"
-                value={t.profile.roles[user.role ?? 'user']}
-                disabled
-                disabledReason={p.roleHint}
-                readOnly
-              />
-            )}
-          </Field>
+      <form className="grid gap-(--w-space-6)" onSubmit={save}>
+        <div className="grid gap-(--w-space-4)">
+          <SectionTitle title={p.nameGroup} />
+          <div className={COLUMNS}>
+            <Field label={p.firstName} error={fieldError(error, 'first_name')} required>
+              {(control) => (
+                <Input
+                  {...control}
+                  name="first_name"
+                  autoComplete="given-name"
+                  maxLength={150}
+                  value={firstName}
+                  onChange={(event) => setFirstName(event.target.value)}
+                />
+              )}
+            </Field>
+            <Field label={p.lastName} error={fieldError(error, 'last_name')}>
+              {(control) => (
+                <Input
+                  {...control}
+                  name="last_name"
+                  autoComplete="family-name"
+                  maxLength={150}
+                  value={lastName}
+                  onChange={(event) => setLastName(event.target.value)}
+                />
+              )}
+            </Field>
+          </div>
         </div>
+
+        <div className="grid gap-(--w-space-4)">
+          <SectionTitle title={p.accountGroup} />
+          <div className={COLUMNS}>
+            <Field label={p.email} helper={p.emailHint} error={fieldError(error, 'email')} required>
+              {(control) => (
+                <Input
+                  {...control}
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              )}
+            </Field>
+            <Field
+              label={p.username}
+              helper={p.usernameHint}
+              error={fieldError(error, 'username')}
+              required
+            >
+              {(control) => (
+                <Input
+                  {...control}
+                  name="username"
+                  autoComplete="username"
+                  maxLength={150}
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                />
+              )}
+            </Field>
+            <Field label={p.role} helper={p.roleHint}>
+              {(control) => (
+                <Input
+                  {...control}
+                  name="role"
+                  value={p.roles[user.role ?? 'user']}
+                  disabled
+                  disabledReason={p.roleHint}
+                  readOnly
+                />
+              )}
+            </Field>
+            {emailChanged && (
+              <CodeField
+                value={code}
+                onChange={setCode}
+                helper={p.emailCodeHint}
+                error={fieldError(error, 'token') ? p.invalidCode : undefined}
+              />
+            )}
+          </div>
+        </div>
+
         {outcome && <Notice tone={outcome.tone}>{outcome.message}</Notice>}
-        <Button
-          type="submit"
-          icon="check"
-          className="justify-self-end"
+        <SaveButton
           loading={saving}
-          loadingLabel={p.saving}
-          disabled={!changed || !firstName.trim() || !username.trim()}
-          disabledReason={p.noChanges}
-        >
-          {p.save}
-        </Button>
+          disabled={!changed || !complete}
+          disabledReason={changed ? t.common.completeFields : p.noChanges}
+        />
       </form>
+    </div>
+  );
+}
 
-      <Divider />
+function PasswordSection() {
+  const { setAuthState } = useAuth();
+  const { t } = useLanguage();
+  const p = t.profile;
+  const [current, setCurrent] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [code, setCode] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [outcome, setOutcome] = useState<Outcome>(null);
+  const mismatch = confirmation !== '' && password !== confirmation;
+  const complete =
+    Boolean(current && password) && password === confirmation && CODE_PATTERN.test(code);
 
-      <form className="grid gap-(--w-space-4)" onSubmit={saveEmail}>
-        <SectionTitle title={p.changeEmail} description={p.changeEmailDesc} />
-        <Text variant="body-sm">
-          {p.currentEmail}: {user.email || '-'}
-        </Text>
-        <Field label={p.newEmail} error={fieldError(emailError, 'email')} required>
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (!complete || saving) return;
+    setError(null);
+    setOutcome(null);
+    setSaving(true);
+    try {
+      const next = await apiRequest<AuthState>('/api/v1/profile/password/', {
+        method: 'POST',
+        body: JSON.stringify({ current_password: current, new_password: password, token: code }),
+      });
+      setAuthState(next);
+      setCurrent('');
+      setPassword('');
+      setConfirmation('');
+      setOutcome({ tone: 'success', message: p.passwordUpdated });
+    } catch (err) {
+      setError(err);
+      setOutcome(failure(err, p.saveError, ['current_password', 'new_password']));
+    } finally {
+      setCode('');
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className="grid gap-(--w-space-4)" onSubmit={save}>
+      <SectionTitle title={p.changePassword} description={p.changePasswordDesc} />
+      <div className={COLUMNS}>
+        <Field label={p.currentPassword} error={fieldError(error, 'current_password')} required>
           {(control) => (
             <Input
               {...control}
-              type="email"
-              name="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              type="password"
+              name="current_password"
+              autoComplete="current-password"
+              value={current}
+              onChange={(event) => setCurrent(event.target.value)}
             />
           )}
         </Field>
-        <CodeField
-          value={emailCode}
-          onChange={setEmailCode}
-          error={fieldError(emailError, 'token') ? p.invalidCode : undefined}
-        />
-        {emailOutcome && <Notice tone={emailOutcome.tone}>{emailOutcome.message}</Notice>}
-        <Button
-          type="submit"
-          icon="envelope"
-          className="justify-self-end"
-          loading={savingEmail}
-          loadingLabel={p.updatingEmail}
-          disabled={!email.trim() || !CODE_PATTERN.test(emailCode)}
-          disabledReason={t.common.completeFields}
+        <Field
+          label={p.newPassword}
+          helper={p.passwordHint}
+          error={fieldError(error, 'new_password')}
+          required
         >
-          {p.updateEmail}
-        </Button>
-      </form>
-    </div>
+          {(control) => (
+            <Input
+              {...control}
+              type="password"
+              name="new_password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          )}
+        </Field>
+        <Field label={p.confirmPassword} error={mismatch ? p.passwordMismatch : undefined} required>
+          {(control) => (
+            <Input
+              {...control}
+              type="password"
+              name="confirm_password"
+              autoComplete="new-password"
+              value={confirmation}
+              onChange={(event) => setConfirmation(event.target.value)}
+            />
+          )}
+        </Field>
+        {password && (
+          <CodeField
+            value={code}
+            onChange={setCode}
+            error={fieldError(error, 'token') ? p.invalidCode : undefined}
+          />
+        )}
+      </div>
+      {outcome && <Notice tone={outcome.tone}>{outcome.message}</Notice>}
+      <SaveButton loading={saving} disabled={!complete} disabledReason={t.common.completeFields} />
+    </form>
   );
 }
 
@@ -359,7 +469,7 @@ function AuthenticatorSection({ enrolled }: { enrolled: boolean }) {
               {t.auth.mfaManualKey} <Code>{setup.secret}</Code>
             </Text>
           </div>
-          <div className="grid gap-(--w-space-4) sm:grid-cols-2">
+          <div className={COLUMNS}>
             <CodeField
               value={code}
               onChange={setCode}
@@ -381,16 +491,11 @@ function AuthenticatorSection({ enrolled }: { enrolled: boolean }) {
             <Button type="button" variant="tertiary" onClick={() => setSetup(null)}>
               {t.common.cancel}
             </Button>
-            <Button
-              type="submit"
-              icon="shield-check"
+            <SaveButton
               loading={saving}
-              loadingLabel={p.replacingAuthenticator}
               disabled={!CODE_PATTERN.test(code) || !CODE_PATTERN.test(newCode)}
               disabledReason={t.common.completeFields}
-            >
-              {p.confirmAuthenticator}
-            </Button>
+            />
           </div>
         </form>
       ) : (
@@ -410,95 +515,6 @@ function AuthenticatorSection({ enrolled }: { enrolled: boolean }) {
         </>
       )}
     </div>
-  );
-}
-
-function PasswordSection() {
-  const { setAuthState } = useAuth();
-  const { t } = useLanguage();
-  const p = t.profile;
-  const [password, setPassword] = useState('');
-  const [confirmation, setConfirmation] = useState('');
-  const [code, setCode] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const [outcome, setOutcome] = useState<Outcome>(null);
-  const mismatch = confirmation !== '' && password !== confirmation;
-
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    if (!password || mismatch || !CODE_PATTERN.test(code) || saving) return;
-    setError(null);
-    setOutcome(null);
-    setSaving(true);
-    try {
-      const next = await apiRequest<AuthState>('/api/v1/profile/password/', {
-        method: 'POST',
-        body: JSON.stringify({ new_password: password, token: code }),
-      });
-      setAuthState(next);
-      setPassword('');
-      setConfirmation('');
-      setOutcome({ tone: 'success', message: p.passwordUpdated });
-    } catch (err) {
-      setError(err);
-      setOutcome(failure(err, p.saveError, ['new_password']));
-    } finally {
-      setCode('');
-      setSaving(false);
-    }
-  }
-
-  return (
-    <form className="grid gap-(--w-space-4)" onSubmit={save}>
-      <SectionTitle title={p.changePassword} description={p.changePasswordDesc} />
-      <Field
-        label={p.newPassword}
-        helper={p.passwordHint}
-        error={fieldError(error, 'new_password')}
-        required
-      >
-        {(control) => (
-          <Input
-            {...control}
-            type="password"
-            name="new_password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        )}
-      </Field>
-      <Field label={p.confirmPassword} error={mismatch ? p.passwordMismatch : undefined} required>
-        {(control) => (
-          <Input
-            {...control}
-            type="password"
-            name="confirm_password"
-            autoComplete="new-password"
-            value={confirmation}
-            onChange={(event) => setConfirmation(event.target.value)}
-          />
-        )}
-      </Field>
-      <CodeField
-        value={code}
-        onChange={setCode}
-        error={fieldError(error, 'token') ? p.invalidCode : undefined}
-      />
-      {outcome && <Notice tone={outcome.tone}>{outcome.message}</Notice>}
-      <Button
-        type="submit"
-        icon="shield-check"
-        className="justify-self-end"
-        loading={saving}
-        loadingLabel={p.updatingPassword}
-        disabled={!password || password !== confirmation || !CODE_PATTERN.test(code)}
-        disabledReason={t.common.completeFields}
-      >
-        {p.updatePassword}
-      </Button>
-    </form>
   );
 }
 
@@ -539,9 +555,9 @@ export function ProfileEditDialog({ open, onClose }: ProfileEditDialogProps) {
               icon: 'shield-check',
               content: (
                 <div className="grid gap-(--w-space-6) pt-(--w-space-4)">
-                  <AuthenticatorSection enrolled={auth.mfa_enrolled} />
-                  <Divider />
                   <PasswordSection />
+                  <Divider />
+                  <AuthenticatorSection enrolled={auth.mfa_enrolled} />
                 </div>
               ),
             },

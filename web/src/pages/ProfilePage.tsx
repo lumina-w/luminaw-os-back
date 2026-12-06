@@ -75,10 +75,23 @@ export function ProfilePage() {
             </Text>
             <Badge>{role}</Badge>
           </div>
-          <Button type="button" variant="tertiary" onClick={() => setEditing(true)}>
-            {p.editProfile}
-          </Button>
+          <div className="flex flex-wrap items-center gap-(--w-space-4)">
+            <Button type="button" variant="tertiary" onClick={() => setEditing(true)}>
+              {p.editProfile}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              icon="sign-out"
+              onClick={handleSignOut}
+              loading={signingOut}
+              loadingLabel={p.signingOut}
+            >
+              {t.nav.signOut}
+            </Button>
+          </div>
         </div>
+        {signOutFailed && <Notice tone="danger">{p.signOutError}</Notice>}
 
         <Divider />
 
@@ -106,25 +119,6 @@ export function ProfilePage() {
             </Detail>
           )}
         </dl>
-      </Card>
-
-      <Card className="grid gap-(--w-space-4)">
-        {signOutFailed && <Notice tone="danger">{p.signOutError}</Notice>}
-        <div className="flex flex-wrap items-center justify-end gap-(--w-space-4)">
-          <Text variant="body-sm" tone="secondary">
-            {p.signOutDesc}
-          </Text>
-          <Button
-            type="button"
-            variant="secondary"
-            icon="sign-out"
-            onClick={handleSignOut}
-            loading={signingOut}
-            loadingLabel={p.signingOut}
-          >
-            {t.nav.signOut}
-          </Button>
-        </div>
       </Card>
 
       <ProfileEditDialog open={editing} onClose={() => setEditing(false)} />

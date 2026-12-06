@@ -97,6 +97,8 @@ describe('ProfilePage', () => {
     expect(screen.getByText('alex')).toBeInTheDocument();
     expect(screen.queryByRole('textbox', { name: /first name/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    expect(screen.queryByText('End your current session on this browser.')).not.toBeInTheDocument();
   });
 
   it('groups personal data and security in two tabs and keeps the role read-only', async () => {
@@ -106,13 +108,13 @@ describe('ProfilePage', () => {
       'aria-selected',
       'true',
     );
+    // The tab opens with the person as the navbar shows them: photo or initials, name and role.
+    expect(screen.getAllByText('Alex Rivera')).toHaveLength(2);
     const role = screen.getByRole('textbox', { name: /^role/i });
     await userEvent.type(role, 'Owner');
     expect(role).toHaveValue('Development');
     await userEvent.click(screen.getByRole('tab', { name: 'Security' }));
-    expect(
-      screen.getByRole('button', { name: 'Set up a new authenticator app' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Change app' })).toBeInTheDocument();
     expect(screen.getByLabelText(/^new password/i)).toBeInTheDocument();
   });
 
@@ -149,19 +151,26 @@ describe('ProfilePage', () => {
     expect(setAuthState).not.toHaveBeenCalled();
   });
 
-  it('sends the authenticator code with a new email and shows a rejected code', async () => {
+  it('asks for a code only when the email changes and saves everything with one button', async () => {
     const calls = renderProfile(() => [
       400,
       { token: ['That code is not valid.'], code: 'invalid_token' },
     ]);
     await openEditor();
-    await userEvent.type(screen.getByRole('textbox', { name: /new email/i }), 'new@example.com');
+    expect(screen.queryByRole('textbox', { name: /authenticator code/i })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Save changes' })).toHaveLength(1);
+    const email = screen.getByRole('textbox', { name: /^email/i });
+    await userEvent.clear(email);
+    await userEvent.type(email, 'new@example.com');
     await userEvent.type(screen.getByRole('textbox', { name: /authenticator code/i }), '123456');
-    await userEvent.click(screen.getByRole('button', { name: 'Update email' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(
       await screen.findByText('That code is not valid. Wait for a new code and try again.'),
     ).toBeInTheDocument();
     expect(JSON.parse(calls[0].body as string)).toEqual({
+      first_name: 'Alex',
+      last_name: 'Rivera',
+      username: 'alex',
       email: 'new@example.com',
       token: '123456',
     });
@@ -175,14 +184,15 @@ describe('ProfilePage', () => {
         : [200, auth],
     );
     await openEditor('Security');
-    await userEvent.click(screen.getByRole('button', { name: 'Set up a new authenticator app' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Change app' }));
     expect(await screen.findByText('ABCDEF')).toBeInTheDocument();
     await userEvent.type(
       screen.getByRole('textbox', { name: /code from your current app/i }),
       '111111',
     );
     await userEvent.type(screen.getByRole('textbox', { name: /code from the new app/i }), '222222');
-    await userEvent.click(screen.getByRole('button', { name: 'Confirm new app' }));
+    const saves = screen.getAllByRole('button', { name: 'Save changes' });
+    await userEvent.click(saves[saves.length - 1]);
     await screen.findByText('Authenticator app replaced. Your previous app no longer works.');
     expect(calls.map((call) => [call.url, call.method])).toEqual([
       ['/api/v1/profile/authenticator/', 'GET'],
@@ -192,18 +202,21 @@ describe('ProfilePage', () => {
     expect(setAuthState).toHaveBeenCalledWith(auth);
   });
 
-  it('changes the password only when both entries match', async () => {
+  it('changes the password with the current one and shows the code after the new one', async () => {
     const calls = renderProfile();
     await openEditor('Security');
+    expect(screen.queryByRole('textbox', { name: /authenticator code/i })).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/current password/i), 'Old-Valid-Pass-123');
     await userEvent.type(screen.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
     await userEvent.type(screen.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-98');
     expect(screen.getByText('The passwords do not match.')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/confirm new password/i), '7');
     await userEvent.type(screen.getByRole('textbox', { name: /authenticator code/i }), '654321');
-    await userEvent.click(screen.getByRole('button', { name: 'Update password' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await screen.findByText('Password updated.');
     expect(calls[0]).toMatchObject({ url: '/api/v1/profile/password/', method: 'POST' });
     expect(JSON.parse(calls[0].body as string)).toEqual({
+      current_password: 'Old-Valid-Pass-123',
       new_password: 'Another-Valid-Pass-987',
       token: '654321',
     });

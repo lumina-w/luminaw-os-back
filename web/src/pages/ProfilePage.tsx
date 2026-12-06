@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Avatar, Badge, Button, Card, Divider, Heading, Notice, Text } from '@lumina-w/w-ui';
+import { Avatar, Badge, Button, Card, Divider, Heading, List, Notice, Text } from '@lumina-w/w-ui';
 import { ProfileEditDialog } from '../components/profile/ProfileEditDialog';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -14,7 +14,7 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
         </Text>
       </dt>
       <dd>
-        <Text as="span" variant="body-sm">
+        <Text as="div" variant="body-sm">
           {children}
         </Text>
       </dd>
@@ -75,23 +75,10 @@ export function ProfilePage() {
             </Text>
             <Badge>{role}</Badge>
           </div>
-          <div className="flex flex-wrap items-center gap-(--w-space-4)">
-            <Button type="button" variant="tertiary" onClick={() => setEditing(true)}>
-              {p.editProfile}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              icon="sign-out"
-              onClick={handleSignOut}
-              loading={signingOut}
-              loadingLabel={p.signingOut}
-            >
-              {t.nav.signOut}
-            </Button>
-          </div>
+          <Button type="button" variant="tertiary" onClick={() => setEditing(true)}>
+            {p.editProfile}
+          </Button>
         </div>
-        {signOutFailed && <Notice tone="danger">{p.signOutError}</Notice>}
 
         <Divider />
 
@@ -102,12 +89,20 @@ export function ProfilePage() {
           <Detail label={p.email}>{user.email || '-'}</Detail>
           <Detail label={p.role}>
             {role}
-            <Text as="span" variant="caption" tone="secondary" className="block">
+            <Text as="em" variant="caption-sm" tone="secondary" className="block">
               {p.roleHint}
             </Text>
           </Detail>
           <Detail label={p.sections}>
-            {user.sections.map((section) => t.people.sectionNames[section]).join(', ') || '-'}
+            {user.sections.length ? (
+              <List marker="check">
+                {user.sections.map((section) => (
+                  <li key={section}>{t.people.sectionNames[section]}</li>
+                ))}
+              </List>
+            ) : (
+              '-'
+            )}
           </Detail>
           <Detail label={p.twoFactor}>{auth.mfa_enrolled ? p.twoFactorOn : '-'}</Detail>
           {user.date_joined && (
@@ -119,6 +114,19 @@ export function ProfilePage() {
             </Detail>
           )}
         </dl>
+
+        {signOutFailed && <Notice tone="danger">{p.signOutError}</Notice>}
+        <Button
+          type="button"
+          variant="secondary"
+          icon="sign-out"
+          className="justify-self-end"
+          onClick={handleSignOut}
+          loading={signingOut}
+          loadingLabel={p.signingOut}
+        >
+          {t.nav.signOut}
+        </Button>
       </Card>
 
       <ProfileEditDialog open={editing} onClose={() => setEditing(false)} />

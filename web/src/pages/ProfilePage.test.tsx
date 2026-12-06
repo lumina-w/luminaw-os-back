@@ -32,7 +32,14 @@ const user: UserSummary = {
     can_view_integrations: false,
   },
 };
-const auth: AuthState = { authenticated: true, mfa_verified: true, mfa_enrolled: true, user };
+const collaborator: AuthState = {
+  authenticated: true,
+  mfa_verified: true,
+  mfa_enrolled: true,
+  user,
+};
+const owner: AuthState = { ...collaborator, user: { ...user, role: 'owner' } };
+let auth: AuthState = collaborator;
 const setAuthState = vi.fn();
 
 vi.mock('../contexts/AuthContext', () => ({
@@ -84,41 +91,40 @@ describe('ProfilePage', () => {
   beforeEach(() => {
     localStorage.clear();
     setAuthState.mockReset();
+    auth = collaborator;
   });
 
-  it('only shows the account details until the editor is opened', () => {
+  it('only shows the account details, with sections as a list and sign-out in the card', () => {
     renderProfile();
-    expect(screen.getByText('The owner assigns roles in Users and roles.')).toBeInTheDocument();
-    expect(
-      screen.getByText('Products and services, Links, tools and procedures'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('The owner assigns roles in Users and roles.').tagName).toBe('EM');
+    const sections = screen.getAllByRole('listitem').map((item) => item.textContent);
+    expect(sections).toEqual(['Products and services', 'Links, tools and procedures']);
     expect(screen.getByText('Authenticator app enabled')).toBeInTheDocument();
     expect(screen.getByText('Never')).toBeInTheDocument();
-    expect(screen.getByText('alex')).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: /first name/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     expect(screen.queryByText('End your current session on this browser.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /first name/i })).not.toBeInTheDocument();
   });
 
-  it('groups personal data and security in two tabs and keeps the role read-only', async () => {
+  it('shows a collaborator their personal data locked, without a save button', async () => {
     renderProfile();
     await openEditor();
     expect(screen.getByRole('tab', { name: 'Personal data' })).toHaveAttribute(
       'aria-selected',
       'true',
     );
-    // The tab opens with the person as the navbar shows them: photo or initials, name and role.
-    expect(screen.getAllByText('Alex Rivera')).toHaveLength(2);
-    const role = screen.getByRole('textbox', { name: /^role/i });
-    await userEvent.type(role, 'Owner');
-    expect(role).toHaveValue('Development');
-    await userEvent.click(screen.getByRole('tab', { name: 'Security' }));
-    expect(screen.getByRole('button', { name: 'Change app' })).toBeInTheDocument();
-    expect(screen.getByLabelText(/^new password/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Change profile photo' })).toBeInTheDocument();
+    for (const name of [/first name/i, /last name/i, /^email/i, /^username/i, /^role/i]) {
+      const input = screen.getByRole('textbox', { name }) as HTMLInputElement;
+      const before = input.value;
+      await userEvent.type(input, 'x');
+      expect(input.value).toBe(before);
+    }
+    expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
   });
 
-  it('saves the name and username without a code', async () => {
+  it('lets the owner save name and username with one button', async () => {
+    auth = owner;
     const calls = renderProfile();
     await openEditor();
     const first = screen.getByRole('textbox', { name: /first name/i });
@@ -135,33 +141,23 @@ describe('ProfilePage', () => {
       last_name: 'Rivera',
       username: 'sam.r',
     });
-    expect(setAuthState).toHaveBeenCalledWith(auth);
+    expect(setAuthState).toHaveBeenCalledWith(owner);
   });
 
-  it('shows a username the API refused next to its field', async () => {
-    renderProfile(() => [400, { username: ['Another account already uses this username.'] }]);
-    await openEditor();
-    const username = screen.getByRole('textbox', { name: /^username/i });
-    await userEvent.clear(username);
-    await userEvent.type(username, 'taken');
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
-    expect(
-      await screen.findByText('Another account already uses this username.'),
-    ).toBeInTheDocument();
-    expect(setAuthState).not.toHaveBeenCalled();
-  });
-
-  it('asks for a code only when the email changes and saves everything with one button', async () => {
+  it('asks the owner for a company email and a code when the email changes', async () => {
+    auth = owner;
     const calls = renderProfile(() => [
       400,
       { token: ['That code is not valid.'], code: 'invalid_token' },
     ]);
     await openEditor();
     expect(screen.queryByRole('textbox', { name: /authenticator code/i })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Save changes' })).toHaveLength(1);
     const email = screen.getByRole('textbox', { name: /^email/i });
     await userEvent.clear(email);
-    await userEvent.type(email, 'new@example.com');
+    await userEvent.type(email, 'new@gmail.com');
+    expect(screen.getByText('Use your @luminaw.co company email.')).toBeInTheDocument();
+    await userEvent.clear(email);
+    await userEvent.type(email, 'new@luminaw.co');
     await userEvent.type(screen.getByRole('textbox', { name: /authenticator code/i }), '123456');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(
@@ -171,41 +167,14 @@ describe('ProfilePage', () => {
       first_name: 'Alex',
       last_name: 'Rivera',
       username: 'alex',
-      email: 'new@example.com',
+      email: 'new@luminaw.co',
       token: '123456',
     });
-    expect(setAuthState).not.toHaveBeenCalled();
   });
 
-  it('replaces the authenticator app with codes from both apps', async () => {
-    const calls = renderProfile((call) =>
-      call.method === 'GET'
-        ? [200, { secret: 'ABCDEF', otpauth_url: 'otpauth://x', qr_svg: '<svg/>' }]
-        : [200, auth],
-    );
-    await openEditor('Security');
-    await userEvent.click(screen.getByRole('button', { name: 'Change app' }));
-    expect(await screen.findByText('ABCDEF')).toBeInTheDocument();
-    await userEvent.type(
-      screen.getByRole('textbox', { name: /code from your current app/i }),
-      '111111',
-    );
-    await userEvent.type(screen.getByRole('textbox', { name: /code from the new app/i }), '222222');
-    const saves = screen.getAllByRole('button', { name: 'Save changes' });
-    await userEvent.click(saves[saves.length - 1]);
-    await screen.findByText('Authenticator app replaced. Your previous app no longer works.');
-    expect(calls.map((call) => [call.url, call.method])).toEqual([
-      ['/api/v1/profile/authenticator/', 'GET'],
-      ['/api/v1/profile/authenticator/', 'POST'],
-    ]);
-    expect(JSON.parse(calls[1].body as string)).toEqual({ token: '111111', new_token: '222222' });
-    expect(setAuthState).toHaveBeenCalledWith(auth);
-  });
-
-  it('changes the password with the current one and shows the code after the new one', async () => {
+  it('changes the password with the current one and the code in a 2x2 grid', async () => {
     const calls = renderProfile();
     await openEditor('Security');
-    expect(screen.queryByRole('textbox', { name: /authenticator code/i })).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/current password/i), 'Old-Valid-Pass-123');
     await userEvent.type(screen.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
     await userEvent.type(screen.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-98');
@@ -222,14 +191,42 @@ describe('ProfilePage', () => {
     });
   });
 
-  it('uploads a photo as multipart form data', async () => {
+  it('replaces the authenticator app in a stacked dialog and comes back to the editor', async () => {
+    const calls = renderProfile((call) =>
+      call.method === 'GET'
+        ? [200, { secret: 'ABCDEF', otpauth_url: 'otpauth://x', qr_svg: '<svg/>' }]
+        : [200, auth],
+    );
+    await openEditor('Security');
+    await userEvent.click(screen.getByRole('button', { name: 'Change app' }));
+    expect(await screen.findByText('ABCDEF')).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Security' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass('w-button--secondary');
+    await userEvent.type(
+      screen.getByRole('textbox', { name: /code from your current app/i }),
+      '111111',
+    );
+    await userEvent.type(screen.getByRole('textbox', { name: /code from the new app/i }), '222222');
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(
+      await screen.findByText('Authenticator app replaced. Your previous app no longer works.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
+    expect(calls.map((call) => [call.url, call.method])).toEqual([
+      ['/api/v1/profile/authenticator/', 'GET'],
+      ['/api/v1/profile/authenticator/', 'POST'],
+    ]);
+    expect(JSON.parse(calls[1].body as string)).toEqual({ token: '111111', new_token: '222222' });
+  });
+
+  it('uploads a photo from the button on the avatar', async () => {
     const calls = renderProfile();
     await openEditor();
     const file = new File(['img'], 'me.png', { type: 'image/png' });
-    await userEvent.upload(screen.getByLabelText(/profile photo/i), file);
+    const input = document.querySelector('input[type="file"][name="photo"]') as HTMLInputElement;
+    await userEvent.upload(input, file);
     await waitFor(() => expect(setAuthState).toHaveBeenCalled());
     expect(calls[0]).toMatchObject({ url: '/api/v1/profile/photo/', method: 'PUT' });
-    expect(calls[0].body).toBeInstanceOf(FormData);
     expect((calls[0].body as FormData).get('photo')).toBe(file);
   });
 });

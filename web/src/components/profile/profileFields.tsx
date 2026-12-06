@@ -4,6 +4,9 @@ import { ApiError } from '../../lib/api';
 
 export const CODE_PATTERN = /^[0-9]{6}$/;
 
+/** Every sign-in email belongs to the company domain. */
+export const COMPANY_EMAIL_DOMAIN = 'luminaw.co';
+
 export type Outcome = { tone: 'success' | 'danger'; message: string } | null;
 
 /** The first message the API gave for `field`, if any. */
@@ -38,12 +41,7 @@ export function CodeField({
 }) {
   const { t } = useLanguage();
   return (
-    <Field
-      label={label ?? t.profile.code}
-      helper={helper ?? t.profile.codeHint}
-      error={error}
-      required
-    >
+    <Field label={label ?? t.profile.code} helper={helper} error={error} required>
       {(control) => (
         <Input
           {...control}

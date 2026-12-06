@@ -89,6 +89,22 @@ class OfficeFlowTests(TestCase):
         self.assertEqual(Run.objects.get().interventions[0]["text"], "Use the existing CSV helper")
         self.assertEqual(kinds(self.dev), ["text", "accepted", "started", "text"])
 
+    def test_a_message_for_another_repository_is_a_new_task(self):
+        self.send("Add a CSV export")
+        self.post_hook("workflow_run", self.workflow("in_progress"))
+        dev = next(agent for agent in office.floor()["agents"] if agent["name"] == "Dev")
+        self.assertEqual(dev["run"]["repository"], "lumina-w/okroot-back")
+        task = self.send("Fix the login", repository="lumina-w/luminaw-os-front").task
+        self.assertEqual((task.title, task.external_ref), ("Fix the login", "lumina-w/luminaw-os-front#41"))
+        self.assertEqual(Task.objects.count(), 2)
+        self.assertFalse(FakeGitHub.instances[-1].comments)
+
+    def test_a_run_no_task_dispatched_does_not_take_messages(self):
+        self.post_hook("workflow_run", self.workflow("in_progress"))
+        task = self.send("Add a CSV export").task
+        self.assertEqual(task.external_ref, "lumina-w/okroot-back#41")
+        self.assertEqual(Run.objects.get(external_id="9001").interventions, [])
+
     def test_full_cycle_announces_each_step_and_hands_off_to_qa(self):
         task = self.send("Add a CSV export").task
         self.post_hook("workflow_run", self.workflow("in_progress"))

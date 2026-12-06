@@ -14,8 +14,6 @@ import {
 type Reason = 'email' | 'authenticator' | 'password';
 type Admin = { id: number; name: string };
 
-const DIALOG = 'm-auto w-full max-w-(--w-layout-panel-narrow)';
-
 function Actions({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap justify-end gap-(--w-space-3)">{children}</div>;
 }
@@ -124,9 +122,14 @@ function ResetForm({ onDone, onAskAdmin }: { onDone: () => void; onAskAdmin: () 
       >
         {r.submit}
       </Button>
-      <Button type="button" variant="tertiary" onClick={onAskAdmin}>
-        {r.askAdmin}
-      </Button>
+      <div className="grid justify-items-center gap-(--w-space-1) text-center">
+        <Text as="span" variant="body-sm" tone="secondary">
+          {r.lostAccess}
+        </Text>
+        <Button type="button" variant="tertiary" onClick={onAskAdmin}>
+          {r.askAdmin}
+        </Button>
+      </div>
     </form>
   );
 }
@@ -302,7 +305,7 @@ export function PasswordRecoveryDialog({ open, onClose }: { open: boolean; onClo
   return (
     <>
       <Dialog
-        className={DIALOG}
+        size="narrow"
         open={open && view === 'reset'}
         title={<Title>{r.title}</Title>}
         onClose={onClose}
@@ -312,7 +315,7 @@ export function PasswordRecoveryDialog({ open, onClose }: { open: boolean; onClo
         )}
       </Dialog>
       <Dialog
-        className={DIALOG}
+        size="narrow"
         open={open && view === 'request'}
         title={<Title>{r.requestTitle}</Title>}
         onClose={() => setView('reset')}

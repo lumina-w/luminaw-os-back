@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@lumina-w/w-ui':
-        specifier: 3.4.0
-        version: 3.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 3.5.0
+        version: 3.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-three/drei':
         specifier: ^10.7.9
         version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.3)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
@@ -646,8 +646,8 @@ packages:
     resolution: {gitHosted: true, integrity: sha512-P++ZbvOx4DXFGggf9y2PIPEIrRkMJvxDQ86htu0IbRR4bWWw2Gzmz0pJc4STYGmzMfqaX95K9B4dPhpdT10OCg==, tarball: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/7b67b2b477c099fc7aef008942347980ea3b2a2c}
     version: 0.31.0
 
-  '@lumina-w/w-ui@3.4.0':
-    resolution: {integrity: sha512-urq0jQ+RY7eL7OFLfFn3qM6rPQgxbxW67or93i+TIfwKNn+lW4EkYgVED8HPxjlbNIrktDXzmv52XJzeYpSbFA==, tarball: https://npm.pkg.github.com/download/@lumina-w/w-ui/3.4.0/ce225ea36024631c0af0df149ed833bb8b810333}
+  '@lumina-w/w-ui@3.5.0':
+    resolution: {integrity: sha512-gMMIn8AY/TpA2WshM63ZMnPqHTH1YnCY1ud6kcYUhO+uPr5M5SgwbajipETo9cWoaddocFHEmJpAe4aHQP8O6w==, tarball: https://npm.pkg.github.com/download/@lumina-w/w-ui/3.5.0/48278ca73b596e60e635471632269458e5409345}
     engines: {node: '>=24 <25'}
     peerDependencies:
       react: ^19.0.0
@@ -2544,7 +2544,7 @@ snapshots:
     dependencies:
       '@commitlint/config-conventional': 21.3.0
 
-  '@lumina-w/w-ui@3.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@lumina-w/w-ui@3.5.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

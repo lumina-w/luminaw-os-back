@@ -207,7 +207,7 @@ def hand_off(contact, reason, summary, sales=None):
         who = contact.name or contact.profile_name or contact.wa_id
         engine.spawn(
             title=f"WhatsApp: {who} needs a person"[:200],
-            description=f"{reason}\n\n{summary}\n\nContact: +{contact.wa_id}. Reply from the WhatsApp conversations in the OS, then hand it back to the agent.",
+            description=f"{reason}\n\n{summary}\n\nContact: {contact.wa_id}. Reply from the WhatsApp conversations in the OS, then hand it back to the agent.",
             department=Department.COMMERCIAL,
             product=contact.product,
             assignee=owner,

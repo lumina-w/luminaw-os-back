@@ -4,23 +4,18 @@ Private Django panel for managing Lúmina W products, services, clients, sales, 
 
 ## Local setup
 
-Prerequisites: Python 3.11+, Node.js 20+, and PostgreSQL 15+.
+Prerequisites: Docker and git. Nothing else is installed on the workstation (container dependencies standard): Python comes from `.python-version`, Node from `.nvmrc`, the Python dependencies from `uv.lock` and the Tailwind build from `pnpm-lock.yaml`, all inside the image.
 
 ```bash
-createdb luminaw_os
-python3 -m venv .venv
-. .venv/bin/activate
-pip install --require-hashes -r requirements.txt
-npm ci
-bash node_modules/@lumina-w/dev-standards/setup.sh --claude  # git hooks and Claude Code hooks, once per clone
-cp .env.example .env
-export $(grep -v '^#' .env | xargs)
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py load_portfolio_data
-npm run css:build
-DJANGO_DEBUG=true DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,luminaw-os-back.localhost DJANGO_CSRF_TRUSTED_ORIGINS=http://luminaw-os-front.localhost:5173 python manage.py runserver 127.0.0.1:8001
+cp .env.example .env.local
+export PYTHON_VERSION=$(cat .python-version) NODE_VERSION=$(cat .nvmrc)
+docker compose --env-file .env.local up --build        # api (dev stage) on 127.0.0.1:8001 plus PostgreSQL 18
+docker compose run --rm api python manage.py migrate
+docker compose run --rm api python manage.py createsuperuser
+docker compose run --rm api python manage.py load_portfolio_data
 ```
+
+The editor attaches to the same `api` service through `.devcontainer/devcontainer.json`. A change to `pyproject.toml`, `uv.lock` or `pnpm-lock.yaml` needs `docker compose up --build`. The git and Claude Code hooks of `@lumina-w/dev-standards` install once per clone with `pnpm install` and `bash node_modules/@lumina-w/dev-standards/setup.sh --claude`, from a Node container or a machine that already has pnpm.
 
 Settings fail closed. `DJANGO_DEBUG` defaults to `false`, and with it off the app refuses to start without `DJANGO_SECRET_KEY` and `DATABASE_URL`. Local development sets `DJANGO_DEBUG=true` (as `.env.example` does), which enables a development secret key and the SQLite fallback for isolated component work and tests. `DATABASE_URL` query parameters such as `?sslmode=require` are passed to PostgreSQL. Passwords need at least 12 characters and must not be common or numeric only.
 
@@ -61,7 +56,7 @@ Open `http://luminaw-os-back.localhost:8001/login/`, sign in with the administra
 - Component catalog: `/catalog/`
 - Integrations status (admin role): `/integrations/`
 
-Use `npm run css:watch` in another terminal while editing templates.
+Rebuild the CSS with the `assets` stage command under Verification after editing templates.
 
 ## Application structure
 
@@ -90,10 +85,10 @@ Products and services accept custom-named external links. Use them for public si
 ## Verification
 
 ```bash
-export DJANGO_DEBUG=true
-python manage.py test -v 2
-python manage.py check
-npm run css:build
+docker compose run --rm -e DJANGO_DEBUG=true api python manage.py test -v 2
+docker compose run --rm -e DJANGO_DEBUG=true api python manage.py check
+docker build --target assets --build-arg PYTHON_VERSION=$PYTHON_VERSION --build-arg NODE_VERSION=$NODE_VERSION -o type=local,dest=/tmp/os-assets . \
+  && cp /tmp/os-assets/app/os_ui/static/os_ui/css/app.css os_ui/static/os_ui/css/app.css   # rebuild the committed Tailwind CSS
 ```
 
 The test flow signs in, creates a TerraCore opportunity, verifies its same-day visibility on Home, marks it won twice, confirms one commercial relationship and product client entry, checks the administration link, reads a guide, and confirms protected read and write routes redirect without a session. The integrations tests pull from a fake producer that verifies each signed assertion and answers in contract shapes: replay, cursor expiry, erasure, reconciliation drift, outage and catch-up, interrupted reconciliation, overlapping runs and data freshness.

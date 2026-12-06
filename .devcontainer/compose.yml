@@ -1,0 +1,8 @@
+# Dev container entry point: the repository's compose.yml, with
+# PYTHON_VERSION and NODE_VERSION from .python-version and .nvmrc
+# (initializeCommand writes .env here).
+name: luminaw-os-back
+
+include:
+  - path: ../compose.yml
+    env_file: .env

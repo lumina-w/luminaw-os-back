@@ -12,7 +12,7 @@
 
 ## 2026-12-05
 
-Written by hand: the docs sync bot is retired. Server, Cloudflare and GitHub settings changes have no PR; see `infrastructure-2026-12-05.md`.
+The sync's first-run rows mark each repo's base commit; the other rows were written by hand. Server, Cloudflare and GitHub settings changes have no PR; see `infrastructure-2026-12-05.md`.
 
 | Repo | PR | Cambio |
 |---|---|---|
@@ -36,6 +36,15 @@ Written by hand: the docs sync bot is retired. Server, Cloudflare and GitHub set
 | infrastructure | - | Production VPS firewall (Cloudflare only), n8n behind Cloudflare Tunnel and Access, build host SSH only |
 | infrastructure | - | Encrypted daily backups to Cloudflare R2 for every database and TerraCore media; TerraCore plaintext backups removed; restore tested |
 | infrastructure | - | `okroot-deploy` runner group allowlist restored |
+| blog-w | - | Primer sync: estado base en `fa73a54` |
+| luminaw-page | - | Primer sync: estado base en `43c69b3` |
+| terracore-back | - | Primer sync: estado base en `53c973f` |
+| terracore-front | - | Primer sync: estado base en `5ae0b1d` |
+| terracore-page | - | Primer sync: estado base en `1344c92` |
+| okroot-back | - | Primer sync: estado base en `dd36c14` |
+| okroot-front | - | Primer sync: estado base en `e67299b` |
+| okroot-page | - | Primer sync: estado base en `65d1092` |
+| agents | - | Primer sync: estado base en `bc80c74` |
 
 ## 2026-11-28
 

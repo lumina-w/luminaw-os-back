@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   Avatar,
+  AvatarUpload,
   Select,
   Checkbox,
   ErrorText,
@@ -650,6 +651,34 @@ describe('Avatar', () => {
     expect(screen.getByRole('img', { name: 'Portrait of Ana at work' })).toBeInTheDocument();
     rerender(<Avatar alt="" src="/a.png" />);
     expect(document.querySelector('img')).toHaveAttribute('alt', '');
+  });
+});
+
+describe('AvatarUpload', () => {
+  it('opens the file selector from the button on the avatar and passes the files', () => {
+    const onFiles = vi.fn();
+    const { container } = render(
+      <AvatarUpload name="Ana Torres" size="xl" uploadLabel="Change photo" onFiles={onFiles} />,
+    );
+    expect(screen.getByRole('img', { name: 'Ana Torres' })).toHaveClass('w-avatar--xl');
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const pick = vi.spyOn(input, 'click');
+    fireEvent.click(screen.getByRole('button', { name: 'Change photo' }));
+    expect(pick).toHaveBeenCalledOnce();
+    const file = new File(['img'], 'me.png', { type: 'image/png' });
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(onFiles).toHaveBeenCalledWith([file]);
+  });
+
+  it('ignores clicks while busy', () => {
+    const { container } = render(
+      <AvatarUpload name="Ana" uploadLabel="Change photo" onFiles={() => undefined} busy />,
+    );
+    const pick = vi.spyOn(container.querySelector('input')!, 'click');
+    const button = screen.getByRole('button', { name: 'Change photo' });
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    fireEvent.click(button);
+    expect(pick).not.toHaveBeenCalled();
   });
 });
 

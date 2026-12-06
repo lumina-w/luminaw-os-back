@@ -902,6 +902,38 @@
     font-size: calc(var(--w-size-avatar-xl) * 0.28);
   }
 
+  .w-avatar-upload {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+  }
+  .w-avatar-upload__button {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--w-size-control-sm);
+    height: var(--w-size-control-sm);
+    border: var(--w-border-width-thin) solid var(--w-color-bg-surface);
+    border-radius: var(--w-radius-full);
+    background-color: var(--w-color-action-primary);
+    color: var(--w-color-text-on-action);
+    cursor: pointer;
+    transition: background-color var(--w-duration-base) var(--w-easing-standard);
+  }
+  .w-avatar-upload__button:hover {
+    background-color: var(--w-color-action-primary-hover);
+  }
+  .w-avatar-upload__button:focus-visible {
+    outline: var(--w-focus-ring-width) solid var(--w-color-focus-ring);
+    outline-offset: 2px;
+  }
+  .w-avatar-upload__button[aria-busy='true'] {
+    cursor: progress;
+  }
+
   .w-progress {
     width: 100%;
     height: var(--w-size-progress);

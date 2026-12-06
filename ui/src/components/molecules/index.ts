@@ -108,3 +108,5 @@ export type {
 } from '@/components/molecules/cookie-consent/cookie-consent';
 export { Marquee } from '@/components/molecules/marquee/marquee';
 export type { MarqueeProps } from '@/components/molecules/marquee/marquee';
+export { AvatarUpload } from '@/components/molecules/avatar-upload/avatar-upload';
+export type { AvatarUploadProps } from '@/components/molecules/avatar-upload/avatar-upload';

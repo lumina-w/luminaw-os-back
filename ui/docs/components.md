@@ -193,6 +193,11 @@ a photo, `name` is required and provides both the initials and accessible name.
 Photos load lazily and asynchronously by default, with intrinsic dimensions to prevent layout
 shift; set `loading="eager"` for an above-the-fold image that needs priority.
 
+`AvatarUpload` is the avatar of a person changing their own photo: a round primary button with
+the `upload-simple` icon sits on the avatar's lower edge and opens the file selector. Name the
+button with `uploadLabel`; the caller uploads and validates, and sets `busy` meanwhile. Use it
+with `size="xl"` in profile editors instead of a `FileUpload`.
+
 ## Utilities
 
 - `ProgressBar`: reading progress and page loading, 2px brand-blue bar.

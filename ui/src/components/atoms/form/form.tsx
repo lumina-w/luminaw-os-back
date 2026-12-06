@@ -2,6 +2,7 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type InputHTMLAttributes,
   type LabelHTMLAttributes,
   type ReactNode,
@@ -10,6 +11,7 @@ import {
 import { cn } from '@/lib/cn';
 import { describedBy, type DisabledState } from '@/lib/disabled';
 import { DisabledReason } from '@/components/atoms/tooltip/tooltip';
+import { Icon } from '@/components/atoms/icon/icon';
 
 /** Tooltip id for a control disabled with a reason, merged into its `aria-describedby`. */
 export function useDisabledHint(
@@ -75,6 +77,36 @@ export function Input({
         aria-describedby={hint.describedBy}
       />
     </DisabledReason>
+  );
+}
+
+export type PasswordInputProps = InputProps & {
+  /** Accessible name of the reveal button ("Show password"); its pressed state says whether it shows. */
+  revealLabel: string;
+};
+
+/**
+ * Password input with a button that reveals what was typed. The icon inherits the text colour,
+ * like every other icon.
+ */
+export function PasswordInput({ revealLabel, className, ...props }: PasswordInputProps) {
+  const [visible, setVisible] = useState(false);
+  const disabled = props.disabled;
+  return (
+    <span className={cn('w-password-input', className)}>
+      <Input {...props} type={visible ? 'text' : 'password'} />
+      <button
+        type="button"
+        className="w-password-input__toggle"
+        aria-label={revealLabel}
+        aria-pressed={visible}
+        aria-controls={props.id}
+        disabled={disabled}
+        onClick={() => setVisible((shown) => !shown)}
+      >
+        <Icon name="eye-slash" />
+      </button>
+    </span>
   );
 }
 

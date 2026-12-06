@@ -195,7 +195,7 @@ class PersonSerializer(serializers.ModelSerializer):
     sections = serializers.ListField(child=serializers.CharField(), required=False)
     can_request_changes = serializers.BooleanField(required=False)
     department = serializers.ChoiceField(choices=[("", "None"), *Department.choices], required=False)
-    job_title = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    job_title = serializers.CharField(max_length=120, required=False)
     mfa_enrolled = serializers.SerializerMethodField()
 
     class Meta:

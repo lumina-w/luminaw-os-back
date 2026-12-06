@@ -1,0 +1,22 @@
+# Arms auto-merge on every ready PR into main; it merges once the required
+# checks pass. The lumina-w-automerge App (organization variable and secret)
+# arms it, PROMOTE_TOKEN only as a fallback; either makes the merge trigger
+# release.yml.
+name: Auto-merge
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, ready_for_review, synchronize]
+
+permissions: {}
+
+jobs:
+  automerge:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: lumina-w/engineering-standards/.github/workflows/automerge-main.yml@v0.30.0
+    secrets:
+      AUTOMERGE_APP_PRIVATE_KEY: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY }}
+      PROMOTE_TOKEN: ${{ secrets.PROMOTE_TOKEN }}

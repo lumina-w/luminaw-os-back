@@ -15,7 +15,7 @@ docker compose run --rm api python manage.py createsuperuser
 docker compose run --rm api python manage.py load_portfolio_data
 ```
 
-The editor attaches to the same `api` service through `.devcontainer/devcontainer.json`. A change to `pyproject.toml`, `uv.lock` or `pnpm-lock.yaml` needs `docker compose up --build`. The git and Claude Code hooks of `@lumina-w/dev-standards` install once per clone with `pnpm install` and `bash node_modules/@lumina-w/dev-standards/setup.sh --claude`, from a Node container or a machine that already has pnpm.
+The editor attaches to the same `api` service through `.devcontainer/devcontainer.json`. A change to `pyproject.toml`, `uv.lock` or `pnpm-lock.yaml` needs `docker compose up --build`. The dev container's `postCreateCommand` installs the git and Claude Code hooks of engineering-standards (`.devcontainer/install-standards.sh`: it fetches the pinned release into the gitignored `.lumina/` and runs its `setup.sh --claude`). Without the dev container, run `docker compose run --rm api bash .devcontainer/install-standards.sh` once per clone.
 
 Settings fail closed. `DJANGO_DEBUG` defaults to `false`, and with it off the app refuses to start without `DJANGO_SECRET_KEY` and `DATABASE_URL`. Local development sets `DJANGO_DEBUG=true` (as `.env.example` does), which enables a development secret key and the SQLite fallback for isolated component work and tests. `DATABASE_URL` query parameters such as `?sslmode=require` are passed to PostgreSQL. Passwords need at least 12 characters and must not be common or numeric only.
 

@@ -6,6 +6,7 @@
   "runServices": ["api", "db"],
   "workspaceFolder": "/app",
   "shutdownAction": "stopCompose",
+  "postCreateCommand": "bash .devcontainer/install-standards.sh",
   "customizations": {
     "vscode": {
       "settings": {

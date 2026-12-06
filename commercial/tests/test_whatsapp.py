@@ -1,6 +1,8 @@
+import base64
 import hashlib
 import hmac
 import json
+import time
 from datetime import timedelta
 from types import SimpleNamespace
 from unittest import mock
@@ -19,13 +21,15 @@ from orchestration.tests.test_orchestration import worker
 from os_ui.models import Product, PublishState
 from work.models import AgentMessage, Run, Task
 
-SECRET = "app-" + "secret"
+KEY = b"signing-" + b"key-for-tests"
+SECRET = "whsec_" + base64.b64encode(KEY).decode()
+OUR_NUMBER = "+573000000000"
 SETTINGS = {
     "ANTHROPIC_API_KEY": "test-key",
-    "WHATSAPP_ACCESS_TOKEN": "wa-" + "token",
-    "WHATSAPP_PHONE_NUMBER_ID": "1234",
-    "WHATSAPP_APP_SECRET": SECRET,
-    "WHATSAPP_VERIFY_TOKEN": "verify-me",
+    "BIRD_API_KEY": "bird-" + "key",
+    "BIRD_API_URL": "https://bird.example.test",
+    "BIRD_WEBHOOK_SECRET": SECRET,
+    "WHATSAPP_FROM_NUMBER": OUR_NUMBER,
 }
 
 
@@ -71,18 +75,25 @@ class FakeGraph:
 
                 raise httpx.HTTPStatusError("error", request=None, response=SimpleNamespace(status_code=status))
 
-        return SimpleNamespace(status_code=status, raise_for_status=raise_for_status, json=lambda: {"messages": [{"id": f"wamid.out{number}"}]})
+        return SimpleNamespace(status_code=status, raise_for_status=raise_for_status, json=lambda: {"id": f"wam_out{number}", "status": "accepted"})
 
 
-def inbound(text, message_id="wamid.in1", wa_id="573001112233", name="Ana"):
+def inbound(text, message_id="wam_in1", phone="+573001112233", name="Ana"):
     return {
-        "object": "whatsapp_business_account",
-        "entry": [{"changes": [{"field": "messages", "value": {
-            "metadata": {"phone_number_id": "1234"},
-            "contacts": [{"wa_id": wa_id, "profile": {"name": name}}],
-            "messages": [{"from": wa_id, "id": message_id, "type": "text", "text": {"body": text}}],
-        }}]}],
+        "type": "whatsapp.received",
+        "timestamp": "2026-12-06T23:50:00Z",
+        "data": {"whatsapp_id": message_id, "workspace_id": "ws_1", "direction": "inbound", "from": {"phone_number": phone, "display_name": name}, "to": {"phone_number": OUR_NUMBER}, "text": {"body": text}},
     }
+
+
+def status_event(kind, message_id, phone="+573001112233", **extra):
+    return {"type": kind, "timestamp": "2026-12-06T23:51:00Z", "data": {"whatsapp_id": message_id, "direction": "outbound", "from": {"phone_number": OUR_NUMBER}, "to": {"phone_number": phone}, **extra}}
+
+
+def signed_headers(body, key=KEY, delivery="msg_1", stamp=None):
+    stamp = str(int(time.time()) if stamp is None else stamp)
+    signature = base64.b64encode(hmac.new(key, f"{delivery}.{stamp}.".encode() + body, hashlib.sha256).digest()).decode()
+    return {"HTTP_WEBHOOK_ID": delivery, "HTTP_WEBHOOK_TIMESTAMP": stamp, "HTTP_WEBHOOK_SIGNATURE": f"v1,old v1,{signature}"}
 
 
 @override_settings(**SETTINGS)
@@ -98,19 +109,19 @@ class WhatsAppSalesTests(APITestCaseBase):
         index_entry(public)
         index_entry(internal)
 
-    def post_hook(self, payload, secret=SECRET):
+    def post_hook(self, payload, key=KEY, stamp=None):
         body = json.dumps(payload).encode()
-        signature = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
         with mock.patch("commercial.tasks.queue_whatsapp_reply") as queue, self.captureOnCommitCallbacks(execute=True):
-            response = self.client.post("/api/public/v1/whatsapp/webhook/", body, content_type="application/json", HTTP_X_HUB_SIGNATURE_256=signature)
+            response = self.client.post("/api/public/v1/whatsapp/webhook/", body, content_type="application/json", **signed_headers(body, key, stamp=stamp))
         return response, queue
 
-    def test_webhook_verifies_meta_and_rejects_unsigned_calls(self):
-        ok = self.client.get("/api/public/v1/whatsapp/webhook/", {"hub.mode": "subscribe", "hub.verify_token": "verify-me", "hub.challenge": "42"})
-        self.assertEqual((ok.status_code, ok.content), (200, b"42"))
-        self.assertEqual(self.client.get("/api/public/v1/whatsapp/webhook/", {"hub.mode": "subscribe", "hub.verify_token": "wrong", "hub.challenge": "42"}).status_code, 403)
-        response, queue = self.post_hook(inbound("Hola"), secret="forged")
+    def test_webhook_rejects_unsigned_forged_and_stale_calls(self):
+        response, queue = self.post_hook(inbound("Hola"), key=b"forged")
         self.assertEqual(response.status_code, 403)
+        response, _ = self.post_hook(inbound("Hola"), stamp=int(time.time()) - 600)
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(self.client.post("/api/public/v1/whatsapp/webhook/", b"{}", content_type="application/json").status_code, 403)
+        self.assertEqual(self.client.get("/api/public/v1/whatsapp/webhook/").status_code, 405)
         self.assertFalse(WhatsAppMessage.objects.exists())
         queue.assert_not_called()
 
@@ -119,7 +130,7 @@ class WhatsAppSalesTests(APITestCaseBase):
         self.assertEqual(response.status_code, 200)
         contact = WhatsAppContact.objects.get()
         queue.assert_called_once_with(contact.pk)
-        self.assertEqual((contact.wa_id, contact.profile_name), ("573001112233", "Ana"))
+        self.assertEqual((contact.wa_id, contact.profile_name), ("+573001112233", "Ana"))
         _, queue = self.post_hook(inbound("Hola, ¿TerraCore sirve para ganado?"))
         queue.assert_not_called()
         self.assertEqual(WhatsAppMessage.objects.count(), 1)
@@ -135,7 +146,8 @@ class WhatsAppSalesTests(APITestCaseBase):
         graph = FakeGraph()
         sent = sales_chat.reply(contact.pk, client=fake, http=graph)
         self.assertEqual(sent.status, WhatsAppMessage.Status.SENT)
-        self.assertEqual(graph.sent[0]["json"]["to"], "573001112233")
+        self.assertEqual(graph.sent[0]["url"], "https://bird.example.test/v1/whatsapp/messages")
+        self.assertEqual((graph.sent[0]["json"]["to"], graph.sent[0]["json"]["from"]), ("+573001112233", OUR_NUMBER))
         self.assertIn("partos", graph.sent[0]["json"]["text"]["body"])
         tool_result = fake.calls[1]["messages"][-1]["content"][0]["content"]
         self.assertIn("registra partos", tool_result)
@@ -166,8 +178,9 @@ class WhatsAppSalesTests(APITestCaseBase):
         self.assertTrue(contact.human_takeover)
         task = Task.objects.get(title__startswith="WhatsApp:")
         self.assertEqual((task.assignee, task.priority), (self.owner, "high"))
+        self.assertIn("Contact: +573001112233.", task.description)
         self.assertTrue(AgentMessage.objects.filter(agent=self.sales, text__contains="Pide descuento").exists())
-        self.post_hook(inbound("¿Hola?", message_id="wamid.in2"))
+        self.post_hook(inbound("¿Hola?", message_id="wam_in2"))
         self.assertIsNone(sales_chat.reply(contact.pk, client=FakeToolClaude(), http=FakeGraph()))
 
     def test_agent_failure_hands_off_and_sends_a_holding_reply(self):
@@ -205,18 +218,39 @@ class WhatsAppSalesTests(APITestCaseBase):
         contact = WhatsAppContact.objects.get()
         sent = whatsapp.send_text(contact, "Hola Ana", client=FakeGraph())
 
-        def status(value):
-            return {"entry": [{"changes": [{"field": "messages", "value": {"metadata": {"phone_number_id": "1234"}, "statuses": [{"id": sent.wa_message_id, "status": value}]}}]}]}
-
-        self.post_hook(status("read"))
-        self.post_hook(status("delivered"))
+        self.post_hook(status_event("whatsapp.read", sent.wa_message_id))
+        self.post_hook(status_event("whatsapp.delivered", sent.wa_message_id))
         sent.refresh_from_db()
         self.assertEqual(sent.status, WhatsAppMessage.Status.READ)
+        self.post_hook(status_event("whatsapp.failed", sent.wa_message_id, error="expired"))
+        sent.refresh_from_db()
+        self.assertEqual((sent.status, sent.error), (WhatsAppMessage.Status.FAILED, "expired"))
+
+    def test_a_reply_from_the_business_app_takes_the_conversation(self):
+        self.post_hook(inbound("Hola"))
+        contact = WhatsAppContact.objects.get()
+        self.post_hook(status_event("whatsapp.sent", "wam_app1", text={"body": "Hola Ana, soy Laura"}))
+        contact.refresh_from_db()
+        self.assertTrue(contact.human_takeover)
+        echo = contact.messages.get(wa_message_id="wam_app1")
+        self.assertEqual((echo.direction, echo.text, echo.run_id), ("outbound", "Hola Ana, soy Laura", None))
+        self.assertFalse(contact.messages.filter(direction="inbound", answered=False).exists())
+        self.post_hook(status_event("whatsapp.delivered", "wam_app1"))
+        self.assertEqual(contact.messages.count(), 2)
+        self.assertIsNone(sales_chat.reply(contact.pk, client=FakeToolClaude(), http=FakeGraph()))
+
+    def test_messages_to_another_number_are_ignored(self):
+        payload = inbound("Hola")
+        payload["data"]["to"]["phone_number"] = "+19999999999"
+        response, queue = self.post_hook(payload)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(WhatsAppMessage.objects.exists())
+        queue.assert_not_called()
 
     def test_owner_reads_replies_and_hands_back(self):
         self.post_hook(inbound("Hola"))
         contact = WhatsAppContact.objects.get()
-        self.assertEqual(self.client.get("/api/v1/whatsapp/conversations/").json()[0]["wa_id"], "573001112233")
+        self.assertEqual(self.client.get("/api/v1/whatsapp/conversations/").json()[0]["wa_id"], "+573001112233")
         with mock.patch("commercial.whatsapp.httpx.Client", return_value=FakeGraph()):
             response = self.client.post(f"/api/v1/whatsapp/conversations/{contact.pk}/messages/", {"text": "Hola Ana, soy Laura."}, content_type="application/json")
         self.assertEqual(response.status_code, 201)

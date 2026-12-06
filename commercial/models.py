@@ -195,7 +195,7 @@ class LeadEmail(models.Model):
 class WhatsAppContact(models.Model):
     """A person who wrote to the sales WhatsApp number, and who answers them: the agent or a person."""
 
-    wa_id = models.CharField(max_length=32, unique=True, help_text="The sender's WhatsApp ID, their number in international form.")
+    wa_id = models.CharField(max_length=64, unique=True, help_text="Where to write them: their number in E.164, or the business-scoped user ID when WhatsApp hides it.")
     profile_name = models.CharField(max_length=200, blank=True)
     name = models.CharField(max_length=200, blank=True)
     company = models.CharField(max_length=200, blank=True)

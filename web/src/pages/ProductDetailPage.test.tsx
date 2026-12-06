@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
+import { ToastProvider } from '../contexts/ToastContext';
 import type { ProductCatalog, ProductDetail, ProductProfile } from '../types/api';
 import { ProductDetailPage } from './ProductDetailPage';
 
@@ -198,11 +199,13 @@ function renderDetail(body: ProductDetail) {
   return render(
     <ThemeProvider>
       <LanguageProvider>
-        <MemoryRouter initialEntries={['/products/example-product']}>
-          <Routes>
-            <Route path="/products/:slug" element={<ProductDetailPage />} />
-          </Routes>
-        </MemoryRouter>
+        <ToastProvider>
+          <MemoryRouter initialEntries={['/products/example-product']}>
+            <Routes>
+              <Route path="/products/:slug" element={<ProductDetailPage />} />
+            </Routes>
+          </MemoryRouter>
+        </ToastProvider>
       </LanguageProvider>
     </ThemeProvider>,
   );
@@ -362,11 +365,13 @@ describe('ProductDetailPage links', () => {
     render(
       <ThemeProvider>
         <LanguageProvider>
-          <MemoryRouter initialEntries={['/products/example-product']}>
-            <Routes>
-              <Route path="/products/:slug" element={<ProductDetailPage />} />
-            </Routes>
-          </MemoryRouter>
+          <ToastProvider>
+            <MemoryRouter initialEntries={['/products/example-product']}>
+              <Routes>
+                <Route path="/products/:slug" element={<ProductDetailPage />} />
+              </Routes>
+            </MemoryRouter>
+          </ToastProvider>
         </LanguageProvider>
       </ThemeProvider>,
     );

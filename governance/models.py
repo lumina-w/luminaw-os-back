@@ -21,7 +21,7 @@ class Membership(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="os_membership")
     products = models.ManyToManyField("os_ui.Product", blank=True, related_name="memberships")
     sections = models.JSONField(default=list, blank=True, help_text="Sections granted within the limits of the role.")
-    department = models.CharField(max_length=20, blank=True, help_text="Virtual office department (work.models.Department).")
+    departments = models.JSONField(default=list, blank=True, help_text="Virtual office departments (work.models.Department) the owner assigned.")
     can_request_changes = models.BooleanField(
         default=False, help_text="Development and Commercial may request changes in their sections; the owner approves each one."
     )
@@ -342,8 +342,17 @@ class PersonProfile(models.Model):
         SPANISH = "es", "Spanish"
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True, related_name="person_profile")
+    class DocumentType(models.TextChoices):
+        CITIZEN_ID = "cc", "Citizenship card"
+        FOREIGNER_ID = "ce", "Foreigner ID card"
+        IDENTITY_CARD = "ti", "Identity card"
+        PASSPORT = "pa", "Passport"
+        PROTECTION_PERMIT = "ppt", "Temporary protection permit"
+
     job_title = models.CharField(max_length=120, blank=True)
+    id_document_type = models.CharField(max_length=3, choices=DocumentType.choices, blank=True)
     id_document = models.CharField(max_length=40, blank=True)
+    phone = models.CharField(max_length=20, blank=True, help_text="Work phone, digits with an optional leading +.")
     birth_date = models.DateField(null=True, blank=True)
     language = models.CharField(max_length=2, choices=Language.choices, blank=True, help_text="Blank follows the browser.")
     timezone = models.CharField(max_length=64, default="America/Bogota")

@@ -507,7 +507,8 @@ class InvitationFlowTests(APITestCaseBase):
         accepted = self.accept(token)
         self.assertEqual(accepted.status_code, 201)
         self.assertEqual(accepted.json()["user"]["account_status"], "pending")
-        dana = User.objects.get(email="dana@example.com")
+        dana = User.objects.get(email="ddev@luminaw.co")
+        self.assertEqual(dana.username, "ddev", "the company identity follows from the name, not the invited address")
         self.assertEqual(self.accept(token).status_code, 404, "single use")
 
         device = TOTPDevice.objects.create(user=dana, name="Auth", confirmed=True)
@@ -526,6 +527,24 @@ class InvitationFlowTests(APITestCaseBase):
         self.assertEqual(approved.json()["products"], [self.product.pk])
         self.assertTrue(dana.os_membership.can_request_changes)
         self.assertEqual(Invitation.objects.get().state, "accepted")
+
+    def test_the_owner_renames_a_collaborator_and_the_company_identity_follows(self):
+        dana_token = self.token_of(self.invite())
+        self.accept(dana_token)
+        self.client.force_login(self.owner)
+        session = self.client.session
+        session["otp_device_id"] = TOTPDevice.objects.get(user=self.owner).persistent_id
+        session.save()
+        User.objects.create_user(username="vramirez", email="vramirez@luminaw.co", password=self.pw)
+        dana = User.objects.get(username="ddev")
+        response = self.client.patch(
+            f"/api/v1/people/{dana.pk}/", {"first_name": "Valeria", "last_name": "Ramírez Gómez"}, content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual((body["username"], body["email"]), ("vramirez2", "vramirez2@luminaw.co"))
+        self.assertEqual((body["first_name"], body["last_name"]), ("Valeria", "Ramírez Gómez"))
+        self.assertEqual(self.client.patch(f"/api/v1/people/{dana.pk}/", {"last_name": "!!"}, content_type="application/json").status_code, 400)
 
     def test_weak_passwords_revoked_and_expired_invitations_are_refused(self):
         response = self.invite()
@@ -571,7 +590,7 @@ class InvitationFlowTests(APITestCaseBase):
     def test_rejected_account_is_closed_for_good(self):
         token = self.token_of(self.invite())
         self.accept(token)
-        dana = User.objects.get(email="dana@example.com")
+        dana = User.objects.get(email="ddev@luminaw.co")
         self.client.force_login(self.owner)
         session = self.client.session
         session["otp_device_id"] = TOTPDevice.objects.get(user=self.owner).persistent_id
@@ -620,7 +639,7 @@ class ChangeLogTests(APITestCaseBase):
         token = invite["invite_url"].rsplit("/", 1)[1]
         self.client.logout()
         self.client.post(f"/api/v1/auth/invitations/{token}/", {"first_name": "Lee", "last_name": "Ro", "password": "Correct-Horse-" + "Battery-42"}, content_type="application/json")
-        lee = User.objects.get(email="lee@example.com")
+        lee = User.objects.get(email="lro@luminaw.co")
         self.client.force_login(owner)
         session = self.client.session
         session["otp_device_id"] = TOTPDevice.objects.get(user=owner).persistent_id
@@ -630,7 +649,7 @@ class ChangeLogTests(APITestCaseBase):
         actions = list(ChangeRecord.objects.order_by("pk").values_list("action", "object_type", "actor_label"))
         self.assertEqual(
             actions,
-            [("invite", "invitations", owner.email), ("accept", "invitations", "lee@example.com"), ("approve", "people", owner.email), ("update", "people", owner.email)],
+            [("invite", "invitations", owner.email), ("accept", "invitations", "lro@luminaw.co"), ("approve", "people", owner.email), ("update", "people", owner.email)],
         )
         approve = ChangeRecord.objects.get(action="approve")
         self.assertEqual(approve.changes["status"], {"before": "pending", "after": "active"})

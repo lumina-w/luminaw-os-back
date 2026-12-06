@@ -30,6 +30,7 @@ from rest_framework.response import Response
 
 from governance.access import access_for
 from governance.audit import record
+from governance.identity import COMPANY_EMAIL_DOMAIN
 from governance.models import AgentToken, ChangeRecord, ProfilePhoto
 from os_ui.security import qr_code_svg
 
@@ -46,7 +47,6 @@ NAME_FIELDS = ("first_name", "last_name", "username", "email")
 # No "@": an email-shaped username could take the username an invitation for that email will need.
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9._-]{3,150}$")
 PENDING_DEVICE_NAME = "Authenticator app (pending replacement)"
-COMPANY_EMAIL_DOMAIN = "luminaw.co"
 
 
 class IsPerson(BasePermission):

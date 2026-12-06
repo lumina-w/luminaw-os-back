@@ -121,6 +121,11 @@ class FakeGitHub:
         self.issues.append({"repo": repo, "title": title, "body": body, "labels": list(labels)})
         return {"number": 41, "html_url": f"https://github.com/{repo}/issues/41"}
 
+    workflow_runs = {}  # run id -> payload GitHub answers for it
+
+    def workflow_run(self, repo, run_id):
+        return FakeGitHub.workflow_runs[str(run_id)]
+
     def cancel_workflow_run(self, repo, run_id):
         self.cancelled.append((repo, run_id))
 

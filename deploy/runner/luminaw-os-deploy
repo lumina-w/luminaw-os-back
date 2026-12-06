@@ -5,15 +5,28 @@
 # checkouts or their .env files. A sudoers rule (deploy/runner/sudoers) lets it
 # run only this script, as deploy:
 #   sudo -n -u deploy /usr/local/sbin/luminaw-os-deploy <stg|prod> <commit sha> <sha256:digest>
-# The script checks out the commit in the environment's checkout and runs
+#   sudo -n -u deploy /usr/local/sbin/luminaw-os-deploy front <sha256:digest>
+# The first form checks out the commit in the environment's checkout and runs
 # deploy/scripts/deploy-app.sh there. It refuses a commit that is not on the
 # environment's branch, so the runner can only deploy what reached stg or main.
+# The second form, called by the CD of lumina-w/luminaw-os-front on main,
+# runs deploy/scripts/deploy-front.sh from the production checkout as it
+# stands: the front image carries no code of this repo.
 #
 # Installed by root (docs/operations.md, "Deploy runner"). LUMINAW_OS_ROOT is
 # for tests only; sudo resets the environment, so it cannot be set from a job.
 set -euo pipefail
 
-usage="usage: luminaw-os-deploy <stg|prod> <40-hex commit sha> <sha256:64-hex digest>"
+usage="usage: luminaw-os-deploy <stg|prod> <40-hex commit sha> <sha256:64-hex digest> | front <sha256:64-hex digest>"
+ROOT="${LUMINAW_OS_ROOT:-/opt/luminaw-os}"
+
+if [ "${1:-}" = front ]; then
+  [ $# -eq 2 ] || { echo "$usage" >&2; exit 2; }
+  [[ "$2" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "$usage" >&2; exit 2; }
+  cd "$ROOT/production"
+  exec bash deploy/scripts/deploy-front.sh "$2"
+fi
+
 [ $# -eq 3 ] || { echo "$usage" >&2; exit 2; }
 ENVIRONMENT="$1" SHA="$2" DIGEST="$3"
 
@@ -25,7 +38,7 @@ esac
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "$usage" >&2; exit 2; }
 [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "$usage" >&2; exit 2; }
 
-CHECKOUT="${LUMINAW_OS_ROOT:-/opt/luminaw-os}/$LONG"
+CHECKOUT="$ROOT/$LONG"
 cd "$CHECKOUT"
 git fetch -q origin "$BRANCH"
 git merge-base --is-ancestor "$SHA" "origin/$BRANCH" \

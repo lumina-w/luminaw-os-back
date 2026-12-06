@@ -15,6 +15,6 @@ jobs:
     uses: lumina-w/engineering-standards/.github/workflows/shared-pr-title.yml@v0.25.1
     with:
       runner-label: ubuntu-latest
-      install-dependencies: true
+      dev-standards-ref: v0.23.0
     secrets:
       DEV_STANDARDS_DEPLOY_KEY: ${{ secrets.DEV_STANDARDS_DEPLOY_KEY }}

@@ -786,6 +786,21 @@ describe('SSR', () => {
 });
 
 describe('Dialog', () => {
+  it('takes the narrow panel width only when asked', () => {
+    const { rerender } = render(
+      <Dialog open title="Sign in" onClose={() => {}} size="narrow">
+        <p>Body</p>
+      </Dialog>,
+    );
+    expect(screen.getByRole('dialog', { hidden: true })).toHaveClass('w-dialog--narrow');
+    rerender(
+      <Dialog open title="Sign in" onClose={() => {}}>
+        <p>Body</p>
+      </Dialog>,
+    );
+    expect(screen.getByRole('dialog', { hidden: true })).not.toHaveClass('w-dialog--narrow');
+  });
+
   function renderDialog() {
     const onClose = vi.fn();
     render(

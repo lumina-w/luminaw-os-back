@@ -740,7 +740,7 @@ class SelfServiceProfileTests(APITestCaseBase):
 
     def setUp(self):
         super().setUp()
-        self.user = self._make_user("self_service", "os-read-only")
+        self.user = self._make_user("self_service", "os-owner")
         self.device = TOTPDevice.objects.get(user=self.user)
 
     def _code(self):
@@ -772,10 +772,10 @@ class SelfServiceProfileTests(APITestCaseBase):
         self.assertEqual(entry.changes["first_name"], {"before": "Alex", "after": "Sam"})
 
     def test_email_change_requires_a_valid_code(self):
-        response = self.client.patch("/api/v1/profile/", {"email": "new@example.com"}, content_type="application/json")
+        response = self.client.patch("/api/v1/profile/", {"email": "new@luminaw.co"}, content_type="application/json")
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()["code"], "invalid_token")
-        response = self.client.patch("/api/v1/profile/", {"email": "new@example.com", "token": "000000"}, content_type="application/json")
+        response = self.client.patch("/api/v1/profile/", {"email": "new@luminaw.co", "token": "000000"}, content_type="application/json")
         self.assertEqual(response.status_code, 400)
         self.user.refresh_from_db()
         self.assertEqual(self.user.email, "self_service@example.com")
@@ -783,18 +783,19 @@ class SelfServiceProfileTests(APITestCaseBase):
         self.device.refresh_from_db()
         self.device.throttle_reset()
 
-        response = self.client.patch("/api/v1/profile/", {"email": "new@example.com", "token": self._code()}, content_type="application/json")
+        response = self.client.patch("/api/v1/profile/", {"email": "new@luminaw.co", "token": self._code()}, content_type="application/json")
         self.assertEqual(response.status_code, 200)
         self.user.refresh_from_db()
-        self.assertEqual(self.user.email, "new@example.com")
+        self.assertEqual(self.user.email, "new@luminaw.co")
 
     def test_email_must_be_unique(self):
-        self._make_user("other_person", "os-read-only", verified=False)
+        other = self._make_user("other_person", "os-read-only", verified=False)
+        User.objects.filter(pk=other.pk).update(email="other_person@luminaw.co")
         self.client.force_login(self.user)
         session = self.client.session
         session["otp_device_id"] = self.device.persistent_id
         session.save()
-        response = self.client.patch("/api/v1/profile/", {"email": "OTHER_PERSON@example.com", "token": self._code()}, content_type="application/json")
+        response = self.client.patch("/api/v1/profile/", {"email": "OTHER_PERSON@luminaw.co", "token": self._code()}, content_type="application/json")
         self.assertEqual(response.status_code, 400)
         self.assertIn("email", response.json())
 
@@ -829,7 +830,7 @@ class SelfServiceProfileTests(APITestCaseBase):
         code = self._code()
         first = self.client.post("/api/v1/profile/password/", {"current_password": self.pw, "new_password": self.NEW_PASSWORD, "token": code}, content_type="application/json")
         self.assertEqual(first.status_code, 200)
-        again = self.client.patch("/api/v1/profile/", {"email": "replay@example.com", "token": code}, content_type="application/json")
+        again = self.client.patch("/api/v1/profile/", {"email": "replay@luminaw.co", "token": code}, content_type="application/json")
         self.assertEqual(again.status_code, 400)
 
     def test_photo_is_reencoded_served_and_removed(self):
@@ -857,6 +858,22 @@ class SelfServiceProfileTests(APITestCaseBase):
         response = self._put_photo(fake)
         self.assertEqual(response.status_code, 400)
         self.assertIsNone(self.client.get("/api/v1/auth/me/").json()["user"]["photo_url"])
+
+    def test_email_must_be_on_the_company_domain(self):
+        response = self.client.patch("/api/v1/profile/", {"email": "me@gmail.com", "token": self._code()}, content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("email", response.json())
+
+    def test_only_the_owner_changes_names_username_and_email(self):
+        reader = self._make_user("reader_person", "os-read-only")
+        for change in ({"first_name": "X"}, {"last_name": "Y"}, {"username": "reader.p"}):
+            response = self.client.patch("/api/v1/profile/", change, content_type="application/json")
+            self.assertEqual(response.status_code, 403, change)
+            self.assertEqual(response.json()["code"], "owner_only")
+        unchanged = self.client.patch("/api/v1/profile/", {"first_name": "Alex"}, content_type="application/json")
+        self.assertEqual(unchanged.status_code, 200)
+        reader.refresh_from_db()
+        self.assertEqual((reader.first_name, reader.username), ("Alex", "reader_person"))
 
     def test_username_changes_without_a_code_and_must_be_unique_and_well_formed(self):
         response = self.client.patch("/api/v1/profile/", {"username": " sam.lee "}, content_type="application/json")

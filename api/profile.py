@@ -2,7 +2,8 @@
 
 The email, the password and the authenticator app are what sign someone in, so changing any of them needs
 a fresh code from the authenticator app the session was verified with. The username only names the
-account (sign-in is by email). Roles stay with the owner (People module).
+account (sign-in is by email). Names, username and email are company data: only the owner changes
+them here, and every email is on the company domain. Roles stay with the owner (People module).
 """
 
 import logging
@@ -27,6 +28,7 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
+from governance.access import access_for
 from governance.audit import record
 from governance.models import AgentToken, ChangeRecord, ProfilePhoto
 from os_ui.security import qr_code_svg
@@ -44,6 +46,7 @@ NAME_FIELDS = ("first_name", "last_name", "username", "email")
 # No "@": an email-shaped username could take the username an invitation for that email will need.
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9._-]{3,150}$")
 PENDING_DEVICE_NAME = "Authenticator app (pending replacement)"
+COMPANY_EMAIL_DOMAIN = "luminaw.co"
 
 
 class IsPerson(BasePermission):
@@ -89,6 +92,8 @@ class ProfileUpdateSerializer(serializers.Serializer):
 
     def validate_email(self, value):
         value = value.strip()
+        if not value.lower().endswith(f"@{COMPANY_EMAIL_DOMAIN}"):
+            raise serializers.ValidationError(f"Use a company email ending in @{COMPANY_EMAIL_DOMAIN}.")
         user = self.context["request"].user
         if User.objects.filter(email__iexact=value).exclude(pk=user.pk).exists():
             raise serializers.ValidationError("Another account already uses this email.")
@@ -130,6 +135,13 @@ def profile_update(request):
     serializer = ProfileUpdateSerializer(data=request.data, context={"request": request})
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
+    changes = [field for field in NAME_FIELDS if field in data and data[field].strip() != getattr(user, field)]
+    access = access_for(user)
+    if changes and not (access and access.is_owner):
+        return Response(
+            {"detail": "Only the owner changes names, username and email.", "code": "owner_only"},
+            status=status.HTTP_403_FORBIDDEN,
+        )
     before = {field: getattr(user, field) for field in NAME_FIELDS}
     email_changes = "email" in data and data["email"].lower() != user.email.lower()
     if email_changes and not _code_is_valid(request, data.get("token")):

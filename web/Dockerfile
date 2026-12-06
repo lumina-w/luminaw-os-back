@@ -29,6 +29,11 @@ RUN --mount=type=secret,id=npm_token,env=NODE_AUTH_TOKEN \
     && rm .npmrc
 
 FROM deps AS dev
+# git and jq: .devcontainer/install-standards.sh installs the
+# engineering-standards git and Claude Code hooks from the dev container.
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends git jq ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 # Compose and CI bind-mount the checkout over this copy; node_modules stays
 # the image's own (an anonymous volume in Compose).
 COPY . .

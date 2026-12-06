@@ -7,6 +7,8 @@ coverage/
 *.tsbuildinfo
 .claude/hooks/
 
+# engineering-standards release fetched by .devcontainer/install-standards.sh
+.lumina/
 # Layer 2 hook symlinks, created per clone by engineering-standards setup.sh
 .claude/hooks/guard_protected_commit.sh
 .claude/hooks/guard_branch_scoped_git.sh

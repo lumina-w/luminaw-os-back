@@ -29,7 +29,7 @@ class LeadSerializer(serializers.ModelSerializer):
         fields = ["id", "name", "email", "company", "phone", "region", "operation_type", "site_count", "person_count", "records_system", "plan_interest", "product", "product_name", "service", "service_name", "interest", "declared_stage", "form_type", "origin", "source", "locale", "message", "consent_at", "consent_version", "stage", "client", "opportunity", "outreach", "created_at", "updated_at"]
         read_only_fields = fields
 
-    def get_outreach(self, lead):
+    def get_outreach(self, lead) -> dict | None:
         """The sales agent's qualification and the emails it sent or drafted, or null before it saw the lead."""
         state = getattr(lead, "outreach", None)
         if state is None:

@@ -10,7 +10,7 @@ from procrastinate import testing
 from procrastinate.contrib.django import app as procrastinate_app
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
-from governance.models import Agent, AgentToken, Approval, ChangeRecord, Invitation, Membership
+from governance.models import Agent, AgentToken, Approval, ChangeRecord, Invitation, Membership, SignInSession
 from integrations.client import ProducerError
 from integrations.models import ProductSource
 
@@ -893,6 +893,67 @@ class SelfServiceProfileTests(APITestCaseBase):
         self.assertEqual(unchanged.status_code, 200)
         reader.refresh_from_db()
         self.assertEqual((reader.first_name, reader.username), ("Alex", "reader_person"))
+
+    def test_details_show_the_organisation_account_and_security_facts(self):
+        owner = User.objects.create_user(username="boss", email="boss@luminaw.co", first_name="Ana", last_name="Owner")
+        reader = self._make_user("reader_details", "os-read-only", sections=["catalog"])
+        Invitation.objects.create(email="r@example.com", role="read_only", token_hash="h" * 64, expires_at=timezone.now(), created_by=owner, accepted_user=reader)
+        reader.os_membership.department = "engineering"
+        reader.os_membership.save()
+        body = self.client.get("/api/v1/profile/details/").json()
+        self.assertEqual((body["department"], body["department_label"]), ("engineering", "Engineering"))
+        self.assertEqual(body["products"], [{"id": self.product.pk, "name": self.product.name}])
+        self.assertFalse(body["all_products"])
+        self.assertEqual(body["sections"], ["catalog"])
+        self.assertEqual(body["invited_by"], "Ana Owner")
+        self.assertIsNotNone(body["mfa_since"])
+        self.assertIsNone(body["password_changed_at"])
+        self.assertEqual(body["timezone"], "America/Bogota")
+
+    def test_everyone_sets_preferences_and_only_the_owner_the_job_title(self):
+        self._make_user("reader_prefs", "os-read-only")
+        saved = self.client.patch("/api/v1/profile/", {"language": "es", "timezone": "Europe/Madrid"}, content_type="application/json")
+        self.assertEqual(saved.status_code, 200)
+        self.assertEqual((saved.json()["user"]["language"], saved.json()["user"]["timezone"]), ("es", "Europe/Madrid"))
+        self.assertEqual(self.client.patch("/api/v1/profile/", {"timezone": "Mars/Base"}, content_type="application/json").status_code, 400)
+        self.assertEqual(self.client.patch("/api/v1/profile/", {"job_title": "CTO"}, content_type="application/json").json()["code"], "owner_only")
+        self._make_user("owner_title", "os-owner")
+        self.assertEqual(self.client.patch("/api/v1/profile/", {"job_title": "Founder"}, content_type="application/json").status_code, 200)
+        self.assertEqual(self.client.get("/api/v1/profile/details/").json()["job_title"], "Founder")
+
+    def test_sessions_are_listed_and_ended_but_not_the_current_one(self):
+        from django.test import Client
+
+        other = Client()
+        other.force_login(self.user)
+        SignInSession.objects.filter(session_key=other.session.session_key).update(user_agent="Phone")
+        listed = self.client.get("/api/v1/profile/sessions/").json()
+        self.assertEqual(len(listed), 2)
+        current = next(row for row in listed if row["current"])
+        phone = next(row for row in listed if not row["current"])
+        self.assertEqual(phone["user_agent"], "Phone")
+        self.assertEqual(self.client.delete(f"/api/v1/profile/sessions/{current['id']}/").status_code, 409)
+        self.assertEqual(self.client.delete(f"/api/v1/profile/sessions/{phone['id']}/").status_code, 204)
+        self.assertEqual(other.get("/api/v1/auth/me/").json()["authenticated"], False)
+        self.assertEqual(len(self.client.get("/api/v1/profile/sessions/").json()), 1)
+
+    def test_a_password_change_ends_other_sessions_and_is_dated(self):
+        from django.test import Client
+
+        other = Client()
+        other.force_login(self.user)
+        response = self.client.post(
+            "/api/v1/profile/password/", {"current_password": self.pw, "new_password": self.NEW_PASSWORD, "token": self._code()}, content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 200)
+        listed = self.client.get("/api/v1/profile/sessions/").json()
+        self.assertEqual([row["current"] for row in listed], [True])
+        self.assertIsNotNone(self.client.get("/api/v1/profile/details/").json()["password_changed_at"])
+
+    def test_activity_lists_my_changes_and_sign_ins(self):
+        self.client.patch("/api/v1/profile/", {"first_name": "Sam"}, content_type="application/json")
+        kinds = {item["kind"] for item in self.client.get("/api/v1/profile/activity/").json()}
+        self.assertEqual(kinds, {"change", "sign_in"})
 
     def test_username_changes_without_a_code_and_must_be_unique_and_well_formed(self):
         response = self.client.patch("/api/v1/profile/", {"username": " sam.lee "}, content_type="application/json")

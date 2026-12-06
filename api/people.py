@@ -20,7 +20,7 @@ from governance.access import account_status, is_agent, role_from_groups
 from governance.audit import record
 from governance.identity import company_identity
 from governance.models import ChangeRecord
-from governance.models import Invitation, Membership
+from governance.models import Invitation, Membership, PersonProfile
 from governance.roles import GROUP_OF_ROLE, ROLE_GROUPS, OSRole
 from os_ui.models import Product
 from work.models import Department
@@ -195,11 +195,12 @@ class PersonSerializer(serializers.ModelSerializer):
     sections = serializers.ListField(child=serializers.CharField(), required=False)
     can_request_changes = serializers.BooleanField(required=False)
     department = serializers.ChoiceField(choices=[("", "None"), *Department.choices], required=False)
+    job_title = serializers.CharField(max_length=120, required=False, allow_blank=True)
     mfa_enrolled = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "email", "full_name", "first_name", "last_name", "role", "status", "products", "sections", "can_request_changes", "department", "mfa_enrolled", "last_login", "date_joined"]
+        fields = ["id", "email", "full_name", "first_name", "last_name", "role", "status", "products", "sections", "can_request_changes", "department", "job_title", "mfa_enrolled", "last_login", "date_joined"]
         read_only_fields = ["email", "last_login", "date_joined"]
 
     def get_full_name(self, obj) -> str:
@@ -228,6 +229,7 @@ class PersonSerializer(serializers.ModelSerializer):
             "sections": membership.sections if membership else None,
             "can_request_changes": membership.can_request_changes if membership else False,
             "department": membership.department if membership else "",
+            "job_title": getattr(PersonProfile.objects.filter(user=instance).first(), "job_title", ""),
             "mfa_enrolled": self.get_mfa_enrolled(instance),
             "last_login": instance.last_login.isoformat() if instance.last_login else None,
             "date_joined": instance.date_joined.isoformat(),
@@ -258,6 +260,8 @@ class PersonSerializer(serializers.ModelSerializer):
             membership.save(update_fields=["sections", "can_request_changes", "department", "updated_at"])
             if "products" in validated_data:
                 membership.products.set(validated_data["products"])
+            if "job_title" in validated_data:
+                PersonProfile.objects.update_or_create(user=instance, defaults={"job_title": validated_data["job_title"].strip()})
         return instance
 
 

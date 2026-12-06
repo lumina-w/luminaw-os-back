@@ -8,6 +8,7 @@ them here, and every email is on the company domain. Roles stay with the owner (
 
 import logging
 import re
+from zoneinfo import available_timezones
 from base64 import b32encode
 from io import BytesIO
 
@@ -17,6 +18,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import HttpResponse
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from django_otp import login as otp_login
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from drf_spectacular.types import OpenApiTypes
@@ -28,10 +30,13 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
-from governance.access import access_for
+from governance import sessions
+from governance.access import access_for, account_status
 from governance.audit import record
 from governance.identity import COMPANY_EMAIL_DOMAIN
-from governance.models import AgentToken, ChangeRecord, ProfilePhoto
+from governance.models import AgentToken, ChangeRecord, Invitation, Membership, PersonProfile, ProfilePhoto, SignInSession
+from os_ui.models import AuditEvent, Product
+from work.models import Department
 from os_ui.security import qr_code_svg
 
 from .permissions import IsVerifiedOSUser
@@ -47,6 +52,12 @@ NAME_FIELDS = ("first_name", "last_name", "username", "email")
 # No "@": an email-shaped username could take the username an invitation for that email will need.
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9._-]{3,150}$")
 PENDING_DEVICE_NAME = "Authenticator app (pending replacement)"
+PROFILE_FIELDS = ("job_title", "language", "timezone")
+ACTIVITY_LIMIT = 20
+
+
+def profile_of(user):
+    return PersonProfile.objects.get_or_create(user=user)[0]
 
 
 class IsPerson(BasePermission):
@@ -88,7 +99,15 @@ class ProfileUpdateSerializer(serializers.Serializer):
     last_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
     username = serializers.CharField(max_length=150, required=False)
     email = serializers.EmailField(max_length=254, required=False)
+    job_title = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    language = serializers.ChoiceField(choices=[("", "Browser"), *PersonProfile.Language.choices], required=False)
+    timezone = serializers.CharField(max_length=64, required=False)
     token = serializers.CharField(required=False, allow_blank=True, write_only=True)
+
+    def validate_timezone(self, value):
+        if value not in available_timezones():
+            raise serializers.ValidationError("Choose a time zone from the list.")
+        return value
 
     def validate_email(self, value):
         value = value.strip()
@@ -135,11 +154,14 @@ def profile_update(request):
     serializer = ProfileUpdateSerializer(data=request.data, context={"request": request})
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
+    profile = profile_of(user)
     changes = [field for field in NAME_FIELDS if field in data and data[field].strip() != getattr(user, field)]
+    if "job_title" in data and data["job_title"].strip() != profile.job_title:
+        changes.append("job_title")
     access = access_for(user)
     if changes and not (access and access.is_owner):
         return Response(
-            {"detail": "Only the owner changes names, username and email.", "code": "owner_only"},
+            {"detail": "Only the owner changes names, username, email and job title.", "code": "owner_only"},
             status=status.HTTP_403_FORBIDDEN,
         )
     before = {field: getattr(user, field) for field in NAME_FIELDS}
@@ -153,9 +175,17 @@ def profile_update(request):
     after = {field: getattr(user, field) for field in NAME_FIELDS}
     if after != before:
         user.save(update_fields=list(NAME_FIELDS))
-        record(user, ChangeRecord.Action.UPDATE, "profile", instance=user, before=before, after=after)
         if email_changes:
             logger.info("profile.email_changed user=%s", user.pk)
+    profile_before = {field: getattr(profile, field) for field in PROFILE_FIELDS}
+    for field in PROFILE_FIELDS:
+        if field in data:
+            setattr(profile, field, data[field].strip())
+    profile_after = {field: getattr(profile, field) for field in PROFILE_FIELDS}
+    if profile_after != profile_before:
+        profile.save()
+    if after != before or profile_after != profile_before:
+        record(user, ChangeRecord.Action.UPDATE, "profile", instance=user, before={**before, **profile_before}, after={**after, **profile_after})
     return _payload(request)
 
 
@@ -171,8 +201,14 @@ def profile_password(request):
     user = request.user
     user.set_password(serializer.validated_data["new_password"])
     user.save(update_fields=["password"])
+    old_key = request.session.session_key
     # Keeps this session signed in and verified; every other session of the account ends.
     update_session_auth_hash(request, user)
+    sessions.rekey(old_key, request)
+    sessions.end_others(user, request.session.session_key)
+    profile = profile_of(user)
+    profile.password_changed_at = timezone.now()
+    profile.save(update_fields=["password_changed_at"])
     record(user, ChangeRecord.Action.UPDATE, "profile", instance=user, note="Password changed.")
     logger.info("profile.password_changed user=%s", user.pk)
     return _payload(request)
@@ -292,3 +328,88 @@ def photo_url(user):
     if updated_at is None:
         return None
     return f"/api/v1/users/{user.pk}/photo/?v={int(updated_at.timestamp())}"
+
+
+def _iso(value):
+    return value.isoformat() if value else None
+
+
+@extend_schema(tags=["profile"], responses={200: OpenApiTypes.OBJECT})
+@api_view(["GET"])
+@permission_classes(SELF_SERVICE)
+def profile_details(request):
+    """Everything the profile shows beyond the signed-in summary, read only."""
+    user = request.user
+    profile = profile_of(user)
+    access = access_for(user)
+    membership = Membership.objects.filter(user=user).first()
+    invitation = Invitation.objects.filter(accepted_user=user).select_related("created_by").first()
+    approval = ChangeRecord.objects.filter(action=ChangeRecord.Action.APPROVE, object_type="people", object_id=user.pk).order_by("-created_at").first()
+    device = TOTPDevice.objects.filter(user=user, confirmed=True).order_by("created_at").first()
+    product_ids = None if access is None else access.product_ids
+    products = Product.objects.all() if product_ids is None else Product.objects.filter(pk__in=product_ids)
+    department = membership.department if membership else ""
+    return Response(
+        {
+            "job_title": profile.job_title,
+            "department": department,
+            "department_label": Department(department).label if department else "",
+            "all_products": product_ids is None,
+            "products": [{"id": product.pk, "name": product.name} for product in products.order_by("name")],
+            "sections": sorted(access.sections) if access is not None else [],
+            "requestable_sections": sorted(access.requestable) if access is not None else [],
+            "can_request_changes": bool(membership and membership.can_request_changes),
+            "account_status": account_status(user),
+            "date_joined": _iso(user.date_joined),
+            "last_login": _iso(user.last_login),
+            "invited_by": invitation.created_by.get_full_name().strip() or invitation.created_by.get_username() if invitation else None,
+            "invited_at": _iso(invitation.created_at) if invitation else None,
+            "approved_at": _iso(approval.created_at) if approval else None,
+            "mfa_since": _iso(device.created_at) if device else None,
+            "password_changed_at": _iso(profile.password_changed_at),
+            "language": profile.language,
+            "timezone": profile.timezone,
+        }
+    )
+
+
+@extend_schema(tags=["profile"], responses={200: OpenApiTypes.OBJECT})
+@api_view(["GET"])
+@permission_classes(SELF_SERVICE)
+def profile_sessions(request):
+    current = request.session.session_key
+    return Response(
+        [
+            {"id": row.pk, "user_agent": row.user_agent, "created_at": _iso(row.created_at), "expires_at": _iso(expires), "current": row.session_key == current}
+            for row, expires in sessions.live(request.user)
+        ]
+    )
+
+
+@extend_schema(tags=["profile"], request=None, responses={204: None})
+@api_view(["DELETE"])
+@permission_classes(SELF_SERVICE)
+def profile_session_end(request, pk):
+    row = get_object_or_404(SignInSession, pk=pk, user=request.user)
+    if row.session_key == request.session.session_key:
+        return Response({"detail": "Sign out to end this session.", "code": "current_session"}, status=status.HTTP_409_CONFLICT)
+    sessions.end(row)
+    record(request.user, ChangeRecord.Action.UPDATE, "profile", instance=request.user, note="Session ended.")
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(tags=["profile"], responses={200: OpenApiTypes.OBJECT})
+@api_view(["GET"])
+@permission_classes(SELF_SERVICE)
+def profile_activity(request):
+    """The person's own latest changes and sign-ins."""
+    user = request.user
+    changes = [
+        {"kind": "change", "action": item.action, "object_type": item.object_type, "object_label": item.object_label, "note": item.note, "at": _iso(item.created_at)}
+        for item in ChangeRecord.objects.filter(actor=user).order_by("-created_at")[:ACTIVITY_LIMIT]
+    ]
+    sign_ins = [
+        {"kind": "sign_in", "action": "login", "object_type": "", "object_label": "", "note": "", "at": _iso(at)}
+        for at in AuditEvent.objects.filter(user=user, action=AuditEvent.Action.LOGIN).order_by("-created_at").values_list("created_at", flat=True)[:ACTIVITY_LIMIT]
+    ]
+    return Response(sorted(changes + sign_ins, key=lambda item: item["at"], reverse=True)[:ACTIVITY_LIMIT])

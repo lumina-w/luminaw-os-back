@@ -205,6 +205,34 @@ def public_lead_unsubscribe(request):
 public_lead_unsubscribe.is_public_api = True
 
 
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
+def whatsapp_webhook(request):
+    """Meta's WhatsApp Cloud API webhook: GET is the subscription handshake, POST carries messages and statuses
+    signed with the app secret. Unsigned or unconfigured calls change nothing."""
+    from django.http import HttpResponse
+
+    from commercial import whatsapp
+    from commercial.tasks import queue_whatsapp_reply
+
+    if request.method == "GET":
+        challenge = whatsapp.verify_subscription(request.GET)
+        return HttpResponse(challenge, content_type="text/plain") if challenge is not None else HttpResponse(status=403)
+    if not whatsapp.configured() or not whatsapp.valid_signature(request.body, request.headers.get("X-Hub-Signature-256", "")):
+        return HttpResponse(status=403)
+    try:
+        payload = json.loads(request.body)
+    except ValueError:
+        return HttpResponse(status=400)
+    for contact in whatsapp.receive(payload):
+        contact_id = contact.pk
+        transaction.on_commit(lambda contact_id=contact_id: queue_whatsapp_reply(contact_id))
+    return HttpResponse(status=200)
+
+
+whatsapp_webhook.is_public_api = True
+
+
 def public_catalog_endpoint(view):
     """Mark a view as a read-only public catalog endpoint and enforce optional bearer token auth."""
 

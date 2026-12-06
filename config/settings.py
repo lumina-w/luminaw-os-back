@@ -179,6 +179,13 @@ SALES_REPLY_TO = os.environ.get("SALES_REPLY_TO", "").strip()
 SALES_SIGNATURE = os.environ.get("SALES_SIGNATURE", "").strip()
 # Public base URL of this API, for the unsubscribe link in sales emails (for example https://os.luminaw.co).
 OS_PUBLIC_URL = os.environ.get("OS_PUBLIC_URL", "").strip().rstrip("/")
+# WhatsApp Cloud API (Meta) for the sales agent. Without the token, phone number ID and app secret the webhook
+# refuses every call and nothing is sent.
+WHATSAPP_ACCESS_TOKEN = os.environ.get("WHATSAPP_ACCESS_TOKEN", "").strip()
+WHATSAPP_PHONE_NUMBER_ID = os.environ.get("WHATSAPP_PHONE_NUMBER_ID", "").strip()
+WHATSAPP_APP_SECRET = os.environ.get("WHATSAPP_APP_SECRET", "").strip()
+WHATSAPP_VERIFY_TOKEN = os.environ.get("WHATSAPP_VERIFY_TOKEN", "").strip()
+WHATSAPP_API_VERSION = os.environ.get("WHATSAPP_API_VERSION", "v23.0").strip()
 
 # Internal panel API (/api/v1/) for luminaw-os-front. Session + CSRF + MFA + role permissions, JSON only.
 REST_FRAMEWORK = {

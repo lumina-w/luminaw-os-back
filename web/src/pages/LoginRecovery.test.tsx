@@ -50,13 +50,17 @@ function renderLogin() {
 }
 
 async function openRecovery() {
-  await userEvent.click(screen.getByRole('button', { name: 'Reset it' }));
-  const dialog = await screen.findByRole('dialog', { name: 'Reset your password' });
-  expect(dialog).toHaveClass('w-dialog--narrow');
-  return within(dialog);
+  await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+  await screen.findByRole('heading', { name: 'Reset your password' });
+  return within(document.querySelector('form')!);
 }
 
-async function toast(text: string) {
+async function choose(form: ReturnType<typeof within>, field: RegExp, option: string) {
+  await userEvent.click(form.getByRole('combobox', { name: field }));
+  await userEvent.click(await screen.findByRole('option', { name: option }));
+}
+
+async function toast(text: string | RegExp) {
   // The region follows the top dialog, so a dialog that closes may leave an empty one behind.
   return screen.findByText(text);
 }
@@ -74,26 +78,52 @@ describe('Password recovery from the sign-in page', () => {
     stubApi({});
     renderLogin();
     expect(screen.getByText('Forgot your password?')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reset it' })).toHaveClass('w-button--tertiary');
+    expect(screen.getByRole('button', { name: 'Reset' })).toHaveClass('w-button--tertiary');
   });
 
-  it('resets the password with the email, a code and the new password', async () => {
+  it('resets the password with the authenticator code in the sign-in card', async () => {
     const calls = stubApi({ 'POST /api/v1/auth/password-reset/': [200, { ok: true }] });
     renderLogin();
-    const dialog = await openRecovery();
-    const save = dialog.getByRole('button', { name: 'Update password' });
-    await userEvent.type(dialog.getByRole('textbox', { name: /email/i }), 'dana@luminaw.co');
-    await userEvent.type(dialog.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
-    await userEvent.type(dialog.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-987');
-    expect(save).toHaveAttribute('aria-disabled', 'true');
-    await userEvent.type(dialog.getByRole('textbox', { name: /authenticator code/i }), '123456');
-    await userEvent.click(dialog.getByRole('button', { name: 'Update password' }));
+    const form = await openRecovery();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await choose(form, /verification/i, 'Authenticator app (OTP)');
+    await userEvent.type(form.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
+    await userEvent.type(form.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
+    await userEvent.type(form.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-987');
+    expect(form.getByRole('button', { name: 'Update password' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await userEvent.type(form.getByRole('textbox', { name: /authenticator app/i }), '123456');
+    await userEvent.click(form.getByRole('button', { name: 'Update password' }));
     expect(await toast('Password updated. Sign in with the new one.')).toBeInTheDocument();
-    expect(JSON.parse(calls[0]!.body!)).toEqual({
+    expect(JSON.parse(calls.at(-1)!.body!)).toEqual({
+      method: 'authenticator',
       email: 'dana@luminaw.co',
       token: '123456',
       new_password: 'Another-Valid-Pass-987',
     });
+    expect(await screen.findByRole('button', { name: 'Reset' })).toBeInTheDocument();
+  });
+
+  it('mails a code and resets the password with it', async () => {
+    const calls = stubApi({
+      'POST /api/v1/auth/password-reset/code/': [202, { ok: true }],
+      'POST /api/v1/auth/password-reset/': [200, { ok: true }],
+    });
+    renderLogin();
+    const form = await openRecovery();
+    await choose(form, /verification/i, 'Code by email');
+    await userEvent.type(form.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
+    await userEvent.click(form.getByRole('button', { name: 'Send code' }));
+    expect(await toast(/a code is on its way/i)).toBeInTheDocument();
+    expect(calls[0]).toMatchObject({ url: '/api/v1/auth/password-reset/code/', method: 'POST' });
+    await userEvent.type(form.getByRole('textbox', { name: /code from the email/i }), '654321');
+    await userEvent.type(form.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
+    await userEvent.type(form.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-987');
+    await userEvent.click(form.getByRole('button', { name: 'Update password' }));
+    expect(await toast('Password updated. Sign in with the new one.')).toBeInTheDocument();
+    expect(JSON.parse(calls.at(-1)!.body!)).toMatchObject({ method: 'email', token: '654321' });
   });
 
   it('says the email or the code is wrong without telling which', async () => {
@@ -104,30 +134,29 @@ describe('Password recovery from the sign-in page', () => {
       ],
     });
     renderLogin();
-    const dialog = await openRecovery();
-    await userEvent.type(dialog.getByRole('textbox', { name: /email/i }), 'dana@luminaw.co');
-    await userEvent.type(dialog.getByRole('textbox', { name: /authenticator code/i }), '123456');
-    await userEvent.type(dialog.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
-    await userEvent.type(dialog.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-987');
-    await userEvent.click(dialog.getByRole('button', { name: 'Update password' }));
+    const form = await openRecovery();
+    await choose(form, /verification/i, 'Authenticator app (OTP)');
+    await userEvent.type(form.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
+    await userEvent.type(form.getByRole('textbox', { name: /authenticator app/i }), '123456');
+    await userEvent.type(form.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
+    await userEvent.type(form.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-987');
+    await userEvent.click(form.getByRole('button', { name: 'Update password' }));
     expect(await toast('The email or the code is not valid.')).toBeInTheDocument();
   });
 
-  it('asks the only administrator for help, chosen by default', async () => {
+  it('asks the only owner for help in a dialog over the form', async () => {
     const calls = stubApi({
-      'GET /api/v1/auth/recovery/admins/': [200, [{ id: 7, name: 'Sam Ríos' }]],
+      'GET /api/v1/auth/recovery/owners/': [200, [{ id: 7, name: 'Sam Ríos' }]],
       'POST /api/v1/auth/recovery/requests/': [202, { ok: true }],
     });
     renderLogin();
     const reset = await openRecovery();
-    await userEvent.click(reset.getByRole('button', { name: /ask an administrator/i }));
-    const dialog = within(
-      await screen.findByRole('dialog', { name: 'Ask an administrator for help' }),
-    );
+    await userEvent.click(reset.getByRole('button', { name: 'Ask an owner' }));
+    const box = await screen.findByRole('dialog', { name: 'Ask an owner for help' });
+    expect(box).toHaveClass('w-dialog--narrow');
+    const dialog = within(box);
     await waitFor(() =>
-      expect(dialog.getByRole('combobox', { name: /administrator/i })).toHaveTextContent(
-        'Sam Ríos',
-      ),
+      expect(dialog.getByRole('combobox', { name: /^owner/i })).toHaveTextContent('Sam Ríos'),
     );
     await userEvent.click(dialog.getByRole('combobox', { name: /what happened/i }));
     await userEvent.click(await screen.findByRole('option', { name: 'I forgot my email' }));
@@ -143,7 +172,7 @@ describe('Password recovery from the sign-in page', () => {
     expect(await toast('Request sent to Sam Ríos.')).toBeInTheDocument();
     const post = calls.find((call) => call.method === 'POST')!;
     expect(JSON.parse(post.body!)).toEqual({
-      admin: 7,
+      owner: 7,
       reason: 'email',
       name: 'Dana Dev',
       email: '',

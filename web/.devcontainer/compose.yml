@@ -1,0 +1,8 @@
+# Dev container entry point: the repository's compose.yml, with NODE_VERSION
+# from .nvmrc (initializeCommand writes .env here). NPM_TOKEN comes from the
+# environment the editor was started in.
+name: luminaw-os-front
+
+include:
+  - path: ../compose.yml
+    env_file: .env

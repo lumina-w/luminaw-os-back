@@ -11,18 +11,17 @@ Private React SPA for **Lúmina W OS**, consuming the Django REST Framework API 
 
 ## Local development
 
-Use Node.js 24. Configure `@lumina-w:registry=https://npm.pkg.github.com` in your
-user `.npmrc` and authenticate to GitHub Packages with a token that has
-`read:packages` access to `@lumina-w/w-ui`.
+Prerequisites: Docker and git. Node (version in `.nvmrc`) and the dependencies from `pnpm-lock.yaml` live in the image (container dependencies standard). The build reads `@lumina-w/w-ui` from GitHub Packages, so export a token with `read:packages` as `NPM_TOKEN`; it is passed as a build secret and never lands in a layer.
 
-Start `luminaw-os-back` on `http://luminaw-os-back.localhost:8001`, then run:
+Start `luminaw-os-back` with its own `docker compose up` first: this project joins that project's network and proxies `/api` to it as `luminaw-os-back.localhost:8001`. Then:
 
 ```bash
-pnpm install
-bash node_modules/@lumina-w/dev-standards/setup.sh --claude  # git hooks and Claude Code hooks, once per clone
 cp .env.local.example .env.local
-pnpm dev
+export NODE_VERSION=$(cat .nvmrc) NPM_TOKEN=<read:packages token>
+docker compose --env-file .env.local up --build   # Vite dev server (dev stage) on 127.0.0.1:5173
 ```
+
+The editor attaches to the same `web` service through `.devcontainer/devcontainer.json`. A change to `package.json` or `pnpm-lock.yaml` needs `docker compose up --build`. The git and Claude Code hooks of `@lumina-w/dev-standards` install once per clone with `docker compose run --rm -v "$PWD/.git:/app/.git" web bash node_modules/@lumina-w/dev-standards/setup.sh --claude` or from any machine that already has the repo's `node_modules`.
 
 Open `http://luminaw-os-front.localhost:5173`. The ignored `.env.local` points the Vite proxy to the local OS API.
 
@@ -36,11 +35,13 @@ access under **Manage Actions access**.
 
 ## Deployment
 
-Production only (`os.luminaw.co`; Lúmina OS has no staging). `Dockerfile` builds the SPA and serves `dist/` from an unprivileged nginx on 8080 (`deploy/nginx.conf`: client-side routes fall back to `index.html`, fingerprinted `assets/` are cached for a year). CD (`.github/workflows/cd.yml`), on push to `main`, builds the image with a GitHub Packages read token as a build secret (for `@lumina-w/w-ui`), scans it with Trivy, pushes it to `ghcr.io/lumina-w/luminaw-os-front` and deploys it by digest from the `lumina-os-vps` runner through the entry point of `lumina-w/luminaw-os-back` (`deploy/front`, `deploy/scripts/deploy-front.sh`; `docs/operations.md` there). The shared edge sends `/api/`, `/admin/` and `/static/` to Django and everything else to this image.
+Production only (`os.luminaw.co`; Lúmina OS has no staging). `Dockerfile` (stages `deps`, `dev`, `build`, `runtime`, `NODE_VERSION` from `.nvmrc`) builds the SPA and serves `dist/` from an unprivileged nginx on 8080 with a `HEALTHCHECK` on `/healthz` (`deploy/nginx.conf`: client-side routes fall back to `index.html`, fingerprinted `assets/` are cached for a year). CD (`.github/workflows/cd.yml`), on push to `main`, builds the image with a GitHub Packages read token as a build secret (for `@lumina-w/w-ui`), scans it with Trivy (fixable CRITICAL and HIGH fail it), pushes it to `ghcr.io/lumina-w/luminaw-os-front` and deploys it by digest from the `lumina-os-vps` runner through the entry point of `lumina-w/luminaw-os-back` (`deploy/front`, `deploy/scripts/deploy-front.sh`; `docs/operations.md` there). The shared edge sends `/api/`, `/admin/` and `/static/` to Django and everything else to this image.
 
 ## Scripts
 
-- `pnpm dev`: `http://luminaw-os-front.localhost:5173`
+Run every command in the dev image, `docker compose run --rm web <command>`:
+
+- `pnpm dev`: `http://luminaw-os-front.localhost:5173` (what the `web` service runs)
 - `pnpm build`: typecheck and production bundle to `dist/`
 - `pnpm typecheck`: TypeScript check
 - `pnpm lint`: ESLint (`--max-warnings=0`)

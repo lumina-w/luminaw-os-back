@@ -10,13 +10,20 @@ import {
   Heading,
   Input,
   Notice,
+  Select,
   Tabs,
   Text,
 } from '@lumina-w/w-ui';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { apiRequest } from '../../lib/api';
-import type { AuthState, MfaSetupPayload, UserSummary } from '../../types/api';
+import type {
+  AuthState,
+  MfaSetupPayload,
+  ProfileDetails,
+  ProfileSession,
+  UserSummary,
+} from '../../types/api';
 import {
   CODE_PATTERN,
   COMPANY_EMAIL_DOMAIN,
@@ -25,11 +32,21 @@ import {
   fieldError,
   type Outcome,
 } from './profileFields';
+import { dateFormatter, useProfileData } from './useProfileData';
 
 type ProfileEditDialogProps = {
   open: boolean;
+  /** Read-only facts already loaded by the page; the job title starts from here. */
+  details: ProfileDetails | null;
   onClose: () => void;
 };
+
+type Language = '' | 'en' | 'es';
+
+const TIME_ZONES: string[] =
+  typeof Intl.supportedValuesOf === 'function'
+    ? Intl.supportedValuesOf('timeZone')
+    : ['America/Bogota', 'UTC'];
 
 /** Inputs sit in two columns, one on small screens. */
 const COLUMNS = 'grid gap-(--w-space-4) sm:grid-cols-2';
@@ -159,17 +176,23 @@ function PhotoSection({ user }: { user: UserSummary }) {
   );
 }
 
-function PersonalDataTab({ user }: { user: UserSummary }) {
+function PersonalDataTab({ user, details }: { user: UserSummary; details: ProfileDetails | null }) {
   const { setAuthState } = useAuth();
-  const { t } = useLanguage();
+  const { t, setLocale } = useLanguage();
   const p = t.profile;
-  // Names, username and email are company data: only the owner changes them.
+  // Names, username, email and job title are company data: only the owner changes them.
   const editable = user.role === 'owner';
+  const savedJobTitle = details?.job_title ?? '';
+  const savedLanguage: Language = user.language ?? '';
+  const savedTimezone = user.timezone ?? 'America/Bogota';
 
   const [firstName, setFirstName] = useState(user.first_name);
   const [lastName, setLastName] = useState(user.last_name);
   const [username, setUsername] = useState(user.username);
   const [email, setEmail] = useState(user.email);
+  const [jobTitle, setJobTitle] = useState(savedJobTitle);
+  const [language, setLanguage] = useState<Language>(savedLanguage);
+  const [timezone, setTimezone] = useState(savedTimezone);
   const [code, setCode] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -179,20 +202,24 @@ function PersonalDataTab({ user }: { user: UserSummary }) {
   const emailInvalid =
     emailChanged && !email.trim().toLowerCase().endsWith(`@${COMPANY_EMAIL_DOMAIN}`);
   const usernameInvalid = username.trim().toLowerCase() === email.trim().toLowerCase();
-  const changed =
+  const identityChanged =
     emailChanged ||
     firstName.trim() !== user.first_name ||
     lastName.trim() !== user.last_name ||
-    username.trim() !== user.username;
+    username.trim() !== user.username ||
+    jobTitle.trim() !== savedJobTitle;
+  const preferencesChanged = language !== savedLanguage || timezone !== savedTimezone;
+  const changed = (editable && identityChanged) || preferencesChanged;
   const complete =
-    Boolean(firstName.trim() && username.trim() && email.trim()) &&
-    !emailInvalid &&
-    !usernameInvalid &&
-    (!emailChanged || CODE_PATTERN.test(code));
+    !editable ||
+    (Boolean(firstName.trim() && username.trim() && email.trim()) &&
+      !emailInvalid &&
+      !usernameInvalid &&
+      (!emailChanged || CODE_PATTERN.test(code)));
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (!editable || !changed || !complete || saving) return;
+    if (!changed || !complete || saving) return;
     setError(null);
     setOutcome(null);
     setSaving(true);
@@ -200,17 +227,33 @@ function PersonalDataTab({ user }: { user: UserSummary }) {
       const next = await apiRequest<AuthState>('/api/v1/profile/', {
         method: 'PATCH',
         body: JSON.stringify({
-          first_name: firstName.trim(),
-          last_name: lastName.trim(),
-          username: username.trim(),
-          ...(emailChanged && { email: email.trim(), token: code }),
+          language,
+          timezone,
+          ...(editable && {
+            first_name: firstName.trim(),
+            last_name: lastName.trim(),
+            username: username.trim(),
+            job_title: jobTitle.trim(),
+          }),
+          ...(editable && emailChanged && { email: email.trim(), token: code }),
         }),
       });
       setAuthState(next);
+      if (language) setLocale(language);
       setOutcome({ tone: 'success', message: p.saved });
     } catch (err) {
       setError(err);
-      setOutcome(failure(err, p.saveError, ['first_name', 'last_name', 'username', 'email']));
+      setOutcome(
+        failure(err, p.saveError, [
+          'first_name',
+          'last_name',
+          'username',
+          'email',
+          'job_title',
+          'language',
+          'timezone',
+        ]),
+      );
     } finally {
       setCode('');
       setSaving(false);
@@ -295,6 +338,19 @@ function PersonalDataTab({ user }: { user: UserSummary }) {
                 />
               )}
             </Field>
+            <Field label={p.jobTitle} error={fieldError(error, 'job_title')}>
+              {(control) => (
+                <Input
+                  {...control}
+                  {...locked}
+                  name="job_title"
+                  autoComplete="organization-title"
+                  maxLength={120}
+                  value={jobTitle}
+                  onChange={(event) => setJobTitle(event.target.value)}
+                />
+              )}
+            </Field>
             <Field label={p.role}>
               {(control) => (
                 <Input
@@ -317,16 +373,48 @@ function PersonalDataTab({ user }: { user: UserSummary }) {
           </div>
         </div>
 
+        <div className="grid gap-(--w-space-4)">
+          <SectionTitle title={p.preferencesGroup} />
+          <div className={COLUMNS}>
+            <Field label={p.language} error={fieldError(error, 'language')}>
+              {(control) => (
+                <Select
+                  {...control}
+                  name="language"
+                  options={[
+                    { value: '', label: p.languageBrowser },
+                    { value: 'es', label: p.languages.es },
+                    { value: 'en', label: p.languages.en },
+                  ]}
+                  emptyText={t.common.noOptions}
+                  value={language}
+                  onValueChange={(next) => setLanguage(next as Language)}
+                />
+              )}
+            </Field>
+            <Field label={p.timezone} error={fieldError(error, 'timezone')}>
+              {(control) => (
+                <Select
+                  {...control}
+                  name="timezone"
+                  options={TIME_ZONES.map((zone) => ({ value: zone, label: zone }))}
+                  emptyText={t.common.noOptions}
+                  value={timezone}
+                  onValueChange={setTimezone}
+                />
+              )}
+            </Field>
+          </div>
+        </div>
+
         {outcome && <Notice tone={outcome.tone}>{outcome.message}</Notice>}
-        {editable && (
-          <Actions>
-            <SaveButton
-              loading={saving}
-              disabled={!changed || !complete}
-              disabledReason={changed ? t.common.completeFields : p.noChanges}
-            />
-          </Actions>
-        )}
+        <Actions>
+          <SaveButton
+            loading={saving}
+            disabled={!changed || !complete}
+            disabledReason={changed ? t.common.completeFields : p.noChanges}
+          />
+        </Actions>
       </form>
     </div>
   );
@@ -457,6 +545,69 @@ function AuthenticatorSummary({
   );
 }
 
+function SessionsSection() {
+  const { auth } = useAuth();
+  const { locale, t } = useLanguage();
+  const p = t.profile;
+  const [revision, setRevision] = useState(0);
+  const [ending, setEnding] = useState<number | null>(null);
+  const [endFailed, setEndFailed] = useState(false);
+  const sessions = useProfileData<ProfileSession[]>('/api/v1/profile/sessions/', revision);
+  const dates = dateFormatter(locale, auth.user?.timezone);
+
+  async function end(session: ProfileSession) {
+    if (ending !== null) return;
+    setEndFailed(false);
+    setEnding(session.id);
+    try {
+      await apiRequest(`/api/v1/profile/sessions/${session.id}/`, { method: 'DELETE' });
+      setRevision((value) => value + 1);
+    } catch {
+      setEndFailed(true);
+    } finally {
+      setEnding(null);
+    }
+  }
+
+  return (
+    <div className="grid gap-(--w-space-4)">
+      <SectionTitle title={p.sessions} description={p.sessionsDesc} />
+      {sessions.failed && <Notice tone="danger">{p.sessionsLoadError}</Notice>}
+      {endFailed && <Notice tone="danger">{p.endSessionError}</Notice>}
+      <ul className="grid gap-(--w-space-3)">
+        {(Array.isArray(sessions.data) ? sessions.data : []).map((session) => (
+          <li key={session.id} className="flex flex-wrap items-center gap-(--w-space-3)">
+            <div className="grid min-w-0 flex-1">
+              <Text as="span" variant="label-md" className="wrap-anywhere">
+                {session.user_agent || p.unknownDevice}
+              </Text>
+              <Text as="span" variant="caption" tone="secondary">
+                {p.signedInAt.replace('{date}', dates.format(new Date(session.created_at)))}
+              </Text>
+            </div>
+            {session.current ? (
+              <Text as="span" variant="caption" tone="secondary">
+                {p.thisSession}
+              </Text>
+            ) : (
+              <Button
+                type="button"
+                variant="secondary"
+                icon="sign-out"
+                loading={ending === session.id}
+                loadingLabel={p.endingSession}
+                onClick={() => void end(session)}
+              >
+                {p.endSession}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function AuthenticatorForm({ onBack, onReplaced }: { onBack: () => void; onReplaced: () => void }) {
   const { setAuthState } = useAuth();
   const { t } = useLanguage();
@@ -559,7 +710,7 @@ function AuthenticatorForm({ onBack, onReplaced }: { onBack: () => void; onRepla
  * other. Changing the authenticator app opens a dialog stacked in its place; closing that one
  * goes back to the editor.
  */
-export function ProfileEditDialog({ open, onClose }: ProfileEditDialogProps) {
+export function ProfileEditDialog({ open, details, onClose }: ProfileEditDialogProps) {
   const { auth } = useAuth();
   const { t } = useLanguage();
   const p = t.profile;
@@ -602,7 +753,7 @@ export function ProfileEditDialog({ open, onClose }: ProfileEditDialogProps) {
                 value: 'personal',
                 label: p.personalTab,
                 icon: 'user-check',
-                content: <PersonalDataTab user={user} />,
+                content: <PersonalDataTab user={user} details={details} />,
               },
               {
                 value: 'security',
@@ -620,6 +771,8 @@ export function ProfileEditDialog({ open, onClose }: ProfileEditDialogProps) {
                         setView('authenticator');
                       }}
                     />
+                    <Divider />
+                    <SessionsSection />
                   </div>
                 ),
               },

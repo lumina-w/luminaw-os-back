@@ -7,6 +7,7 @@ import {
   EmptyState,
   Field,
   Heading,
+  Input,
   Notice,
   Select,
   StatusBadge,
@@ -51,6 +52,7 @@ export function PeoplePage() {
   const [revision, setRevision] = useState(0);
   const [editing, setEditing] = useState<Person | null>(null);
   const [grants, setGrants] = useState<Grants | null>(null);
+  const [names, setNames] = useState({ first_name: '', last_name: '', job_title: '' });
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState(false);
 
@@ -105,6 +107,11 @@ export function PeoplePage() {
 
   function openEdit(person: Person) {
     setEditing(person);
+    setNames({
+      first_name: person.first_name,
+      last_name: person.last_name,
+      job_title: person.job_title ?? '',
+    });
     setGrants({
       role: person.role as InvitableRole,
       products: person.products ?? [],
@@ -120,7 +127,12 @@ export function PeoplePage() {
     try {
       await apiRequest(`/api/v1/people/${editing.id}/`, {
         method: 'PATCH',
-        body: JSON.stringify(grants),
+        body: JSON.stringify({
+          ...grants,
+          first_name: names.first_name.trim(),
+          last_name: names.last_name.trim(),
+          job_title: names.job_title.trim(),
+        }),
       });
       setEditing(null);
       reload();
@@ -143,7 +155,7 @@ export function PeoplePage() {
     <div className="grid gap-(--w-space-6)">
       {actionError && <Notice tone="danger">{p.actionError}</Notice>}
       <Dialog
-        className="m-auto"
+        className="m-auto w-full max-w-(--w-breakpoint-md)"
         open={editing !== null}
         title={
           <Text as="span" variant="heading-sm">
@@ -155,16 +167,79 @@ export function PeoplePage() {
         {grants && (
           <div className="w-form-layout mt-(--w-space-4)">
             <div className="w-form-layout__fields">
+              <div className="grid gap-(--w-space-4) sm:grid-cols-2">
+                <Field label={t.profile.firstName} required>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="first_name"
+                      maxLength={150}
+                      value={names.first_name}
+                      onChange={(event) => setNames({ ...names, first_name: event.target.value })}
+                    />
+                  )}
+                </Field>
+                <Field label={t.profile.lastName} required>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="last_name"
+                      maxLength={150}
+                      value={names.last_name}
+                      onChange={(event) => setNames({ ...names, last_name: event.target.value })}
+                    />
+                  )}
+                </Field>
+                <Field label={t.profile.jobTitle}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="job_title"
+                      maxLength={120}
+                      value={names.job_title}
+                      onChange={(event) => setNames({ ...names, job_title: event.target.value })}
+                    />
+                  )}
+                </Field>
+                <Field label={t.profile.username}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="username"
+                      value={editing?.username ?? ''}
+                      disabled
+                      disabledReason={p.identityFromName}
+                      readOnly
+                    />
+                  )}
+                </Field>
+                <Field label={t.profile.email}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="email"
+                      value={editing?.email ?? ''}
+                      disabled
+                      disabledReason={p.identityFromName}
+                      readOnly
+                    />
+                  )}
+                </Field>
+              </div>
               <GrantsFields value={grants} products={products} onChange={setGrants} />
             </div>
-            <div className="flex flex-nowrap justify-center gap-(--w-space-3)">
+            <div className="flex flex-wrap justify-end gap-(--w-space-3)">
               <Button type="button" variant="secondary" icon="x" onClick={() => setEditing(null)}>
                 {t.common.cancel}
               </Button>
               <Button
                 type="button"
                 icon="check"
-                disabled={grants.sections.length === 0}
+                disabled={
+                  grants.sections.length === 0 ||
+                  !names.first_name.trim() ||
+                  !names.last_name.trim()
+                }
                 disabledReason={t.common.completeFields}
                 loading={saving}
                 loadingLabel={p.saving}

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Field, Icon, Input, Notice, Text } from '@lumina-w/w-ui';
-import { PasswordRecoveryDialog } from '../components/auth/PasswordRecoveryDialog';
+import { Button, Field, Input, Notice, PasswordInput, Text } from '@lumina-w/w-ui';
+import { Actions, PasswordResetForm } from '../components/auth/PasswordRecovery';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { LoadingPage } from '../components/layout/LoadingPage';
 import { useAuth } from '../contexts/AuthContext';
@@ -15,12 +15,11 @@ export function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<'invalidCredentials' | 'signInLocked' | 'signInError' | null>(
     null,
   );
   const [submitting, setSubmitting] = useState(false);
-  const [recovering, setRecovering] = useState(false);
+  const [view, setView] = useState<'signIn' | 'reset'>('signIn');
   const canSubmit = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && password.length > 0;
 
   async function handleSubmit(event: FormEvent) {
@@ -50,6 +49,14 @@ export function LoginPage() {
     }
   }
 
+  if (view === 'reset') {
+    return (
+      <AuthLayout title={t.auth.recovery.title} description={t.auth.recovery.description}>
+        <PasswordResetForm onBack={() => setView('signIn')} />
+      </AuthLayout>
+    );
+  }
+
   return (
     <AuthLayout
       title={
@@ -60,9 +67,9 @@ export function LoginPage() {
       description={t.auth.signInSubtitle}
     >
       {submitting && <LoadingPage />}
-      <form onSubmit={handleSubmit} className="login-form grid gap-(--w-space-6)">
+      <form onSubmit={handleSubmit} className="grid gap-(--w-space-6)">
         {error && <Notice tone="danger">{t.auth[error]}</Notice>}
-        <Field label={t.auth.email} required>
+        <Field label={t.auth.email} placeholder={t.auth.recovery.placeholders.email} required>
           {(control) => (
             <Input
               {...control}
@@ -75,50 +82,39 @@ export function LoginPage() {
             />
           )}
         </Field>
-        <Field label={t.auth.password} required>
+        <Field label={t.auth.password} placeholder={t.auth.passwordPlaceholder} required>
           {(control) => (
-            <div className="password-field" data-visible={showPassword}>
-              <Input
-                {...control}
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-              <button
-                type="button"
-                className="password-field__toggle"
-                aria-label={t.auth.showPassword}
-                aria-pressed={showPassword}
-                onClick={() => setShowPassword((visible) => !visible)}
-              >
-                <Icon name="eye-slash" />
-              </button>
-            </div>
+            <PasswordInput
+              {...control}
+              name="password"
+              autoComplete="current-password"
+              revealLabel={t.auth.showPassword}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
           )}
         </Field>
-        <Button
-          type="submit"
-          icon="arrow-right"
-          loading={submitting}
-          disabled={!canSubmit}
-          disabledReason={t.common.completeFields}
-          loadingLabel={t.auth.signingIn}
-          className="w-full"
-        >
-          {t.auth.signIn}
-        </Button>
+        <Actions>
+          <Button
+            type="submit"
+            icon="arrow-right"
+            loading={submitting}
+            disabled={!canSubmit}
+            disabledReason={t.common.completeFields}
+            loadingLabel={t.auth.signingIn}
+          >
+            {t.auth.signIn}
+          </Button>
+        </Actions>
         <div className="flex flex-wrap items-center justify-center gap-(--w-space-2)">
           <Text as="span" variant="body-sm" tone="secondary">
             {t.auth.forgotPassword}
           </Text>
-          <Button type="button" variant="tertiary" onClick={() => setRecovering(true)}>
+          <Button type="button" variant="tertiary" onClick={() => setView('reset')}>
             {t.auth.recoverPassword}
           </Button>
         </div>
       </form>
-      <PasswordRecoveryDialog open={recovering} onClose={() => setRecovering(false)} />
     </AuthLayout>
   );
 }

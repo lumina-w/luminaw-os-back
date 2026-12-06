@@ -70,7 +70,12 @@ export function MfaSetupPage() {
             </Text>
           </div>
           <form className="mfa-code-form" onSubmit={handleSubmit}>
-            <Field label={t.auth.codeLabel} error={error ? t.auth[error] : undefined} required>
+            <Field
+              label={t.auth.codeLabel}
+              placeholder={t.auth.recovery.placeholders.code}
+              error={error ? t.auth[error] : undefined}
+              required
+            >
               {(control) => (
                 <div className="mfa-code-form__row">
                   <Input

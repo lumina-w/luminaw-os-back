@@ -48,6 +48,7 @@ export function AuthLayout({ title, description, children }: AuthLayoutProps) {
       <LoadingPage active={changingPreference} />
       <Card
         as="section"
+        padding="spacious"
         className="grid w-full min-w-0 max-w-(--w-layout-panel-narrow) gap-(--w-space-6)"
       >
         <header className="flex flex-wrap items-center justify-between gap-(--w-space-3)">

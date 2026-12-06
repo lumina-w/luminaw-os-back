@@ -12,7 +12,7 @@
 FROM node:20-bookworm-slim@sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0 AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
 COPY os_ui/static/os_ui/css ./os_ui/static/os_ui/css
 COPY os_ui/templates ./os_ui/templates
 COPY tailwind.config.js ./

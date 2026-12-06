@@ -1,0 +1,31 @@
+# Lúmina OS front (lumina-w/luminaw-os-front): the built SPA on an
+# unprivileged nginx, production only (Lúmina OS has no staging). Its own
+# Compose project, so the app and the front deploy independently. The shared
+# edge reaches it over luminaw-os-edge as luminaw-os-production-front:8080 and
+# sends /api/, /admin/ and /static/ to Django. Deployed by
+# deploy/scripts/deploy-front.sh; nothing here publishes a host port.
+
+name: luminaw-os-production-front
+
+services:
+  front:
+    image: ghcr.io/lumina-w/luminaw-os-front@${FRONT_IMAGE_DIGEST:?set FRONT_IMAGE_DIGEST}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      edge:
+        aliases:
+          - luminaw-os-production-front
+
+networks:
+  edge:
+    external: true
+    name: luminaw-os-edge

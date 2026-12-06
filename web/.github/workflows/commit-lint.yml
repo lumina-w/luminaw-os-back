@@ -16,6 +16,6 @@ jobs:
     uses: lumina-w/engineering-standards/.github/workflows/shared-commitlint.yml@v0.23.0
     with:
       runner-label: ubuntu-latest
-      dev-standards-ref: v0.6.0
+      dev-standards-ref: v0.23.0
     secrets:
       DEV_STANDARDS_DEPLOY_KEY: ${{ secrets.DEV_STANDARDS_DEPLOY_KEY }}

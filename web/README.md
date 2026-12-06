@@ -19,6 +19,7 @@ Start `luminaw-os-back` on `http://luminaw-os-back.localhost:8001`, then run:
 
 ```bash
 pnpm install
+bash node_modules/@lumina-w/dev-standards/setup.sh --claude  # git hooks and Claude Code hooks, once per clone
 cp .env.local.example .env.local
 pnpm dev
 ```

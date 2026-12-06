@@ -6,3 +6,8 @@ coverage/
 .DS_Store
 *.tsbuildinfo
 .claude/hooks/
+
+# Layer 2 hook symlinks, created per clone by engineering-standards setup.sh
+.claude/hooks/guard_protected_commit.sh
+.claude/hooks/guard_branch_scoped_git.sh
+.claude/hooks/guard_merge_confirmation.sh

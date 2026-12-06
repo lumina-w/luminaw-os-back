@@ -1,57 +1,54 @@
-# Reporte del sync de docs: Lúmina W (2026-12-05, auditoría completa)
+# Reporte del sync de docs: Lúmina W (2026-12-06, auditoría completa)
 
-Primer sync en `luminaw-os-back/docs/lumina-w`. El estado empezó de cero (`_changes.md` marca los 9 repos como primer sync), así que el rango se tomó de los pies de los docs anteriores (agents `0ededba`, blog-w `40ec424`, luminaw-page `552aafe`, terracore-back `c117868`, terracore-front `447d3fe`, terracore-page `3091ba0`, okroot-back `a4d0070`, okroot-front `28918c7`, okroot-page `6e567d2`) hasta los SHA actuales.
+Rango: desde los SHA del sync del 2026-12-05 (`_changes.md`) hasta agents `5376cfe`, blog-w `c6853fb`, luminaw-page `aca3860`, terracore-back `ea760d2`, terracore-front `abeda27`, terracore-page `68e01e9`, okroot-back `ed4188a`, okroot-front `e9684b3`, okroot-page `2eb0e65`. La mayoría de los commits son subidas de versión de los callers de `engineering-standards` (`v0.18.1` a `v0.27.0`).
 
 ## Docs
 
 | Doc | Resultado |
 |---|---|
-| git-flow | Actualizado y renombrado a `git-flow-2026-12-05.md` |
-| dev-agent | Actualizado y renombrado a `dev-agent-2026-12-05.md` |
-| secrets-organizacion | Actualizado y renombrado a `secrets-organizacion-2026-12-05.md` |
-| context | Actualizado y renombrado a `context-2026-12-05.md` |
-| product | Actualizado y renombrado a `product-2026-12-05.md` |
-| roadmap | Actualizado y renombrado a `roadmap-2026-12-05.md` |
-| status | Actualizado y renombrado a `status-2026-12-05.md` |
-| commercial | Actualizado (solo partes de código, doc acotado) y renombrado a `commercial-2026-12-05.md` |
-| design | Sin cambios: no hubo cambios en estilos, `DESIGN.md` ni tokens de los dos sitios |
+| git-flow | Actualizado y renombrado a `git-flow-2026-12-06.md` |
+| dev-agent | Actualizado y renombrado a `dev-agent-2026-12-06.md` |
+| secrets-organizacion | Actualizado y renombrado a `secrets-organizacion-2026-12-06.md` |
+| context | Actualizado y renombrado a `context-2026-12-06.md` |
+| roadmap | Actualizado y renombrado a `roadmap-2026-12-06.md` (también se cambió la cita al archivo `infrastructure-2026-12-05.md` por el tipo `infrastructure`) |
+| status | Actualizado y renombrado a `status-2026-12-06.md` |
+| product | Sin cambios: el código de luminaw-page y blog-w no cambió (solo docs y workflows) |
+| design | Sin cambios: sin cambios en estilos, `DESIGN.md` ni tokens desde el 2026-11-15 |
+| commercial | Sin cambios (doc acotado): nada de lo que depende del código cambió |
 
 ## Desincronizaciones
 
 | Doc | Qué decía | Qué dice el repo | Acción |
 |---|---|---|---|
-| git-flow, dev-agent | Workflows compartidos en `agents`, `v4` = `v4.14.2` | `agents` solo tiene los de IA; el resto se movió a `engineering-standards` (`b767661`); `v4` congelado en `v4.21.0`, vigente `v5.0.0`, releases automáticos | Reescrito |
-| git-flow, dev-agent, context | Runner efímero `[self-hosted, build, lumina-w]` en los 8 repos | 7 repos en `ubuntu-latest`; terracore-page en `["self-hosted", "build", "terracore"]` | Corregido |
-| git-flow | Tipos de rama: solo `feat`; sección compartida de dev-standards 0.6.2 para 11 repos | Lista `feat` y `feature`; copia de `engineering-standards` para 16 repos | Corregido |
-| git-flow, secrets | Review de Claude en 5 repos | 7 (suma terracore-back y terracore-front) | Corregido |
-| dev-agent | Sin QA agent, sin `AGENT_TRUSTED_BOTS`, sin `postgres`/`redis`/`setup_command`/`standards_repo`/`NPM_PACKAGES_TOKEN` | Todo eso existe desde `v4.16.0` a `v4.19.0`; los callers dan `packages: read` | Agregado |
-| context, product, commercial | Formulario de luminaw-page por `api/contact.ts` a Supabase y Brevo | #42: envía a `/api/public/v1/leads/` de Lumina OS con Turnstile, solo en producción; mensaje opcional; `api/contact.ts` borrado | Corregido |
-| context | Astro `^6.1.5`, 28 tests en blog-w | Astro `^7.4.14`; 30 archivos de test | Corregido |
-| product, status | blog-w con 12 `route.ts` | 15: suma la referencia OpenAPI solo para la admin | Corregido |
-| context | Sync en `luminaw-docs` con `docs-daily-sync.yml` | Docs en `luminaw-os-back/docs/lumina-w`, caller `docs-sync.yml` de este repo | Corregido |
-| roadmap, status | Pendiente `docs.dir` en `docs-sync.yml` | Hecho en `v5.0.0` | Movido a resuelto |
-| commercial | Root `soon` en `wavival.dev/root`; sin URL de agenda | `es.ts`: OKroot `live` en `okroot.co`; Calendly `calendly.com/contact-luminaw/30min` en `/contacto` | Producto y URLs corregidos; claim de Root marcado `[PENDIENTE]` |
+| git-flow, dev-agent, context, secrets | 7 repos en `agents@v4` y blog-w en `engineering-standards@v0.12.0`; callers de IA en `@v4` | Los 8 en `engineering-standards@v0.27.0` y `agents@v5`, salvo la review de terracore-page (`@v4`) | Corregido |
+| git-flow, dev-agent | `v5` = `v5.0.0` | `v5` = `v5.0.2` (`5376cfe`); `v5.0.1` y `v5.0.2` del 2026-12-06 (`allowed_bots`) | Agregado |
+| git-flow, dev-agent | terracore-page en `["self-hosted", "build", "terracore"]`; review en 7 repos | `ubuntu-latest` desde el 2026-12-06; review en los 8 | Corregido |
+| git-flow | Sección compartida idéntica en los 8 (`b3a0ebe`); Dependabot como bot | 5 repos con la copia `v0.18.1` (Renovate, scope `release`, promoción solo con todos los checks en verde) y 3 terracore con la vieja | Corregido |
+| git-flow, secrets | Deploy de terracore-back por SSH desde `ubuntu-latest` | `deploy` de `cd-staging.yml` y `cd-production.yml` en `[terracore-vps]` con entry point por sudoers; sin job `test` en CD | Corregido |
+| dev-agent | okroot-back con `make lint`/`make test` y `requirements/development.txt`; terracore-back con `base.txt` | okroot-back: `uv.lock` y los comandos que envuelve el `Makefile`; terracore-back: `requirements/dev.txt` con hashes | Corregido |
+| roadmap, status | `docs/ROADMAP.md` de luminaw-page sin actualizar tras #42 | `fad92c8` lo actualizó (confirmación por Lumina OS, encargados, CSP; quita "guardar repetidos") | Corregido |
+| status | Pendiente de mover callers en 7 repos; hallazgos resueltos (README de agents "5 repos", docs de `api/contact.ts`, Dependabot de okroot-page) | Hecho | Movido a "Resuelto" |
 
 ## Inconsistencias en los repos (solo reporte)
 
-- luminaw-page: `CLAUDE.md`, `README.md` y `AGENTS.md` siguen describiendo `api/contact.ts`, Supabase y Brevo, que #42 quitó. `docs/ROADMAP.md` tampoco se actualizó.
-- luminaw-page: `.env.example` declara `OS_API_URL` y `OS_CATALOG_TOKEN` (catálogo de Lumina OS), pero ningún código los lee.
-- 7 repos llaman todavía `lumina-w/agents/...@v4` para workflows que ya no existen en `main` de `agents`; funcionan solo mientras `v4` siga en `v4.21.0`.
-- La sección compartida dice que seis workflows son idénticos byte a byte; difieren en blog-w, terracore-page, terracore-back y (solo por comillas) okroot-page.
-- README de `agents`: dice que la review de Claude tiene 5 callers (son 7) y que un caller privado necesita runner self-hosted, mientras 4 repos de producto pasaron todo a `ubuntu-latest`.
-- Los 8 `claude.yml` siguen pasando `docs_repo: <proyecto>-docs`, que ahora son guías públicas: el dev agent ya no lee los docs internos.
-- terracore-back y terracore-page siguen con `dependabot.yml`; según terracore-front #271, la dueña decidió que TerraCore no usa Dependabot.
-- Doc protegido `brand`: presenta Root con URL `https://wavival.dev/root` y docs en `okroot-docs`; el código lista OKroot en `https://okroot.co`. No se editó.
+- `agents` README y `ROADMAP.md`: dicen que terracore-back sigue en `@v4`, pero en `dev` ya llama a `@v5`. No listan a terracore-page como caller de la review, aunque la llama en `@v4`.
+- terracore-back y terracore-page siguen con `.github/dependabot.yml`, aunque la dueña decidió el 2026-12-06 que ningún repo lo use (`17c33a3` de okroot-page).
+- terracore-back `docs/DEPLOYMENT.md`: la allowlist del grupo `terracore-deploy` solo nombra `cd-staging.yml` y `cd-production.yml`, pero `deploy-on-dispatch.yml` también corre en `[terracore-vps]`.
+- terracore-back `CLAUDE.md` cita `engineering-standards@v0.14.0`; los callers están en `v0.27.0`.
+- Los 3 terracore tienen la sección compartida vieja (`b3a0ebe`) y no tienen `.agents/agent-standard.md`.
+- Siguen distintos entre repos: `commit-lint.yml` y `pr-title.yml` de terracore-back, y `delete-merged-branches.yml` de okroot-page (solo comillas).
+- luminaw-page: `README.md` y `docs/ROADMAP.md` dicen que fuera de producción el formulario "shows its error on submit"; el código deshabilita el botón y muestra "El formulario no está disponible en este entorno.". La cabecera de `docs/ROADMAP.md` sigue en 2026-11-08.
+- Siguen abiertos los hallazgos anteriores: `OS_API_URL`/`OS_CATALOG_TOKEN` sin uso, `--bg-page #fafafa` en `CLAUDE.md`/`README.md` de luminaw-page, "Cero sombras" en blog-w, `claude.yml` de blog-w sin `npm test`, `docs_repo: <proyecto>-docs` en los 8 callers.
 
 ## Dudas para la usuaria
 
-1. ¿terracore-back, terracore-front, okroot-back y okroot-front son repos públicos? El README de `agents` dice que un repo privado no tiene minutos de GitHub, y los cuatro corren todo en `ubuntu-latest`.
-2. ¿Ya están cargadas en Vercel de producción `PUBLIC_LEAD_*` y `PUBLIC_TURNSTILE_*` (luminaw-page y okroot-page), y habilitado el origen en el endpoint de leads de Lumina OS? Sin eso los formularios quedan deshabilitados.
-3. `supabase/leads.sql` ya no lo usa ningún código en luminaw-page ni okroot-page: ¿se reescribe, como dicen sus roadmaps, o se borra?
-4. En `commercial`, el claim "Root está próximamente" choca con el código (OKroot `live`): ¿cuál es el claim vigente?
+1. Renovate: solo okroot-back tiene `renovate.json`. ¿Hay una config de organización que lo active en los demás, o falta agregarlo repo por repo?
+2. La sección compartida `v0.18.1` suma el scope `release`, pero los callers usan `dev-standards-ref: v0.6.0`. ¿Ya lo acepta commitlint?
+3. ¿Son públicos terracore-back, terracore-front, okroot-back y okroot-front? Corren en `ubuntu-latest`, y el README de `agents` dice que un repo privado necesita un runner self-hosted.
+4. ¿La allowlist del grupo `terracore-deploy` sigue admitiendo `deploy-on-dispatch.yml`?
 
 ## Generado por script
 
 - Modo: full
 - Docs asignados a Claude: context, status, roadmap, product, design, git-flow, secrets-organizacion, dev-agent, commercial
-- Docs generados por script: docs/lumina-w/changelog-2026-12-05.md
+- Docs generados por script: docs/lumina-w/changelog-2026-12-06.md

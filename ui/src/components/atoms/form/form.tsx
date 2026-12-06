@@ -86,8 +86,8 @@ export type PasswordInputProps = InputProps & {
 };
 
 /**
- * Password input with a button that reveals what was typed. The icon inherits the text colour,
- * like every other icon.
+ * Password input with a button that reveals what was typed. Its icon keeps the icon blue, like
+ * every icon outside a button.
  */
 export function PasswordInput({ revealLabel, className, ...props }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);

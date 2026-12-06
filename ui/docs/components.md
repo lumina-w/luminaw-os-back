@@ -144,7 +144,8 @@ Label above, control, then helper or error text below. Connect them with `htmlFo
 `aria-describedby`.
 
 `PasswordInput` is an Input for passwords with a reveal button (`revealLabel`, pressed while the
-password shows); its icon inherits the text colour like every icon.
+password shows); its icon keeps the icon blue
+(`--w-color-action-primary`), like every icon outside a button.
 
 | Atom                      | Use it for                                                                        |
 | ------------------------- | --------------------------------------------------------------------------------- |

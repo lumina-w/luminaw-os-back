@@ -634,7 +634,6 @@
     width: var(--w-space-12);
     border: 0;
     background: none;
-    color: inherit;
     cursor: pointer;
   }
   .w-password-input__toggle:focus-visible {

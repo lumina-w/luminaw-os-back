@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   Avatar,
   Button,
@@ -15,6 +15,10 @@ import {
 } from '@lumina-w/w-ui';
 import { LoadingPage } from '../components/layout/LoadingPage';
 import { OfficeScene } from '../components/office/OfficeScene';
+import { SceneBoundary } from '../components/office/SceneBoundary';
+import { canRender3d } from '../components/office/webgl';
+
+const Office3D = lazy(() => import('../components/office/Office3D'));
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { apiRequest } from '../lib/api';
@@ -93,7 +97,7 @@ export function OfficeFloorPage() {
           {data.agents.length === 0 ? (
             <EmptyState title={f.empty} level={3} />
           ) : (
-            <OfficeScene
+            <FloorScene
               agents={data.agents}
               messages={data.messages}
               now={new Date(data.generated_at).getTime()}
@@ -117,6 +121,23 @@ export function OfficeFloorPage() {
         )}
       </div>
     </div>
+  );
+}
+
+type SceneProps = Parameters<typeof OfficeScene>[0];
+
+/** The 3D office where the browser can draw it, the flat SVG floor otherwise or if it fails. */
+function FloorScene(props: SceneProps) {
+  const { t } = useLanguage();
+  const [webgl] = useState(canRender3d);
+  const flat = <OfficeScene {...props} />;
+  if (!webgl) return flat;
+  return (
+    <SceneBoundary fallback={flat}>
+      <Suspense fallback={<Text tone="secondary">{t.office.floor.loading3d}</Text>}>
+        <Office3D {...props} />
+      </Suspense>
+    </SceneBoundary>
   );
 }
 

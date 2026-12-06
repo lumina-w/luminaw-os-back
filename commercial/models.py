@@ -145,3 +145,48 @@ class Demo(models.Model):
 
     def __str__(self):
         return f"Demo for {self.opportunity}"
+
+
+class LeadOutreach(models.Model):
+    """The sales agent's work on an inbound lead: its qualification and where the email sequence stands."""
+
+    lead = models.OneToOneField("os_ui.Lead", on_delete=models.CASCADE, related_name="outreach")
+    score = models.PositiveSmallIntegerField(default=0, help_text="0 to 100: how well the lead fits the product.")
+    fit = models.BooleanField(default=False)
+    summary = models.TextField(blank=True, help_text="Why the agent scored it so, for the owner.")
+    recommended_plan = models.CharField(max_length=120, blank=True)
+    language = models.CharField(max_length=5, default="es")
+    emails_sent = models.PositiveSmallIntegerField(default=0)
+    next_email_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    stopped_at = models.DateTimeField(null=True, blank=True)
+    stop_reason = models.CharField(max_length=40, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Outreach to lead {self.lead_id}"
+
+
+class LeadEmail(models.Model):
+    """One email of the sequence: sent by the agent, or kept as a draft when it may not send on its own."""
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        SENT = "sent", "Sent"
+        FAILED = "failed", "Failed"
+
+    lead = models.ForeignKey("os_ui.Lead", on_delete=models.CASCADE, related_name="emails")
+    step = models.PositiveSmallIntegerField(help_text="1 is the first email, then each follow-up.")
+    subject = models.CharField(max_length=200)
+    body = models.TextField()
+    status = models.CharField(max_length=10, choices=Status.choices)
+    error = models.CharField(max_length=300, blank=True)
+    run = models.ForeignKey("work.Run", on_delete=models.SET_NULL, null=True, blank=True, related_name="lead_emails")
+    sent_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["lead", "step"]
+
+    def __str__(self):
+        return f"Email {self.step} to lead {self.lead_id}"

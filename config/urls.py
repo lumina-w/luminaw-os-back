@@ -21,6 +21,7 @@ urlpatterns = [
     path("api/v1/health/", health, name="health"),
     path("api/v1/", include("api.urls")),
     path("api/public/v1/leads/", public_api_views.public_lead, name="public-api-lead"),
+    path("api/public/v1/leads/unsubscribe/", public_api_views.public_lead_unsubscribe, name="public-api-lead-unsubscribe"),
     path("api/public/v1/services/", public_api_views.public_service_list, name="public-api-service-list"),
     path("api/public/v1/products/", public_api_views.public_product_list, name="public-api-product-list"),
     path("api/public/v1/products/<slug:slug>/", public_api_views.public_product_detail, name="public-api-product-detail"),

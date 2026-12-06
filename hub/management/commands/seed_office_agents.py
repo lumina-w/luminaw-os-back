@@ -57,7 +57,9 @@ WORKERS = [
         "avatar": "amber",
         "department": Department.COMMERCIAL,
         "capability": Agent.Capability.COMMERCIAL,
-        "description": "Qualifies opportunities, drafts proposals and follow-ups, and reminds renewals.",
+        "description": "Qualifies inbound leads and writes to them, drafts proposals and follow-ups, and reminds renewals.",
+        # Controlled execution so it sends the inbound lead emails itself (commercial/outreach.py).
+        "autonomy_level": Agent.Autonomy.CONTROLLED,
         **COMMERCIAL_GRANTS,
     },
     {

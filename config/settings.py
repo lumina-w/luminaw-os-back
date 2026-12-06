@@ -173,6 +173,12 @@ PUBLIC_LEAD_ORIGINS = json.loads(os.environ.get("PUBLIC_LEAD_ORIGINS", "{}"))
 PUBLIC_LEAD_TURNSTILE_SECRET = os.environ.get("PUBLIC_LEAD_TURNSTILE_SECRET", "").strip()
 PUBLIC_LEAD_TURNSTILE_VERIFY_URL = os.environ.get("PUBLIC_LEAD_TURNSTILE_VERIFY_URL", "").strip()
 PUBLIC_LEAD_NOTIFICATION_EMAILS = env_list("PUBLIC_LEAD_NOTIFICATION_EMAILS")
+# The sales agent writes to inbound leads as this sender; without it every email stays a draft for the owner.
+SALES_FROM_EMAIL = os.environ.get("SALES_FROM_EMAIL", "").strip()
+SALES_REPLY_TO = os.environ.get("SALES_REPLY_TO", "").strip()
+SALES_SIGNATURE = os.environ.get("SALES_SIGNATURE", "").strip()
+# Public base URL of this API, for the unsubscribe link in sales emails (for example https://os.luminaw.co).
+OS_PUBLIC_URL = os.environ.get("OS_PUBLIC_URL", "").strip().rstrip("/")
 
 # Internal panel API (/api/v1/) for luminaw-os-front. Session + CSRF + MFA + role permissions, JSON only.
 REST_FRAMEWORK = {

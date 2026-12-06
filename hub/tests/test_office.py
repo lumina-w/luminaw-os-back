@@ -193,7 +193,7 @@ class OfficeFlowTests(TestCase):
             {"commercial", "marketing", "customer_success", "finance", "design", "product", "operations"},
         )
         sales = workers.get(name="Sales")
-        self.assertEqual((sales.capability, sales.autonomy_level, sales.daily_run_limit), ("commercial", Agent.Autonomy.ASSISTANCE, 30))
+        self.assertEqual((sales.capability, sales.autonomy_level, sales.daily_run_limit), ("commercial", Agent.Autonomy.CONTROLLED, 30))
 
 
 @override_settings(ANTHROPIC_API_KEY="test-key")

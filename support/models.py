@@ -128,6 +128,7 @@ class Onboarding(models.Model):
     completed_on = models.DateField(null=True, blank=True)
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["status", "target_on", "-created_at"]

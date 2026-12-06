@@ -26,6 +26,7 @@ from work.engine import TaskStateError
 from work.models import Department
 
 from .errors import AGENT_FALLBACK, conflict, github_failed, public_detail
+from .offline import StaleVersionMixin
 from .permissions import IsOwner, IsVerifiedOSUser
 
 User = get_user_model()
@@ -99,7 +100,7 @@ class ClientProjectSerializer(serializers.ModelSerializer):
 
 
 @extend_schema(tags=["projects"], parameters=[OpenApiParameter("status", str), OpenApiParameter("client", int)])
-class ClientProjectViewSet(viewsets.ModelViewSet):
+class ClientProjectViewSet(StaleVersionMixin, viewsets.ModelViewSet):
     permission_classes = [ProjectReader]
     serializer_class = ClientProjectSerializer
 
@@ -179,7 +180,7 @@ def repository_templates(request):
     return Response({"owner": settings.GITHUB_PROJECT_OWNER, "templates": settings.GITHUB_PROJECT_TEMPLATES})
 
 
-class _ProjectChild(viewsets.ModelViewSet):
+class _ProjectChild(StaleVersionMixin, viewsets.ModelViewSet):
     """Children of a project: filtered by ?project=, written by those the project allows."""
 
     permission_classes = [ProjectReader]
@@ -246,7 +247,7 @@ class MemberViewSet(_ProjectChild):
 class DeliverableSerializer(serializers.ModelSerializer):
     class Meta:
         model = Deliverable
-        fields = ["id", "project", "title", "due_date", "status", "url", "delivered_at"]
+        fields = ["id", "project", "title", "due_date", "status", "url", "delivered_at", "updated_at"]
 
 
 @extend_schema(tags=["projects"], parameters=[OpenApiParameter("project", int)])
@@ -259,7 +260,7 @@ class DeliverableViewSet(_ProjectChild):
 class MilestoneSerializer(serializers.ModelSerializer):
     class Meta:
         model = Milestone
-        fields = ["id", "project", "title", "date", "reached"]
+        fields = ["id", "project", "title", "date", "reached", "updated_at"]
 
 
 @extend_schema(tags=["projects"], parameters=[OpenApiParameter("project", int)])
@@ -281,7 +282,7 @@ class StorySerializer(serializers.ModelSerializer):
         model = Story
         fields = [
             "id", "project", "task", "title", "description", "status", "assignee", "assignee_name", "sprint", "acceptance_criteria",
-            "points", "estimate_hours", "actual_hours", "rank", "written_by_agent", "created_at",
+            "points", "estimate_hours", "actual_hours", "rank", "written_by_agent", "created_at", "updated_at",
         ]
         read_only_fields = ["sprint", "written_by_agent", "created_at"]
 
@@ -358,7 +359,7 @@ class SprintSerializer(serializers.ModelSerializer):
         model = Sprint
         fields = [
             "id", "project", "number", "goal", "start_date", "end_date", "status", "review_notes", "went_well", "to_improve",
-            "action_items", "closed_at", "points_planned", "points_done", "report",
+            "action_items", "closed_at", "points_planned", "points_done", "report", "updated_at",
         ]
         read_only_fields = ["number", "status", "review_notes", "went_well", "to_improve", "action_items", "closed_at"]
 
@@ -464,7 +465,7 @@ class SprintReportSerializer(serializers.ModelSerializer):
 
 
 @extend_schema(tags=["projects"], parameters=[OpenApiParameter("project", int)])
-class SprintReportViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.UpdateModelMixin, viewsets.GenericViewSet):
+class SprintReportViewSet(StaleVersionMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.UpdateModelMixin, viewsets.GenericViewSet):
     permission_classes = [ProjectReader]
     serializer_class = SprintReportSerializer
 

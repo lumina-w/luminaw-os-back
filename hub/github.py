@@ -204,6 +204,9 @@ class GitHubClient:
         """A comment on an issue or a pull request (GitHub serves both under /issues)."""
         return self.request("POST", f"/repos/{repo}/issues/{number}/comments", payload={"body": body}, ok=(201,))
 
+    def workflow_run(self, repo, run_id):
+        return self.get(f"/repos/{repo}/actions/runs/{run_id}")
+
     def cancel_workflow_run(self, repo, run_id):
         self.request("POST", f"/repos/{repo}/actions/runs/{run_id}/cancel", ok=(202,))
 

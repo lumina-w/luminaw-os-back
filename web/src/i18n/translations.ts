@@ -615,6 +615,9 @@ export const translations = {
       noDepartment: 'No department',
       floor: {
         title: 'Office floor',
+        scene3d: 'The office in 3D: each department has its room and every agent its desk',
+        agentsOnFloor: 'Agents on the floor',
+        loading3d: 'Setting up the office',
         empty: 'No agents yet. Register them in the agents center.',
         states: {
           idle: 'At the desk',
@@ -2246,6 +2249,9 @@ export const translations = {
       noDepartment: 'Sin departamento',
       floor: {
         title: 'Piso de la oficina',
+        scene3d: 'La oficina en 3D: cada departamento tiene su sala y cada agente su escritorio',
+        agentsOnFloor: 'Agentes en el piso',
+        loading3d: 'Preparando la oficina',
         empty: 'Todavía no hay agentes. Regístralos en el centro de agentes.',
         states: {
           idle: 'En su escritorio',

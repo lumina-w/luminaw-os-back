@@ -21,6 +21,12 @@ light and a dark surface side by side, with the same guidance.
 
 Every tier carries an icon, always before the label, except `tertiary`, which never has one.
 
+Every button label starts with the verb of its action, in one form per language, with no
+variations: the infinitive in Spanish ("Guardar", "Agregar", "Restablecer", "Pedir ayuda") and
+the imperative in English ("Save", "Add", "Reset", "Ask for help"). Never a conjugated or
+pronominal form ("Guarda", "Restablécela"), a question or a noun alone. Loading and state labels
+keep naming the state on display ("Guardando", "Saved").
+
 | Variant     | Use it for                                                                                  | Avoid                                      |
 | ----------- | ------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | `primary`   | The one main action of a view or section: quote, contact, publish, sign in                  | More than one per section                  |

@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   audit:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-node.yml@v0.26.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-node.yml@v0.27.0
     with:
       package-manager: pnpm
       node-version-file: .nvmrc

@@ -885,7 +885,7 @@ class SelfServiceProfileTests(APITestCaseBase):
 
     def test_only_the_owner_changes_company_and_personal_data(self):
         reader = self._make_user("reader_person", "os-read-only")
-        for change in ({"first_name": "X"}, {"last_name": "Y"}, {"email": "reader.p@luminaw.co"}, {"job_title": "Boss"}, {"id_document": "123"}, {"birth_date": "1990-01-01"}):
+        for change in ({"first_name": "X"}, {"last_name": "Y"}, {"email": "reader.p@luminaw.co"}, {"job_title": "Boss"}, {"id_document": "12345"}, {"id_document_type": "cc"}, {"birth_date": "1990-01-01"}):
             response = self.client.patch("/api/v1/profile/", change, content_type="application/json")
             self.assertEqual(response.status_code, 403, change)
             self.assertEqual(response.json()["code"], "owner_only")
@@ -898,10 +898,10 @@ class SelfServiceProfileTests(APITestCaseBase):
         owner = User.objects.create_user(username="boss", email="boss@luminaw.co", first_name="Ana", last_name="Owner")
         reader = self._make_user("reader_details", "os-read-only", sections=["catalog"])
         Invitation.objects.create(email="r@example.com", role="read_only", token_hash="h" * 64, expires_at=timezone.now(), created_by=owner, accepted_user=reader)
-        reader.os_membership.department = "engineering"
+        reader.os_membership.departments = ["engineering", "commercial"]
         reader.os_membership.save()
         body = self.client.get("/api/v1/profile/details/").json()
-        self.assertEqual((body["department"], body["department_label"]), ("engineering", "Engineering"))
+        self.assertEqual([item["label"] for item in body["departments"]], ["Engineering", "Commercial"])
         self.assertEqual(body["products"], [{"id": self.product.pk, "name": self.product.name}])
         self.assertFalse(body["all_products"])
         self.assertEqual(body["sections"], ["catalog"])
@@ -971,6 +971,32 @@ class SelfServiceProfileTests(APITestCaseBase):
             page += 1
         self.assertEqual(seen, sorted(seen, reverse=True))
         self.assertEqual(self.client.get("/api/v1/profile/activity/?page=x").json()["page"], 1)
+
+    def test_full_name_is_split_by_the_spanish_convention_and_checked(self):
+        for full_name, expected in (
+            ("Ana Torres", ("Ana", "Torres")),
+            ("Ana Torres Gómez", ("Ana", "Torres Gómez")),
+            ("María José Pérez Núñez", ("María José", "Pérez Núñez")),
+        ):
+            response = self.client.patch("/api/v1/profile/", {"full_name": full_name}, content_type="application/json")
+            self.assertEqual(response.status_code, 200, full_name)
+            self.user.refresh_from_db()
+            self.assertEqual((self.user.first_name, self.user.last_name), expected)
+        for bad in ("Ana", "Ana T0rres", "Ana <script>", "  "):
+            self.assertEqual(self.client.patch("/api/v1/profile/", {"full_name": bad}, content_type="application/json").status_code, 400, bad)
+
+    def test_document_numbers_follow_their_type(self):
+        cases = (
+            ({"id_document_type": "cc", "id_document": "1020304050"}, 200),
+            ({"id_document_type": "cc", "id_document": "10.203.040"}, 400),
+            ({"id_document_type": "cc", "id_document": "AB12345"}, 400),
+            ({"id_document_type": "pa", "id_document": "ab123456"}, 200),
+            ({"id_document_type": "xx", "id_document": "123456"}, 400),
+        )
+        for payload, code in cases:
+            self.assertEqual(self.client.patch("/api/v1/profile/", payload, content_type="application/json").status_code, code, payload)
+        details = self.client.get("/api/v1/profile/details/").json()
+        self.assertEqual((details["id_document_type"], details["id_document"]), ("pa", "AB123456"))
 
     def test_the_owner_sets_id_document_and_birth_date(self):
         payload = {"id_document": "1020304050", "birth_date": "1990-05-17"}

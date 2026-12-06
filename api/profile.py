@@ -7,6 +7,7 @@ and job title are company data: only the owner changes them here, and every emai
 domain. Every identity field is required. Roles stay with the owner (People module).
 """
 
+import re
 import logging
 from zoneinfo import available_timezones
 from base64 import b32encode
@@ -33,7 +34,7 @@ from rest_framework.response import Response
 from governance import sessions
 from governance.access import access_for, account_status
 from governance.audit import record
-from governance.identity import COMPANY_EMAIL_DOMAIN
+from governance.identity import COMPANY_EMAIL_DOMAIN, is_person_name, split_full_name
 from governance.models import AgentToken, ChangeRecord, Invitation, Membership, PersonProfile, ProfilePhoto, SignInSession
 from os_ui.models import AuditEvent, Product
 from work.models import Department
@@ -50,9 +51,9 @@ PHOTO_SIZE = 512
 PHOTO_FORMATS = {"JPEG", "PNG", "WEBP"}
 NAME_FIELDS = ("first_name", "last_name", "username", "email")
 PENDING_DEVICE_NAME = "Authenticator app (pending replacement)"
-PROFILE_FIELDS = ("job_title", "id_document", "birth_date", "language", "timezone")
+PROFILE_FIELDS = ("job_title", "id_document_type", "id_document", "birth_date", "language", "timezone")
 # Company and personal data only the owner changes; language and time zone are everyone's.
-OWNER_PROFILE_FIELDS = ("job_title", "id_document", "birth_date")
+OWNER_PROFILE_FIELDS = ("job_title", "id_document_type", "id_document", "birth_date")
 ACTIVITY_PAGE_SIZE = 10
 
 
@@ -107,16 +108,46 @@ def _payload(request):
     return Response(_auth_payload(request))
 
 
+DOCUMENT_NUMBER = re.compile(r"^[0-9]{4,15}$")
+# Passports carry letters too.
+PASSPORT_NUMBER = re.compile(r"^[A-Z0-9]{5,20}$")
+
+
 class ProfileUpdateSerializer(serializers.Serializer):
+    full_name = serializers.CharField(max_length=301, required=False, write_only=True)
     first_name = serializers.CharField(max_length=150, required=False)
     last_name = serializers.CharField(max_length=150, required=False)
     email = serializers.EmailField(max_length=254, required=False)
     job_title = serializers.CharField(max_length=120, required=False)
+    id_document_type = serializers.ChoiceField(choices=PersonProfile.DocumentType.choices, required=False)
     id_document = serializers.CharField(max_length=40, required=False)
     birth_date = serializers.DateField(required=False)
     language = serializers.ChoiceField(choices=[("", "Browser"), *PersonProfile.Language.choices], required=False)
     timezone = serializers.CharField(max_length=64, required=False)
     token = serializers.CharField(required=False, allow_blank=True, write_only=True)
+
+    def validate_first_name(self, value):
+        if not is_person_name(value):
+            raise serializers.ValidationError("Use letters only.")
+        return value
+
+    validate_last_name = validate_first_name
+
+    def validate(self, attrs):
+        if "full_name" in attrs:
+            split = split_full_name(attrs.pop("full_name"))
+            if split is None:
+                raise serializers.ValidationError({"full_name": ["Enter a first name and a last name, with letters only."]})
+            attrs["first_name"], attrs["last_name"] = split
+        if "id_document" in attrs:
+            kind = attrs.get("id_document_type") or profile_of(self.context["request"].user).id_document_type
+            number = attrs["id_document"].strip().upper()
+            pattern = PASSPORT_NUMBER if kind == PersonProfile.DocumentType.PASSPORT else DOCUMENT_NUMBER
+            if not pattern.match(number):
+                message = "Use 5 to 20 letters and digits." if pattern is PASSPORT_NUMBER else "Use digits only."
+                raise serializers.ValidationError({"id_document": [message]})
+            attrs["id_document"] = number
+        return attrs
 
     def validate_birth_date(self, value):
         if value > timezone.localdate() or value.year < 1900:
@@ -361,14 +392,14 @@ def profile_details(request):
     device = TOTPDevice.objects.filter(user=user, confirmed=True).order_by("created_at").first()
     product_ids = None if access is None else access.product_ids
     products = Product.objects.all() if product_ids is None else Product.objects.filter(pk__in=product_ids)
-    department = membership.department if membership else ""
+    departments = membership.departments if membership else []
     return Response(
         {
             "job_title": profile.job_title,
+            "id_document_type": profile.id_document_type,
             "id_document": profile.id_document,
             "birth_date": _plain(profile.birth_date),
-            "department": department,
-            "department_label": Department(department).label if department else "",
+            "departments": [{"key": key, "label": Department(key).label} for key in departments if key in Department.values],
             "all_products": product_ids is None,
             "products": [{"id": product.pk, "name": product.name} for product in products.order_by("name")],
             "sections": sorted(access.sections) if access is not None else [],

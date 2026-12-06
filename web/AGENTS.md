@@ -25,8 +25,9 @@ v4, and `@lumina-w/w-ui`.
 
 1. Read `CLAUDE.md`, `.claude/shared-git-flow.md`, and the target files.
 2. Branch from `dev` using `<type>/<short-kebab-case-description>`.
-3. Implement, run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
-   `pnpm test`, and `pnpm build`.
+3. Implement, then run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+   `pnpm test`, and `pnpm build` in the dev image
+   (`docker compose run --rm web <command>`).
 4. Commit using Conventional Commits with a mandatory scope (<= 72 chars, no
    em dashes), push the task branch, and open a PR against `dev`.
 

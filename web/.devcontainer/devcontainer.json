@@ -1,0 +1,13 @@
+{
+  "name": "luminaw-os-front",
+  "initializeCommand": "printf 'NODE_VERSION=%s\\n' \"$(cat .nvmrc)\" > .devcontainer/.env",
+  "dockerComposeFile": ["compose.yml"],
+  "service": "web",
+  "workspaceFolder": "/app",
+  "shutdownAction": "stopCompose",
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  }
+}

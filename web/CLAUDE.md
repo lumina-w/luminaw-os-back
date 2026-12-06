@@ -15,7 +15,7 @@ this file is specific to this repo and wins where they overlap.
 ## Commands
 
 ```bash
-pnpm install
+# Run inside the dev image: docker compose run --rm web <command> (compose.yml; NODE_VERSION from .nvmrc, NPM_TOKEN for @lumina-w/w-ui)
 pnpm dev # http://luminaw-os-front.localhost:5173 (proxies /api to VITE_API_TARGET)
 pnpm typecheck
 pnpm lint
@@ -36,7 +36,7 @@ pnpm build
 
 ## Deployment
 
-`Dockerfile` (SPA on an unprivileged nginx, `deploy/nginx.conf`) and `.github/workflows/cd.yml` (push to `main`: build, Trivy, GHCR, deploy by digest on the `lumina-os-vps` runner via `luminaw-os-deploy front <digest>` from `lumina-w/luminaw-os-back`). Same origin as the API in production: the edge routes `/api/`, `/admin/`, `/static/` to Django.
+`Dockerfile` (stages `deps`, `dev`, `build`, `runtime`: SPA on an unprivileged nginx, `deploy/nginx.conf`, `HEALTHCHECK` on `/healthz`; CI runs the checks in the `dev` stage, CD's Trivy fails on fixable CRITICAL and HIGH) and `.github/workflows/cd.yml` (push to `main`: build, Trivy, GHCR, deploy by digest on the `lumina-os-vps` runner via `luminaw-os-deploy front <digest>` from `lumina-w/luminaw-os-back`). Same origin as the API in production: the edge routes `/api/`, `/admin/`, `/static/` to Django.
 
 ## Conventions
 

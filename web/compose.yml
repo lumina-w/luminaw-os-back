@@ -1,0 +1,45 @@
+# luminaw-os-front in `local` and `dev` (container dependencies and environment
+# standards, engineering-standards). Start it with
+#   export NODE_VERSION=$(cat .nvmrc) NPM_TOKEN=<read:packages token>
+#   docker compose --env-file .env.local up --build
+# The web service runs the `dev` stage of Dockerfile (Vite on 5173) with the
+# source bind-mounted for hot reload; node_modules stays the image's own, so a
+# package.json or pnpm-lock.yaml change needs a rebuild. /api goes to
+# VITE_API_TARGET (.env.local): the api service of the luminaw-os-back Compose
+# project, reached on its network under its role hostname, so that project
+# must be up first.
+name: luminaw-os-front
+
+services:
+  web:
+    build:
+      context: .
+      target: dev
+      args:
+        NODE_VERSION: ${NODE_VERSION:?set NODE_VERSION from .nvmrc}
+      secrets:
+        - npm_token
+    env_file: .env.local
+    networks:
+      - default
+      - os-back
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "127.0.0.1:5173:5173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+networks:
+  os-back:
+    name: luminaw-os-back_default
+    external: true
+
+secrets:
+  npm_token:
+    environment: NPM_TOKEN

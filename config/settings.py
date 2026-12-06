@@ -206,6 +206,7 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "REDOC_DIST": "SIDECAR",
     "ENUM_NAME_OVERRIDES": {
+        "DepartmentEnum": "work.models.Department",
         "TaskStatusEnum": "work.models.Task.Status",
         "ObjectiveStatusEnum": "work.models.Objective.Status",
         "RunStatusEnum": "work.models.Run.Status",

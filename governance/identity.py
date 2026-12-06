@@ -38,3 +38,24 @@ def company_identity(first_name, last_name, exclude_pk=None):
     while others.filter(Q(username__iexact=candidate) | Q(email__iexact=f"{candidate}@{COMPANY_EMAIL_DOMAIN}")).exists():
         candidate, suffix = f"{base}{suffix}", suffix + 1
     return candidate, f"{candidate}@{COMPANY_EMAIL_DOMAIN}"
+
+
+# Letters of any language (accents, ñ), with spaces, apostrophes, hyphens and dots between them.
+PERSON_NAME = re.compile(r"^[^\W\d_]+(?:[ '.\-][^\W\d_]+)*\.?$")
+
+
+def is_person_name(value):
+    return bool(PERSON_NAME.match(value.strip()))
+
+
+def split_full_name(full_name):
+    """First and last name from one "full name" field, by the Spanish convention.
+
+    Two words are a name and a surname; three, a name and two surnames; four or more, two names and
+    the rest surnames. Returns None for fewer than two words or a word that is not a name.
+    """
+    words = full_name.split()
+    if len(words) < 2 or not all(is_person_name(word) for word in words):
+        return None
+    given = 2 if len(words) >= 4 else 1
+    return " ".join(words[:given]), " ".join(words[given:])

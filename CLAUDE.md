@@ -67,6 +67,10 @@ CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations c
 - Every change ships with its test (Django `TestCase`): `os_ui/tests.py`, `api/tests.py`, `governance/tests/`, `integrations/tests/`, `work/tests/`, `hub/tests/`, `infra/tests/`, `orchestration/tests/`, `commercial/tests/`, `projects/tests/`, `finance/tests/`, `engineering/tests/`, `security/tests/`, `design/tests/`, `product_intel/tests/`, `executive/tests/`, `knowledgebase/tests/`, `marketing/tests/`, `support/tests/`, `autonomy/tests/`, `attention/tests/` or `handbook/tests.py`.
 - Never log or store a token, the signing key or a producer payload outside the replica tables.
 - No credentials in the database or in Tool Links; the password manager is the system of record.
+- The front queues writes made offline and sends them later, so every new feature must accept a late write:
+  - A timestamp that records when someone acted comes from `governance.clock.action_time()`, never `timezone.now()`, so it keeps the time the person acted, not the sync time.
+  - An editable model has `updated_at = models.DateTimeField(auto_now=True)` and its viewset inherits `StaleVersionMixin` (`api/offline.py`), so an edit made against an old copy gets `409 stale_version` instead of overwriting a newer change. `api/tests_offline_rules.py` fails for a new editable resource without both; `VERSION_GAPS` there lists the older ones and may only shrink.
+  - A request that carries a secret is never queued by the front: tell the front to add it to `isOnlineOnly`.
 
 <!-- shared-git-flow:start -->
 

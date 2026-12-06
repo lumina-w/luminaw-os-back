@@ -30,8 +30,13 @@ jobs:
     with:
       toolchain: python
       python_version_file: .python-version
-      python_cache_path: requirements.txt
-      install_command: pip install -r requirements.txt
+      python_cache_path: uv.lock
+      # The agent runs on the runner, not in the dev image: install exactly
+      # what uv.lock pins (hashed) into the runner's Python.
+      install_command: >-
+        pip install uv==0.13.13 &&
+        uv export --frozen --all-groups --no-emit-project --format requirements-txt --output-file "$RUNNER_TEMP/uv-requirements.txt" &&
+        pip install --require-hashes --no-deps -r "$RUNNER_TEMP/uv-requirements.txt"
       env_vars: |
         DJANGO_DEBUG=true
       verify_commands: |

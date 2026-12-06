@@ -1,0 +1,17 @@
+{
+  "name": "luminaw-os-back",
+  "initializeCommand": "printf 'PYTHON_VERSION=%s\\nNODE_VERSION=%s\\n' \"$(cat .python-version)\" \"$(cat .nvmrc)\" > .devcontainer/.env",
+  "dockerComposeFile": ["compose.yml"],
+  "service": "api",
+  "runServices": ["api", "db"],
+  "workspaceFolder": "/app",
+  "shutdownAction": "stopCompose",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/venv/bin/python"
+      },
+      "extensions": ["ms-python.python"]
+    }
+  }
+}

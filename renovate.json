@@ -1,0 +1,24 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>lumina-w/engineering-standards//configs/renovate/default.json"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Python base image digest. Its tag comes from the PYTHON_VERSION build argument (.python-version), which Renovate cannot read here, so the tag below must follow .python-version; the image build fails when they differ",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": ["FROM python:\\$\\{PYTHON_VERSION\\}-slim@(?<currentDigest>sha256:[a-f0-9]{64})"],
+      "depNameTemplate": "python",
+      "currentValueTemplate": "3.11-slim",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "Node base image digest of the assets stage. Its tag comes from NODE_VERSION (.nvmrc); the tag below must follow .nvmrc",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": ["FROM node:\\$\\{NODE_VERSION\\}-bookworm-slim@(?<currentDigest>sha256:[a-f0-9]{64})"],
+      "depNameTemplate": "node",
+      "currentValueTemplate": "20-bookworm-slim",
+      "datasourceTemplate": "docker"
+    }
+  ]
+}

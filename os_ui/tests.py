@@ -249,7 +249,7 @@ class RoleAndAuditTests(TestCase):
         return user
 
     def test_every_panel_view_declares_a_role(self):
-        open_views = {"login", "logout", "mfa-setup", "mfa-verify"}
+        open_views = {"login", "logout", "mfa-setup", "mfa-verify", "health"}
         missing = []
         for pattern in get_resolver().url_patterns:
             if not isinstance(pattern, URLPattern) or pattern.name in open_views:

@@ -1,0 +1,7 @@
+# Accepted exceptions to the CD image scan (container dependencies standard:
+# each one with its reason and an expiry). Debian packages of the pinned
+# python:3.11-slim digest whose fix is not in a published image yet; Renovate
+# moves the digest when it is, then these lines go.
+CVE-2026-107494 exp:2027-01-06
+CVE-2026-124709 exp:2027-01-06
+CVE-2026-124851 exp:2027-01-06

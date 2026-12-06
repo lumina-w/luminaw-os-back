@@ -7,41 +7,40 @@ export const CODE_PATTERN = /^[0-9]{6}$/;
 /** Every sign-in email belongs to the company domain. */
 export const COMPANY_EMAIL_DOMAIN = 'luminaw.co';
 
-export type Outcome = { tone: 'success' | 'danger'; message: string } | null;
+/** Photo formats the API re-encodes; anything else is refused before upload. */
+export const PHOTO_ACCEPT = 'image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp';
 
-/** The first message the API gave for `field`, if any. */
-export function fieldError(error: unknown, field: string): string | undefined {
-  if (!(error instanceof ApiError) || !error.payload || typeof error.payload !== 'object') {
-    return undefined;
-  }
-  const value = (error.payload as Record<string, unknown>)[field];
-  return Array.isArray(value) ? value.join(' ') : undefined;
+/** The username is always the part of the email before "@". */
+export function usernameOf(email: string) {
+  return email.trim().split('@')[0] ?? '';
 }
 
-/** A banner for a failed save, unless a field already shows the reason. */
-export function failure(error: unknown, fallback: string, fields: string[]): Outcome {
-  if (['token', ...fields].some((field) => fieldError(error, field))) return null;
-  return { tone: 'danger', message: error instanceof ApiError ? error.message : fallback };
+/** The sentence a toast shows for a failed save: the API's first field message, else its detail. */
+export function errorMessage(error: unknown, fallback: string): string {
+  if (!(error instanceof ApiError)) return fallback;
+  const payload = error.payload;
+  if (payload && typeof payload === 'object') {
+    for (const value of Object.values(payload as Record<string, unknown>)) {
+      if (Array.isArray(value) && typeof value[0] === 'string') return value[0];
+    }
+  }
+  return error.message || fallback;
 }
 
 export function CodeField({
   value,
   onChange,
-  error,
   name = 'token',
   label,
-  helper,
 }: {
   value: string;
   onChange: (next: string) => void;
-  error?: string;
   name?: string;
   label?: string;
-  helper?: string;
 }) {
   const { t } = useLanguage();
   return (
-    <Field label={label ?? t.profile.code} helper={helper} error={error} required>
+    <Field label={label ?? t.profile.code} required>
       {(control) => (
         <Input
           {...control}
@@ -56,4 +55,25 @@ export function CodeField({
       )}
     </Field>
   );
+}
+
+/** Keeps what a name may hold: letters of any language, spaces, apostrophes, hyphens and dots. */
+export function onlyNameCharacters(value: string) {
+  return value.replace(/[^\p{L}\s'.-]/gu, '');
+}
+
+/** A document number: digits only, or letters and digits for a passport. */
+export function onlyDocumentCharacters(value: string, passport: boolean) {
+  return passport ? value.toUpperCase().replace(/[^A-Z0-9]/g, '') : value.replace(/[^0-9]/g, '');
+}
+
+export const DOCUMENT_TYPES = ['cc', 'ce', 'ti', 'pa', 'ppt'] as const;
+
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Same rule as the API: digits, an optional leading "+", single spaces or hyphens between groups. */
+export const PHONE_PATTERN = /^\+?[0-9](?:[ -]?[0-9]){6,14}$/;
+
+export function onlyPhoneCharacters(value: string): string {
+  return value.replace(/[^0-9+ -]/g, '').replace(/(?!^)\+/g, '');
 }

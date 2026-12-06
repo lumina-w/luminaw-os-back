@@ -5,17 +5,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from './App';
 import { AuthProvider } from './contexts/AuthContext';
 import { LanguageProvider } from './contexts/LanguageContext';
+import { ToastProvider } from './contexts/ToastContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 
 function renderApp(initialEntries: string[] = ['/']) {
   return render(
     <ThemeProvider>
       <LanguageProvider>
-        <AuthProvider>
-          <MemoryRouter initialEntries={initialEntries}>
-            <AppRoutes />
-          </MemoryRouter>
-        </AuthProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <MemoryRouter initialEntries={initialEntries}>
+              <AppRoutes />
+            </MemoryRouter>
+          </AuthProvider>
+        </ToastProvider>
       </LanguageProvider>
     </ThemeProvider>,
   );

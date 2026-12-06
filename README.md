@@ -12,6 +12,7 @@ python3 -m venv .venv
 . .venv/bin/activate
 pip install --require-hashes -r requirements.txt
 npm ci
+bash node_modules/@lumina-w/dev-standards/setup.sh --claude  # git hooks and Claude Code hooks, once per clone
 cp .env.example .env
 export $(grep -v '^#' .env | xargs)
 python manage.py migrate

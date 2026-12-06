@@ -50,6 +50,11 @@ export interface NavbarProps {
   account?: NavbarAccount;
   /** App search (`ModuleSearch`), shown on desktop and mobile next to the menu toggle. */
   search?: ReactNode;
+  /**
+   * App status before the search, shown on desktop and mobile: a sync indicator built from an
+   * `IconButton` (`cloud-check`, `cloud-arrow-up`, `cloud-slash`, `cloud-warning`) in a `Tooltip`.
+   */
+  status?: ReactNode;
   language: LanguageToggleProps;
   theme: { value: Theme; label: string; onChange: (theme: Theme) => void };
   defaultOpen?: boolean;
@@ -74,6 +79,7 @@ export function Navbar({
   cta,
   account,
   search,
+  status,
   language,
   theme,
   defaultOpen = false,
@@ -166,7 +172,12 @@ export function Navbar({
             {action(true)}
           </div>
         </nav>
-        {search && <div className="w-navbar__search">{search}</div>}
+        {(status || search) && (
+          <div className="w-navbar__search">
+            {status}
+            {search}
+          </div>
+        )}
         <span ref={toggleRef} className="w-navbar__toggle">
           <IconButton
             icon={open ? 'x' : 'list'}

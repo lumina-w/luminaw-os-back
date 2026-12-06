@@ -7,6 +7,7 @@ import {
   Disclosure,
   DropdownMenu,
   Field,
+  IconButton,
   Navbar,
   Input,
   SearchField,
@@ -497,6 +498,20 @@ describe('Navbar account menu', () => {
     expect(exit).toHaveClass('w-menu__item--danger');
     await userEvent.click(exit);
     expect(signOut).toHaveBeenCalledOnce();
+  });
+
+  it('shows the app status before the search', () => {
+    const { container } = render(
+      <Navbar
+        {...props}
+        status={<IconButton icon="cloud-check" label="Synced" />}
+        search={<span data-testid="search" />}
+        account={{ label: 'Alex Rivera', items: [] }}
+      />,
+    );
+    const slot = container.querySelector('.w-navbar__search') as HTMLElement;
+    expect(slot.firstElementChild).toBe(screen.getByRole('button', { name: 'Synced' }));
+    expect(slot.lastElementChild).toBe(screen.getByTestId('search'));
   });
 
   it('opens the account menu from an icon button named with the account', () => {

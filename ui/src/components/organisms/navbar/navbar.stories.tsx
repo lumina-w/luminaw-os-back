@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import luminaWIcon from '@/assets/brands/lumina-w/icon-192.png';
+import { IconButton } from '@/components/atoms/button/button';
+import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 import { Logo } from '@/components/molecules/logo/logo';
 import { Navbar, type NavbarProps } from '@/components/organisms/navbar/navbar';
 import { ModuleSearch } from '@/components/organisms/module-search/module-search';
@@ -80,4 +82,18 @@ export const SignedInIdentity = preview({
       { label: 'Sign out', danger: true, onSelect: () => {} },
     ],
   },
+});
+
+/** Signed-in app with a sync indicator: changes waiting to upload, sent on click. */
+export const SignedInSyncStatus = preview({
+  ...example,
+  cta: undefined,
+  links: [],
+  status: (
+    <Tooltip content="3 changes waiting to sync" kind="label">
+      <IconButton icon="cloud-arrow-up" label="3 changes waiting to sync" count={3} />
+    </Tooltip>
+  ),
+  search: <ModuleSearch {...moduleSearchExample} shortcut={false} />,
+  account: { label: 'Alex Rivera', items: [{ label: 'Profile', href: '#profile' }] },
 });

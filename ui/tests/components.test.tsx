@@ -40,6 +40,7 @@ import {
   buttonClassName,
   iconNames,
   ConfirmDialog,
+  Dialog,
 } from '@/.';
 
 describe('Button', () => {
@@ -729,6 +730,40 @@ describe('SSR', () => {
     );
     expect(markup).toContain('w-button');
     expect(markup).toContain('w-icon-button');
+  });
+});
+
+describe('Dialog', () => {
+  function renderDialog() {
+    const onClose = vi.fn();
+    render(
+      <Dialog open title="Edit profile" onClose={onClose}>
+        <p>Body</p>
+      </Dialog>,
+    );
+    const dialog = screen.getByRole('dialog', { hidden: true });
+    dialog.getBoundingClientRect = () =>
+      ({ left: 100, right: 300, top: 100, bottom: 300, width: 200, height: 200 }) as DOMRect;
+    return { dialog, onClose };
+  }
+
+  it('closes on a click on the backdrop', () => {
+    const { dialog, onClose } = renderDialog();
+    fireEvent.mouseDown(dialog, { clientX: 20, clientY: 20 });
+    fireEvent.click(dialog, { clientX: 20, clientY: 20 });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('stays open on clicks inside, and on a press that starts inside and ends outside', () => {
+    const { dialog, onClose } = renderDialog();
+    fireEvent.mouseDown(dialog, { clientX: 150, clientY: 150 });
+    fireEvent.click(dialog, { clientX: 150, clientY: 150 });
+    const body = screen.getByText('Body');
+    fireEvent.mouseDown(body, { clientX: 150, clientY: 150 });
+    fireEvent.click(body, { clientX: 150, clientY: 150 });
+    fireEvent.mouseDown(dialog, { clientX: 150, clientY: 150 });
+    fireEvent.click(dialog, { clientX: 20, clientY: 20 });
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
 

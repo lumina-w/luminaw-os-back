@@ -2578,6 +2578,13 @@
     opacity: var(--w-opacity-disabled);
     cursor: not-allowed;
   }
+  .w-tabs__panels {
+    transition: height var(--w-duration-moderate) var(--w-easing-standard);
+  }
+  /* Clipped only while the height eases, so popovers inside a panel are never cut. */
+  .w-tabs__panels[data-resizing] {
+    overflow: hidden;
+  }
   .w-tabs__panel {
     padding-block: var(--w-space-5);
     color: var(--w-color-text-primary);

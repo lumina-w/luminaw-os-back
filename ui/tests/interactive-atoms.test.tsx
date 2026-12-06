@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -195,6 +195,49 @@ describe('Tabs', () => {
     render(<Tabs defaultValue="off" items={items} label="Account" />);
     expect(screen.getByRole('tab', { name: 'Profile' })).toHaveAttribute('tabindex', '0');
     expect(screen.getByRole('tabpanel', { name: 'Profile' })).toBeVisible();
+  });
+});
+
+describe('Tabs height', () => {
+  it('eases the panel area to the height of the selected panel', () => {
+    const observers: (() => void)[] = [];
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          observers.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const heights: Record<string, number> = { Short: 40, Tall: 300 };
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return heights[this.textContent ?? ''] ?? 0;
+    });
+    render(
+      <Tabs
+        label="Sizes"
+        items={[
+          { value: 'short', label: 'One', icon: 'user', content: 'Short' },
+          { value: 'tall', label: 'Two', icon: 'user', content: 'Tall' },
+        ]}
+      />,
+    );
+    const area = document.querySelector('.w-tabs__panels') as HTMLElement;
+    act(() => observers.at(-1)!());
+    expect(area.style.height).toBe('40px');
+    expect(area).not.toHaveAttribute('data-resizing');
+    fireEvent.click(screen.getByRole('tab', { name: 'Two' }));
+    act(() => observers.at(-1)!());
+    expect(area.style.height).toBe('300px');
+    expect(area).toHaveAttribute('data-resizing');
+    fireEvent.transitionEnd(area);
+    expect(area).not.toHaveAttribute('data-resizing');
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 });
 

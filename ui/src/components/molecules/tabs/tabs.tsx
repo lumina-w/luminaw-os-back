@@ -1,4 +1,11 @@
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import type { IconName } from '@/icons/icon-data';
 import { cn } from '@/lib/cn';
 import type { DisabledState } from '@/lib/disabled';
@@ -27,7 +34,8 @@ export interface TabsProps {
 /**
  * Switches between panels of one view (settings sections, code and preview). The selected tab
  * carries the brand blue bar, which slides between tabs. Arrows, Home and End move and select;
- * Tab goes into the panel.
+ * Tab goes into the panel. The panel area eases to the height of the selected panel, so a dialog
+ * or card around the tabs grows and shrinks smoothly instead of jumping.
  */
 export function Tabs({ items, value, defaultValue, onValueChange, label, className }: TabsProps) {
   const id = useId();
@@ -39,6 +47,23 @@ export function Tabs({ items, value, defaultValue, onValueChange, label, classNa
     : firstEnabled;
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const enabled = items.flatMap((item, index) => (item.disabled ? [] : [index]));
+  const currentIndex = items.findIndex((item) => item.value === current);
+  const [height, setHeight] = useState<number>();
+  const [resizing, setResizing] = useState(false);
+
+  useLayoutEffect(() => {
+    const panel = document.getElementById(`${id}-panel-${currentIndex}`);
+    if (!panel || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      setHeight((previous) => {
+        const next = panel.offsetHeight;
+        if (previous !== undefined && previous !== next) setResizing(true);
+        return next;
+      });
+    });
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [id, currentIndex]);
 
   function select(index: number) {
     const item = items[index]!;
@@ -96,21 +121,30 @@ export function Tabs({ items, value, defaultValue, onValueChange, label, classNa
           );
         })}
       </div>
-      {items.map((item, index) => (
-        <div
-          aria-labelledby={`${id}-tab-${index}`}
-          className="w-tabs__panel"
-          hidden={item.value !== current}
-          id={`${id}-panel-${index}`}
-          key={item.value}
-          role="tabpanel"
-          // The APG tabs pattern makes the panel focusable so Tab reaches text-only panels.
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-          tabIndex={0}
-        >
-          {item.content}
-        </div>
-      ))}
+      <div
+        className="w-tabs__panels"
+        data-resizing={resizing || undefined}
+        onTransitionEnd={(event) => {
+          if (event.target === event.currentTarget) setResizing(false);
+        }}
+        style={height === undefined ? undefined : { height }}
+      >
+        {items.map((item, index) => (
+          <div
+            aria-labelledby={`${id}-tab-${index}`}
+            className="w-tabs__panel"
+            hidden={item.value !== current}
+            id={`${id}-panel-${index}`}
+            key={item.value}
+            role="tabpanel"
+            // The APG tabs pattern makes the panel focusable so Tab reaches text-only panels.
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+            tabIndex={0}
+          >
+            {item.content}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

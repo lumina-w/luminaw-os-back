@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button, Notice, type IconName, type StatusTone } from '@lumina-w/w-ui';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { apiRequest } from '../../lib/api';
+import { useConnectivity } from '../../lib/offline';
 import { apiMessage, useWorkOptions } from '../../lib/work';
 import type { Repository } from '../../types/api';
 import { RecordForm, type FieldSpec } from './RecordCards';
@@ -150,6 +151,7 @@ export function AgentButton({
   onDone: () => void;
 }) {
   const { t } = useLanguage();
+  const { online } = useConnectivity();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: 'info' | 'danger'; text: string } | null>(null);
 
@@ -179,6 +181,8 @@ export function AgentButton({
           icon="cpu"
           loading={busy}
           loadingLabel={t.work.saving}
+          disabled={!online}
+          disabledReason={t.offline.disabledReason}
           onClick={() => void ask()}
         >
           {label}

@@ -1,4 +1,5 @@
 import { moduleCopy } from './modules';
+import { offlineCopy } from './offline';
 import { phase3Copy } from './phase3';
 import { phase4Copy } from './phase4';
 import { phase5Copy } from './phase5';
@@ -1301,6 +1302,7 @@ export const translations = {
     phase5: phase5Copy.en,
     phase6: phase6Copy.en,
     technical: technicalCopy.en,
+    offline: offlineCopy.en,
     finance: {
       income: 'Income',
       invoices: 'Paid invoices',
@@ -2953,6 +2955,7 @@ export const translations = {
     phase5: phase5Copy.es,
     phase6: phase6Copy.es,
     technical: technicalCopy.es,
+    offline: offlineCopy.es,
     finance: {
       income: 'Ingresos',
       invoices: 'Facturas pagadas',

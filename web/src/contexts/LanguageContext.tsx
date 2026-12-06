@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { translations, type Locale, type Translations } from '../i18n/translations';
+import { setOfflineMessages } from '../lib/offline';
 
 interface LanguageContextValue {
   locale: Locale;
@@ -24,6 +25,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale;
     window.localStorage.setItem(STORAGE_KEY, locale);
+    const { requestRead, requestWrite } = translations[locale].offline;
+    setOfflineMessages({ read: requestRead, write: requestWrite });
   }, [locale]);
 
   const setLocale = useCallback((next: Locale) => setLocaleState(next), []);

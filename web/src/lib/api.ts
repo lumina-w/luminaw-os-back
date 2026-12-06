@@ -1,3 +1,12 @@
+import {
+  isStorable,
+  markOffline,
+  markOnline,
+  offlineMessages,
+  readOffline,
+  saveOffline,
+} from './offline';
+
 export class ApiError extends Error {
   status: number;
   code?: string;
@@ -34,6 +43,14 @@ async function ensureCsrfToken(): Promise<string> {
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
+function offlineError(message: string): ApiError {
+  return new ApiError(message, 0, 'offline', { detail: message });
+}
+
+function isNetworkFailure(error: unknown, signal?: AbortSignal | null): boolean {
+  return error instanceof TypeError && !signal?.aborted;
+}
+
 export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const method = (options.method || 'GET').toUpperCase();
   const headers = new Headers(options.headers);
@@ -49,12 +66,28 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   }
 
   let csrfRetry = false;
-  if (MUTATING_METHODS.has(method)) {
-    const token = await ensureCsrfToken();
-    headers.set('X-CSRFToken', token);
+  const mutating = MUTATING_METHODS.has(method);
+  if (mutating && !navigator.onLine) {
+    markOffline();
+    throw offlineError(offlineMessages().write);
   }
 
-  let response = await fetch(path, { ...options, method, headers, credentials: 'include' });
+  let response: Response;
+  try {
+    if (mutating) headers.set('X-CSRFToken', await ensureCsrfToken());
+    response = await fetch(path, { ...options, method, headers, credentials: 'include' });
+  } catch (error) {
+    if (!isNetworkFailure(error, options.signal)) throw error;
+    if (mutating) {
+      markOffline();
+      throw offlineError(offlineMessages().write);
+    }
+    const saved = await readOffline<T>(path);
+    markOffline(saved?.savedAt);
+    if (saved) return saved.data;
+    throw offlineError(offlineMessages().read);
+  }
+  markOnline();
 
   if (response.status === 204) {
     return undefined as T;
@@ -99,5 +132,8 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     throw new ApiError(message, response.status, body?.code, parsed);
   }
 
+  if (method === 'GET' && isStorable(path)) {
+    void saveOffline(path, parsed).catch(() => {});
+  }
   return parsed as T;
 }

@@ -20,6 +20,7 @@ import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { apiRequest } from '../../lib/api';
 import { moduleByKey, moduleForPath, navigationGroups } from '../../navigation';
 import type { HandbookArticle } from '../../types/api';
+import { ConnectionNotice } from './ConnectionNotice';
 import { LoadingPage } from './LoadingPage';
 
 export function AppShell() {
@@ -269,6 +270,9 @@ export function AppShell() {
         </div>
 
         <main className="mx-auto w-full max-w-(--w-layout-container) flex-1 px-(--w-space-4) py-(--w-space-6) md:px-(--w-space-8)">
+          <div className="mb-(--w-space-4) empty:hidden">
+            <ConnectionNotice />
+          </div>
           <div className="mb-(--w-space-4)" onClick={handleNavClick}>
             <Breadcrumbs items={breadcrumbs} label={t.nav.breadcrumbs} />
           </div>

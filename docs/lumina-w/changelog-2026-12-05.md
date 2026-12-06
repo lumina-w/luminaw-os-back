@@ -1,11 +1,18 @@
 # Lúmina W - Changelog
 
-> Última actualización: 2026-12-05
+> Última actualización: 2026-12-06
 > Generado por el sync desde `git log` de la rama de cada repo fuente.
+
+## 2026-12-06
+
+| Repo | PR | Cambio |
+|---|---|---|
+| luminaw-os-front | #48 | feat(ui): add the product technical profile screen |
+| okroot-front | #100 | build(deps): pin image bases by digest and cache image builds |
 
 ## 2026-12-05
 
-Written by hand: the docs sync bot is retired. Server, Cloudflare and GitHub settings changes have no PR; see `infrastructure-2026-12-05.md`.
+The sync's first-run rows mark each repo's base commit; the other rows were written by hand. Server, Cloudflare and GitHub settings changes have no PR; see `infrastructure-2026-12-05.md`.
 
 | Repo | PR | Cambio |
 |---|---|---|
@@ -15,6 +22,8 @@ Written by hand: the docs sync bot is retired. Server, Cloudflare and GitHub set
 | wavival-coding-config | #7 | Hook tests resolve hooks from the repo, not `~/.claude` |
 | wavival-coding-config | #8 | ci(ci): run every job on github-hosted runners (repo made public) |
 | terracore-back | #320 | ci(deploy): deploy stg and main from the terracore-vps runner |
+| terracore-back | #322 | build(deps): lock hashed dependencies and test inside the dev image |
+| mikairo-docs | #39 | feat(ui): add catalog-backed plans matrix |
 | luminaw-page | #45 | ci(ci): run every job on github-hosted runners (repo made public) |
 | terracore-back | #319 | fix(ci): grant packages read to the dev agent caller |
 | terracore-front | #278 | fix(ci): grant packages read to the dev agent caller |
@@ -27,6 +36,15 @@ Written by hand: the docs sync bot is retired. Server, Cloudflare and GitHub set
 | infrastructure | - | Production VPS firewall (Cloudflare only), n8n behind Cloudflare Tunnel and Access, build host SSH only |
 | infrastructure | - | Encrypted daily backups to Cloudflare R2 for every database and TerraCore media; TerraCore plaintext backups removed; restore tested |
 | infrastructure | - | `okroot-deploy` runner group allowlist restored |
+| blog-w | - | Primer sync: estado base en `fa73a54` |
+| luminaw-page | - | Primer sync: estado base en `43c69b3` |
+| terracore-back | - | Primer sync: estado base en `53c973f` |
+| terracore-front | - | Primer sync: estado base en `5ae0b1d` |
+| terracore-page | - | Primer sync: estado base en `1344c92` |
+| okroot-back | - | Primer sync: estado base en `dd36c14` |
+| okroot-front | - | Primer sync: estado base en `e67299b` |
+| okroot-page | - | Primer sync: estado base en `65d1092` |
+| agents | - | Primer sync: estado base en `bc80c74` |
 
 ## 2026-11-28
 

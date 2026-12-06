@@ -916,15 +916,19 @@
     justify-content: center;
     width: var(--w-size-control-sm);
     height: var(--w-size-control-sm);
-    border: var(--w-border-width-thin) solid var(--w-color-bg-surface);
+    border: var(--w-border-width-thin) solid var(--w-color-border-strong);
     border-radius: var(--w-radius-full);
-    background-color: var(--w-color-action-primary);
-    color: var(--w-color-text-on-action);
+    background-color: var(--w-color-bg-surface);
+    color: var(--w-color-text-primary);
+    box-shadow: var(--w-shadow-floating);
     cursor: pointer;
-    transition: background-color var(--w-duration-base) var(--w-easing-standard);
+    transition:
+      background-color var(--w-duration-base) var(--w-easing-standard),
+      color var(--w-duration-base) var(--w-easing-standard);
   }
   .w-avatar-upload__button:hover {
-    background-color: var(--w-color-action-primary-hover);
+    background-color: var(--w-color-bg-subtle);
+    color: var(--w-color-action-primary);
   }
   .w-avatar-upload__button:focus-visible {
     outline: var(--w-focus-ring-width) solid var(--w-color-focus-ring);
@@ -2384,29 +2388,35 @@
     outline: 2px solid var(--w-color-action-primary);
     outline-offset: 2px;
   }
+  /* Opening and closing fade both ways, backdrop included, so replacing one dialog with another
+     cross-fades instead of flashing the page underneath. */
   .w-dialog {
     transition:
-      opacity var(--w-duration-base) var(--w-easing-standard),
-      transform var(--w-duration-base) var(--w-easing-standard),
-      display var(--w-duration-base) allow-discrete,
-      overlay var(--w-duration-base) allow-discrete;
+      opacity var(--w-duration-moderate) var(--w-easing-standard),
+      transform var(--w-duration-moderate) var(--w-easing-standard),
+      display var(--w-duration-moderate) allow-discrete,
+      overlay var(--w-duration-moderate) allow-discrete;
     opacity: 0;
-    transform: translateY(var(--w-space-2));
+    transform: translateY(var(--w-space-2)) scale(0.98);
   }
   .w-dialog[open] {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
   .w-dialog::backdrop {
+    background-color: transparent;
     transition:
-      background-color var(--w-duration-base) var(--w-easing-standard),
-      display var(--w-duration-base) allow-discrete,
-      overlay var(--w-duration-base) allow-discrete;
+      background-color var(--w-duration-moderate) var(--w-easing-standard),
+      display var(--w-duration-moderate) allow-discrete,
+      overlay var(--w-duration-moderate) allow-discrete;
+  }
+  .w-dialog[open]::backdrop {
+    background-color: var(--w-color-scrim);
   }
   @starting-style {
     .w-dialog[open] {
       opacity: 0;
-      transform: translateY(var(--w-space-2));
+      transform: translateY(var(--w-space-2)) scale(0.98);
     }
     .w-dialog[open]::backdrop {
       background-color: transparent;

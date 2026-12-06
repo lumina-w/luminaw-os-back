@@ -193,8 +193,8 @@ a photo, `name` is required and provides both the initials and accessible name.
 Photos load lazily and asynchronously by default, with intrinsic dimensions to prevent layout
 shift; set `loading="eager"` for an above-the-fold image that needs priority.
 
-`AvatarUpload` is the avatar of a person changing their own photo: a round primary button with
-the `upload-simple` icon sits on the avatar's lower edge and opens the file selector. Name the
+`AvatarUpload` is the avatar of a person changing their own photo: a round button on the surface
+colour (bordered, so it reads on any photo or initials) with the `upload-simple` icon sits on the avatar's lower edge and opens the file selector. Name the
 button with `uploadLabel`; the caller uploads and validates, and sets `busy` meanwhile. Use it
 with `size="xl"` in profile editors instead of a `FileUpload`.
 
@@ -426,7 +426,9 @@ can be featured or wide. Article cards also support the tall layout.
 
 `Dialog` uses a native modal dialog and leaves its open state to the caller. Escape and a click
 on the backdrop call `onClose` (a press that starts inside the dialog, such as a text selection,
-never closes it). `ConfirmDialog` adds confirmation and cancellation actions and closes the same way.
+never closes it). Opening and closing fade, backdrop included, so closing one dialog while
+opening another in the same render cross-fades between them. `ConfirmDialog` adds confirmation
+and cancellation actions and closes the same way.
 
 - `tone="danger"` is for destructive confirmations: the confirm button becomes a red primary
   with the `trash` icon (override it with `confirmIcon`, for example for a revoke). The title asks

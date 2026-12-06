@@ -58,6 +58,18 @@ describe('generated files', () => {
     }
   });
 
+  it('keep the avatar upload button on the surface colour and fade dialogs out as well as in', () => {
+    const css = read('src/styles/components.css');
+    const button = css.slice(css.indexOf('.w-avatar-upload__button {'));
+    expect(button.slice(0, button.indexOf('}'))).toContain(
+      'background-color: var(--w-color-bg-surface);',
+    );
+    expect(css).toMatch(/\.w-dialog::backdrop \{\s*background-color: transparent;/);
+    expect(css).toMatch(
+      /\.w-dialog\[open\]::backdrop \{\s*background-color: var\(--w-color-scrim\);/,
+    );
+  });
+
   it('keep the media-query breakpoint literal equal to the token', () => {
     expect(read('src/styles/theme.css')).toContain(`--breakpoint-nav: ${tokens.breakpoint.nav};`);
   });

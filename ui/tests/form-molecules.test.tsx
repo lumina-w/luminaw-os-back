@@ -273,6 +273,28 @@ describe('Toast', () => {
   });
 });
 
+describe('ToastRegion placement', () => {
+  it('sits in the top corner when asked and moves into an open modal dialog', () => {
+    const toasts = [
+      { id: 't', tone: 'danger' as const, title: 'Not saved', children: 'Try again.' },
+    ];
+    const dialog = document.createElement('dialog');
+    document.body.append(dialog);
+    const { rerender } = render(
+      <ToastRegion onDismiss={() => undefined} placement="top-end" toasts={toasts} />,
+    );
+    const region = () => screen.getByRole('region', { name: 'Notifications' });
+    expect(region()).toHaveClass('w-toast-region--top-end');
+    expect(dialog).not.toContainElement(region());
+    // jsdom has no top layer: this stands in for showModal().
+    vi.spyOn(dialog, 'matches').mockImplementation((selector) => selector === ':modal');
+    act(() => dialog.setAttribute('open', ''));
+    rerender(<ToastRegion onDismiss={() => undefined} placement="top-end" toasts={toasts} />);
+    expect(dialog).toContainElement(region());
+    dialog.remove();
+  });
+});
+
 describe('CodeBlock copy', () => {
   it('copies the code and names the copied state for two seconds', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);

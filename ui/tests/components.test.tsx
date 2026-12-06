@@ -670,6 +670,29 @@ describe('AvatarUpload', () => {
     expect(onFiles).toHaveBeenCalledWith([file]);
   });
 
+  it('sends files outside accept to onReject, whatever the picker allowed', () => {
+    const onFiles = vi.fn();
+    const onReject = vi.fn();
+    const { container } = render(
+      <AvatarUpload
+        name="Ana"
+        uploadLabel="Change photo"
+        accept="image/png,image/jpeg,.webp"
+        onFiles={onFiles}
+        onReject={onReject}
+      />,
+    );
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const shell = new File(['#!/bin/sh'], 'run.sh', { type: 'application/x-sh' });
+    const php = new File(['<?php'], 'x.php', { type: 'application/x-php' });
+    fireEvent.change(input, { target: { files: [shell, php] } });
+    expect(onReject).toHaveBeenCalledWith([shell, php]);
+    expect(onFiles).not.toHaveBeenCalled();
+    const webp = new File(['img'], 'me.WEBP', { type: '' });
+    fireEvent.change(input, { target: { files: [webp] } });
+    expect(onFiles).toHaveBeenCalledWith([webp]);
+  });
+
   it('ignores clicks while busy', () => {
     const { container } = render(
       <AvatarUpload name="Ana" uploadLabel="Change photo" onFiles={() => undefined} busy />,

@@ -195,7 +195,9 @@ shift; set `loading="eager"` for an above-the-fold image that needs priority.
 
 `AvatarUpload` is the avatar of a person changing their own photo: a round button on the surface
 colour (bordered, so it reads on any photo or initials) with the `upload-simple` icon sits on the avatar's lower edge and opens the file selector. Name the
-button with `uploadLabel`; the caller uploads and validates, and sets `busy` meanwhile. Use it
+button with `uploadLabel`; the caller uploads and validates, and sets `busy` meanwhile. Files
+that do not match `accept` (MIME types or extensions) never reach `onFiles`: they go to
+`onReject`, for a danger toast. The server still checks the content. Use it
 with `size="xl"` in profile editors instead of a `FileUpload`.
 
 ## Utilities
@@ -367,7 +369,9 @@ Short message about something that just happened: saved, copied, published, fail
 names the state. Toasts slide in at the bottom right inside `ToastRegion` (render it once,
 polite announcements), pause while hovered or focused and leave after five seconds; `danger`
 toasts are announced at once and stay until closed. `useToasts()` keeps the list (`show`,
-`dismiss`). For messages that belong to the page flow, use `Notice`.
+`dismiss`). `placement="top-end"` moves the stack to the top right. While a modal `Dialog` is
+open, the region renders inside it, so toasts stay above the backdrop and can be closed. For
+messages that belong to the page flow, use `Notice`.
 
 Disabled controls require `disabledReason`, which explains why the action is unavailable.
 The reason appears in a tooltip and contributes to the accessible description. Disabled buttons,

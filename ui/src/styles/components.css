@@ -2785,6 +2785,10 @@
     gap: var(--w-layout-float-gap);
     width: min(24rem, calc(100vw - var(--w-layout-float-offset) * 2));
   }
+  .w-toast-region--top-end {
+    top: var(--w-layout-float-offset);
+    bottom: auto;
+  }
   .w-toast {
     --_toast-color: var(--w-color-status-info);
     display: flex;

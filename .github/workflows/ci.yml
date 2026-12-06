@@ -30,3 +30,5 @@ jobs:
 
   ci:
     uses: ./.github/workflows/product-ci.yml
+
+# checklist probe: a green PR that changes a workflow must wait for the owner

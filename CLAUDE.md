@@ -2,6 +2,14 @@
 
 Lúmina W OS: private Django panel (server-rendered templates, Tailwind CSS) for Lúmina W products, services, clients, sales, tools and process guides. Deployed on the shared Hostinger VPS: CD (`cd.yml`) builds the `Dockerfile` image on push to `stg`/`main`, pushes it to GHCR and deploys it by digest with `deploy/`; this repo also versions the VPS shared edge (`deploy/edge`, ports 80 and 443, installed by root into `/opt/shared-edge`) in front of Lúmina OS, TerraCore, Mikairo and OKroot. It is the destination of the Lumina OS commercial integration (product data pulled from TerraCore, OKRoot and Mikairo internal APIs), so treat it as a system that will hold consolidated commercial data.
 
+## Lúmina W agent standard
+
+@.agents/agent-standard.md
+
+Byte-for-byte copy of `docs/agent-standard.md` in
+`lumina-w/engineering-standards` (`v0.16.1`). Not edited here. The rest of
+this file is specific to this repo and wins where they overlap.
+
 ## Commands
 
 ```bash
@@ -10,12 +18,13 @@ python manage.py test -v 2                          # test suite of os_ui and in
 python manage.py check                              # system checks
 python manage.py makemigrations --check --dry-run   # no missing migrations
 npm run css:build                                   # Tailwind build into os_ui/static/os_ui/css/app.css
+pip-compile --allow-unsafe --generate-hashes --strip-extras --output-file=requirements.txt requirements.in  # after editing requirements.in (direct pins), Python 3.11
 python manage.py load_portfolio_data                # idempotent catalogue seed, never in production
 python manage.py sync_integrations due              # the due pulls by hand; the production-only `sync` worker runs them every 5 minutes as the `integrations.sync_due` queue task; other jobs: meta, events, incremental, full, activity, profile, catalog, metrics
 python manage.py procrastinate worker --queues sync,work  # job queue worker (procrastinate, PostgreSQL only; on SQLite the queue migrations are skipped)
 ```
 
-CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations commands, `check --deploy --fail-level WARNING` with production-like settings, `npm ci && npm run css:build`, and gitleaks on every PR commit. A test key or secret must never appear as a literal in any commit, not only the final tree. `qa.yml` runs the QA agent (`lumina-w/agents` `qa-agent.yml`) when an issue gets `testing-qa-ready`: it validates what is on `dev`, closes the issue when it passes and files a `bug` + `dev-ft-ready` issue when it fails. `claude.yml` runs the dev agent (`lumina-w/agents` `dev-agent.yml`): an issue labeled `dev-ft-ready` or `dev-ft-small` becomes a PR against `dev`, `@claude` on a PR asks it to iterate, and a failed CI on its own PR (label `dev-agent`) triggers up to two fix rounds. It may only run the done-criteria commands of this file. `docs-sync.yml` (`lumina-w/agents` `docs-sync.yml`) keeps `docs/lumina-w/` and `docs/products/<product>/` current from the `dev` branch of each product's repos, one scheduled job per folder an hour apart, each driven by the folder's `docs-sync.config.yml`; it opens a PR against `dev` that merges itself.
+CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations commands and `check --deploy --fail-level WARNING` with production-like settings inside the `dev` stage of `Dockerfile` (nothing Python installs on the runner), builds the `runtime` stage (which runs `npm ci && npm run css:build` in its `assets` stage), and runs gitleaks on every PR commit. A test key or secret must never appear as a literal in any commit, not only the final tree. `qa.yml` runs the QA agent (`lumina-w/agents` `qa-agent.yml`) when an issue gets `testing-qa-ready`: it validates what is on `dev`, closes the issue when it passes and files a `bug` + `dev-ft-ready` issue when it fails. `claude.yml` runs the dev agent (`lumina-w/agents` `dev-agent.yml`): an issue labeled `dev-ft-ready` or `dev-ft-small` becomes a PR against `dev`, `@claude` on a PR asks it to iterate, and a failed CI on its own PR (label `dev-agent`) triggers up to two fix rounds. It may only run the done-criteria commands of this file. `docs-sync.yml` (`lumina-w/agents` `docs-sync.yml`) keeps `docs/lumina-w/` and `docs/products/<product>/` current from the `dev` branch of each product's repos, one scheduled job per folder an hour apart, each driven by the folder's `docs-sync.config.yml`; it opens a PR against `dev` that merges itself.
 
 ## Architecture
 
@@ -45,7 +54,7 @@ CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations c
 - `public_api/`: strict read-only allowlist JSON API (`/api/public/v1/services/`, `/api/public/v1/products/`, `/api/public/v1/products/<slug>/`, `/api/public/v1/landing/`, `/api/public/v1/help/`) for `luminaw-page` and the product help centers. Exposes only `state=active` and `is_public=True` catalog records with ES/EN copy (`?lang=es|en|all`), optionally gated by `PUBLIC_CATALOG_TOKEN`. Never exposes clients, internal notes, or private integration records.
 - `public_api/`: the catalog remains a strict read-only allowlist API for active public products and services. The separate `/api/public/v1/leads/` accepts verified submissions only from configured exact origins; it is disabled by default. The authenticated commercial API offers `/api/v1/leads/` for scoped reads and owner-only qualification and conversion. Neither API exposes clients, internal notes or private integration records.
 - `os_ui/templates/`: Atomic Design (`atoms`, `molecules`, `organisms`, `layouts`, `pages`). Add a component at the lowest valid level, document it in `docs/components.md` and use the semantic tokens in `docs/design-tokens.md`, never raw colours.
-- `docs/`: `architecture.md`, `operations.md` (VPS deploy, edge, backup, restore), `components.md`, `design-tokens.md`, `roadmap.md`, `business-os-roadmap.md` (phased plan of the 16-module business operating system), `business-os-ui-phase-1.md` (Phase 1 UI structure), `ipi-program/` (product-integration program records), and `products/terracore/` (TerraCore internal and commercial product documentation, moved from `terracore-docs`), `products/okroot/` (OKroot internal product documentation, moved from `okroot-docs`) and `lumina-w/` (Lúmina W internal company documentation: business model, commercial, git flow, dev agent, secrets map; moved from `luminaw-docs`). The public `*-docs` repositories hold only public customer documentation. Keep them true when the code changes.
+- `docs/`: `architecture.md`, `operations.md` (VPS deploy, edge, backup, restore), `components.md`, `design-tokens.md`, `roadmap.md`, `business-os-roadmap.md` (phased plan of the 16-module business operating system), `business-os-ui-phase-1.md` (Phase 1 UI structure), `ipi-program/` (product-integration program records), and `products/terracore/` (TerraCore internal and commercial product documentation, moved from `terracore-docs`), `products/okroot/` (OKroot internal product documentation, moved from `okroot-docs`) and `lumina-w/` (Lúmina W internal company documentation: business model, commercial, git flow, dev agent, secrets map, infrastructure and backups; moved from `luminaw-docs`). The public `*-docs` repositories hold only public customer documentation. Keep them true when the code changes.
 
 ## Conventions
 

@@ -5,8 +5,28 @@
 
 ## 2026-12-05
 
+The sync's first-run rows mark each repo's base commit; the other rows were written by hand. Server, Cloudflare and GitHub settings changes have no PR; see `infrastructure-2026-12-05.md`.
+
 | Repo | PR | Cambio |
 |---|---|---|
+| engineering-standards | #42 | docs(docs): mark the claude instructions copy of wavival-coding-config |
+| wavival-coding-config | #5 | Global hooks, `check-instructions.sh` and the hooks block of `settings.json` versioned |
+| wavival-coding-config | #6 | CI, auto-merge, daily sync of `claude/CLAUDE.md` from engineering-standards and the `update_config.sh` hook |
+| wavival-coding-config | #7 | Hook tests resolve hooks from the repo, not `~/.claude` |
+| wavival-coding-config | #8 | ci(ci): run every job on github-hosted runners (repo made public) |
+| terracore-back | #320 | ci(deploy): deploy stg and main from the terracore-vps runner |
+| luminaw-page | #45 | ci(ci): run every job on github-hosted runners (repo made public) |
+| terracore-back | #319 | fix(ci): grant packages read to the dev agent caller |
+| terracore-front | #278 | fix(ci): grant packages read to the dev agent caller |
+| terracore-page | #177 | fix(ci): grant packages read to the dev agent caller |
+| okroot-back | #96 | fix(ci): grant packages read to the dev agent caller |
+| okroot-front | #94 | fix(ci): grant packages read to the dev agent caller |
+| okroot-page | #60 | fix(ci): grant packages read to the dev agent caller |
+| blog-w | #97 | fix(ci): grant packages read to the dev agent caller |
+| luminaw-page | #44 | fix(ci): grant packages read to the dev agent caller |
+| infrastructure | - | Production VPS firewall (Cloudflare only), n8n behind Cloudflare Tunnel and Access, build host SSH only |
+| infrastructure | - | Encrypted daily backups to Cloudflare R2 for every database and TerraCore media; TerraCore plaintext backups removed; restore tested |
+| infrastructure | - | `okroot-deploy` runner group allowlist restored |
 | blog-w | - | Primer sync: estado base en `fa73a54` |
 | luminaw-page | - | Primer sync: estado base en `43c69b3` |
 | terracore-back | - | Primer sync: estado base en `53c973f` |

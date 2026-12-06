@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   gitleaks:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v0.19.4
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v0.19.5
     # gitleaks-action lists the PR's commits to scan only the diff, which
     # needs pull-requests: read. GITLEAKS_LICENSE has to exist in both the
     # Actions and the Dependabot secret stores (see shared-gitleaks.yml).

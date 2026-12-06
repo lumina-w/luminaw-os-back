@@ -31,7 +31,10 @@ const invitation: Invitation = {
 const pendingPerson: Person = {
   id: 9,
   kind: 'human',
-  email: 'dana@example.com',
+  email: 'ddev@luminaw.co',
+  username: 'ddev',
+  first_name: 'Dana',
+  last_name: 'Dev',
   full_name: 'Dana Dev',
   role: 'development',
   status: 'pending',
@@ -137,6 +140,32 @@ describe('People and invitations', () => {
     await waitFor(() =>
       expect(calls.some((call) => call.url === '/api/v1/people/9/approve/')).toBe(true),
     );
+  });
+
+  it('lets the owner rename a collaborator while username and email stay derived', async () => {
+    const calls = stubApi({
+      'GET /api/v1/people/': [200, [pendingPerson]],
+      'GET /api/v1/products/': [200, [product]],
+      'PATCH /api/v1/people/9/': [200, pendingPerson],
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<PeoplePage />);
+    await user.click(await screen.findByRole('button', { name: 'Edit Dana Dev' }));
+    const username = screen.getByRole('textbox', { name: /^username/i });
+    expect(username).toHaveValue('ddev');
+    await user.type(username, 'x');
+    expect(username).toHaveValue('ddev');
+    expect(screen.getByRole('textbox', { name: /^email/i })).toHaveValue('ddev@luminaw.co');
+    const last = screen.getByRole('textbox', { name: /last name/i });
+    await user.clear(last);
+    await user.type(last, 'Ramírez Gómez');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(calls.some((call) => call.method === 'PATCH')).toBe(true));
+    const patch = calls.find((call) => call.method === 'PATCH')!;
+    expect(JSON.parse(patch.body!)).toMatchObject({
+      first_name: 'Dana',
+      last_name: 'Ramírez Gómez',
+    });
   });
 
   it('accepts an invitation and continues to two-step setup', async () => {

@@ -169,6 +169,8 @@ export const translations = {
       sentForApproval: 'Sent for approval. The change applies once the owner approves it.',
     },
     people: {
+      identityFromName:
+        'The username and the company email follow from the first name initial and the first surname.',
       role: 'Role',
       sections: 'Sections',
       products: 'Assigned products',
@@ -1710,6 +1712,8 @@ export const translations = {
         'Enviado a aprobación. El cambio se aplica cuando la propietaria lo apruebe.',
     },
     people: {
+      identityFromName:
+        'El usuario y el correo de empresa salen de la inicial del nombre y el primer apellido.',
       role: 'Rol',
       sections: 'Secciones',
       products: 'Productos asignados',

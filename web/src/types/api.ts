@@ -913,6 +913,10 @@ export interface Person {
   id: number;
   kind: PrincipalKind;
   email: string;
+  /** Collaborators: initial of the first name plus the first surname; the email is it on the company domain. */
+  username: string;
+  first_name: string;
+  last_name: string;
   full_name: string;
   role: RoleName;
   status: AccountStatus;

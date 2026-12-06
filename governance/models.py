@@ -352,6 +352,7 @@ class PersonProfile(models.Model):
     job_title = models.CharField(max_length=120, blank=True)
     id_document_type = models.CharField(max_length=3, choices=DocumentType.choices, blank=True)
     id_document = models.CharField(max_length=40, blank=True)
+    phone = models.CharField(max_length=20, blank=True, help_text="Work phone, digits with an optional leading +.")
     birth_date = models.DateField(null=True, blank=True)
     language = models.CharField(max_length=2, choices=Language.choices, blank=True, help_text="Blank follows the browser.")
     timezone = models.CharField(max_length=64, default="America/Bogota")

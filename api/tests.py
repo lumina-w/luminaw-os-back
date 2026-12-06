@@ -885,7 +885,7 @@ class SelfServiceProfileTests(APITestCaseBase):
 
     def test_only_the_owner_changes_company_and_personal_data(self):
         reader = self._make_user("reader_person", "os-read-only")
-        for change in ({"first_name": "X"}, {"last_name": "Y"}, {"email": "reader.p@luminaw.co"}, {"job_title": "Boss"}, {"id_document": "12345"}, {"id_document_type": "cc"}, {"birth_date": "1990-01-01"}):
+        for change in ({"first_name": "X"}, {"last_name": "Y"}, {"email": "reader.p@luminaw.co"}, {"job_title": "Boss"}, {"id_document": "12345"}, {"id_document_type": "cc"}, {"phone": "3001234567"}, {"birth_date": "1990-01-01"}):
             response = self.client.patch("/api/v1/profile/", change, content_type="application/json")
             self.assertEqual(response.status_code, 403, change)
             self.assertEqual(response.json()["code"], "owner_only")
@@ -956,12 +956,12 @@ class SelfServiceProfileTests(APITestCaseBase):
         self.assertEqual(kinds, {"change", "sign_in"})
 
     def test_activity_pages_through_the_whole_history(self):
-        for index in range(12):
+        for index in range(25):
             self.client.patch("/api/v1/profile/", {"timezone": "UTC" if index % 2 else "America/Bogota"}, content_type="application/json")
         first = self.client.get("/api/v1/profile/activity/").json()
         total = first["count"]
-        self.assertGreaterEqual(total, 12)
-        self.assertEqual(len(first["results"]), 10)
+        self.assertGreaterEqual(total, 25)
+        self.assertEqual(len(first["results"]), min(total, 20))
         seen = [item["at"] for item in first["results"]]
         page = 2
         while len(seen) < total:
@@ -997,6 +997,11 @@ class SelfServiceProfileTests(APITestCaseBase):
             self.assertEqual(self.client.patch("/api/v1/profile/", payload, content_type="application/json").status_code, code, payload)
         details = self.client.get("/api/v1/profile/details/").json()
         self.assertEqual((details["id_document_type"], details["id_document"]), ("pa", "AB123456"))
+
+    def test_phone_takes_digits_with_an_optional_plus(self):
+        for phone, code in (("+57 300 123 4567", 200), ("3001234567", 200), ("300-ABC-4567", 400), ("12", 400)):
+            self.assertEqual(self.client.patch("/api/v1/profile/", {"phone": phone}, content_type="application/json").status_code, code, phone)
+        self.assertEqual(self.client.get("/api/v1/profile/details/").json()["phone"], "3001234567")
 
     def test_the_owner_sets_id_document_and_birth_date(self):
         payload = {"id_document": "1020304050", "birth_date": "1990-05-17"}

@@ -51,10 +51,10 @@ PHOTO_SIZE = 512
 PHOTO_FORMATS = {"JPEG", "PNG", "WEBP"}
 NAME_FIELDS = ("first_name", "last_name", "username", "email")
 PENDING_DEVICE_NAME = "Authenticator app (pending replacement)"
-PROFILE_FIELDS = ("job_title", "id_document_type", "id_document", "birth_date", "language", "timezone")
+PROFILE_FIELDS = ("job_title", "id_document_type", "id_document", "phone", "birth_date", "language", "timezone")
 # Company and personal data only the owner changes; language and time zone are everyone's.
-OWNER_PROFILE_FIELDS = ("job_title", "id_document_type", "id_document", "birth_date")
-ACTIVITY_PAGE_SIZE = 10
+OWNER_PROFILE_FIELDS = ("job_title", "id_document_type", "id_document", "phone", "birth_date")
+ACTIVITY_PAGE_SIZE = 20
 
 
 def _clean(value):
@@ -111,6 +111,8 @@ def _payload(request):
 DOCUMENT_NUMBER = re.compile(r"^[0-9]{4,15}$")
 # Passports carry letters too.
 PASSPORT_NUMBER = re.compile(r"^[A-Z0-9]{5,20}$")
+# Digits, an optional leading "+", and spaces or hyphens between groups.
+PHONE_NUMBER = re.compile(r"^\+?[0-9](?:[ -]?[0-9]){6,14}$")
 
 
 class ProfileUpdateSerializer(serializers.Serializer):
@@ -121,6 +123,7 @@ class ProfileUpdateSerializer(serializers.Serializer):
     job_title = serializers.CharField(max_length=120, required=False)
     id_document_type = serializers.ChoiceField(choices=PersonProfile.DocumentType.choices, required=False)
     id_document = serializers.CharField(max_length=40, required=False)
+    phone = serializers.CharField(max_length=20, required=False)
     birth_date = serializers.DateField(required=False)
     language = serializers.ChoiceField(choices=[("", "Browser"), *PersonProfile.Language.choices], required=False)
     timezone = serializers.CharField(max_length=64, required=False)
@@ -148,6 +151,12 @@ class ProfileUpdateSerializer(serializers.Serializer):
                 raise serializers.ValidationError({"id_document": [message]})
             attrs["id_document"] = number
         return attrs
+
+    def validate_phone(self, value):
+        value = value.strip()
+        if not PHONE_NUMBER.match(value):
+            raise serializers.ValidationError("Use digits, with an optional leading +.")
+        return value
 
     def validate_birth_date(self, value):
         if value > timezone.localdate() or value.year < 1900:
@@ -398,6 +407,7 @@ def profile_details(request):
             "job_title": profile.job_title,
             "id_document_type": profile.id_document_type,
             "id_document": profile.id_document,
+            "phone": profile.phone,
             "birth_date": _plain(profile.birth_date),
             "departments": [{"key": key, "label": Department(key).label} for key in departments if key in Department.values],
             "all_products": product_ids is None,

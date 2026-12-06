@@ -1,7 +1,14 @@
 # Lúmina W - Changelog
 
-> Última actualización: 2026-12-05
+> Última actualización: 2026-12-06
 > Generado por el sync desde `git log` de la rama de cada repo fuente.
+
+## 2026-12-06
+
+| Repo | PR | Cambio |
+|---|---|---|
+| luminaw-os-front | #48 | feat(ui): add the product technical profile screen |
+| okroot-front | #100 | build(deps): pin image bases by digest and cache image builds |
 
 ## 2026-12-05
 
@@ -15,6 +22,8 @@ Written by hand: the docs sync bot is retired. Server, Cloudflare and GitHub set
 | wavival-coding-config | #7 | Hook tests resolve hooks from the repo, not `~/.claude` |
 | wavival-coding-config | #8 | ci(ci): run every job on github-hosted runners (repo made public) |
 | terracore-back | #320 | ci(deploy): deploy stg and main from the terracore-vps runner |
+| terracore-back | #322 | build(deps): lock hashed dependencies and test inside the dev image |
+| mikairo-docs | #39 | feat(ui): add catalog-backed plans matrix |
 | luminaw-page | #45 | ci(ci): run every job on github-hosted runners (repo made public) |
 | terracore-back | #319 | fix(ci): grant packages read to the dev agent caller |
 | terracore-front | #278 | fix(ci): grant packages read to the dev agent caller |

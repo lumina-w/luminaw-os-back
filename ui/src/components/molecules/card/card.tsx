@@ -25,6 +25,8 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
   media?: ReactNode;
   /** Place media at the edge or inside the card padding. */
   mediaPlacement?: 'edge' | 'inset';
+  /** `spacious` for a lone panel such as a sign-in card: `--w-space-8` instead of `--w-space-6`. */
+  padding?: 'default' | 'spacious';
 }
 
 type CardImage = Pick<FigureProps, 'src' | 'alt'>;
@@ -271,6 +273,7 @@ export function Card({
   variant = 'bordered',
   media,
   mediaPlacement = 'edge',
+  padding = 'default',
   className,
   children,
   ...props
@@ -280,6 +283,7 @@ export function Card({
       className={cn(
         'w-card',
         `w-card--${variant}`,
+        padding === 'spacious' && 'w-card--spacious',
         Boolean(media) && 'w-card--media',
         Boolean(media) && `w-card--media-${mediaPlacement}`,
         className,

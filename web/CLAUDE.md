@@ -4,10 +4,12 @@ Lúmina W OS Frontend (`lumina-w/luminaw-os-front`): React 19 + TypeScript + Vit
 
 ## Lúmina W agent standard
 
+@AGENTS.md
+
 @.agents/agent-standard.md
 
 Byte-for-byte copy of `docs/agent-standard.md` in
-`lumina-w/engineering-standards` (`v0.16.1`). Not edited here. The rest of
+`lumina-w/engineering-standards` (`v0.23.0`). Not edited here. The rest of
 this file is specific to this repo and wins where they overlap.
 
 ## Commands

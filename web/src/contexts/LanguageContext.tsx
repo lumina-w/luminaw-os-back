@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { translations, type Locale, type Translations } from '../i18n/translations';
 
 interface LanguageContextValue {
@@ -26,7 +26,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, locale);
   }, [locale]);
 
-  const setLocale = (next: Locale) => setLocaleState(next);
+  const setLocale = useCallback((next: Locale) => setLocaleState(next), []);
   const toggleLocale = () => setLocaleState((prev) => (prev === 'en' ? 'es' : 'en'));
 
   return (

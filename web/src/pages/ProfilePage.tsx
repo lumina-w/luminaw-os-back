@@ -2,8 +2,10 @@ import { useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Avatar, Badge, Button, Card, Divider, Heading, List, Notice, Text } from '@lumina-w/w-ui';
 import { ProfileEditDialog } from '../components/profile/ProfileEditDialog';
+import { dateFormatter, useProfileData } from '../components/profile/useProfileData';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import type { ProfileActivityItem, ProfileDetails, Section } from '../types/api';
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -22,6 +24,28 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="grid gap-(--w-space-4)">
+      <Heading level={3} variant="heading-xs">
+        {title}
+      </Heading>
+      <dl className="grid gap-(--w-space-4) sm:grid-cols-2">{children}</dl>
+    </section>
+  );
+}
+
+function Items({ items }: { items: string[] }) {
+  if (!items.length) return <>-</>;
+  return (
+    <List marker="check">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </List>
+  );
+}
+
 /** Read-only account summary; every change happens in the edit dialog. */
 export function ProfilePage() {
   const { auth, logout } = useAuth();
@@ -30,18 +54,27 @@ export function ProfilePage() {
   const navigate = useNavigate();
   const location = useLocation();
   const user = auth.user;
-  const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
 
   const [editing, setEditing] = useState(false);
+  const [revision, setRevision] = useState(0);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(
     Boolean((location.state as { signOutFailed?: boolean } | null)?.signOutFailed),
   );
+  const details = useProfileData<ProfileDetails>('/api/v1/profile/details/', revision);
+  const activity = useProfileData<ProfileActivityItem[]>('/api/v1/profile/activity/', revision);
 
   if (!user) return null;
 
+  const dates = dateFormatter(locale, user.timezone);
+  const when = (value: string | null | undefined, empty = '-') =>
+    value ? dates.format(new Date(value)) : empty;
   const name = user.full_name || user.username;
   const role = p.roles[user.role ?? 'user'];
+  const info = details.data;
+  const events = Array.isArray(activity.data) ? activity.data : null;
+  const sectionNames = (sections: Section[]) =>
+    sections.map((section) => t.people.sectionNames[section]);
 
   async function handleSignOut() {
     if (signingOut) return;
@@ -57,6 +90,13 @@ export function ProfilePage() {
     }
   }
 
+  function describe(item: ProfileActivityItem) {
+    if (item.kind === 'sign_in') return p.signInEvent;
+    const action = t.audit.actions[item.action as keyof typeof t.audit.actions] ?? item.action;
+    const object = item.note || t.audit.objects[item.object_type] || item.object_type;
+    return t.audit.title.replace('{action}', action).replace('{object}', object);
+  }
+
   return (
     <div className="mx-auto grid w-full max-w-(--w-breakpoint-md) gap-(--w-space-6)">
       <Card className="grid gap-(--w-space-6) wrap-anywhere">
@@ -70,6 +110,7 @@ export function ProfilePage() {
             <Heading level={2} variant="heading-sm">
               {name}
             </Heading>
+            {info?.job_title && <Text variant="body-sm">{info.job_title}</Text>}
             <Text variant="body-sm" tone="secondary">
               {user.email || user.username}
             </Text>
@@ -80,40 +121,97 @@ export function ProfilePage() {
           </Button>
         </div>
 
+        {details.failed && <Notice tone="warning">{p.detailsLoadError}</Notice>}
+
         <Divider />
 
-        <dl className="grid gap-(--w-space-4) sm:grid-cols-2">
+        <Group title={p.nameGroup}>
           <Detail label={p.firstName}>{user.first_name || '-'}</Detail>
           <Detail label={p.lastName}>{user.last_name || '-'}</Detail>
           <Detail label={p.username}>{user.username}</Detail>
           <Detail label={p.email}>{user.email || '-'}</Detail>
+          <Detail label={p.jobTitle}>{info?.job_title || '-'}</Detail>
+        </Group>
+
+        <Divider />
+
+        <Group title={p.organizationGroup}>
           <Detail label={p.role}>
             {role}
             <Text as="em" variant="caption-sm" tone="secondary" className="block">
               {p.roleHint}
             </Text>
           </Detail>
-          <Detail label={p.sections}>
-            {user.sections.length ? (
-              <List marker="check">
-                {user.sections.map((section) => (
-                  <li key={section}>{t.people.sectionNames[section]}</li>
-                ))}
-              </List>
+          <Detail label={p.department}>
+            {info?.department
+              ? (t.work.departments[info.department] ?? info.department_label)
+              : '-'}
+          </Detail>
+          <Detail label={p.products}>
+            {info?.all_products ? (
+              p.allProducts
             ) : (
-              '-'
+              <Items items={(info?.products ?? []).map((product) => product.name)} />
             )}
           </Detail>
-          <Detail label={p.twoFactor}>{auth.mfa_enrolled ? p.twoFactorOn : '-'}</Detail>
-          {user.date_joined && (
-            <Detail label={p.memberSince}>{dates.format(new Date(user.date_joined))}</Detail>
-          )}
-          {user.last_login !== undefined && (
-            <Detail label={p.lastLogin}>
-              {user.last_login ? dates.format(new Date(user.last_login)) : p.never}
+          <Detail label={p.sections}>
+            <Items items={sectionNames(user.sections ?? [])} />
+          </Detail>
+          {(user.requestable_sections ?? []).length > 0 && (
+            <Detail label={p.requestableSections}>
+              <Items items={sectionNames(user.requestable_sections)} />
             </Detail>
           )}
-        </dl>
+        </Group>
+
+        <Divider />
+
+        <Group title={p.accountInfoGroup}>
+          <Detail label={p.accountStatus}>
+            {user.account_status ? p.statuses[user.account_status] : '-'}
+          </Detail>
+          <Detail label={p.memberSince}>{when(user.date_joined)}</Detail>
+          <Detail label={p.lastLogin}>{when(user.last_login, p.never)}</Detail>
+          {info?.invited_by && <Detail label={p.invitedBy}>{info.invited_by}</Detail>}
+          {info?.approved_at && <Detail label={p.approvedAt}>{when(info.approved_at)}</Detail>}
+        </Group>
+
+        <Divider />
+
+        <Group title={p.securityGroup}>
+          <Detail label={p.twoFactor}>{auth.mfa_enrolled ? p.twoFactorOn : '-'}</Detail>
+          <Detail label={p.mfaSince}>{when(info?.mfa_since)}</Detail>
+          <Detail label={p.passwordChangedAt}>{when(info?.password_changed_at)}</Detail>
+          <Detail label={p.timezone}>{user.timezone || '-'}</Detail>
+        </Group>
+
+        <Divider />
+
+        <section className="grid gap-(--w-space-4)">
+          <Heading level={3} variant="heading-xs">
+            {p.activity}
+          </Heading>
+          {activity.failed ? (
+            <Notice tone="warning">{p.activityLoadError}</Notice>
+          ) : events && events.length === 0 ? (
+            <Text variant="body-sm" tone="secondary">
+              {p.activityEmpty}
+            </Text>
+          ) : (
+            <List marker="check">
+              {(events ?? []).map((item) => (
+                <li key={`${item.kind}-${item.at}-${item.action}-${item.object_label}`}>
+                  <Text as="span" variant="body-sm">
+                    {describe(item)}
+                  </Text>{' '}
+                  <Text as="span" variant="caption" tone="secondary">
+                    {when(item.at)}
+                  </Text>
+                </li>
+              ))}
+            </List>
+          )}
+        </section>
 
         {signOutFailed && <Notice tone="danger">{p.signOutError}</Notice>}
         <Button
@@ -129,7 +227,14 @@ export function ProfilePage() {
         </Button>
       </Card>
 
-      <ProfileEditDialog open={editing} onClose={() => setEditing(false)} />
+      <ProfileEditDialog
+        open={editing}
+        details={info}
+        onClose={() => {
+          setEditing(false);
+          setRevision((value) => value + 1);
+        }}
+      />
     </div>
   );
 }

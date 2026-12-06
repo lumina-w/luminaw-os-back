@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../contexts/LanguageContext';
-import type { AuthState, UserSummary } from '../types/api';
+import type { AuthState, ProfileDetails, ProfileSession, UserSummary } from '../types/api';
 import { ProfilePage } from './ProfilePage';
 
 const user: UserSummary = {
@@ -40,6 +40,42 @@ const collaborator: AuthState = {
 };
 const owner: AuthState = { ...collaborator, user: { ...user, role: 'owner' } };
 let auth: AuthState = collaborator;
+const details: ProfileDetails = {
+  job_title: 'Frontend developer',
+  department: 'engineering',
+  department_label: 'Engineering',
+  all_products: false,
+  products: [{ id: 1, name: 'TerraCore' }],
+  sections: ['catalog', 'technical'],
+  requestable_sections: [],
+  can_request_changes: false,
+  account_status: 'active',
+  date_joined: '2026-01-10T15:00:00Z',
+  last_login: null,
+  invited_by: 'Ana Owner',
+  invited_at: '2026-01-09T15:00:00Z',
+  approved_at: '2026-01-10T16:00:00Z',
+  mfa_since: '2026-01-10T15:30:00Z',
+  password_changed_at: null,
+  language: '',
+  timezone: 'America/Bogota',
+};
+let sessions: ProfileSession[] = [];
+/** Profile reads every test makes on the way; kept out of `calls`. */
+const READS: Record<string, () => unknown> = {
+  '/api/v1/profile/details/': () => details,
+  '/api/v1/profile/activity/': () => [
+    {
+      kind: 'sign_in',
+      action: 'login',
+      object_type: '',
+      object_label: '',
+      note: '',
+      at: '2026-02-01T10:00:00Z',
+    },
+  ],
+  '/api/v1/profile/sessions/': () => sessions,
+};
 const setAuthState = vi.fn();
 
 vi.mock('../contexts/AuthContext', () => ({
@@ -60,6 +96,16 @@ function renderProfile(answer: (call: Call) => [number, unknown] = () => [200, a
           status: 200,
           text: async () => JSON.stringify({ csrfToken: 't' }),
           json: async () => ({ csrfToken: 't' }),
+        };
+      }
+      const read = call.method === 'GET' ? READS[url] : undefined;
+      if (read) {
+        const payload = read();
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify(payload),
+          json: async () => payload,
         };
       }
       calls.push(call);
@@ -92,13 +138,20 @@ describe('ProfilePage', () => {
     localStorage.clear();
     setAuthState.mockReset();
     auth = collaborator;
+    sessions = [];
   });
 
-  it('only shows the account details, with sections as a list and sign-out in the card', () => {
+  it('only shows the account details, with sections as a list and sign-out in the card', async () => {
     renderProfile();
+    expect(await screen.findByText('Ana Owner')).toBeInTheDocument();
     expect(screen.getByText('The owner assigns roles in Users and roles.').tagName).toBe('EM');
-    const sections = screen.getAllByRole('listitem').map((item) => item.textContent);
-    expect(sections).toEqual(['Products and services', 'Links, tools and procedures']);
+    const items = screen.getAllByRole('listitem').map((item) => item.textContent);
+    expect(items).toEqual(
+      expect.arrayContaining(['TerraCore', 'Products and services', 'Links, tools and procedures']),
+    );
+    expect(screen.getAllByText('Frontend developer').length).toBeGreaterThan(0);
+    expect(screen.getByText('Engineering')).toBeInTheDocument();
+    expect(screen.getByText('Signed in', { exact: false })).toBeInTheDocument();
     expect(screen.getByText('Authenticator app enabled')).toBeInTheDocument();
     expect(screen.getByText('Never')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
@@ -106,7 +159,7 @@ describe('ProfilePage', () => {
     expect(screen.queryByRole('textbox', { name: /first name/i })).not.toBeInTheDocument();
   });
 
-  it('shows a collaborator their personal data locked, without a save button', async () => {
+  it('shows a collaborator their company data locked and saves only preferences', async () => {
     renderProfile();
     await openEditor();
     expect(screen.getByRole('tab', { name: 'Personal data' })).toHaveAttribute(
@@ -114,13 +167,61 @@ describe('ProfilePage', () => {
       'true',
     );
     expect(screen.getByRole('button', { name: 'Change profile photo' })).toBeInTheDocument();
-    for (const name of [/first name/i, /last name/i, /^email/i, /^username/i, /^role/i]) {
+    for (const name of [
+      /first name/i,
+      /last name/i,
+      /^email/i,
+      /^username/i,
+      /job title/i,
+      /^role/i,
+    ]) {
       const input = screen.getByRole('textbox', { name }) as HTMLInputElement;
       const before = input.value;
       await userEvent.type(input, 'x');
       expect(input.value).toBe(before);
     }
-    expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
+    const calls = (fetch as unknown as { mock: { calls: [string, RequestInit][] } }).mock.calls;
+    await userEvent.click(screen.getByRole('combobox', { name: /language/i }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Spanish' }));
+    await userEvent.click(screen.getByRole('button', { name: /save changes|guardar cambios/i }));
+    await waitFor(() => expect(setAuthState).toHaveBeenCalled());
+    const patch = calls.find(
+      ([url, init]) => url === '/api/v1/profile/' && init.method === 'PATCH',
+    );
+    expect(JSON.parse(patch![1].body as string)).toEqual({
+      language: 'es',
+      timezone: 'America/Bogota',
+    });
+  });
+
+  it('lists active sessions and ends another one', async () => {
+    sessions = [
+      {
+        id: 1,
+        user_agent: 'Firefox',
+        created_at: '2026-02-01T10:00:00Z',
+        expires_at: '2026-02-01T18:00:00Z',
+        current: true,
+      },
+      {
+        id: 2,
+        user_agent: 'Phone',
+        created_at: '2026-02-02T10:00:00Z',
+        expires_at: '2026-02-02T18:00:00Z',
+        current: false,
+      },
+    ];
+    const calls = renderProfile(() => [204, null]);
+    await openEditor('Security');
+    expect(await screen.findByText('Phone')).toBeInTheDocument();
+    expect(screen.getByText('This session')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'End session' })).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: 'End session' }));
+    await waitFor(() =>
+      expect(calls).toContainEqual(
+        expect.objectContaining({ url: '/api/v1/profile/sessions/2/', method: 'DELETE' }),
+      ),
+    );
   });
 
   it('lets the owner save name and username with one button', async () => {
@@ -137,9 +238,12 @@ describe('ProfilePage', () => {
     await screen.findByText('Changes saved.');
     expect(calls[0]).toMatchObject({ url: '/api/v1/profile/', method: 'PATCH' });
     expect(JSON.parse(calls[0].body as string)).toEqual({
+      language: '',
+      timezone: 'America/Bogota',
       first_name: 'Sam',
       last_name: 'Rivera',
       username: 'sam.r',
+      job_title: 'Frontend developer',
     });
     expect(setAuthState).toHaveBeenCalledWith(owner);
   });
@@ -164,9 +268,12 @@ describe('ProfilePage', () => {
       await screen.findByText('That code is not valid. Wait for a new code and try again.'),
     ).toBeInTheDocument();
     expect(JSON.parse(calls[0].body as string)).toEqual({
+      language: '',
+      timezone: 'America/Bogota',
       first_name: 'Alex',
       last_name: 'Rivera',
       username: 'alex',
+      job_title: 'Frontend developer',
       email: 'new@luminaw.co',
       token: '123456',
     });

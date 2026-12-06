@@ -4,7 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AppShell } from './components/layout/AppShell';
 import { LoadingPage } from './components/layout/LoadingPage';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { LanguageProvider } from './contexts/LanguageContext';
+import { LanguageProvider, useLanguage } from './contexts/LanguageContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ModulePage } from './components/layout/ModulePage';
 import { legacyRedirects, modules } from './navigation';
@@ -19,6 +19,13 @@ import { ProfilePage } from './pages/ProfilePage';
 
 function ProtectedShell() {
   const { auth, loading } = useAuth();
+  const { setLocale } = useLanguage();
+  const savedLanguage = auth.user?.language;
+
+  // The language saved in the profile follows the person to every browser.
+  useEffect(() => {
+    if (savedLanguage) setLocale(savedLanguage);
+  }, [savedLanguage, setLocale]);
   if (loading) {
     return <LoadingPage />;
   }

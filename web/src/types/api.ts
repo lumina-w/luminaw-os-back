@@ -26,6 +26,10 @@ export interface UserSummary {
   role: RoleName;
   /** Versioned URL of the profile photo, or null for initials. Absent from an older API. */
   photo_url?: string | null;
+  /** Saved interface language; empty follows the browser. */
+  language?: '' | 'en' | 'es';
+  /** IANA time zone the person reads dates in. */
+  timezone?: string;
   date_joined?: string;
   last_login?: string | null;
   /** pending, rejected and suspended accounts have no access yet. */
@@ -40,6 +44,45 @@ export interface UserSummary {
   /** Sections where the user's writes become approval requests. */
   requestable_sections: Section[];
   permissions: UserPermissions;
+}
+
+/** `/api/v1/profile/details/`: read-only facts the profile shows beyond the summary. */
+export interface ProfileDetails {
+  job_title: string;
+  department: string;
+  department_label: string;
+  all_products: boolean;
+  products: { id: number; name: string }[];
+  sections: Section[];
+  requestable_sections: Section[];
+  can_request_changes: boolean;
+  account_status: AccountStatus;
+  date_joined: string;
+  last_login: string | null;
+  invited_by: string | null;
+  invited_at: string | null;
+  approved_at: string | null;
+  mfa_since: string | null;
+  password_changed_at: string | null;
+  language: '' | 'en' | 'es';
+  timezone: string;
+}
+
+export interface ProfileSession {
+  id: number;
+  user_agent: string;
+  created_at: string;
+  expires_at: string;
+  current: boolean;
+}
+
+export interface ProfileActivityItem {
+  kind: 'change' | 'sign_in';
+  action: string;
+  object_type: string;
+  object_label: string;
+  note: string;
+  at: string;
 }
 
 export interface AuthState {
@@ -925,6 +968,7 @@ export interface Person {
   sections: Section[] | null;
   can_request_changes: boolean;
   department: string;
+  job_title: string;
   mfa_enrolled: boolean;
   last_login: string | null;
   date_joined: string;

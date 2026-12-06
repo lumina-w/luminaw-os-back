@@ -52,7 +52,7 @@ export function PeoplePage() {
   const [revision, setRevision] = useState(0);
   const [editing, setEditing] = useState<Person | null>(null);
   const [grants, setGrants] = useState<Grants | null>(null);
-  const [names, setNames] = useState({ first_name: '', last_name: '' });
+  const [names, setNames] = useState({ first_name: '', last_name: '', job_title: '' });
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState(false);
 
@@ -107,7 +107,11 @@ export function PeoplePage() {
 
   function openEdit(person: Person) {
     setEditing(person);
-    setNames({ first_name: person.first_name, last_name: person.last_name });
+    setNames({
+      first_name: person.first_name,
+      last_name: person.last_name,
+      job_title: person.job_title ?? '',
+    });
     setGrants({
       role: person.role as InvitableRole,
       products: person.products ?? [],
@@ -127,6 +131,7 @@ export function PeoplePage() {
           ...grants,
           first_name: names.first_name.trim(),
           last_name: names.last_name.trim(),
+          job_title: names.job_title.trim(),
         }),
       });
       setEditing(null);
@@ -182,6 +187,17 @@ export function PeoplePage() {
                       maxLength={150}
                       value={names.last_name}
                       onChange={(event) => setNames({ ...names, last_name: event.target.value })}
+                    />
+                  )}
+                </Field>
+                <Field label={t.profile.jobTitle}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="job_title"
+                      maxLength={120}
+                      value={names.job_title}
+                      onChange={(event) => setNames({ ...names, job_title: event.target.value })}
                     />
                   )}
                 </Field>

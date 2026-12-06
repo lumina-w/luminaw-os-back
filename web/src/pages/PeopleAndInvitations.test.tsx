@@ -42,6 +42,7 @@ const pendingPerson: Person = {
   sections: ['catalog', 'technical'],
   can_request_changes: true,
   department: '',
+  job_title: '',
   mfa_enrolled: true,
   last_login: null,
   date_joined: '2026-12-04T15:00:00Z',

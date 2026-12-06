@@ -34,7 +34,7 @@ CD (`.github/workflows/cd.yml`), on push to `stg` or `main`: builds the image, s
 Repository settings (private repo on the Free plan: no GitHub environments, so repository variables and secrets with a suffix):
 
 - Variables: `DEPLOY_ENABLED_STG`, `DEPLOY_ENABLED_PROD` (`false` until the VPS is ready, then `true`; while false, CD pushes the image and deploys nothing).
-- No deploy secret: the deploy job runs on the VPS, so GitHub holds no SSH key to it. The checkouts are fixed at `/opt/luminaw-os/staging` and `/opt/luminaw-os/production` in `deploy/runner/luminaw-os-deploy`. The old `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER` and `LUMINAW_OS_REPO_PATH_*` are unused once this workflow is on `stg` and `main`; delete them then, and remove that key from `~deploy/.ssh/authorized_keys`.
+- No deploy secret: the deploy job runs on the VPS, so GitHub holds no SSH key to it. The checkouts are fixed at `/opt/luminaw-os/staging` and `/opt/luminaw-os/production` in `deploy/runner/luminaw-os-deploy`. The old `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER` and `LUMINAW_OS_REPO_PATH_*` and the `luminaw-os-ci` key in `~deploy/.ssh/authorized_keys` were deleted on 2026-12-06.
 
 ### Deploy runner
 

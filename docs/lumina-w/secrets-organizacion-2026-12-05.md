@@ -85,11 +85,9 @@ Viven a nivel de repositorio (nivel verificado 2026-09-18 con `gh secret list` p
 
 | Repo | Secret | Uso |
 |---|---|---|
-| terracore-back | `HOSTINGER_SSH_KEY` | Deploy SSH a producción (`cd-production.yml`). `deploy-on-dispatch.yml` corre en el runner `[terracore-vps]` y solo usa el `GITHUB_TOKEN` del job para leer GHCR (credencial escrita en el config de Docker, #309) |
-| terracore-back | `HOSTINGER_SSH_KEY_STG` | Deploy SSH a staging (`cd-staging.yml`) |
 | terracore-front | `TERRACORE_BACK_DISPATCH_TOKEN` | `repository_dispatch` hacia terracore-back tras publicar imagen (`cd-staging.yml`; en `cd-production.yml` como `DISPATCH_TOKEN` de `shared-cd-docker-publish.yml`) |
 | terracore-front | `VITE_API_URL`, `VITE_GOOGLE_OAUTH_CLIENT_ID`, `VITE_WOMPI_PUBLIC_KEY`, `VITE_WOMPI_BASE_URL` | Build args de la imagen en GHCR (`cd-staging.yml`, y en `cd-production.yml` como `BUILD_ARGS` de `shared-cd-docker-publish.yml`) |
-| okroot-back | Ninguno propio de despliegue | Desde el 2026-11-17/18 ya no referencia `HOSTINGER_SSH_KEY`: `cd-production.yml` y `deploy-on-dispatch.yml` despliegan en el propio VPS desde el runner `[okroot-vps]`, sin salto SSH. Desde #81 (2026-12-02) la imagen se construye en `ubuntu-latest` y el deploy entra a GHCR solo con el `GITHUB_TOKEN` del job (`packages: read`), sin credencial persistente en el VPS. Si el secret `HOSTINGER_SSH_KEY` sigue existiendo en el repo: no verificado (candidato a retirar) |
+| okroot-back | Ninguno propio de despliegue | Desde el 2026-11-17/18 ya no referencia `HOSTINGER_SSH_KEY`: `cd-production.yml` y `deploy-on-dispatch.yml` despliegan en el propio VPS desde el runner `[okroot-vps]`, sin salto SSH. Desde #81 (2026-12-02) la imagen se construye en `ubuntu-latest` y el deploy entra a GHCR solo con el `GITHUB_TOKEN` del job (`packages: read`), sin credencial persistente en el VPS. The repo holds no `HOSTINGER_SSH_KEY` (checked 2026-12-06) |
 | okroot-front | `OKROOT_BACK_DISPATCH_TOKEN` | `repository_dispatch` hacia okroot-back tras publicar imagen (`cd-production.yml`); el job `verify` falla si `DEPLOY_ENABLED` es `true` y el secret está vacío. Nivel no verificado |
 
 `shared-cd-docker-publish.yml` (hoy en `engineering-standards`; terracore-front lo sigue llamando como `agents@v4`) acepta los secrets opcionales `BUILD_ARGS` y `DISPATCH_TOKEN`; solo lo llama `cd-production.yml` de terracore-front. okroot-back y okroot-front publican con jobs propios desde el 2026-09-29 (#50 y #51).

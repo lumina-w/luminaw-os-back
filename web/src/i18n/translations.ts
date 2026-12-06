@@ -1,9 +1,9 @@
 import { moduleCopy } from './modules';
-import { attentionCopy } from './attention';
 import { phase3Copy } from './phase3';
 import { phase4Copy } from './phase4';
 import { phase5Copy } from './phase5';
 import { phase6Copy } from './phase6';
+import { attentionCopy } from './attention';
 import { technicalCopy } from './technical';
 
 export type Locale = 'en' | 'es';

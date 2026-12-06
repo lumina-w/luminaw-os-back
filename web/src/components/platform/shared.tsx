@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Notice, type IconName, type StatusTone } from '@lumina-w/w-ui';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { useQueuedNotice } from '../../hooks/useQueuedNotice';
 import { apiRequest } from '../../lib/api';
 import { useConnectivity } from '../../lib/offline';
 import { apiMessage, useWorkOptions } from '../../lib/work';
@@ -73,6 +74,7 @@ export function Moves({ moves, onDone }: { moves: Move[]; onDone: () => void }) 
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [asking, setAsking] = useState<Move | null>(null);
+  const queued = useQueuedNotice();
 
   async function run(move: Move) {
     if (move.fields) {
@@ -88,7 +90,8 @@ export function Moves({ moves, onDone }: { moves: Move[]; onDone: () => void }) 
       });
       onDone();
     } catch (err) {
-      setError(apiMessage(err, t.work.actionError));
+      if (queued(err)) onDone();
+      else setError(apiMessage(err, t.work.actionError));
     } finally {
       setBusy(null);
     }

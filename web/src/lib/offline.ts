@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { AuthState } from '../types/api';
+import { loadOutboxFor } from './outbox';
 
 /**
  * Offline copy of what the signed-in person last read, so an installed app still opens
@@ -37,6 +38,7 @@ function readUser(): string | null {
 }
 
 let currentUser: string | null = readUser();
+loadOutboxFor(currentUser);
 
 export function offlineUser(): string | null {
   return currentUser;
@@ -61,6 +63,7 @@ export async function setOfflineUser(userId: string): Promise<void> {
   if (currentUser === userId) return;
   currentUser = userId;
   window.localStorage.setItem(USER_KEY, userId);
+  loadOutboxFor(userId);
   await dropCaches(CACHE_PREFIX + userId);
 }
 
@@ -158,6 +161,7 @@ export function useConnectivity(): Connectivity {
 const messages = {
   read: 'You are offline and this page has not been saved on this device yet.',
   write: 'You are offline. Changes are available again when the connection returns.',
+  queued: 'Saved on this device. It is sent when the connection returns.',
 };
 
 /** The API layer has no language of its own; the language provider hands it the current copy. */

@@ -3,9 +3,11 @@ import {
   markOffline,
   markOnline,
   offlineMessages,
+  offlineUser,
   readOffline,
   saveOffline,
 } from './offline';
+import { enqueue, isQueueable, pendingItems, reject, settle } from './outbox';
 
 export class ApiError extends Error {
   status: number;
@@ -51,6 +53,27 @@ function isNetworkFailure(error: unknown, signal?: AbortSignal | null): boolean 
   return error instanceof TypeError && !signal?.aborted;
 }
 
+/** True when a write was kept on the device to be sent later rather than applied now. */
+export function isQueued(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'queued';
+}
+
+/** A write that cannot reach the server: kept for later when it may wait, refused otherwise. */
+async function holdOrRefuse(method: string, path: string, body: unknown): Promise<never> {
+  markOffline();
+  if (!offlineUser() || !isQueueable(method, path, body)) {
+    throw offlineError(offlineMessages().write);
+  }
+  let baseVersion: string | undefined;
+  if (method !== 'POST') {
+    const saved = await readOffline<{ updated_at?: string }>(path);
+    baseVersion = saved?.data.updated_at;
+  }
+  enqueue({ method, path, body: body as string | undefined, baseVersion });
+  const message = offlineMessages().queued;
+  throw new ApiError(message, 202, 'queued', { detail: message });
+}
+
 export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
   const method = (options.method || 'GET').toUpperCase();
   const headers = new Headers(options.headers);
@@ -68,8 +91,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   let csrfRetry = false;
   const mutating = MUTATING_METHODS.has(method);
   if (mutating && !navigator.onLine) {
-    markOffline();
-    throw offlineError(offlineMessages().write);
+    return holdOrRefuse(method, path, options.body);
   }
 
   let response: Response;
@@ -78,10 +100,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     response = await fetch(path, { ...options, method, headers, credentials: 'include' });
   } catch (error) {
     if (!isNetworkFailure(error, options.signal)) throw error;
-    if (mutating) {
-      markOffline();
-      throw offlineError(offlineMessages().write);
-    }
+    if (mutating) return holdOrRefuse(method, path, options.body);
     const saved = await readOffline<T>(path);
     markOffline(saved?.savedAt);
     if (saved) return saved.data;
@@ -136,4 +155,91 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     void saveOffline(path, parsed).catch(() => {});
   }
   return parsed as T;
+}
+
+let syncing: Promise<void> | null = null;
+
+function errorText(body: unknown, status: number): string {
+  if (body && typeof body === 'object') {
+    const payload = body as Record<string, unknown>;
+    if (typeof payload.detail === 'string') return payload.detail;
+    const first = Object.values(payload).flat()[0];
+    if (typeof first === 'string') return first;
+  }
+  return `Request failed (${status})`;
+}
+
+/**
+ * Sends the changes kept on this device, oldest first. It stops at the first one the network or
+ * the server cannot take now, and keeps it for the next try; a change the server refuses is set
+ * aside with its reason for the person to see.
+ */
+export function syncOutbox(): Promise<void> {
+  if (syncing) return syncing;
+  syncing = sendPending().finally(() => {
+    syncing = null;
+  });
+  return syncing;
+}
+
+async function sendPending(): Promise<void> {
+  for (const item of [...pendingItems()]) {
+    if (!navigator.onLine) return;
+    const send = async () => {
+      const headers = new Headers({
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'Idempotency-Key': item.id,
+        'X-Occurred-At': item.occurredAt,
+        'X-CSRFToken': await ensureCsrfToken(),
+      });
+      if (item.baseVersion) headers.set('X-Base-Version', item.baseVersion);
+      return fetch(item.path, {
+        method: item.method,
+        headers,
+        body: item.body,
+        credentials: 'include',
+      });
+    };
+    let response: Response;
+    try {
+      response = await send();
+      if (response.status === 403) {
+        const text = await response.clone().text();
+        if (text.includes('CSRF Failed')) {
+          csrfTokenCache = null;
+          response = await send();
+        }
+      }
+    } catch (error) {
+      if (error instanceof TypeError) {
+        markOffline();
+        return;
+      }
+      throw error;
+    }
+    markOnline();
+    if (response.ok) {
+      settle(item.id);
+      continue;
+    }
+    const text = await response.text();
+    let body: unknown;
+    try {
+      body = text ? JSON.parse(text) : null;
+    } catch {
+      body = { detail: text };
+    }
+    const detail = errorText(body, response.status);
+    // Without a session the change waits for the person to sign in again; a server error
+    // is retried later. Anything else is the server's answer about this change.
+    if (
+      response.status === 401 ||
+      response.status >= 500 ||
+      /authentication|credentials/i.test(detail)
+    ) {
+      return;
+    }
+    reject(item.id, response.status, detail);
+  }
 }

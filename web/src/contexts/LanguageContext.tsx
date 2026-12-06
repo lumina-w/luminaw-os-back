@@ -25,8 +25,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale;
     window.localStorage.setItem(STORAGE_KEY, locale);
-    const { requestRead, requestWrite } = translations[locale].offline;
-    setOfflineMessages({ read: requestRead, write: requestWrite });
+    const { requestRead, requestWrite, requestQueued } = translations[locale].offline;
+    setOfflineMessages({ read: requestRead, write: requestWrite, queued: requestQueued });
   }, [locale]);
 
   const setLocale = useCallback((next: Locale) => setLocaleState(next), []);

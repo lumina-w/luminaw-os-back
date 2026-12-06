@@ -38,3 +38,8 @@ export function useToast(): ToastContextValue {
   if (!ctx) throw new Error('useToast must be used within ToastProvider');
   return ctx;
 }
+
+/** For shared building blocks that also render outside the app shell, as in isolated tests. */
+export function useOptionalToast(): ToastContextValue | null {
+  return useContext(ToastContext);
+}

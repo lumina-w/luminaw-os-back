@@ -24,6 +24,7 @@ import { TaskDetailDialog } from '../components/work/TaskDetailDialog';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { apiRequest } from '../lib/api';
+import { useQueuedNotice } from '../hooks/useQueuedNotice';
 import { TASK_TONES, apiMessage, useWorkOptions } from '../lib/work';
 import type { Objective, Task, TaskStatus } from '../types/api';
 
@@ -49,6 +50,7 @@ export function TasksPage({
   department?: string;
 }) {
   const { locale, t } = useLanguage();
+  const queued = useQueuedNotice();
   const { auth } = useAuth();
   const w = t.work;
   const owner = auth.user?.role === 'owner';
@@ -128,7 +130,8 @@ export function TasksPage({
       setShowForm(false);
       reload();
     } catch (err) {
-      setFormError(apiMessage(err, w.saveError));
+      if (queued(err)) setShowForm(false);
+      else setFormError(apiMessage(err, w.saveError));
     } finally {
       setSaving(false);
     }

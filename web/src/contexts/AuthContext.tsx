@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { apiRequest, clearCsrfToken } from '../lib/api';
 import { SESSION_PATH, clearOfflineData, rememberSession } from '../lib/offline';
+import { clearOutbox } from '../lib/outbox';
 import type { AuthState } from '../types/api';
 
 interface AuthContextValue {
@@ -66,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     await apiRequest('/api/v1/auth/logout/', { method: 'POST' });
     clearCsrfToken();
+    clearOutbox();
     await clearOfflineData();
     setAuth(DEFAULT_AUTH);
   }, []);

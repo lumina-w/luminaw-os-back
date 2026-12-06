@@ -22,3 +22,19 @@ def followups(timestamp: int = 0):
     if worker_agent("commercial") is None or Task.objects.filter(action="agents.commercial_followups", status__in=[Task.Status.QUEUED, Task.Status.RUNNING]).exists():
         return
     engine.spawn(title="Draft today's commercial follow-ups", department=Department.COMMERCIAL, action="agents.commercial_followups", assignee=None)
+
+
+@app.task(name="commercial.lead_first_touch", queue=WORK_QUEUE)
+def lead_first_touch(lead_id: int):
+    from . import outreach
+
+    outreach.first_touch(lead_id)
+
+
+@app.periodic(cron="0 13-22 * * 1-5", periodic_id="commercial-lead-follow-ups")
+@app.task(name="commercial.lead_follow_ups", queue=WORK_QUEUE, queueing_lock="commercial-lead-follow-ups")
+def lead_follow_ups(timestamp: int = 0):
+    """Hourly on weekdays, 08:00 to 17:00 Colombia time."""
+    from . import outreach
+
+    outreach.follow_ups()

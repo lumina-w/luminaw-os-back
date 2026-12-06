@@ -611,7 +611,7 @@ class LeadViewSet(viewsets.ReadOnlyModelViewSet):
         if getattr(self, "swagger_fake_view", False):
             return Lead.objects.none()
         access = access_for(self.request.user)
-        return access.scope(Lead.objects.all(), field="product", include_unassigned=True).select_related("product", "service", "client", "opportunity")
+        return access.scope(Lead.objects.all(), field="product", include_unassigned=True).select_related("product", "service", "client", "opportunity", "outreach").prefetch_related("emails")
 
     @action(detail=True, methods=["post"], permission_classes=[IsOwner])
     def qualify(self, request, pk=None):

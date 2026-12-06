@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { installFakeCaches, setNavigatorOnline } from '../test/fakeCaches';
-import { apiRequest, clearCsrfToken, syncOutbox } from './api';
+import { apiRequest, clearCsrfToken, requestNow, syncOutbox } from './api';
 import { clearOfflineData, markOnline, saveOffline, setOfflineUser } from './offline';
 import {
   clearOutbox,
@@ -164,6 +164,19 @@ describe('working offline', () => {
     offline();
     await expect(
       apiRequest('/api/v1/profile/password/', { method: 'POST', body: '{}' }),
+    ).rejects.toMatchObject({ code: 'offline' });
+    expect(pendingItems()).toHaveLength(0);
+  });
+
+  it('signs in only against the server, never keeping the password', async () => {
+    offline();
+    await expect(
+      requestNow('/api/v1/auth/login/', { method: 'POST', body: '{"password":"secret"}' }),
+    ).rejects.toMatchObject({ code: 'offline' });
+    setNavigatorOnline(true);
+    server(() => Promise.reject(new TypeError('Failed to fetch')));
+    await expect(
+      requestNow('/api/v1/auth/login/', { method: 'POST', body: '{"password":"secret"}' }),
     ).rejects.toMatchObject({ code: 'offline' });
     expect(pendingItems()).toHaveLength(0);
   });

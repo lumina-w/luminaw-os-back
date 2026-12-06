@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { apiRequest, clearCsrfToken } from '../lib/api';
+import { apiRequest, clearCsrfToken, requestNow } from '../lib/api';
 import { SESSION_PATH, clearOfflineData, rememberSession } from '../lib/offline';
 import { clearOutbox } from '../lib/outbox';
 import type { AuthState } from '../types/api';
@@ -54,7 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [auth]);
 
   const login = useCallback(async (email: string, password: string) => {
-    const data = await apiRequest<AuthState>('/api/v1/auth/login/', {
+    const data = await requestNow<AuthState>('/api/v1/auth/login/', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });

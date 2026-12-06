@@ -128,12 +128,9 @@ async function hold<T>(
   return { ...(current ?? {}), _pending: true } as T;
 }
 
-export async function apiRequest<T>(rawPath: string, options: RequestInit = {}): Promise<T> {
-  const method = (options.method || 'GET').toUpperCase();
-  const path = resolvePath(rawPath);
+function requestHeaders(options: RequestInit): Headers {
   const headers = new Headers(options.headers);
   headers.set('Accept', 'application/json');
-
   // FormData sets its own multipart boundary.
   if (
     options.body !== undefined &&
@@ -142,8 +139,83 @@ export async function apiRequest<T>(rawPath: string, options: RequestInit = {}):
   ) {
     headers.set('Content-Type', 'application/json');
   }
+  return headers;
+}
 
+async function parseResponse(result: Response): Promise<unknown> {
+  const text = await result.text();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { detail: text };
+  }
+}
+
+/** One round trip to the server, with the CSRF token. Network failures are thrown as they come. */
+async function send(
+  path: string,
+  method: string,
+  options: RequestInit,
+  headers: Headers,
+): Promise<unknown> {
+  const mutating = MUTATING_METHODS.has(method);
+  if (mutating) headers.set('X-CSRFToken', await ensureCsrfToken());
+  let response = await fetch(path, { ...options, method, headers, credentials: 'include' });
+  markOnline();
+  if (response.status === 204) return undefined;
+
+  let parsed = await parseResponse(response);
+  let body = parsed as { detail?: string; code?: string } | null;
   let csrfRetry = false;
+  // A precise CSRF rejection happens before the view runs, so retrying once
+  // with the refreshed cookie/token cannot duplicate a successful mutation.
+  if (response.status === 403 && mutating && body?.detail?.startsWith('CSRF Failed:')) {
+    csrfTokenCache = null;
+    headers.set('X-CSRFToken', await ensureCsrfToken());
+    csrfRetry = true;
+    response = await fetch(path, { ...options, method, headers, credentials: 'include' });
+    if (response.status === 204) return undefined;
+    parsed = await parseResponse(response);
+    body = parsed as { detail?: string; code?: string } | null;
+  }
+
+  if (!response.ok) {
+    const message =
+      body?.detail ||
+      (parsed && typeof parsed === 'object' ? Object.values(parsed).flat().join(' ') : '') ||
+      `Request failed (${response.status})`;
+    if (response.status === 403 && mutating && !csrfRetry) {
+      csrfTokenCache = null;
+    }
+    throw new ApiError(message, response.status, body?.code, parsed);
+  }
+  return parsed;
+}
+
+/**
+ * A write that only the server can take now, such as signing in: it never touches the queue or
+ * the device copy, so what it sends (a password) cannot end up stored.
+ */
+export async function requestNow<T>(rawPath: string, options: RequestInit = {}): Promise<T> {
+  const method = (options.method || 'GET').toUpperCase();
+  if (!navigator.onLine) {
+    markOffline();
+    throw offlineError(offlineMessages().write);
+  }
+  try {
+    return (await send(resolvePath(rawPath), method, options, requestHeaders(options))) as T;
+  } catch (error) {
+    if (!isNetworkFailure(error, options.signal)) throw error;
+    markOffline();
+    throw offlineError(offlineMessages().write);
+  }
+}
+
+export async function apiRequest<T>(rawPath: string, options: RequestInit = {}): Promise<T> {
+  const method = (options.method || 'GET').toUpperCase();
+  const path = resolvePath(rawPath);
+  const headers = requestHeaders(options);
   const mutating = MUTATING_METHODS.has(method);
   const stored = mutating ? storableBody(options.body) : undefined;
   const queueable = mutating && stored !== null && !isOnlineOnly(path) && offlineUser() !== null;
@@ -167,10 +239,9 @@ export async function apiRequest<T>(rawPath: string, options: RequestInit = {}):
     throw offlineError(offlineMessages().read);
   }
 
-  let response: Response;
+  let parsed: unknown;
   try {
-    if (mutating) headers.set('X-CSRFToken', await ensureCsrfToken());
-    response = await fetch(path, { ...options, method, headers, credentials: 'include' });
+    parsed = await send(path, method, options, headers);
   } catch (error) {
     if (!isNetworkFailure(error, options.signal)) throw error;
     markOffline();
@@ -183,51 +254,8 @@ export async function apiRequest<T>(rawPath: string, options: RequestInit = {}):
     if (shown !== null) return shown;
     throw offlineError(offlineMessages().read);
   }
-  markOnline();
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  const parseResponse = async (result: Response): Promise<unknown> => {
-    const text = await result.text();
-    if (!text) return null;
-    try {
-      return JSON.parse(text);
-    } catch {
-      return { detail: text };
-    }
-  };
-
-  let parsed = await parseResponse(response);
-  let body = parsed as { detail?: string; code?: string } | null;
-  // A precise CSRF rejection happens before the view runs, so retrying once
-  // with the refreshed cookie/token cannot duplicate a successful mutation.
-  if (
-    response.status === 403 &&
-    MUTATING_METHODS.has(method) &&
-    body?.detail?.startsWith('CSRF Failed:')
-  ) {
-    csrfTokenCache = null;
-    headers.set('X-CSRFToken', await ensureCsrfToken());
-    csrfRetry = true;
-    response = await fetch(path, { ...options, method, headers, credentials: 'include' });
-    if (response.status === 204) return undefined as T;
-    parsed = await parseResponse(response);
-    body = parsed as { detail?: string; code?: string } | null;
-  }
-
-  if (!response.ok) {
-    const message =
-      body?.detail ||
-      (parsed && typeof parsed === 'object' ? Object.values(parsed).flat().join(' ') : '') ||
-      `Request failed (${response.status})`;
-    if (response.status === 403 && MUTATING_METHODS.has(method) && !csrfRetry) {
-      csrfTokenCache = null;
-    }
-    throw new ApiError(message, response.status, body?.code, parsed);
-  }
-
+  if (parsed === undefined) return undefined as T;
   if (method === 'GET') {
     if (isStorable(path)) void saveOffline(path, parsed).catch(() => {});
     return overlay(path, parsed as T) as T;

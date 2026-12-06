@@ -41,6 +41,10 @@ for (const story of ['dialog', 'confirmdialog']) {
     await trigger.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
+    // The dialog fades and scales in; measure it once the transition ends.
+    await dialog.evaluate((node) =>
+      Promise.all(node.getAnimations().map((animation) => animation.finished)),
+    );
     const dialogBox = await dialog.boundingBox();
     expect(dialogBox?.width).toBeCloseTo(288, 0);
   });

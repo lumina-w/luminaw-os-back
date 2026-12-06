@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/cn';
 import { IconButton } from '@/components/atoms/button/button';
 import { Text } from '@/components/atoms/text/text';
@@ -86,28 +94,71 @@ export function Toast({
   );
 }
 
+export type ToastPlacement = 'bottom-end' | 'top-end';
+
 export interface ToastRegionProps {
   toasts: ToastData[];
   onDismiss: (id: string) => void;
+  /** Corner of the stack. Default `bottom-end`. */
+  placement?: ToastPlacement;
   /** Landmark name ("Notifications", "Notificaciones"). */
   label?: string;
   closeLabel?: string;
 }
 
-/** Fixed stack in the bottom right corner; render it once per app. Polite announcements. */
+function topModal(): Element | null {
+  const open = Array.from(document.querySelectorAll('dialog[open]')).reverse();
+  for (const dialog of open) {
+    try {
+      if (dialog.matches(':modal')) return dialog;
+    } catch {
+      return dialog;
+    }
+  }
+  return null;
+}
+
+function watchDialogs(change: () => void) {
+  const observer = new MutationObserver(change);
+  observer.observe(document.body, {
+    attributes: true,
+    attributeFilter: ['open'],
+    subtree: true,
+    childList: true,
+  });
+  return () => observer.disconnect();
+}
+
+/**
+ * A modal dialog makes the rest of the page inert and covers it with its backdrop, so the stack
+ * moves into the topmost open modal dialog while there is one: still fixed to the viewport corner,
+ * above the backdrop and reachable.
+ */
+function useToastHost() {
+  return useSyncExternalStore(watchDialogs, topModal, () => null);
+}
+
+/** Fixed stack in a corner of the screen; render it once per app. Polite announcements. */
 export function ToastRegion({
   toasts,
   onDismiss,
+  placement = 'bottom-end',
   label = 'Notifications',
   closeLabel,
 }: ToastRegionProps) {
-  return (
-    <section aria-label={label} aria-live="polite" className="w-toast-region">
+  const host = useToastHost();
+  const region = (
+    <section
+      aria-label={label}
+      aria-live="polite"
+      className={cn('w-toast-region', `w-toast-region--${placement}`)}
+    >
       {toasts.map(({ id, ...toast }) => (
         <Toast closeLabel={closeLabel} key={id} onClose={() => onDismiss(id)} {...toast} />
       ))}
     </section>
   );
+  return host ? createPortal(region, host) : region;
 }
 
 /** Keeps the list of toasts: `show` adds one and returns its id, `dismiss` removes it. */

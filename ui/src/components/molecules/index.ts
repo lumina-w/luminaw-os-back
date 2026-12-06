@@ -41,6 +41,7 @@ export { Toast, ToastRegion, useToasts } from '@/components/molecules/toast/toas
 export type {
   ToastData,
   ToastProps,
+  ToastPlacement,
   ToastRegionProps,
   ToastTone,
 } from '@/components/molecules/toast/toast';
@@ -108,5 +109,5 @@ export type {
 } from '@/components/molecules/cookie-consent/cookie-consent';
 export { Marquee } from '@/components/molecules/marquee/marquee';
 export type { MarqueeProps } from '@/components/molecules/marquee/marquee';
-export { AvatarUpload } from '@/components/molecules/avatar-upload/avatar-upload';
+export { AvatarUpload, matchesAccept } from '@/components/molecules/avatar-upload/avatar-upload';
 export type { AvatarUploadProps } from '@/components/molecules/avatar-upload/avatar-upload';

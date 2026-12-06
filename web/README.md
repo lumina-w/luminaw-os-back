@@ -19,6 +19,7 @@ Start `luminaw-os-back` on `http://luminaw-os-back.localhost:8001`, then run:
 
 ```bash
 pnpm install
+bash node_modules/@lumina-w/dev-standards/setup.sh --claude  # git hooks and Claude Code hooks, once per clone
 cp .env.local.example .env.local
 pnpm dev
 ```
@@ -32,6 +33,10 @@ Vite proxies `/api/*` to `VITE_API_TARGET` so session cookies and CSRF stay same
 The frontend workflow installs WUI with the repository's `GITHUB_TOKEN`. In the
 `@lumina-w/w-ui` package settings, grant `lumina-w/luminaw-os-front` **Read**
 access under **Manage Actions access**.
+
+## Deployment
+
+Production only (`os.luminaw.co`; Lúmina OS has no staging). `Dockerfile` builds the SPA and serves `dist/` from an unprivileged nginx on 8080 (`deploy/nginx.conf`: client-side routes fall back to `index.html`, fingerprinted `assets/` are cached for a year). CD (`.github/workflows/cd.yml`), on push to `main`, builds the image with a GitHub Packages read token as a build secret (for `@lumina-w/w-ui`), scans it with Trivy, pushes it to `ghcr.io/lumina-w/luminaw-os-front` and deploys it by digest from the `lumina-os-vps` runner through the entry point of `lumina-w/luminaw-os-back` (`deploy/front`, `deploy/scripts/deploy-front.sh`; `docs/operations.md` there). The shared edge sends `/api/`, `/admin/` and `/static/` to Django and everything else to this image.
 
 ## Scripts
 

@@ -5,3 +5,7 @@ __pycache__/
 db.sqlite3
 staticfiles/
 .env
+.env.integration.json
+deploy/.env.*
+!deploy/env.example
+deploy/.deployed-digest.*

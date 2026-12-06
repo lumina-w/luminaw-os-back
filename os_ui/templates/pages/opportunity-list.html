@@ -1,1 +1,36 @@
-{% extends "layouts/panel.html" %}{% block content %}{% include "molecules/page-header.html" with eyebrow="Sales" title="Opportunities" description="Open and closed opportunities, including their next action and follow-up date." action_href="opportunity-form" action_label="Add opportunity" %}<section class="ui-card"><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="border-b border-slate-200 text-xs uppercase text-slate-600"><tr><th class="p-3">Prospect or client</th><th class="p-3">Interest</th><th class="p-3">Stage</th><th class="p-3">Follow-up</th><th class="p-3">Action</th></tr></thead><tbody>{% for item in items %}<tr class="border-b border-slate-100"><td class="p-3 font-medium">{{ item.party_name }}</td><td class="p-3">{{ item.interest.name }}</td><td class="p-3">{{ item.get_stage_display }}</td><td class="p-3">{{ item.follow_up_date }}</td><td class="p-3"><a class="text-ink underline decoration-brand-blue decoration-2 underline-offset-4" href="{% url 'opportunity-detail' item.pk %}">Open</a></td></tr>{% empty %}<tr><td colspan="5" class="p-8 text-center text-slate-600">No opportunities yet.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
+{% extends "layouts/panel.html" %}{% load i18n %}
+{% block content %}
+{% trans "Sales" as h_eyebrow %}
+{% trans "Opportunities" as h_title %}
+{% trans "Open and closed opportunities, including their next action and follow-up date." as h_desc %}
+{% trans "Add opportunity" as h_action %}
+{% include "molecules/page-header.html" with eyebrow=h_eyebrow title=h_title description=h_desc action_href="opportunity-form" action_label=h_action %}
+<section class="ui-card">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-slate-200 text-xs uppercase text-slate-600 dark:border-slate-800 dark:text-slate-400">
+        <tr>
+          <th class="p-3">{% trans "Prospect or client" %}</th>
+          <th class="p-3">{% trans "Interest" %}</th>
+          <th class="p-3">{% trans "Stage" %}</th>
+          <th class="p-3">{% trans "Follow-up" %}</th>
+          <th class="p-3">{% trans "Action" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr class="border-b border-slate-100 dark:border-slate-800/80">
+            <td class="p-3 font-medium text-ink dark:text-slate-100">{{ item.party_name }}</td>
+            <td class="p-3 text-slate-700 dark:text-slate-300">{{ item.interest.name }}</td>
+            <td class="p-3 text-slate-700 dark:text-slate-300">{{ item.get_stage_display }}</td>
+            <td class="p-3 text-slate-700 dark:text-slate-300">{{ item.follow_up_date }}</td>
+            <td class="p-3"><a class="text-ink underline decoration-brand-blue decoration-2 underline-offset-4 dark:text-slate-100" href="{% url 'opportunity-detail' item.pk %}">{% trans "Open" %}</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="p-8 text-center text-slate-600 dark:text-slate-400">{% trans "No opportunities yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

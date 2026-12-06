@@ -1,0 +1,55 @@
+{% extends "layouts/panel.html" %}{% load i18n %}
+{% block content %}
+{% trans "Portfolio" as h_eyebrow %}
+{% trans "Public catalog" as h_title %}
+{% trans "Products and services published to the read-only public API (/api/public/v1/) for luminaw-page." as h_desc %}
+{% include "molecules/page-header.html" with eyebrow=h_eyebrow title=h_title description=h_desc %}
+<section class="mb-6 grid gap-4 md:grid-cols-3">
+  {% trans "Published products" as l_pp %}{% trans "Active and marked public." as d_active_pub %}
+  {% include "molecules/summary-card.html" with label=l_pp value=published_products|length detail=d_active_pub %}
+  {% trans "Published services" as l_ps %}
+  {% include "molecules/summary-card.html" with label=l_ps value=published_services|length detail=d_active_pub %}
+  {% trans "Landing endpoint" as l_ep %}{% trans "Supports ?lang=es, en, or all." as d_ep %}
+  {% include "molecules/summary-card.html" with label=l_ep value="/api/public/v1/landing/" detail=d_ep %}
+</section>
+
+<section class="ui-card mb-6">
+  <div class="mb-4 flex items-center justify-between">
+    <h2 class="text-lg font-bold text-ink dark:text-slate-100">{% trans "Published products" %}</h2>
+    <a class="text-sm font-medium text-ink underline decoration-brand-blue decoration-2 underline-offset-4 dark:text-slate-100" href="{% url 'product-list' %}">{% trans "All products" %}</a>
+  </div>
+  <ul class="divide-y divide-slate-100 text-sm dark:divide-slate-800">
+    {% for product in published_products %}
+      <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <div>
+          <a href="{% url 'product-detail' product.pk %}?tab=public" class="font-semibold text-ink underline decoration-brand-blue decoration-2 underline-offset-4 dark:text-slate-100">{{ product.name }}</a>
+          <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">{{ product.get_commercial_status_display }} | <code>/api/public/v1/products/{{ product.slug }}/</code></p>
+        </div>
+        {% if 'product-edit'|allowed:user %}<a class="ui-button ui-button-secondary" href="{% url 'product-edit' product.pk %}">{% trans "Edit" %}</a>{% endif %}
+      </li>
+    {% empty %}
+      <li class="py-4 text-slate-600 dark:text-slate-400">{% trans "No products are published yet. Mark a product as active and public to expose it." %}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="ui-card">
+  <div class="mb-4 flex items-center justify-between">
+    <h2 class="text-lg font-bold text-ink dark:text-slate-100">{% trans "Published services" %}</h2>
+    <a class="text-sm font-medium text-ink underline decoration-brand-blue decoration-2 underline-offset-4 dark:text-slate-100" href="{% url 'service-list' %}">{% trans "All services" %}</a>
+  </div>
+  <ul class="divide-y divide-slate-100 text-sm dark:divide-slate-800">
+    {% for service in published_services %}
+      <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <div>
+          <a href="{% url 'service-detail' service.pk %}" class="font-semibold text-ink underline decoration-brand-blue decoration-2 underline-offset-4 dark:text-slate-100">{{ service.name }}</a>
+          <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">Slug: <code>{{ service.slug }}</code></p>
+        </div>
+        {% if 'service-edit'|allowed:user %}<a class="ui-button ui-button-secondary" href="{% url 'service-edit' service.pk %}">{% trans "Edit" %}</a>{% endif %}
+      </li>
+    {% empty %}
+      <li class="py-4 text-slate-600 dark:text-slate-400">{% trans "No services are published yet. Mark a service as active and public to expose it." %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

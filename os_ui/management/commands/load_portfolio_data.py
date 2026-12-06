@@ -21,16 +21,11 @@ class Command(BaseCommand):
                 "links": [("Public application", "https://okroot.co", "OKroot public site.")],
             },
             {
-                "name": "NullBreach",
-                "product_type": Product.ProductType.AI_CHATBOT,
-                "description": "AI-powered application security chat for code analysis, severity, impact, and remediation guidance.",
-                "links": [("Portfolio case study", "https://wavival.dev", "NullBreach is presented in the Wavival portfolio.")],
-            },
-            {
-                "name": "Wavival portfolio",
-                "product_type": Product.ProductType.LANDING_PAGE,
-                "description": "Portfolio and service site for custom software, digital marketing, chatbots, and applications.",
-                "links": [("Public website", "https://wavival.dev", "Wavival portfolio and service site.")],
+                "name": "Mikairo",
+                "product_type": Product.ProductType.MOBILE_APPLICATION,
+                "description": "Habit tracking progressive web application with offline use and calendar integration.",
+                # No public link yet: the landing is in its waitlist phase and its domain is not final.
+                "links": [],
             },
             {
                 "name": "Lúmina W",

@@ -1,1 +1,26 @@
-<aside class="hidden w-64 shrink-0 bg-ink p-4 text-white transition-[width] duration-200 md:block" data-sidebar><a href="{% url 'dashboard' %}" class="mb-8 flex items-center gap-2 rounded-ui-sm px-3 py-2 text-lg font-bold focus-visible:ring-tint" aria-label="Lúmina W OS home"><img src="https://www.luminaw.co/brand/logo.webp" alt="" class="h-7 w-auto" width="43" height="28"><span data-sidebar-label>Lúmina W <span class="font-normal text-tint">OS</span></span><span data-sidebar-mark class="hidden">LW</span></a><nav aria-label="Primary navigation"><ul class="space-y-1">{% for label, route in items %}<li><a href="{% url route %}" aria-label="{{ label }}" class="block rounded-ui-sm px-3 py-2 text-sm hover:bg-white/10 focus-visible:ring-tint"><span data-sidebar-label>{{ label }}</span></a></li>{% endfor %}</ul></nav></aside>
+{% load i18n %}
+<aside class="fixed inset-y-0 left-0 z-40 hidden h-dvh w-60 shrink-0 flex-col overflow-hidden border-r border-slate-200 bg-white px-3 py-3 text-ink transition-[width,background-color,border-color] duration-200 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 md:sticky md:top-0 md:z-auto md:flex md:h-screen md:w-60" data-sidebar>
+  <a href="{% url 'dashboard' %}" class="mb-4 flex items-center gap-2 rounded-ui-sm px-2.5 py-1.5 text-base font-bold text-ink focus-visible:ring-brand-blue dark:text-white dark:focus-visible:ring-tint" aria-label="{% trans 'Lúmina W OS home' %}">
+    <img src="https://www.luminaw.co/brand/logo.webp" alt="" class="h-6 w-auto shrink-0" width="37" height="24">
+    <span data-sidebar-label class="truncate">Lúmina W <span class="font-normal text-brand-blue dark:text-tint">OS</span></span>
+    <span data-sidebar-mark class="hidden">LW</span>
+  </a>
+  <nav aria-label="{% trans 'Primary navigation' %}" class="flex flex-1 flex-col justify-start gap-3 overflow-hidden">
+    {% for heading, group_items in groups %}
+      <div>
+        <p class="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-sidebar-label>{{ heading }}</p>
+        <ul class="space-y-0.5">
+          {% for label, route in group_items %}
+            {% if route|allowed:user %}
+              <li>
+                <a href="{% url route %}" aria-label="{{ label }}" title="{{ label }}" class="block truncate rounded-ui-sm px-2.5 py-1.5 text-sm transition focus-visible:ring-brand-blue dark:focus-visible:ring-tint{% if request.resolver_match.url_name == route %} bg-tint font-semibold text-ink dark:bg-white/15 dark:text-white{% else %} text-slate-700 hover:bg-slate-100 hover:text-ink dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white{% endif %}">
+                  <span data-sidebar-label>{{ label }}</span>
+                </a>
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </nav>
+</aside>

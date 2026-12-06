@@ -3,11 +3,22 @@ from django.db import transaction
 from .models import Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, ProcessStep, Product, Service, ToolLink
 
 
+class TokenForm(forms.Form):
+    token = forms.RegexField(label="Six-digit code", regex=r"^\d{6}$", max_length=6, error_messages={"invalid": "Enter the six digits shown in your authenticator app."})
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["token"].widget.attrs.update({"class": "ui-input", "inputmode": "numeric", "autocomplete": "one-time-code", "autofocus": True})
+
+
 class StyledModelForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
-            field.widget.attrs["class"] = "ui-input"
+            if isinstance(field.widget, forms.CheckboxInput):
+                field.widget.attrs["class"] = "h-4 w-4 rounded border-slate-300"
+            else:
+                field.widget.attrs["class"] = "ui-input"
             if field.required:
                 field.widget.attrs["required"] = True
 
@@ -15,15 +26,68 @@ class StyledModelForm(forms.ModelForm):
 class ProductForm(StyledModelForm):
     class Meta:
         model = Product
-        fields = ["name", "product_type", "description", "state"]
-        widgets = {"description": forms.Textarea(attrs={"rows": 4})}
+        fields = [
+            "name",
+            "slug",
+            "product_type",
+            "description",
+            "state",
+            "commercial_status",
+            "is_public",
+            "display_order",
+            "public_tagline_es",
+            "public_tagline_en",
+            "public_description_es",
+            "public_description_en",
+            "public_status_label_es",
+            "public_status_label_en",
+            "public_features_es",
+            "public_features_en",
+            "public_cta_label_es",
+            "public_cta_label_en",
+            "public_url",
+            "docs_url",
+        ]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 4}),
+            "public_description_es": forms.Textarea(attrs={"rows": 3}),
+            "public_description_en": forms.Textarea(attrs={"rows": 3}),
+            "public_features_es": forms.Textarea(attrs={"rows": 4}),
+            "public_features_en": forms.Textarea(attrs={"rows": 4}),
+        }
 
 
 class ServiceForm(StyledModelForm):
     class Meta:
         model = Service
-        fields = ["name", "description", "scope", "state"]
-        widgets = {"description": forms.Textarea(attrs={"rows": 4}), "scope": forms.Textarea(attrs={"rows": 4})}
+        fields = [
+            "name",
+            "slug",
+            "description",
+            "scope",
+            "state",
+            "is_public",
+            "display_order",
+            "public_tag_es",
+            "public_tag_en",
+            "public_title_es",
+            "public_title_en",
+            "public_description_es",
+            "public_description_en",
+            "public_features_es",
+            "public_features_en",
+            "public_cta_label_es",
+            "public_cta_label_en",
+            "public_cta_href",
+        ]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 4}),
+            "scope": forms.Textarea(attrs={"rows": 4}),
+            "public_description_es": forms.Textarea(attrs={"rows": 3}),
+            "public_description_en": forms.Textarea(attrs={"rows": 3}),
+            "public_features_es": forms.Textarea(attrs={"rows": 4}),
+            "public_features_en": forms.Textarea(attrs={"rows": 4}),
+        }
 
 
 class ClientForm(StyledModelForm):

@@ -1,3 +1,4 @@
+import { AttentionPanel } from '../components/attention/AttentionPanel';
 import { localizeSeededText } from '../i18n/translations';
 import { LoadingPage } from '../components/layout/LoadingPage';
 import { useEffect, useState } from 'react';
@@ -513,6 +514,12 @@ export function ProductDetailPage() {
             : product.clients
               ? tabs
               : tabs.filter((tab) => tab.value !== 'clients')),
+          {
+            value: 'attention',
+            label: t.attention.title,
+            icon: 'bell' as const,
+            content: <AttentionPanel product={product.id} />,
+          },
           ...(auth.user?.role === 'owner' || auth.user?.role === 'read_only'
             ? [
                 {

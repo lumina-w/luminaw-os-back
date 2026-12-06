@@ -17,6 +17,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { apiRequest } from '../lib/api';
 import type { DashboardPayload } from '../types/api';
 import { useAuth } from '../contexts/AuthContext';
+import { AttentionPanel } from '../components/attention/AttentionPanel';
 import { ExecutiveSummaryPanel } from './OfficePages';
 import { BriefingPanel } from './OrchestrationPages';
 
@@ -71,6 +72,7 @@ export function DashboardPage() {
 
   return (
     <div className="grid gap-(--w-space-6)">
+      <AttentionPanel limit={8} />
       {executive && <ExecutiveSummaryPanel />}
       {executive && <BriefingPanel />}
       <div className="grid gap-(--w-space-4) sm:grid-cols-2 xl:grid-cols-4">

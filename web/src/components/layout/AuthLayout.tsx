@@ -48,7 +48,7 @@ export function AuthLayout({ title, description, children }: AuthLayoutProps) {
       <LoadingPage active={changingPreference} />
       <Card
         as="section"
-        className="grid w-full min-w-0 max-w-(--w-breakpoint-sm) gap-(--w-space-6)"
+        className="grid w-full min-w-0 max-w-(--w-layout-panel-narrow) gap-(--w-space-6)"
       >
         <header className="flex flex-wrap items-center justify-between gap-(--w-space-3)">
           <Logo brand="lumina-w" src={brandMark} product={t.productName} size="sm" />

@@ -799,9 +799,9 @@ class SelfServiceProfileTests(APITestCaseBase):
         self.assertIn("email", response.json())
 
     def test_password_change_needs_code_and_keeps_the_session(self):
-        response = self.client.post("/api/v1/profile/password/", {"new_password": self.NEW_PASSWORD, "token": "123"}, content_type="application/json")
+        response = self.client.post("/api/v1/profile/password/", {"current_password": self.pw, "new_password": self.NEW_PASSWORD, "token": "123"}, content_type="application/json")
         self.assertEqual(response.status_code, 400)
-        response = self.client.post("/api/v1/profile/password/", {"new_password": "short", "token": self._code()}, content_type="application/json")
+        response = self.client.post("/api/v1/profile/password/", {"current_password": self.pw, "new_password": "short", "token": self._code()}, content_type="application/json")
         self.assertEqual(response.status_code, 400)
         self.assertIn("new_password", response.json())
 
@@ -809,16 +809,25 @@ class SelfServiceProfileTests(APITestCaseBase):
         self.device.last_t = -1
         self.device.save(update_fields=["last_t"])
         self.device.throttle_reset()
-        response = self.client.post("/api/v1/profile/password/", {"new_password": self.NEW_PASSWORD, "token": self._code()}, content_type="application/json")
+        response = self.client.post("/api/v1/profile/password/", {"current_password": self.pw, "new_password": self.NEW_PASSWORD, "token": self._code()}, content_type="application/json")
         self.assertEqual(response.status_code, 200)
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(self.NEW_PASSWORD))
         self.assertTrue(self.client.get("/api/v1/auth/me/").json()["mfa_verified"])
         self.assertEqual(ChangeRecord.objects.get(object_type="profile").note, "Password changed.")
 
+    def test_password_change_needs_the_current_password(self):
+        response = self.client.post(
+            "/api/v1/profile/password/", {"current_password": "wrong", "new_password": self.NEW_PASSWORD, "token": self._code()}, content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("current_password", response.json())
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(self.pw))
+
     def test_a_code_cannot_be_replayed(self):
         code = self._code()
-        first = self.client.post("/api/v1/profile/password/", {"new_password": self.NEW_PASSWORD, "token": code}, content_type="application/json")
+        first = self.client.post("/api/v1/profile/password/", {"current_password": self.pw, "new_password": self.NEW_PASSWORD, "token": code}, content_type="application/json")
         self.assertEqual(first.status_code, 200)
         again = self.client.patch("/api/v1/profile/", {"email": "replay@example.com", "token": code}, content_type="application/json")
         self.assertEqual(again.status_code, 400)

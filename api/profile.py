@@ -105,6 +105,7 @@ class ProfileUpdateSerializer(serializers.Serializer):
 
 
 class PasswordChangeSerializer(serializers.Serializer):
+    current_password = serializers.CharField(trim_whitespace=False, write_only=True)
     new_password = serializers.CharField(trim_whitespace=False, write_only=True)
     token = serializers.CharField(write_only=True)
 
@@ -113,6 +114,11 @@ class PasswordChangeSerializer(serializers.Serializer):
             validate_password(value, self.context["request"].user)
         except DjangoValidationError as error:
             raise serializers.ValidationError(list(error.messages)) from error
+        return value
+
+    def validate_current_password(self, value):
+        if not self.context["request"].user.check_password(value):
+            raise serializers.ValidationError("The current password is not correct.")
         return value
 
 

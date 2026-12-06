@@ -1,14 +1,18 @@
+import re
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.cache import cache
 from unittest import mock
 
 from django.test import TestCase
+from django.utils import timezone
 from django_otp.oath import TOTP
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from api.recovery import RecoveryThrottle
-from governance.models import ChangeRecord, PersonProfile, SignInSession
+from governance.models import ChangeRecord, PasswordResetCode, PersonProfile, SignInSession
 from work.models import Priority, Task
 
 User = get_user_model()
@@ -68,13 +72,13 @@ class RecoveryTests(TestCase):
             codes = [self.reset(token="999999").status_code for _ in range(3)]
         self.assertEqual(codes, [400, 400, 429])
 
-    def test_the_admin_list_names_only_owners(self):
-        response = self.client.get("/api/v1/auth/recovery/admins/")
+    def test_the_owner_list_names_only_owners(self):
+        response = self.client.get("/api/v1/auth/recovery/owners/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), [{"id": self.owner.pk, "name": "Sam Ríos"}])
 
     def test_a_reset_request_becomes_a_task_for_the_chosen_owner(self):
-        body = {"admin": self.owner.pk, "reason": "authenticator", "name": "Dana Dev", "email": "dana@luminaw.co", "details": "New phone, the app is gone."}
+        body = {"owner": self.owner.pk, "reason": "authenticator", "name": "Dana Dev", "email": "dana@luminaw.co", "details": "New phone, the app is gone."}
         response = self.client.post("/api/v1/auth/recovery/requests/", body, content_type="application/json")
         self.assertEqual(response.status_code, 202)
         task = Task.objects.get(assignee=self.owner)
@@ -82,11 +86,74 @@ class RecoveryTests(TestCase):
         self.assertIn("Lost the authenticator app", task.description)
         self.assertIn("New phone, the app is gone.", task.description)
         self.assertEqual(task.params, {"kind": "access_reset", "reason": "authenticator"})
+        from django.core import mail
+
+        self.assertEqual(mail.outbox[-1].to, ["owner@luminaw.co"])
+        self.assertIn("New phone, the app is gone.", mail.outbox[-1].body)
 
     def test_a_reset_request_needs_an_owner_and_an_email_unless_the_email_is_what_was_lost(self):
-        base = {"admin": self.owner.pk, "name": "Dana Dev", "details": "Locked out."}
+        base = {"owner": self.owner.pk, "name": "Dana Dev", "details": "Locked out."}
         post = lambda body: self.client.post("/api/v1/auth/recovery/requests/", body, content_type="application/json")  # noqa: E731
         self.assertEqual(post({**base, "reason": "password"}).status_code, 400)
         self.assertEqual(post({**base, "reason": "email"}).status_code, 202)
-        self.assertEqual(post({**base, "reason": "email", "admin": self.person.pk}).status_code, 400)
+        self.assertEqual(post({**base, "reason": "email", "owner": self.person.pk}).status_code, 400)
         self.assertEqual(Task.objects.count(), 1)
+
+
+class EmailCodeRecoveryTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.person = User.objects.create_user("dana", email="dana@luminaw.co", password=PASSWORD)
+
+    def ask_code(self, email="dana@luminaw.co"):
+        return self.client.post("/api/v1/auth/password-reset/code/", {"email": email}, content_type="application/json")
+
+    def reset(self, token, **overrides):
+        body = {"method": "email", "email": "dana@luminaw.co", "token": token, "new_password": NEW_PASSWORD, **overrides}
+        return self.client.post("/api/v1/auth/password-reset/", body, content_type="application/json")
+
+    def mailed_code(self):
+        from django.core import mail
+
+        return re.search(r"\b(\d{6})\b", mail.outbox[-1].body).group(1)
+
+    def test_a_mailed_code_resets_the_password_once(self):
+        from django.core import mail
+
+        self.assertEqual(self.ask_code().status_code, 202)
+        self.assertEqual(mail.outbox[-1].to, ["dana@luminaw.co"])
+        code = self.mailed_code()
+        self.assertFalse(PasswordResetCode.objects.filter(code_hash=code).exists())
+        self.assertEqual(self.reset(code).status_code, 200)
+        self.person.refresh_from_db()
+        self.assertTrue(self.person.check_password(NEW_PASSWORD))
+        self.assertEqual(self.reset(code, new_password="Third-Valid-" + "Pass-555").json()["code"], "invalid_recovery")
+
+    def test_an_unknown_email_gets_the_same_answer_and_no_mail(self):
+        from django.core import mail
+
+        self.assertEqual(self.ask_code("nobody@luminaw.co").status_code, 202)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_wrong_guesses_spend_the_code(self):
+        self.ask_code()
+        code = self.mailed_code()
+        wrong = "000000" if code != "000000" else "111111"
+        for _ in range(PasswordResetCode.MAX_ATTEMPTS):
+            self.assertEqual(self.reset(wrong).status_code, 400)
+        self.assertEqual(self.reset(code).json()["code"], "invalid_recovery")
+
+    def test_an_expired_code_or_a_replaced_one_does_not_work(self):
+        self.ask_code()
+        first = self.mailed_code()
+        self.ask_code()
+        second = self.mailed_code()
+        if first != second:
+            self.assertEqual(self.reset(first).status_code, 400)
+        PasswordResetCode.objects.update(expires_at=timezone.now() - timedelta(minutes=1))
+        self.assertEqual(self.reset(second).status_code, 400)
+
+    def test_an_authenticator_code_is_not_accepted_as_an_emailed_one(self):
+        TOTPDevice.objects.create(user=self.person, name="Auth", confirmed=True)
+        device = self.person.totpdevice_set.get()
+        self.assertEqual(self.reset(code_of(device)).status_code, 400)

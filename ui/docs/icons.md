@@ -1,6 +1,6 @@
 # Icons
 
-65 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
+66 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
 wavival.dev already used) except the `logo-platzi` mark. Standalone icons use the primary brand
 blue in every theme; icons inside buttons inherit the button's color.
 
@@ -32,6 +32,7 @@ blue in every theme; icons inside buttons inherit the button's color.
 | `plus`, `check`                                                                                                                           | Add, done                                 |
 | `copy`, `share-network`, `link`                                                                                                           | Copy, share, permalink                    |
 | `pencil-simple`                                                                                                                           | Write or edit                             |
+| `upload-simple`                                                                                                                           | Upload a file or photo                    |
 | `trash`                                                                                                                                   | Delete (with `tone="danger"`)             |
 | `sign-out`                                                                                                                                | Sign out                                  |
 | `gear`                                                                                                                                    | Settings                                  |

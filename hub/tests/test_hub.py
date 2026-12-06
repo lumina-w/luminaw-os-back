@@ -114,6 +114,9 @@ class FakeGitHub:
     def package_json(self, repo):
         return {"dependencies": {"@lumina-w/w-ui": "2.0.0"}, "devDependencies": {"vitest": "^3.0.0"}}
 
+    def graphql(self, query, variables):
+        return {"repository": {"pullRequests": {"nodes": []}, "issues": {"nodes": []}}}
+
     def ensure_label(self, repo, name, color="5319e7"):
         self.labels.append((repo, name))
 

@@ -849,6 +849,58 @@ class SelfServiceProfileTests(APITestCaseBase):
         self.assertEqual(response.status_code, 400)
         self.assertIsNone(self.client.get("/api/v1/auth/me/").json()["user"]["photo_url"])
 
+    def test_username_changes_without_a_code_and_must_be_unique_and_well_formed(self):
+        response = self.client.patch("/api/v1/profile/", {"username": " sam.lee "}, content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["user"]["username"], "sam.lee")
+        self.assertEqual(ChangeRecord.objects.get(object_type="profile").changes["username"], {"before": "self_service", "after": "sam.lee"})
+
+        self._make_user("taken_name", "os-read-only", verified=False)
+        for bad in ("TAKEN_NAME", "someone@example.com", "ab", "has space"):
+            response = self.client.patch("/api/v1/profile/", {"username": bad}, content_type="application/json")
+            self.assertEqual(response.status_code, 400, bad)
+            self.assertIn("username", response.json())
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.username, "sam.lee")
+
+    def _totp(self, device):
+        from django_otp.oath import TOTP
+
+        return f"{TOTP(device.bin_key, device.step, device.t0, device.digits, device.drift).token():06d}"
+
+    def test_authenticator_is_replaced_with_codes_from_both_apps(self):
+        setup = self.client.get("/api/v1/profile/authenticator/").json()
+        self.assertIn("<svg", setup["qr_svg"])
+        self.assertEqual(self.client.get("/api/v1/profile/authenticator/").json()["secret"], setup["secret"])
+        pending = TOTPDevice.objects.get(user=self.user, confirmed=False)
+
+        url = "/api/v1/profile/authenticator/"
+        response = self.client.post(url, {"token": "000000", "new_token": self._totp(pending)}, content_type="application/json")
+        self.assertEqual(response.json()["code"], "invalid_token")
+        self.device.refresh_from_db()
+        self.device.throttle_reset()
+        response = self.client.post(url, {"token": self._code(), "new_token": "000000"}, content_type="application/json")
+        self.assertEqual(response.json()["code"], "invalid_new_token")
+        self.assertTrue(TOTPDevice.objects.filter(pk=self.device.pk, confirmed=True).exists())
+
+        self.device.refresh_from_db()
+        self.device.last_t = -1
+        self.device.save(update_fields=["last_t"])
+        self.device.throttle_reset()
+        pending.refresh_from_db()
+        pending.throttle_reset()
+        response = self.client.post(url, {"token": self._code(), "new_token": self._totp(pending)}, content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["mfa_verified"])
+        self.assertEqual(list(TOTPDevice.objects.filter(user=self.user).values_list("pk", "confirmed")), [(pending.pk, True)])
+        self.assertTrue(self.client.get("/api/v1/auth/me/").json()["mfa_verified"])
+        self.assertEqual(ChangeRecord.objects.get(object_type="profile").note, "Authenticator app replaced.")
+
+    def test_authenticator_replacement_needs_a_started_setup(self):
+        response = self.client.post("/api/v1/profile/authenticator/", {"token": self._code(), "new_token": "123456"}, content_type="application/json")
+        self.assertEqual(response.json()["code"], "invalid_new_token")
+        self.assertTrue(TOTPDevice.objects.filter(pk=self.device.pk, confirmed=True).exists())
+
     def test_profile_needs_a_verified_session(self):
         unverified = self._make_user("unverified", "os-read-only", verified=False)
         self.client.logout()

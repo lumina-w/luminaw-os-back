@@ -1,17 +1,23 @@
-"""Self-service profile: a person edits their own name, email, password and photo.
+"""Self-service profile: a person edits their own name, username, email, password, authenticator and photo.
 
-The email and the password are what sign someone in, so changing either needs a fresh code from the
-authenticator app the session was verified with. Roles stay with the owner (People module).
+The email, the password and the authenticator app are what sign someone in, so changing any of them needs
+a fresh code from the authenticator app the session was verified with. The username only names the
+account (sign-in is by email). Roles stay with the owner (People module).
 """
 
 import logging
+import re
+from base64 import b32encode
 from io import BytesIO
 
 from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import HttpResponse
+from django.db import transaction
 from django.shortcuts import get_object_or_404
+from django_otp import login as otp_login
+from django_otp.plugins.otp_totp.models import TOTPDevice
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, inline_serializer
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -23,6 +29,7 @@ from rest_framework.response import Response
 
 from governance.audit import record
 from governance.models import AgentToken, ChangeRecord, ProfilePhoto
+from os_ui.security import qr_code_svg
 
 from .permissions import IsVerifiedOSUser
 
@@ -33,7 +40,10 @@ PHOTO_MAX_BYTES = 5 * 1024 * 1024
 PHOTO_MAX_PIXELS = 40_000_000
 PHOTO_SIZE = 512
 PHOTO_FORMATS = {"JPEG", "PNG", "WEBP"}
-NAME_FIELDS = ("first_name", "last_name", "email")
+NAME_FIELDS = ("first_name", "last_name", "username", "email")
+# No "@": an email-shaped username could take the username an invitation for that email will need.
+USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9._-]{3,150}$")
+PENDING_DEVICE_NAME = "Authenticator app (pending replacement)"
 
 
 class IsPerson(BasePermission):
@@ -73,6 +83,7 @@ def _payload(request):
 class ProfileUpdateSerializer(serializers.Serializer):
     first_name = serializers.CharField(max_length=150, required=False)
     last_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    username = serializers.CharField(max_length=150, required=False)
     email = serializers.EmailField(max_length=254, required=False)
     token = serializers.CharField(required=False, allow_blank=True, write_only=True)
 
@@ -81,6 +92,15 @@ class ProfileUpdateSerializer(serializers.Serializer):
         user = self.context["request"].user
         if User.objects.filter(email__iexact=value).exclude(pk=user.pk).exists():
             raise serializers.ValidationError("Another account already uses this email.")
+        return value
+
+    def validate_username(self, value):
+        value = value.strip()
+        if not USERNAME_PATTERN.match(value):
+            raise serializers.ValidationError("Use 3 to 150 letters, digits, dots, hyphens or underscores.")
+        user = self.context["request"].user
+        if User.objects.filter(username__iexact=value).exclude(pk=user.pk).exists():
+            raise serializers.ValidationError("Another account already uses this username.")
         return value
 
 
@@ -137,6 +157,56 @@ def profile_password(request):
     update_session_auth_hash(request, user)
     record(user, ChangeRecord.Action.UPDATE, "profile", instance=user, note="Password changed.")
     logger.info("profile.password_changed user=%s", user.pk)
+    return _payload(request)
+
+
+class AuthenticatorReplaceSerializer(serializers.Serializer):
+    token = serializers.CharField(write_only=True)
+    new_token = serializers.CharField(write_only=True)
+
+
+@extend_schema(
+    tags=["profile"],
+    methods=["GET"],
+    request=None,
+    responses={200: inline_serializer("AuthenticatorSetup", {"secret": serializers.CharField(), "otpauth_url": serializers.CharField(), "qr_svg": serializers.CharField()})},
+)
+@extend_schema(tags=["profile"], methods=["POST"], request=AuthenticatorReplaceSerializer, responses={200: OpenApiTypes.OBJECT})
+@api_view(["GET", "POST"])
+@permission_classes(SELF_SERVICE)
+def profile_authenticator(request):
+    """Moves the account to a new authenticator app; the current one keeps working until the swap.
+
+    GET returns the key of a pending device. POST needs a code from the current app (it is the person)
+    and one from the new app (it was scanned), then the new device replaces every other one.
+    """
+    user = request.user
+    pending = TOTPDevice.objects.filter(user=user, confirmed=False, name=PENDING_DEVICE_NAME).first()
+    if request.method == "GET":
+        pending = pending or TOTPDevice.objects.create(user=user, name=PENDING_DEVICE_NAME, confirmed=False)
+        return Response(
+            {"secret": b32encode(pending.bin_key).decode(), "otpauth_url": pending.config_url, "qr_svg": qr_code_svg(pending.config_url)}
+        )
+
+    serializer = AuthenticatorReplaceSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    if not _code_is_valid(request, serializer.validated_data["token"]):
+        return _invalid_code()
+    new_token = serializer.validated_data["new_token"].strip()
+    if pending is None or len(new_token) != 6 or not new_token.isdigit() or not pending.verify_token(new_token):
+        return Response(
+            {"new_token": ["That code from the new app is not valid. Scan the code again and try the newest code."], "code": "invalid_new_token"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    with transaction.atomic():
+        TOTPDevice.objects.filter(user=user).exclude(pk=pending.pk).delete()
+        pending.name = "Authenticator app"
+        pending.confirmed = True
+        pending.save(update_fields=["name", "confirmed"])
+    otp_login(request, pending)
+    record(user, ChangeRecord.Action.UPDATE, "profile", instance=user, note="Authenticator app replaced.")
+    logger.info("profile.authenticator_replaced user=%s", user.pk)
     return _payload(request)
 
 

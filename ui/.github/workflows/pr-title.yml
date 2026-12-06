@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   pr-title:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-pr-title.yml@v0.21.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-pr-title.yml@v0.21.1
     with:
       config-file: .commitlintrc.json
       dev-standards-ref: v0.9.0

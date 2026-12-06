@@ -11,6 +11,6 @@ permissions:
 
 jobs:
   gitleaks:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v0.21.1
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v0.22.0
     secrets:
       GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}

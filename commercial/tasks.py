@@ -38,3 +38,26 @@ def lead_follow_ups(timestamp: int = 0):
     from . import outreach
 
     outreach.follow_ups()
+
+
+@app.task(name="commercial.whatsapp_reply", queue=WORK_QUEUE)
+def whatsapp_reply(contact_id: int):
+    from . import sales_chat
+
+    sales_chat.reply(contact_id)
+
+
+def queue_whatsapp_reply(contact_id):
+    """Answer a contact a few seconds from now; messages that arrive meanwhile share the same reply."""
+    from procrastinate.exceptions import AlreadyEnqueued
+
+    from .whatsapp import REPLY_DELAY
+
+    try:
+        whatsapp_reply.configure(
+            lock=f"whatsapp-contact-{contact_id}",
+            queueing_lock=f"whatsapp-reply-{contact_id}",
+            schedule_in={"seconds": REPLY_DELAY},
+        ).defer(contact_id=contact_id)
+    except AlreadyEnqueued:
+        pass

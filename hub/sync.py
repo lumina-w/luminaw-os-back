@@ -9,7 +9,7 @@ from integrations.models import ProductSource
 from integrations.selectors import Health as SourceHealth
 from integrations.selectors import source_health
 
-from . import github
+from . import details, github
 from .models import Dependency, Integration, IntegrationActivity, PullRequest, Repository, SecurityAlert
 
 logger = logging.getLogger(__name__)
@@ -124,6 +124,7 @@ def sync_repository(client, data, now):
             )
     repo.open_pr_count = len(pulls)
     repo.open_issue_count = max(data.get("open_issues_count", 0) - len(pulls), 0)
+    details.sync_details(client, repo)
     check_runs = client.check_runs(name, repo.default_branch)
     repo.ci_status = _ci_status(check_runs)
     repo.ci_branch = repo.default_branch

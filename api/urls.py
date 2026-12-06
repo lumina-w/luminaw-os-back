@@ -31,6 +31,7 @@ from .security import (
     policy,
     security_overview,
 )
+from .attention import attention_inbox, attention_snooze
 from .executive import DecisionViewSet, KPIViewSet, executive_dashboard, metric_registry, refresh_kpis
 from .knowledgebase import EntryViewSet, knowledge_ask, knowledge_search
 from .product_intel import RoadmapItemViewSet, product_intelligence, product_portfolio
@@ -217,6 +218,8 @@ urlpatterns = [
     path("commercial/opportunities/<int:pk>/draft-proposal/", draft_proposal, name="api-commercial-draft-proposal"),
     path("design/catalog/", design_catalog, name="api-design-catalog"),
     path("engineering/history/", engineering_history, name="api-engineering-history"),
+    path("attention/", attention_inbox, name="api-attention"),
+    path("attention/snooze/", attention_snooze, name="api-attention-snooze"),
     path("executive/dashboard/", executive_dashboard, name="api-executive-dashboard"),
     path("executive/metrics/", metric_registry, name="api-executive-metrics"),
     path("executive/refresh/", refresh_kpis, name="api-executive-refresh"),

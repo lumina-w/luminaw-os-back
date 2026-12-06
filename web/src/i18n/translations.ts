@@ -3,6 +3,7 @@ import { phase3Copy } from './phase3';
 import { phase4Copy } from './phase4';
 import { phase5Copy } from './phase5';
 import { phase6Copy } from './phase6';
+import { technicalCopy } from './technical';
 
 export type Locale = 'en' | 'es';
 
@@ -1293,6 +1294,7 @@ export const translations = {
     phase4: phase4Copy.en,
     phase5: phase5Copy.en,
     phase6: phase6Copy.en,
+    technical: technicalCopy.en,
     finance: {
       income: 'Income',
       invoices: 'Paid invoices',
@@ -2850,6 +2852,7 @@ export const translations = {
     phase4: phase4Copy.es,
     phase5: phase5Copy.es,
     phase6: phase6Copy.es,
+    technical: technicalCopy.es,
     finance: {
       income: 'Ingresos',
       invoices: 'Facturas pagadas',

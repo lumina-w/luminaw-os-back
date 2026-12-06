@@ -21,6 +21,7 @@ import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
 import { EditLinkDialog } from '../components/records/EditLinkDialog';
 import { ResponsiveTabs } from '../components/layout/ResponsiveTabs';
 import { producerTabs } from '../components/products/producerTabs';
+import { TechnicalProfilePanel } from '../components/products/TechnicalProfilePanel';
 import { useAuth } from '../contexts/AuthContext';
 import { ProductPlatformPanel } from './PlatformPages';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -494,7 +495,21 @@ export function ProductDetailPage() {
         label={t.products.detailSections}
         items={[
           ...(snapshot
-            ? producerTabs({ snapshot, t, locale })
+            ? [
+                ...producerTabs({ snapshot, t, locale }),
+                {
+                  value: 'technical',
+                  label: t.technical.tab,
+                  icon: 'cpu' as const,
+                  content: (
+                    <TechnicalProfilePanel
+                      productId={product.id}
+                      technical={snapshot.catalog?.technical ?? null}
+                      canEdit={auth.user?.role === 'owner'}
+                    />
+                  ),
+                },
+              ]
             : product.clients
               ? tabs
               : tabs.filter((tab) => tab.value !== 'clients')),

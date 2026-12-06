@@ -1939,6 +1939,9 @@
     padding: var(--w-space-6);
     background: var(--w-color-bg-surface);
   }
+  .w-card--spacious {
+    padding: var(--w-space-8);
+  }
   .w-card img {
     object-fit: contain;
     object-position: center;
@@ -2302,6 +2305,7 @@
   }
   .w-dialog--narrow {
     width: min(var(--w-layout-panel-narrow), calc(100vw - 2rem));
+    padding: var(--w-space-8);
   }
   .w-dialog-trigger {
     min-width: min(12rem, 100%);

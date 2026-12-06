@@ -418,7 +418,7 @@ item a unique `value` and an accessible text label. Provide `label` to distingui
 
 ## Card, row and empty state
 
-`Card` groups one item on a bordered or flat surface. Optional `media` accepts visual content,
+`Card` groups one item on a bordered or flat surface. `padding="spacious"` gives a lone panel, such as a sign-in card, `--w-space-8` padding. Optional `media` accepts visual content,
 such as `Figure`, at the card edge by default or within its padding with `mediaPlacement="inset"`.
 Compose its content with badges, links, bylines and actions as needed. `Row` displays a label, content and
 optional independent actions. `EmptyState` explains an empty result and can include an action.
@@ -434,7 +434,7 @@ can be featured or wide. Article cards also support the tall layout.
 
 ## Dialog and pagination
 
-`Dialog` uses a native modal dialog and leaves its open state to the caller. `size="narrow"` makes it `--w-layout-panel-narrow` wide, for single-column forms such as a sign-in, a code or a new password. A dialog never scrolls sideways: long words and button labels wrap, and anything wider is clipped. Escape and a click
+`Dialog` uses a native modal dialog and leaves its open state to the caller. `size="narrow"` makes it `--w-layout-panel-narrow` wide with `--w-space-8` padding, for single-column forms such as a sign-in, a code or a new password. A dialog never scrolls sideways: long words and button labels wrap, and anything wider is clipped. Escape and a click
 on the backdrop call `onClose` (a press that starts inside the dialog, such as a text selection,
 never closes it). Opening and closing fade, backdrop included, so closing one dialog while
 opening another in the same render cross-fades between them. `ConfirmDialog` adds confirmation

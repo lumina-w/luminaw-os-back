@@ -41,6 +41,7 @@ import {
   buttonClassName,
   iconNames,
   ConfirmDialog,
+  Card,
   Dialog,
   PasswordInput,
   Field,
@@ -810,6 +811,15 @@ describe('Field placeholder', () => {
       </Field>,
     );
     expect(screen.getByLabelText('Email')).toHaveAttribute('placeholder', 'name@luminaw.co');
+  });
+});
+
+describe('Card padding', () => {
+  it('is spacious only when asked', () => {
+    const { rerender } = render(<Card padding="spacious">Body</Card>);
+    expect(screen.getByText('Body')).toHaveClass('w-card--spacious');
+    rerender(<Card>Body</Card>);
+    expect(screen.getByText('Body')).not.toHaveClass('w-card--spacious');
   });
 });
 

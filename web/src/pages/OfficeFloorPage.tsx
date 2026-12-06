@@ -212,7 +212,19 @@ function AgentChat({
   const [repository, setRepository] = useState(agent.default_repository);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
-  const needsRepository = agent.runtime === 'github' && !agent.run && !agent.default_repository;
+  const pickRepository = agent.runtime === 'github';
+  const needsRepository = pickRepository && !agent.run && !agent.default_repository;
+  const repositoryOptions = [
+    ...(agent.run
+      ? [
+          {
+            value: '',
+            label: fill(f.repositoryCurrent, { repository: agent.run.repository ?? '' }),
+          },
+        ]
+      : []),
+    ...repositories.map((name) => ({ value: name, label: name })),
+  ];
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -268,12 +280,16 @@ function AgentChat({
       {owner ? (
         <form className="grid gap-(--w-space-3)" onSubmit={submit}>
           {error && <Notice tone="danger">{error}</Notice>}
-          {needsRepository && (
-            <Field label={f.repository} required>
+          {pickRepository && (
+            <Field
+              label={f.repository}
+              required={needsRepository}
+              helper={agent.run ? f.repositoryHelper : undefined}
+            >
               {(control) => (
                 <Select
                   {...control}
-                  options={repositories.map((name) => ({ value: name, label: name }))}
+                  options={repositoryOptions}
                   value={repository}
                   onValueChange={setRepository}
                   placeholder={f.repositoryPlaceholder}

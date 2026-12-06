@@ -9,6 +9,7 @@
 |---|---|---|
 | luminaw-os-front | #48 | feat(ui): add the product technical profile screen |
 | okroot-front | #100 | build(deps): pin image bases by digest and cache image builds |
+| infrastructure | - | Port 22 closed on both hosts; SSH only through Cloudflare Tunnel and Access; SSH deploy keys, secrets and variables deleted; admin key rotated |
 
 ## 2026-12-05
 

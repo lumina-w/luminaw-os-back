@@ -1,6 +1,6 @@
 # Infrastructure and security state
 
-> Last update: 2026-12-05
+> Last update: 2026-12-06
 > Source: changes made and verified on the servers, Hostinger, Cloudflare and GitHub on 2026-12-05.
 > This file never holds a secret value, an address or an account identifier: it names where each credential lives. The details are in the Hostinger and Cloudflare dashboards.
 
@@ -17,19 +17,33 @@ Lúmina OS has no staging environment. `/opt/luminaw-os/staging` on the VPS is a
 
 ### Production VPS
 
-- Hostinger firewall `cloudflare-only-web` (id 419026), active since 2026-12-05 18:22 UTC. Rules: SSH (22) from anywhere, ICMP from anywhere, TCP 80 to 2087 only from the Cloudflare ranges (<https://www.cloudflare.com/ips/>, IPv4 and IPv6). Everything else is dropped.
+- Hostinger firewall `cloudflare-only-web` (id 419026), active since 2026-12-05 18:22 UTC. Rules: ICMP from anywhere, TCP 80 to 2087 only from the Cloudflare ranges (<https://www.cloudflare.com/ips/>, IPv4 and IPv6). Everything else is dropped.
 - Before it, the VPS had no firewall (`ufw` inactive, no Hostinger firewall): every site answered on the IP with the right `Host` header, bypassing Cloudflare.
 - Verified after activation: `app.terracoreapp.co`, `stg.terracoreapp.co`, `app.mikairo.co`, `app.okroot.co`, `stg.okroot.co` and `os.luminaw.co` load through Cloudflare; web ports on the origin IP time out; SSH and outbound traffic (GitHub, GHCR) work; the four deploy runners stay online; `certbot renew --dry-run` passes (webroot through the shared edge).
 - When Cloudflare publishes new ranges, add them to firewall 419026 and sync it.
 
 ### Build host
 
-- Hostinger firewall `build-host-ssh-n8n` (id 419032): SSH and ICMP only, since 2026-12-05 18:36 UTC.
+- Hostinger firewall `build-host-ssh-n8n` (id 419032): ICMP only since 2026-12-06 (SSH and ICMP from 2026-12-05 18:36 UTC). The JIT build runners only make outbound connections.
 - n8n is reached only through Cloudflare Tunnel `dev-agent-n8n`. The tunnel credentials are in `/etc/cloudflared-n8n` on the build host. The `cloudflared` service replaced Caddy in `/home/deploy/n8n/docker-compose.yml` (previous file kept as `docker-compose.yml.bak-20261205-caddy`). The hostname is unchanged, so n8n needed no change.
 - Cloudflare Access (Zero Trust):
   - `n8n editor`: the whole host, Allow for the owner's email, one-time PIN login.
   - `n8n webhooks`: path `webhook/*`, Bypass for everyone, so Slack keeps delivering. The two active workflows (`slack-slash-issue`, `slack-issue-submit`) verify Slack's signature and answer `401` to unsigned calls.
-- Root SSH with the temporary key used for the runner work no longer works (revoked). Administration uses the `deploy` user (docker group).
+- Root SSH with the temporary key used for the runner work no longer works (revoked). Administration uses the `deploy` user (docker group) over SSH through the tunnel (see "SSH access").
+
+### SSH access
+
+Since 2026-12-06 port 22 is closed on both hosts: SSH reaches them only through Cloudflare Tunnels, behind Cloudflare Access.
+
+| Host | Hostname | Tunnel | cloudflared |
+|---|---|---|---|
+| Production VPS | `ssh-prod.luminaw.co` | `prod-vps-ssh` | container `cloudflared-ssh` (host network), config in `/etc/cloudflared-ssh` |
+| Build host | `ssh-build.luminaw.co` | `build-host-ssh` | container `cloudflared-ssh` (host network), config in `~deploy/cloudflared-ssh` |
+
+- Cloudflare Access app `SSH servers` covers both hostnames: Allow for the owner's email, one-time PIN login.
+- Client: install `cloudflared` from Cloudflare's package repository and add to `~/.ssh/config`, per host, `ProxyCommand cloudflared access ssh --hostname %h`. The first connection opens the Access login in the browser; the token is kept in `~/.cloudflared`.
+- Keys: `deploy` on the VPS accepts only the owner's admin key, rotated on 2026-12-06; root accepts only the owner's personal key. The CI deploy keys and the GitHub secrets that held them (`HOSTINGER_SSH_KEY`, `HOSTINGER_SSH_KEY_STG`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`) were deleted on 2026-12-06; no workflow deploys over SSH. Previous `authorized_keys` files are kept as `authorized_keys.bak-20261206`.
+- If the tunnel or Access fails: the Hostinger browser terminal of each VM.
 
 ## Backups
 
@@ -64,8 +78,7 @@ On 2026-12-05 the TerraCore production dump was downloaded from R2, decrypted of
 
 ## Open items
 
-1. SSH is open to the internet on both hosts (key only on the VPS, with fail2ban). TerraCore stopped deploying over SSH on 2026-12-05 (terracore-back #320, `terracore-vps` runner). Restrict SSH once the `HOSTINGER_SSH_KEY`/`HOSTINGER_SSH_KEY_STG` secrets and their `authorized_keys` entries are deleted and no workflow deploys over SSH.
-2. Cloudflare: check the SSL mode ("Full (strict)" where the origin has a valid certificate; `stg.terracoreapp.co` serves a self-signed one), WAF rules and rate limits on the app logins.
-3. A real Slack slash command through the tunnel, end to end.
-4. Delete or encrypt OKroot's plaintext deploy-time dumps.
-5. SAST and DAST of the product backends (tenant isolation, IDOR, permissions).
+1. Cloudflare: check the SSL mode ("Full (strict)" where the origin has a valid certificate; `stg.terracoreapp.co` serves a self-signed one), WAF rules and rate limits on the app logins.
+2. A real Slack slash command through the tunnel, end to end.
+3. Delete or encrypt OKroot's plaintext deploy-time dumps.
+4. SAST and DAST of the product backends (tenant isolation, IDOR, permissions).

@@ -1,6 +1,6 @@
 # TerraCore - Checkpoint
 
-> Última actualización: 2026-10-04
+> Última actualización: 2026-12-06
 > Copia del checkpoint de cada repo fuente, generada por el sync. Si difiere, manda el del repo.
 
 ## terracore-back
@@ -25,16 +25,21 @@ Ya en dev, pendiente de promoción a stg y main (PR #220 y #221): sin exportar C
 
 Verificado: las notificaciones push del dispositivo (PWA) no existen, el service worker es el de Workbox generado y no tiene manejador `push`. Suite: 133 archivos de test y 1545 tests.
 
-Pendiente (detalle en docs/ROADMAP.md): configuración de Meta para WhatsApp por la dueña, push del dispositivo (tarea aparte, unos 3 a 5 días), webhook de estado de entrega de Meta, el servidor no revierte stock al editar o borrar un lote ya sincronizado, los formatos de encabezado de Excel difieren entre front y back, y los topes de tamaño y filas están duplicados a mano. El secret PROMOTE_TOKEN y los checks requeridos en Settings siguen siendo cosa de la usuaria.
+Pendiente (detalle en docs/roadmap-2026-10-19.md): configuración de Meta para WhatsApp por la dueña, push del dispositivo (tarea aparte, unos 3 a 5 días), webhook de estado de entrega de Meta, el servidor no revierte stock al editar o borrar un lote ya sincronizado, los formatos de encabezado de Excel difieren entre front y back, y los topes de tamaño y filas están duplicados a mano. El secret PROMOTE_TOKEN y los checks requeridos en Settings siguen siendo cosa de la usuaria.
 
 ## terracore-page
 
 Fuente: `.claude/CHECKPOINT.md` en `dev`.
 
-Estado al 2026-09-23 13:30 UTC. Cambio en curso: PR de chore/unify-git-ci-flow.
+Estado al 2026-10-04.
 
-Flujo git y CI unificado en los seis repos de producto (terracore-back, terracore-front, terracore-page, okroot-back, okroot-front, okroot-page). Regla completa en CLAUDE.md § Shared git flow, bloque idéntico en los seis entre los marcadores shared-git-flow:start/end. Archivos byte-idénticos en los seis: automerge-dev.yml, commit-lint.yml, pr-title.yml, validate-pr-base.yml, delete-merged-branches.yml, promote-dev-to-stg.yml y .commitlintrc.json (tipos y scopes cerrados, scope obligatorio, 72 caracteres; seo y a11y incluidos como scopes). Sin hooks locales: lefthook y commitlint.config.js salieron de terracore-page. Dependabot excluido del auto-merge y con prefijos chore(deps)/chore(ci).
+El sitio (landing) no cambió en esta tanda: los cambios del 2026-10-03/04 (sede obligatoria, importación Excel, Hortalizas, WhatsApp, sin exportación en Semilla, descuento local sin internet) se hicieron en terracore-back y terracore-front y están en dev, pendientes de promoción a stg.
 
-Bloqueo: el secret PROMOTE_TOKEN no existe en ningún repo. automerge-dev.yml y promote-dev-to-stg.yml lo necesitan: hasta que exista, el job enable falla con error explícito y los PR de esta unificación quedan abiertos sin auto-merge. Cuando exista, re-correr el job enable de cada PR.
+Pendiente de revisar en el contenido de la landing (constants.ts y public/llms.txt, fuera del alcance de esta actualización de documentos):
 
-Pendiente de la usuaria en Settings de cada repo (Claude no tiene permiso de admin): agregar como checks requeridos en dev "PR base must follow dev -> stg -> main" (solo terracore-back y terracore-front lo tienen hoy) y "PR title (Conventional Commits)" (ninguno lo tiene).
+- FAQ "¿Funciona sin internet?": dice que Cultivos, Finanzas, Sedes y el dashboard requieren conexión; hoy todos los módulos funcionan sin internet (solo el pago con tarjeta la necesita).
+- FAQ "¿Puedo migrar desde Excel?" y llms.txt: hablan solo de plantillas CSV; ahora se importa también .xlsx.
+
+Flujo git y CI: regla completa en CLAUDE.md § Shared git flow.
+
+Pendiente de dependencias: `pnpm audit` sigue con `http-cache-semantics` (parche 4.3.0 bloqueado por la regla de 24 h de `minimumReleaseAge` hasta ~2026-10-05 03:00 UTC; override programado) y `braces` (sin versión parcheada en npm; ignorado con `auditConfig.ignoreGhsas` en `pnpm-workspace.yaml`, quitar la entrada cuando exista el parche).

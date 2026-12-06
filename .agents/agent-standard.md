@@ -26,6 +26,14 @@ Every product repository has, committed:
 
 Templates for `AGENTS.md` and `CLAUDE.md` are in `templates/agents/`.
 
+This applies to every repository (owner decision of 2026-12-06). The
+`dev -> stg -> main` repositories, documentation repositories included, carry
+all four files and import both `@AGENTS.md` and `@.claude/shared-git-flow.md`.
+The main-only repositories (shared libraries, standards and configuration)
+carry `AGENTS.md`, `.agents/agent-standard.md` and `.claude/settings.json`,
+and their `CLAUDE.md` imports only `@AGENTS.md`: the shared git flow text
+describes `dev -> stg -> main`, which they do not use.
+
 Formatters and linters skip `.agents/` (for example a `.agents/` line in
 `.prettierignore`); otherwise they rewrap the copy and it stops being
 byte-for-byte.
@@ -142,10 +150,12 @@ around another branch's work on its own.
 - Main-only repos (no `dev` branch): every PR into `main` merges through
   auto-merge, so it lands only once CI passes. The repo's `automerge.yml`
   (calling `automerge-main.yml` of this package) arms it; in a repo that does
-  not have it yet, the agent that opened the PR arms it
-  (`gh pr merge --merge --auto`). No agent
-  merges into `main` by hand, and none merges a PR whose checks are red or
-  still running.
+  not have it yet, the agent tells the owner instead of arming it.
+- No agent merges a PR or arms auto-merge on one, in any repo and into any
+  branch (`gh pr merge`, `--auto`, the REST or GraphQL merge API). Agents
+  open PRs; the auto-merge workflows and the owner do the merging. GitHub
+  enforces it: agents act as the `luminaw-agents` App, which no branch's push
+  allowlist admits (`rules/flow.json`, `rules/main-only.json`).
 - Every merge is a merge commit. Never squash, never rebase.
 - An agent never force-pushes a branch that maps to `main` or `master`, and
   never pushes to a `claude/*` branch.

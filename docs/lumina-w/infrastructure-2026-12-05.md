@@ -20,7 +20,13 @@ Lúmina OS has no staging environment. `/opt/luminaw-os/staging` on the VPS is a
 - Hostinger firewall `cloudflare-only-web` (id 419026), active since 2026-12-05 18:22 UTC. Rules: ICMP from anywhere, TCP 80 to 2087 only from the Cloudflare ranges (<https://www.cloudflare.com/ips/>, IPv4 and IPv6). Everything else is dropped.
 - Before it, the VPS had no firewall (`ufw` inactive, no Hostinger firewall): every site answered on the IP with the right `Host` header, bypassing Cloudflare.
 - Verified after activation: `app.terracoreapp.co`, `stg.terracoreapp.co`, `app.mikairo.co`, `app.okroot.co`, `stg.okroot.co` and `os.luminaw.co` load through Cloudflare; web ports on the origin IP time out; SSH and outbound traffic (GitHub, GHCR) work; the four deploy runners stay online; `certbot renew --dry-run` passes (webroot through the shared edge).
-- When Cloudflare publishes new ranges, add them to firewall 419026 and sync it.
+- When Cloudflare publishes new ranges, add them to firewall 419026 and sync it, and also to the edges' real-IP lists (next section).
+
+### Cloudflare and origin TLS (2026-12-06)
+
+- SSL mode "Full (strict)" on the four zones (`terracoreapp.co`, `okroot.co`, `mikairo.co`, `luminaw.co`). Every origin serves a Let's Encrypt certificate except `stg.terracoreapp.co`, which serves a Cloudflare Origin CA certificate (valid to 2041; key generated on the VPS, in `/opt/terracore/certs/staging`, previous self-signed one kept in `staging.bak-20261206`). Let's Encrypt HTTP-01 cannot validate that hostname because Cloudflare sends it to the TLS-only port 2053.
+- WAF: rate limiting rule `login brute force` on every zone (POST whose path contains `login` or `/token`, 5 requests per 10 seconds per IP, block 10 seconds; verified: the 7th attempt gets 429, error 1015). Cloudflare Free Managed Ruleset on. Bot Fight Mode on, except on `luminaw.co`, where it would block the Slack webhooks to `dev-agent.luminaw.co`.
+- Visitor IP: every product now sees the visitor's address, not Cloudflare's, so the backends' own login throttles count per visitor. `shared-edge` takes `CF-Connecting-IP` only from the Cloudflare ranges (`snippets/cloudflare-real-ip.conf`, included by the TerraCore, Lúmina OS and, since 2026-12-06, Mikairo sites); `okroot-edge` (ports 2083 and 2087, `/opt/okroot/edge/nginx.conf`, outside any repository) has the same ranges inline since 2026-12-06. Both lists are hardcoded: refresh them when Cloudflare changes its ranges. Backups of the edited files end in `.bak-20261206`.
 
 ### Build host
 
@@ -58,7 +64,7 @@ All database and volume backups are encrypted before they touch the disk and cop
 - Retention: 30 days, local and R2, for `db-backup.sh` and `volume-backup.sh`; Lúmina OS keeps its own policy (`docs/operations.md`, "Backup"). Log: `~deploy/db-backup.log` and `~deploy/luminaw-os-cron.log`.
 - One-off encrypted dumps of the seven databases taken on 2026-12-05 are in R2 under `manual/20261205/`.
 - Mikairo's own `deploy/scripts/backup-db.sh` stops on production because its `.env.prod` lacks `INTERNAL_GATEWAY` (production was deployed by hand), so `db-backup.sh` covers Mikairo. `BACKUP_AGE_RECIPIENT` and `BACKUP_REMOTE` are set in that `.env.prod` for when the script runs.
-- Removed on 2026-12-05 at the owner's request: TerraCore's unencrypted `ops/backup-all.sh` cron at 02:00 and its plaintext files in `/opt/backups/{terracore,postgres,media}`. The previous crontab is in `~deploy/crontab.bak-20261205`. OKroot's plaintext dumps taken at deploy time remain in `/opt/backups/okroot`.
+- Removed on 2026-12-05 at the owner's request: TerraCore's unencrypted `ops/backup-all.sh` cron at 02:00 and its plaintext files in `/opt/backups/{terracore,postgres,media}`. The previous crontab is in `~deploy/crontab.bak-20261205`. OKroot's deploy-time dumps in `/opt/backups/okroot` were age-encrypted on 2026-12-06 (plaintext shredded), and okroot-back #120 makes `ops/backup-pg.sh` write only encrypted dumps (`okroot-<timestamp>.sql.gz.age`, public key `/etc/lumina-w-backups/age-backups.pub`); `ops/restore-pg.sh` refuses them, decrypt off the server first.
 - Hostinger also keeps weekly backups of the whole VPS.
 
 ### Keys
@@ -78,7 +84,5 @@ On 2026-12-05 the TerraCore production dump was downloaded from R2, decrypted of
 
 ## Open items
 
-1. Cloudflare: check the SSL mode ("Full (strict)" where the origin has a valid certificate; `stg.terracoreapp.co` serves a self-signed one), WAF rules and rate limits on the app logins.
-2. A real Slack slash command through the tunnel, end to end.
-3. Delete or encrypt OKroot's plaintext deploy-time dumps.
-4. SAST and DAST of the product backends (tenant isolation, IDOR, permissions).
+1. A real Slack slash command through the tunnel, end to end.
+2. SAST and DAST of the product backends (tenant isolation, IDOR, permissions).

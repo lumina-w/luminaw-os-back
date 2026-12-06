@@ -1,16 +1,18 @@
 import hashlib
 import hmac
 import json
+from datetime import timedelta
 from io import StringIO
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase, override_settings
+from django.utils import timezone
 
 from api.tests import APITestCaseBase
 from governance.models import Agent, AgentControl
-from hub import dispatch, office
+from hub import dispatch, office, webhooks
 from orchestration.tests.test_orchestration import FakeClaude, worker
 from work import engine
 from work.models import AgentMessage, Run, Task
@@ -88,6 +90,22 @@ class OfficeFlowTests(TestCase):
         self.assertEqual(Run.objects.get().interventions[0]["text"], "Use the existing CSV helper")
         self.assertEqual(kinds(self.dev), ["text", "accepted", "started", "text"])
 
+    def test_a_message_for_another_repository_is_a_new_task(self):
+        self.send("Add a CSV export")
+        self.post_hook("workflow_run", self.workflow("in_progress"))
+        dev = next(agent for agent in office.floor()["agents"] if agent["name"] == "Dev")
+        self.assertEqual(dev["run"]["repository"], "lumina-w/okroot-back")
+        task = self.send("Fix the login", repository="lumina-w/luminaw-os-front").task
+        self.assertEqual((task.title, task.external_ref), ("Fix the login", "lumina-w/luminaw-os-front#41"))
+        self.assertEqual(Task.objects.count(), 2)
+        self.assertFalse(FakeGitHub.instances[-1].comments)
+
+    def test_a_run_no_task_dispatched_does_not_take_messages(self):
+        self.post_hook("workflow_run", self.workflow("in_progress"))
+        task = self.send("Add a CSV export").task
+        self.assertEqual(task.external_ref, "lumina-w/okroot-back#41")
+        self.assertEqual(Run.objects.get(external_id="9001").interventions, [])
+
     def test_full_cycle_announces_each_step_and_hands_off_to_qa(self):
         task = self.send("Add a CSV export").task
         self.post_hook("workflow_run", self.workflow("in_progress"))
@@ -124,6 +142,39 @@ class OfficeFlowTests(TestCase):
         self.post_hook("workflow_run", self.workflow("completed", "skipped"))
         self.assertFalse(Run.objects.exists())
         self.assertFalse(AgentMessage.objects.exists())
+
+    def test_a_skipped_run_delivered_out_of_order_does_not_keep_the_agent_busy(self):
+        self.post_hook("workflow_run", self.workflow("completed", "skipped"))
+        self.post_hook("workflow_run", self.workflow("requested"))
+        self.assertFalse(Run.objects.exists())
+        self.assertEqual({agent["name"]: agent["state"] for agent in office.floor()["agents"]}, {"Dev": "idle", "QA": "idle"})
+
+    def test_a_skipped_run_that_started_gives_the_dispatch_back(self):
+        task = self.send("Add a CSV export").task
+        self.post_hook("workflow_run", self.workflow("in_progress", run_id=9001))
+        self.post_hook("workflow_run", self.workflow("completed", "skipped", run_id=9001))
+        run = Run.objects.get(task=task)
+        self.assertEqual((run.external_id, run.status, run.url), ("", "queued", "https://github.com/lumina-w/okroot-back/issues/41"))
+        self.assertEqual(kinds(self.dev), ["text", "accepted"])
+        self.post_hook("workflow_run", self.workflow("in_progress", run_id=9002))
+        run.refresh_from_db()
+        self.assertEqual((run.external_id, run.status), ("9002", "running"))
+
+    def test_reconcile_settles_runs_whose_webhooks_were_lost(self):
+        task = self.send("Add a CSV export", repository="lumina-w/luminaw-os-front").task
+        self.post_hook("workflow_run", self.workflow("in_progress", run_id=9001))
+        dispatched = Run.objects.get(task=task)
+        dispatched.external_id = "9002"
+        dispatched.save()
+        FakeGitHub.workflow_runs = {
+            "9001": self.workflow("completed", "skipped", run_id=9001)["workflow_run"],
+            "9002": {**self.workflow("completed", "success", run_id=9002)["workflow_run"], "path": ".github/workflows/claude.yml"},
+        }
+        later = timezone.now() + timedelta(hours=1)
+        with mock.patch("hub.github.GitHubClient", FakeGitHub):
+            self.assertEqual(webhooks.reconcile_runs(now=later, client_factory=FakeGitHub), 2)
+        self.assertEqual(list(Run.objects.values_list("external_id", "status")), [("9002", "succeeded")])
+        self.assertEqual(kinds(self.dev), ["text", "accepted", "succeeded"])
 
     def test_seed_command_registers_dev_qa_and_one_worker_per_department_once(self):
         Agent.objects.all().delete()

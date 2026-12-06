@@ -1,10 +1,10 @@
 """The virtual office floor: who is at their desk, what each agent is doing, and the conversation with them.
 
-People talk to an agent with `send`: while the agent has a run in flight the text reaches that run as an
-intervention, otherwise it becomes a new task dispatched to the agent. A GitHub agent gets an issue; a worker
-agent (sales, marketing, finance and the other business departments) answers from the OS worker through the
-Claude API in `reply`. Agents talk back through `say`, which the dispatch and the GitHub webhooks call as their
-work moves.
+People talk to an agent with `send`: while the agent has a dispatched task in flight on the chosen repository
+(or on any, when none is chosen) the text reaches that run as an intervention, otherwise it becomes a new task
+dispatched to the agent. A GitHub agent gets an issue; a worker agent (sales, marketing, finance and the other
+business departments) answers from the OS worker through the Claude API in `reply`. Agents talk back through `say`, which the dispatch and the GitHub webhooks call as
+their work moves.
 """
 
 import logging
@@ -59,6 +59,18 @@ def active_run(agent):
     return Run.objects.filter(agent=agent, status__in=IN_FLIGHT).select_related("task").order_by("-started_at").first()
 
 
+def _task_in_flight(agent, repository=""):
+    """The dispatched run a message continues: the latest one, or the one on `repository` when a repository is chosen.
+
+    A GitHub agent works on several repositories at once, so a message for another repository is a new task.
+    """
+    runs = Run.objects.filter(agent=agent, status__in=IN_FLIGHT, task__isnull=False).select_related("task")
+    repository = (repository or "").strip()
+    if repository:
+        runs = runs.filter(output__repository=repository)
+    return runs.order_by("-started_at").first()
+
+
 def state_of(agent, run, all_paused):
     if all_paused or agent.paused or not agent.user.is_active:
         return State.PAUSED
@@ -87,7 +99,14 @@ def floor():
                 "default_repository": agent.github_repository,
                 "state": state_of(agent, run, all_paused),
                 "run": (
-                    {"id": run.pk, "title": run.label, "url": run.url, "status": run.status, "started_at": run.started_at}
+                    {
+                        "id": run.pk,
+                        "title": run.label,
+                        "url": run.url,
+                        "status": run.status,
+                        "started_at": run.started_at,
+                        "repository": (run.output or {}).get("repository", ""),
+                    }
                     if run
                     else None
                 ),
@@ -135,7 +154,7 @@ def send(agent, user, text, repository=""):
     blocked = agent.dispatch_block()
     if blocked:
         raise dispatcher.AgentUnavailable(blocked)
-    run = active_run(agent)
+    run = _task_in_flight(agent, repository)
     if run is not None and run.source == Run.Source.GITHUB:
         with transaction.atomic():
             run_actions.intervene(run, user, text)

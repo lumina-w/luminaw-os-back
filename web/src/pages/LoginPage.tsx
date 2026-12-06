@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Field, Icon, Input, Notice } from '@lumina-w/w-ui';
+import { Button, Field, Icon, Input, Notice, Text } from '@lumina-w/w-ui';
+import { PasswordRecoveryDialog } from '../components/auth/PasswordRecoveryDialog';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { LoadingPage } from '../components/layout/LoadingPage';
 import { useAuth } from '../contexts/AuthContext';
@@ -19,6 +20,7 @@ export function LoginPage() {
     null,
   );
   const [submitting, setSubmitting] = useState(false);
+  const [recovering, setRecovering] = useState(false);
   const canSubmit = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && password.length > 0;
 
   async function handleSubmit(event: FormEvent) {
@@ -107,7 +109,16 @@ export function LoginPage() {
         >
           {t.auth.signIn}
         </Button>
+        <div className="flex flex-wrap items-center justify-center gap-(--w-space-2)">
+          <Text as="span" variant="body-sm" tone="secondary">
+            {t.auth.forgotPassword}
+          </Text>
+          <Button type="button" variant="tertiary" onClick={() => setRecovering(true)}>
+            {t.auth.recoverPassword}
+          </Button>
+        </div>
       </form>
+      <PasswordRecoveryDialog open={recovering} onClose={() => setRecovering(false)} />
     </AuthLayout>
   );
 }

@@ -103,7 +103,8 @@ export const translations = {
         mismatch: 'The passwords do not match.',
         error: 'The password could not be updated. Try again.',
         throttled: 'Too many attempts. Wait a while and try again.',
-        askAdmin: 'Lost your email or your authenticator app? Ask an administrator',
+        lostAccess: 'Lost your email or your authenticator app?',
+        askAdmin: 'Ask an administrator',
         requestTitle: 'Ask an administrator for help',
         requestDescription:
           'Tell an administrator what you lost. They will confirm it is you and reset your password or your two-step verification.',
@@ -1769,7 +1770,8 @@ export const translations = {
         mismatch: 'Las contraseñas no coinciden.',
         error: 'No se pudo actualizar la contraseña. Inténtalo de nuevo.',
         throttled: 'Demasiados intentos. Espera un rato e inténtalo de nuevo.',
-        askAdmin: '¿Perdiste tu correo o tu app de autenticación? Pide ayuda a un administrador',
+        lostAccess: '¿Perdiste tu correo o tu app de autenticación?',
+        askAdmin: 'Pide ayuda a un administrador',
         requestTitle: 'Pide ayuda a un administrador',
         requestDescription:
           'Cuéntale a un administrador qué perdiste. Confirmará que eres tú y restablecerá tu contraseña o tu verificación en dos pasos.',

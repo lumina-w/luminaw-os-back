@@ -51,7 +51,9 @@ function renderLogin() {
 
 async function openRecovery() {
   await userEvent.click(screen.getByRole('button', { name: 'Reset it' }));
-  return within(await screen.findByRole('dialog', { name: 'Reset your password' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Reset your password' });
+  expect(dialog).toHaveClass('w-dialog--narrow');
+  return within(dialog);
 }
 
 async function toast(text: string) {

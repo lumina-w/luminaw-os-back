@@ -3210,6 +3210,7 @@
   .w-navbar__search {
     display: flex;
     align-items: center;
+    gap: var(--w-space-1);
   }
   @container (max-width: 899px) {
     .w-navbar__search {

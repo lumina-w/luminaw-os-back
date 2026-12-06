@@ -2261,10 +2261,21 @@
     box-sizing: border-box;
     width: min(36rem, calc(100vw - 2rem));
     max-width: calc(100vw - 2rem);
+    /* Content never scrolls sideways: long words wrap and anything wider is clipped. */
+    overflow-x: clip;
+    overflow-wrap: anywhere;
     padding: var(--w-space-6);
     border: var(--w-border-width-thin) solid var(--w-color-border-default);
     background: var(--w-color-bg-surface);
     color: var(--w-color-text-primary);
+  }
+  /* A long label wraps instead of pushing the dialog sideways. */
+  .w-dialog .w-button {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .w-dialog--narrow {
+    width: min(var(--w-layout-panel-narrow), calc(100vw - 2rem));
   }
   .w-dialog-trigger {
     min-width: min(12rem, 100%);

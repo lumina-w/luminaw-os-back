@@ -118,7 +118,7 @@ in the shared scale; they sit within 4px of `display-xl` or `heading-lg` and map
 - `layout`: `container` 1280px, `gutter` clamp(20px, 4vw, 48px), `section`
   clamp(80px, 10vw, 144px), `section-compact` clamp(56px, 7vw, 96px), `header-height` 64px,
   `scroll-padding` 88px, `float-offset` 16px, `float-gap` 12px (floating button stack),
-  `panel-narrow` 28rem (single-column panels such as sign-in and verification codes).
+  `panel-narrow` 24rem (single-column panels such as sign-in and verification codes).
 - `size`: `touch-target` 44px, `control-sm` 40px (OS density), `control-md` 44px,
   `control-lg` 50px, `icon-sm/md/lg` 16/20/24px, `icon-compact` 18px (compact buttons), `fab` 56px, `status-dot` 7px, `status-dot-lg` 8px, `input` 48px, `input-min-width` 12rem, `form-target` 44px,
   `checkbox` 18px, `avatar-sm/md/lg/xl` 28/40/56/104px, `progress` 2px, `marker-sm/md` 5/8px,

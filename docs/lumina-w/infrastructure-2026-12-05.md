@@ -86,4 +86,3 @@ On 2026-12-05 the TerraCore production dump was downloaded from R2, decrypted of
 
 1. A real Slack slash command through the tunnel, end to end.
 2. SAST and DAST of the product backends (tenant isolation, IDOR, permissions).
-3. Mikairo's CD on `stg` and `main` skips every deploy (SSH deploy gated by `VPS_DEPLOY_ENABLED`); the runner-based deploy is on `dev` (mikairo-back #60). See the roadmap.

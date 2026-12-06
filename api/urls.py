@@ -175,6 +175,7 @@ urlpatterns = [
     path("auth/invitations/<str:token>/", accept_invitation, name="api-auth-invitation"),
     path("profile/", profile.profile_update, name="api-profile"),
     path("profile/password/", profile.profile_password, name="api-profile-password"),
+    path("profile/authenticator/", profile.profile_authenticator, name="api-profile-authenticator"),
     path("profile/photo/", profile.profile_photo, name="api-profile-photo"),
     path("users/<int:pk>/photo/", profile.user_photo, name="api-user-photo"),
     path("platform/costs/", cost_summary, name="api-platform-costs"),

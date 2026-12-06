@@ -18,6 +18,7 @@ from rest_framework.response import Response
 
 from governance.access import account_status, is_agent, role_from_groups
 from governance.audit import record
+from governance.identity import company_identity
 from governance.models import ChangeRecord
 from governance.models import Invitation, Membership
 from governance.roles import GROUP_OF_ROLE, ROLE_GROUPS, OSRole
@@ -143,7 +144,13 @@ def accept_invitation(request, token):
     serializer = AcceptInvitationSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
     data = serializer.validated_data
-    candidate = User(username=invitation.email, email=invitation.email, first_name=data["first_name"].strip(), last_name=data["last_name"].strip())
+    first_name, last_name = data["first_name"].strip(), data["last_name"].strip()
+    identity = company_identity(first_name, last_name)
+    if identity is None:
+        return Response({"last_name": ["Enter a first name and a last name with letters."]}, status=status.HTTP_400_BAD_REQUEST)
+    # The invitation went to any address; the account signs in with its company email.
+    username, email = identity
+    candidate = User(username=username, email=email, first_name=first_name, last_name=last_name)
     try:
         validate_password(data["password"], user=candidate)
     except DjangoValidationError as exc:
@@ -180,6 +187,8 @@ class PersonSerializer(serializers.ModelSerializer):
     """A user with an OS role, as the owner manages them."""
 
     full_name = serializers.SerializerMethodField()
+    first_name = serializers.CharField(max_length=150, required=False)
+    last_name = serializers.CharField(max_length=150, required=False)
     role = serializers.ChoiceField(choices=Invitation._meta.get_field("role").choices, required=False)
     status = serializers.SerializerMethodField()
     products = serializers.PrimaryKeyRelatedField(queryset=Product.objects.all(), many=True, required=False)
@@ -190,7 +199,7 @@ class PersonSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "email", "full_name", "role", "status", "products", "sections", "can_request_changes", "department", "mfa_enrolled", "last_login", "date_joined"]
+        fields = ["id", "email", "full_name", "first_name", "last_name", "role", "status", "products", "sections", "can_request_changes", "department", "mfa_enrolled", "last_login", "date_joined"]
         read_only_fields = ["email", "last_login", "date_joined"]
 
     def get_full_name(self, obj) -> str:
@@ -209,6 +218,9 @@ class PersonSerializer(serializers.ModelSerializer):
             "id": instance.pk,
             "kind": "agent" if is_agent(instance) else "human",
             "email": instance.email,
+            "username": instance.get_username(),
+            "first_name": instance.first_name,
+            "last_name": instance.last_name,
             "full_name": self.get_full_name(instance),
             "role": role.value if role else None,
             "status": self.get_status(instance),
@@ -227,7 +239,17 @@ class PersonSerializer(serializers.ModelSerializer):
         sections = validated_data.get("sections", membership.sections)
         can_request = validated_data.get("can_request_changes", membership.can_request_changes)
         _validate_grants(role, sections, can_request)
+        first_name = validated_data.get("first_name", instance.first_name).strip()
+        last_name = validated_data.get("last_name", instance.last_name).strip()
+        renamed = (first_name, last_name) != (instance.first_name, instance.last_name)
+        identity = company_identity(first_name, last_name, exclude_pk=instance.pk) if renamed else None
+        if renamed and identity is None:
+            raise serializers.ValidationError({"last_name": ["Enter a first name and a last name with letters."]})
         with transaction.atomic():
+            if renamed:
+                instance.first_name, instance.last_name = first_name, last_name
+                instance.username, instance.email = identity
+                instance.save(update_fields=["first_name", "last_name", "username", "email"])
             instance.groups.remove(*Group.objects.filter(name__in=ROLE_GROUPS))
             instance.groups.add(Group.objects.get_or_create(name=GROUP_OF_ROLE[role])[0])
             membership.sections = sections

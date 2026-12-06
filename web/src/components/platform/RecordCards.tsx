@@ -14,7 +14,6 @@ import {
 } from '@lumina-w/w-ui';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { useQueuedNotice } from '../../hooks/useQueuedNotice';
 import { apiRequest } from '../../lib/api';
 import { apiMessage } from '../../lib/work';
 import { LoadingPage } from '../layout/LoadingPage';
@@ -72,7 +71,6 @@ export function RecordForm({
   onSaved: () => void;
 }) {
   const { t } = useLanguage();
-  const queued = useQueuedNotice();
   const [values, setValues] = useState<Values>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -99,10 +97,7 @@ export function RecordForm({
       onSaved();
       onClose();
     } catch (err) {
-      if (queued(err)) {
-        onSaved();
-        onClose();
-      } else setError(apiMessage(err, t.work.saveError));
+      setError(apiMessage(err, t.work.saveError));
     } finally {
       setSaving(false);
     }

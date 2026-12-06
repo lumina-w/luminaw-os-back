@@ -19,7 +19,7 @@ import { RecordCards, RecordForm } from '../components/platform/RecordCards';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { apiRequest } from '../lib/api';
-import { useQueuedNotice } from '../hooks/useQueuedNotice';
+import { isPending } from '../lib/outbox';
 import { apiMessage } from '../lib/work';
 import type {
   Client,
@@ -257,7 +257,6 @@ function Backlog({ project }: { project: ClientProject }) {
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: 'info' | 'danger'; text: string } | null>(null);
-  const queued = useQueuedNotice();
   const open = list(sprints.data).filter(
     (item) => item.status === 'planned' || item.status === 'active',
   );
@@ -270,7 +269,8 @@ function Backlog({ project }: { project: ClientProject }) {
         `/api/v1/projects/${project.id}/write-stories/`,
         { method: 'POST', body: '{}' },
       );
-      if (result.queued) setMessage({ tone: 'info', text: p.agentQueued });
+      if (isPending(result)) setMessage({ tone: 'info', text: t.offline.agentQueued });
+      else if (result.queued) setMessage({ tone: 'info', text: p.agentQueued });
       else if (result.status === 'failed')
         setMessage({ tone: 'danger', text: result.error || t.work.actionError });
       setRevision((previous) => previous + 1);
@@ -282,16 +282,11 @@ function Backlog({ project }: { project: ClientProject }) {
   }
 
   async function move(story: Story, sprint: string, reload: () => void) {
-    setMessage(null);
-    try {
-      await apiRequest(`/api/v1/project-stories/${story.id}/move/`, {
-        method: 'POST',
-        body: JSON.stringify({ sprint: sprint ? Number(sprint) : null }),
-      });
-      reload();
-    } catch (err) {
-      if (!queued(err)) setMessage({ tone: 'danger', text: apiMessage(err, t.work.actionError) });
-    }
+    await apiRequest(`/api/v1/project-stories/${story.id}/move/`, {
+      method: 'POST',
+      body: JSON.stringify({ sprint: sprint ? Number(sprint) : null }),
+    });
+    reload();
   }
 
   return (
@@ -528,7 +523,6 @@ function Sprints({ project }: { project: ClientProject }) {
   const [revision, setRevision] = useState(0);
   const [form, setForm] = useState<{ kind: 'review' | 'close'; sprint: Sprint } | null>(null);
   const [shown, setShown] = useState<number | null>(null);
-  const queued = useQueuedNotice();
   const [error, setError] = useState<string | null>(null);
 
   async function start(sprint: Sprint) {
@@ -540,7 +534,7 @@ function Sprints({ project }: { project: ClientProject }) {
       });
       setRevision((previous) => previous + 1);
     } catch (err) {
-      if (!queued(err)) setError(apiMessage(err, t.work.actionError));
+      setError(apiMessage(err, t.work.actionError));
     }
   }
 

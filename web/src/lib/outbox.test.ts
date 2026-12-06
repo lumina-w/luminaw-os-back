@@ -1,12 +1,17 @@
+import 'fake-indexeddb/auto';
 import { installFakeCaches, setNavigatorOnline } from '../test/fakeCaches';
-import { apiRequest, clearCsrfToken, isQueued, syncOutbox } from './api';
+import { apiRequest, clearCsrfToken, syncOutbox } from './api';
 import { clearOfflineData, markOnline, saveOffline, setOfflineUser } from './offline';
 import {
   clearOutbox,
   describe as describeItem,
-  isQueueable,
+  isOnlineOnly,
+  isPending,
+  loadOutboxFor,
+  outboxReady,
+  outboxSaved,
   pendingItems,
-  useOutbox,
+  useSyncState,
 } from './outbox';
 import { renderHook } from '@testing-library/react';
 
@@ -17,36 +22,52 @@ function json(body: unknown, status = 200) {
   });
 }
 
-describe('what may wait for the connection', () => {
+type Sent = { method: string; path: string; headers: Headers; body?: BodyInit | null };
+
+/** A server that answers each write with `answer` and records what it received. */
+function server(answer: (request: Sent) => Response | Promise<Response>) {
+  const sent: Sent[] = [];
+  const fetchMock = vi.fn(async (path: string, init: RequestInit = {}) => {
+    if (path.endsWith('/csrf/')) return json({ csrfToken: 'token-1' });
+    const request = {
+      method: init.method ?? 'GET',
+      path,
+      headers: new Headers(init.headers),
+      body: init.body,
+    };
+    sent.push(request);
+    return answer(request);
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return sent;
+}
+
+function offline() {
+  setNavigatorOnline(false);
+  const fetchMock = vi.fn(() => Promise.reject(new TypeError('Failed to fetch')));
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+describe('what never waits for the connection', () => {
   it.each([
-    ['POST', '/api/v1/tasks/12/complete/', '{}'],
-    ['PATCH', '/api/v1/tasks/12/', '{"title":"x"}'],
-    ['POST', '/api/v1/tasks/', '{"title":"Call","assignee":3}'],
-    ['POST', '/api/v1/project-stories/4/move/', '{"sprint":2}'],
-    ['POST', '/api/v1/project-sprints/4/close/', '{}'],
-    ['POST', '/api/v1/support/tickets/', '{}'],
-    ['POST', '/api/v1/support/tickets/9/messages/', '{"body":"Hola"}'],
-    ['POST', '/api/v1/support/onboardings/2/step/', '{"step":1,"done":true}'],
-  ])('keeps %s %s', (method, path, body) => {
-    expect(isQueueable(method, path, body)).toBe(true);
+    '/api/v1/auth/login/',
+    '/api/v1/profile/password/',
+    '/api/v1/profile/authenticator/',
+    '/api/v1/platform/credentials/4/',
+    '/api/v1/security/rotations/',
+  ])('%s', (path) => {
+    expect(isOnlineOnly(path)).toBe(true);
   });
 
   it.each([
-    ['POST', '/api/v1/tasks/', '{"title":"Run","action":"agents.triage"}'],
-    ['POST', '/api/v1/tasks/12/retry/', '{}'],
-    ['POST', '/api/v1/tasks/12/dispatch/', '{}'],
-    ['POST', '/api/v1/approvals/3/approve/', '{}'],
-    ['POST', '/api/v1/finance/expenses/', '{}'],
-    ['POST', '/api/v1/projects/2/write-stories/', '{}'],
-    ['POST', '/api/v1/support/tickets/9/triage/', '{}'],
-    ['POST', '/api/v1/agents/1/pause/', '{}'],
-    ['PATCH', '/api/v1/profile/', '{}'],
-  ])('refuses %s %s', (method, path, body) => {
-    expect(isQueueable(method, path, body)).toBe(false);
-  });
-
-  it('refuses uploads', () => {
-    expect(isQueueable('POST', '/api/v1/support/tickets/', new FormData())).toBe(false);
+    '/api/v1/tasks/12/complete/',
+    '/api/v1/approvals/3/approve/',
+    '/api/v1/finance/expenses/',
+    '/api/v1/profile/',
+    '/api/v1/agents/1/pause/',
+  ])('lets %s wait', (path) => {
+    expect(isOnlineOnly(path)).toBe(false);
   });
 
   it('names the record and the action of a change', () => {
@@ -68,7 +89,7 @@ describe('what may wait for the connection', () => {
   });
 });
 
-describe('changes made offline', () => {
+describe('working offline', () => {
   beforeEach(async () => {
     installFakeCaches();
     setNavigatorOnline(true);
@@ -77,160 +98,217 @@ describe('changes made offline', () => {
     await clearOfflineData();
     markOnline();
     await setOfflineUser('7');
+    await outboxReady();
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  async function holdOffline(path: string, init: RequestInit) {
-    setNavigatorOnline(false);
-    const fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
-    const outcome = await apiRequest(path, init).catch((error: unknown) => error);
-    expect(fetchMock).not.toHaveBeenCalled();
-    return outcome;
-  }
+  it('keeps an edit and shows it at once, with the version it was made against', async () => {
+    await saveOffline('/api/v1/tasks/12/', {
+      id: 12,
+      title: 'Old',
+      updated_at: '2026-12-06T10:00:00.123456Z',
+    });
+    await saveOffline('/api/v1/tasks/?status=open', [{ id: 12, title: 'Old' }]);
+    const network = offline();
 
-  it('keeps an internal change on the device with the version it was made against', async () => {
-    await saveOffline('/api/v1/tasks/12/', { id: 12, updated_at: '2026-12-06T10:00:00.123456Z' });
-
-    const outcome = await holdOffline('/api/v1/tasks/12/', {
+    const answer = await apiRequest<{ title: string }>('/api/v1/tasks/12/', {
       method: 'PATCH',
       body: '{"title":"New"}',
     });
 
-    expect(isQueued(outcome)).toBe(true);
+    expect(network).not.toHaveBeenCalled();
+    expect(answer).toMatchObject({ id: 12, title: 'New' });
+    expect(isPending(answer)).toBe(true);
     expect(pendingItems()).toEqual([
       expect.objectContaining({
         method: 'PATCH',
         path: '/api/v1/tasks/12/',
-        body: '{"title":"New"}',
         baseVersion: '2026-12-06T10:00:00.123456Z',
       }),
     ]);
+    const list = await apiRequest<{ id: number; title: string }[]>('/api/v1/tasks/?status=open');
+    expect(list).toEqual([expect.objectContaining({ id: 12, title: 'New', _pending: true })]);
   });
 
-  it('still refuses a change that needs the server now', async () => {
-    const outcome = await holdOffline('/api/v1/approvals/3/approve/', {
+  it('creates a record with a temporary id that lists and its own page show', async () => {
+    await saveOffline('/api/v1/support/tickets/', { count: 0, results: [] });
+    offline();
+
+    const created = await apiRequest<{ id: number }>('/api/v1/support/tickets/', {
       method: 'POST',
-      body: '{}',
+      body: '{"subject":"No carga"}',
     });
-    expect(outcome).toMatchObject({ code: 'offline' });
+
+    expect(created.id).toBeLessThan(0);
+    const page = await apiRequest<{ results: { id: number; subject: string }[] }>(
+      '/api/v1/support/tickets/',
+    );
+    expect(page.results).toEqual([
+      expect.objectContaining({ id: created.id, subject: 'No carga' }),
+    ]);
+    const detail = await apiRequest<{ subject: string }>(`/api/v1/support/tickets/${created.id}/`);
+    expect(detail.subject).toBe('No carga');
+  });
+
+  it('removes a deleted record from what the screen shows', async () => {
+    await saveOffline('/api/v1/schedules/', [{ id: 1 }, { id: 2 }]);
+    offline();
+    await apiRequest('/api/v1/schedules/1/', { method: 'DELETE' });
+    expect(await apiRequest('/api/v1/schedules/')).toEqual([{ id: 2 }]);
+  });
+
+  it('still refuses what must reach the server now', async () => {
+    offline();
+    await expect(
+      apiRequest('/api/v1/profile/password/', { method: 'POST', body: '{}' }),
+    ).rejects.toMatchObject({ code: 'offline' });
     expect(pendingItems()).toHaveLength(0);
   });
 
-  it('keeps a change whose request lost the connection on the way', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((path: string) =>
-        path.endsWith('/csrf/')
-          ? Promise.resolve(json({ csrfToken: 't' }))
-          : Promise.reject(new TypeError('Failed to fetch')),
-      ),
-    );
-    const outcome = await apiRequest('/api/v1/tasks/5/start/', {
-      method: 'POST',
-      body: '{}',
-    }).catch((error: unknown) => error);
-    expect(isQueued(outcome)).toBe(true);
+  it('keeps a write whose request dropped, with the key it was first sent with', async () => {
+    const sent = server(() => Promise.reject(new TypeError('Failed to fetch')));
+    await apiRequest('/api/v1/tasks/5/start/', { method: 'POST', body: '{}' });
     expect(pendingItems()).toHaveLength(1);
+    expect(pendingItems()[0].id).toBe(sent[0].headers.get('Idempotency-Key'));
   });
 
-  it('sends what was kept, in order, once each, at the time it was done', async () => {
-    await holdOffline('/api/v1/tasks/5/start/', { method: 'POST', body: '{}' });
-    await holdOffline('/api/v1/tasks/5/complete/', { method: 'POST', body: '{"evidence":[]}' });
+  it('puts a new write behind the ones still waiting, even online', async () => {
+    offline();
+    await apiRequest('/api/v1/tasks/5/start/', { method: 'POST', body: '{}' });
+    setNavigatorOnline(true);
+    let answer: (response: Response) => void = () => {};
+    const held = new Promise<Response>((resolve) => (answer = resolve));
+    const sent = server((request) => (request.path === '/api/v1/tasks/5/start/' ? held : json({})));
+    await apiRequest('/api/v1/tasks/5/complete/', { method: 'POST', body: '{}' });
+    expect(pendingItems().map((item) => item.path)).toEqual([
+      '/api/v1/tasks/5/start/',
+      '/api/v1/tasks/5/complete/',
+    ]);
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0].path).toBe('/api/v1/tasks/5/start/');
+    answer(json({}));
+    await syncOutbox();
+    expect(pendingItems()).toHaveLength(0);
+  });
+
+  it('sends what waits in order, once each, at the time it was done', async () => {
+    offline();
+    const task = await apiRequest<{ id: number }>('/api/v1/tasks/', {
+      method: 'POST',
+      body: '{"title":"Visit"}',
+    });
+    await apiRequest(`/api/v1/tasks/${task.id}/complete/`, {
+      method: 'POST',
+      body: JSON.stringify({ task: task.id, evidence: [] }),
+    });
     const [first, second] = pendingItems();
 
     setNavigatorOnline(true);
-    const sent: { path: string; headers: Headers; body?: BodyInit | null }[] = [];
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((path: string, init: RequestInit) => {
-        if (path.endsWith('/csrf/')) return Promise.resolve(json({ csrfToken: 'token-1' }));
-        sent.push({ path, headers: new Headers(init.headers), body: init.body });
-        return Promise.resolve(json({ ok: true }));
-      }),
+    const sent = server((request) =>
+      request.path === '/api/v1/tasks/' ? json({ id: 40 }, 201) : json({ id: 40 }),
     );
-
     await syncOutbox();
 
-    expect(sent.map((request) => request.path)).toEqual([
-      '/api/v1/tasks/5/start/',
-      '/api/v1/tasks/5/complete/',
+    expect(sent.map((request) => `${request.method} ${request.path}`)).toEqual([
+      'POST /api/v1/tasks/',
+      'POST /api/v1/tasks/40/complete/',
     ]);
     expect(sent[0].headers.get('Idempotency-Key')).toBe(first.id);
     expect(sent[1].headers.get('Idempotency-Key')).toBe(second.id);
     expect(sent[1].headers.get('X-Occurred-At')).toBe(second.occurredAt);
     expect(sent[1].headers.get('X-CSRFToken')).toBe('token-1');
-    expect(sent[1].body).toBe('{"evidence":[]}');
+    expect(JSON.parse(sent[1].body as string)).toEqual({ task: 40, evidence: [] });
     expect(pendingItems()).toHaveLength(0);
+    // A screen still holding the temporary id reads the real record.
+    server(() => json({ id: 40, title: 'Visit' }));
+    expect(await apiRequest(`/api/v1/tasks/${task.id}/`)).toMatchObject({ id: 40 });
   });
 
-  it('sets aside a change the server refuses and keeps going', async () => {
-    await holdOffline('/api/v1/tasks/5/', { method: 'PATCH', body: '{"title":"Mine"}' });
-    await holdOffline('/api/v1/tasks/6/start/', { method: 'POST', body: '{}' });
+  it('sets aside a refused change, and what depended on a record never created', async () => {
+    offline();
+    const task = await apiRequest<{ id: number }>('/api/v1/tasks/', {
+      method: 'POST',
+      body: '{"title":""}',
+    });
+    await apiRequest(`/api/v1/tasks/${task.id}/start/`, { method: 'POST', body: '{}' });
+    await apiRequest('/api/v1/tasks/6/start/', { method: 'POST', body: '{}' });
 
     setNavigatorOnline(true);
-    vi.stubGlobal(
-      'fetch',
-      vi.fn((path: string) => {
-        if (path.endsWith('/csrf/')) return Promise.resolve(json({ csrfToken: 't' }));
-        if (path === '/api/v1/tasks/5/')
-          return Promise.resolve(
-            json({ detail: 'This record changed.', code: 'stale_version' }, 409),
-          );
-        return Promise.resolve(json({}));
-      }),
+    server((request) =>
+      request.path === '/api/v1/tasks/'
+        ? json({ title: ['This field may not be blank.'] }, 400)
+        : json({ id: 6 }),
     );
-
     await syncOutbox();
 
-    const { result } = renderHook(() => useOutbox());
+    const { result } = renderHook(() => useSyncState());
     expect(result.current.pending).toHaveLength(0);
-    expect(result.current.failed).toEqual([
-      expect.objectContaining({
-        path: '/api/v1/tasks/5/',
-        status: 409,
-        error: 'This record changed.',
-      }),
+    expect(result.current.failed.map((item) => [item.path, item.error])).toEqual([
+      ['/api/v1/tasks/', 'This field may not be blank.'],
+      [`/api/v1/tasks/${task.id}/start/`, 'This field may not be blank.'],
     ]);
   });
 
-  it('keeps everything for later when the server fails or the connection drops', async () => {
-    await holdOffline('/api/v1/tasks/5/start/', { method: 'POST', body: '{}' });
-    await holdOffline('/api/v1/tasks/6/start/', { method: 'POST', body: '{}' });
-
+  it('backs off on server errors and gives up after six tries', async () => {
+    offline();
+    await apiRequest('/api/v1/tasks/5/start/', { method: 'POST', body: '{}' });
     setNavigatorOnline(true);
-    const fetchMock = vi.fn((path: string) =>
-      path.endsWith('/csrf/')
-        ? Promise.resolve(json({ csrfToken: 't' }))
-        : Promise.resolve(json({ detail: 'Server error' }, 502)),
-    );
-    vi.stubGlobal('fetch', fetchMock);
-    await syncOutbox();
-    expect(pendingItems()).toHaveLength(2);
-    // It stops at the first change instead of trying the next one out of order.
-    expect(fetchMock.mock.calls.filter(([path]) => !path.endsWith('/csrf/'))).toHaveLength(1);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const sent = server(() => json({ detail: 'Bad gateway' }, 502));
 
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))),
-    );
+    for (let attempt = 1; attempt <= 5; attempt += 1) {
+      await syncOutbox();
+      expect(pendingItems()[0].attempts).toBe(attempt);
+      await syncOutbox();
+      expect(sent).toHaveLength(attempt);
+      vi.setSystemTime(Date.now() + 11 * 60_000);
+    }
     await syncOutbox();
-    expect(pendingItems()).toHaveLength(2);
+    expect(pendingItems()).toHaveLength(0);
+    const { result } = renderHook(() => useSyncState());
+    expect(result.current.failed[0]).toMatchObject({ status: 502, error: 'Bad gateway' });
+    vi.useRealTimers();
   });
 
-  it('keeps a person’s changes across an ended session and drops another person’s', async () => {
-    await holdOffline('/api/v1/tasks/5/start/', { method: 'POST', body: '{}' });
+  it('waits for a new session instead of refusing on 401', async () => {
+    offline();
+    await apiRequest('/api/v1/tasks/5/start/', { method: 'POST', body: '{}' });
+    setNavigatorOnline(true);
+    server(() => json({ detail: 'Authentication credentials were not provided.' }, 403));
+    await syncOutbox();
+    expect(pendingItems()).toHaveLength(1);
+  });
 
-    await clearOfflineData();
-    await setOfflineUser('7');
+  it('keeps an upload with its file and sends it as a form', async () => {
+    offline();
+    const form = new FormData();
+    form.append('photo', new File(['abc'], 'me.png', { type: 'image/png' }));
+    await apiRequest('/api/v1/profile/photo/', { method: 'POST', body: form });
+
+    setNavigatorOnline(true);
+    const sent = server(() => json({ ok: true }));
+    await syncOutbox();
+    const body = sent[0].body as FormData;
+    expect(body).toBeInstanceOf(FormData);
+    expect((body.get('photo') as File).name).toBe('me.png');
+    expect(sent[0].headers.has('Content-Type')).toBe(false);
+  });
+
+  it('keeps a person’s changes across visits and deletes another person’s', async () => {
+    offline();
+    await apiRequest('/api/v1/tasks/5/start/', { method: 'POST', body: '{}' });
+    await outboxSaved();
+
+    await loadOutboxFor(null);
+    await loadOutboxFor('7');
     expect(pendingItems()).toHaveLength(1);
 
-    await clearOfflineData();
-    await setOfflineUser('8');
+    await loadOutboxFor('8');
     expect(pendingItems()).toHaveLength(0);
-    expect(window.localStorage.getItem('luminaw_os_outbox:7')).toBeNull();
+    await loadOutboxFor('7');
+    expect(pendingItems()).toHaveLength(0);
   });
 });

@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Button, Notice, type IconName, type StatusTone } from '@lumina-w/w-ui';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { useQueuedNotice } from '../../hooks/useQueuedNotice';
 import { apiRequest } from '../../lib/api';
-import { useConnectivity } from '../../lib/offline';
+import { isPending } from '../../lib/outbox';
 import { apiMessage, useWorkOptions } from '../../lib/work';
 import type { Repository } from '../../types/api';
 import { RecordForm, type FieldSpec } from './RecordCards';
@@ -74,7 +73,6 @@ export function Moves({ moves, onDone }: { moves: Move[]; onDone: () => void }) 
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [asking, setAsking] = useState<Move | null>(null);
-  const queued = useQueuedNotice();
 
   async function run(move: Move) {
     if (move.fields) {
@@ -90,8 +88,7 @@ export function Moves({ moves, onDone }: { moves: Move[]; onDone: () => void }) 
       });
       onDone();
     } catch (err) {
-      if (queued(err)) onDone();
-      else setError(apiMessage(err, t.work.actionError));
+      setError(apiMessage(err, t.work.actionError));
     } finally {
       setBusy(null);
     }
@@ -154,7 +151,6 @@ export function AgentButton({
   onDone: () => void;
 }) {
   const { t } = useLanguage();
-  const { online } = useConnectivity();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: 'info' | 'danger'; text: string } | null>(null);
 
@@ -163,7 +159,8 @@ export function AgentButton({
     setMessage(null);
     try {
       const answer = await apiRequest<AgentAnswer>(url, { method: 'POST', body: '{}' });
-      if (answer.queued) setMessage({ tone: 'info', text: t.phase3.queued });
+      if (isPending(answer)) setMessage({ tone: 'info', text: t.offline.agentQueued });
+      else if (answer.queued) setMessage({ tone: 'info', text: t.phase3.queued });
       else if (answer.status !== 'done')
         setMessage({ tone: 'danger', text: answer.error || t.work.actionError });
       onDone();
@@ -184,8 +181,6 @@ export function AgentButton({
           icon="cpu"
           loading={busy}
           loadingLabel={t.work.saving}
-          disabled={!online}
-          disabledReason={t.offline.disabledReason}
           onClick={() => void ask()}
         >
           {label}

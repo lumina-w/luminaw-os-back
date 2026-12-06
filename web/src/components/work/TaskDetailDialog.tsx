@@ -17,7 +17,6 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { apiRequest } from '../../lib/api';
-import { useQueuedNotice } from '../../hooks/useQueuedNotice';
 import { RUN_TONES, TASK_TONES, apiMessage } from '../../lib/work';
 import type { TaskDetail } from '../../types/api';
 import { LoadingPage } from '../layout/LoadingPage';
@@ -42,7 +41,6 @@ export function TaskDetailDialog({
   onChanged: () => void;
 }) {
   const { locale, t } = useLanguage();
-  const queued = useQueuedNotice();
   const { auth } = useAuth();
   const owner = auth.user?.role === 'owner';
   const w = t.work;
@@ -88,10 +86,7 @@ export function TaskDetailDialog({
       setCompleting(false);
       onChanged();
     } catch (err) {
-      if (queued(err)) {
-        setCompleting(false);
-        onChanged();
-      } else setError(apiMessage(err, w.actionError));
+      setError(apiMessage(err, w.actionError));
     } finally {
       setBusy(false);
     }

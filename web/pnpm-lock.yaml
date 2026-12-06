@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@lumina-w/w-ui':
-        specifier: 3.3.0
-        version: 3.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 3.6.0
+        version: 3.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-three/drei':
         specifier: ^10.7.9
         version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.3)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
@@ -230,6 +230,9 @@ importers:
       eslint-plugin-react-hooks:
         specifier: ^7.0.0
         version: 7.1.1(eslint@10.16.0(jiti@2.7.0))
+      fake-indexeddb:
+        specifier: ^6.2.9
+        version: 6.2.9
       globals:
         specifier: ^17.0.0
         version: 17.15.0
@@ -1157,8 +1160,8 @@ packages:
     resolution: {gitHosted: true, integrity: sha512-P++ZbvOx4DXFGggf9y2PIPEIrRkMJvxDQ86htu0IbRR4bWWw2Gzmz0pJc4STYGmzMfqaX95K9B4dPhpdT10OCg==, tarball: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/7b67b2b477c099fc7aef008942347980ea3b2a2c}
     version: 0.31.0
 
-  '@lumina-w/w-ui@3.3.0':
-    resolution: {integrity: sha512-QRTdoqKr63ggshElePqwOM2CVsYVWcGnePhqo83A94SGE/TWe/RmhkCCLVHMLPi63jeGsbi+M5XRGXK8z1H9Pg==, tarball: https://npm.pkg.github.com/download/@lumina-w/w-ui/3.3.0/52c4819a723a40c4833f8a9c939e177af22ef505}
+  '@lumina-w/w-ui@3.6.0':
+    resolution: {integrity: sha512-vYQh7JRPE9FtXLjhHfCq1Oc/IKo+jSqlUyVCJHwQgpt0wI/ss3UWXMK16XnH5DFmV+k6TDMObXwMm+WzZynHoQ==, tarball: https://npm.pkg.github.com/download/@lumina-w/w-ui/3.6.0/45d6e4e16fdecfdcf79ad8193f758cfe051c4ff9}
     engines: {node: '>=24 <25'}
     peerDependencies:
       react: ^19.0.0
@@ -2110,6 +2113,10 @@ packages:
   expect-type@1.4.0:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
+
+  fake-indexeddb@6.2.9:
+    resolution: {integrity: sha512-riYRHgdGy2MzV5yqahreP5RmPUFNSQqQvJo1NfJri+p3OjBE9x1wF4xx1Ibvr47AZEjHOsBUVSLl5ihaGkmEWg==}
+    engines: {node: '>=18'}
 
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
@@ -4465,7 +4472,7 @@ snapshots:
     dependencies:
       '@commitlint/config-conventional': 21.3.0
 
-  '@lumina-w/w-ui@3.3.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@lumina-w/w-ui@3.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -4726,7 +4733,7 @@ snapshots:
 
   '@testing-library/dom@10.4.2':
     dependencies:
-      '@babel/code-frame': 7.29.7
+      '@babel/code-frame': 7.29.17
       '@babel/runtime': 7.29.16
       '@types/aria-query': 5.0.4
       aria-query: 5.3.0
@@ -5494,6 +5501,8 @@ snapshots:
   eta@4.6.1: {}
 
   expect-type@1.4.0: {}
+
+  fake-indexeddb@6.2.9: {}
 
   fast-deep-equal@3.1.3: {}
 

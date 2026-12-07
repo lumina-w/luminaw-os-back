@@ -9,6 +9,8 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from os_ui.seed_data import seed_all
+
 
 class Command(BaseCommand):
     help = "Load the fictitious owner, the portfolio catalogue and the office agents into a local or dev database. Idempotent."
@@ -47,4 +49,5 @@ class Command(BaseCommand):
             )
         call_command("load_portfolio_data", verbosity=0)
         call_command("seed_office_agents", owner=owner.username, verbosity=0)
+        seed_all(owner)
         self.stdout.write(f"{'Created' if created else 'Updated'} the owner {email} and loaded the catalogue.")

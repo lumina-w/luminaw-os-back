@@ -25,6 +25,16 @@ def code_of(device):
     return f"{totp.token():06d}"
 
 
+def verify_then_reset(client, body):
+    """The two steps of the form: verify the code, then set the password with the token it answers."""
+    verify = {key: body[key] for key in ("method", "email", "token")}
+    verified = client.post("/api/v1/auth/password-reset/verify/", verify, content_type="application/json")
+    if verified.status_code != 200:
+        return verified
+    reset = {"reset_token": verified.json()["reset_token"], "new_password": body["new_password"]}
+    return client.post("/api/v1/auth/password-reset/", reset, content_type="application/json")
+
+
 class RecoveryTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -36,8 +46,8 @@ class RecoveryTests(TestCase):
         owners.user_set.add(self.owner)
 
     def reset(self, **overrides):
-        body = {"email": "Dana@luminaw.co", "token": code_of(self.device), "new_password": NEW_PASSWORD, **overrides}
-        return self.client.post("/api/v1/auth/password-reset/", body, content_type="application/json")
+        body = {"method": "authenticator", "email": "Dana@luminaw.co", "token": code_of(self.device), "new_password": NEW_PASSWORD, **overrides}
+        return verify_then_reset(self.client, body)
 
     def test_email_and_a_fresh_code_set_a_new_password_and_end_every_session(self):
         SignInSession.objects.create(user=self.person, session_key="old-session")
@@ -71,6 +81,13 @@ class RecoveryTests(TestCase):
         with mock.patch.object(RecoveryThrottle, "THROTTLE_RATES", {"recovery": "2/hour"}):
             codes = [self.reset(token="999999").status_code for _ in range(3)]
         self.assertEqual(codes, [400, 400, 429])
+
+    def test_every_active_owner_is_listed_superusers_included(self):
+        root = User.objects.create_superuser("root", email="root@luminaw.co", password=PASSWORD, first_name="Ana", last_name="Gómez")
+        User.objects.create_user("gone", email="gone@luminaw.co", password=PASSWORD, is_active=False).groups.add(Group.objects.get(name="os-owner"))
+        names = [owner["name"] for owner in self.client.get("/api/v1/auth/recovery/owners/").json()]
+        self.assertEqual(names, ["Ana Gómez", "Sam Ríos"])
+        self.assertNotIn(root.username, names)
 
     def test_the_owner_list_names_only_owners(self):
         response = self.client.get("/api/v1/auth/recovery/owners/")
@@ -110,7 +127,7 @@ class EmailCodeRecoveryTests(TestCase):
 
     def reset(self, token, **overrides):
         body = {"method": "email", "email": "dana@luminaw.co", "token": token, "new_password": NEW_PASSWORD, **overrides}
-        return self.client.post("/api/v1/auth/password-reset/", body, content_type="application/json")
+        return verify_then_reset(self.client, body)
 
     def mailed_code(self):
         from django.core import mail
@@ -157,3 +174,32 @@ class EmailCodeRecoveryTests(TestCase):
         TOTPDevice.objects.create(user=self.person, name="Auth", confirmed=True)
         device = self.person.totpdevice_set.get()
         self.assertEqual(self.reset(code_of(device)).status_code, 400)
+
+
+class ResetTokenTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.person = User.objects.create_user("dana", email="dana@luminaw.co", password=PASSWORD)
+        self.device = TOTPDevice.objects.create(user=self.person, name="Auth", confirmed=True)
+
+    def token(self):
+        body = {"method": "authenticator", "email": "dana@luminaw.co", "token": code_of(self.device)}
+        return self.client.post("/api/v1/auth/password-reset/verify/", body, content_type="application/json").json()["reset_token"]
+
+    def set_password(self, token, password=NEW_PASSWORD):
+        body = {"reset_token": token, "new_password": password}
+        return self.client.post("/api/v1/auth/password-reset/", body, content_type="application/json")
+
+    def test_a_reset_token_changes_the_password_only_once(self):
+        token = self.token()
+        self.assertEqual(self.set_password(token).status_code, 200)
+        again = self.set_password(token, "Third-Valid-" + "Pass-555")
+        self.assertEqual(again.json()["code"], "reset_expired")
+
+    def test_a_forged_or_old_token_is_refused(self):
+        self.assertEqual(self.set_password("forged").json()["code"], "reset_expired")
+        token = self.token()
+        with mock.patch("api.recovery.RESET_MAX_AGE", -1):
+            self.assertEqual(self.set_password(token).json()["code"], "reset_expired")
+        self.person.refresh_from_db()
+        self.assertTrue(self.person.check_password(PASSWORD))

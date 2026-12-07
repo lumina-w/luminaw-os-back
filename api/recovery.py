@@ -11,6 +11,7 @@ import logging
 from django.core.mail import send_mail
 
 from django.contrib.auth import get_user_model
+from django.core import signing
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
@@ -34,6 +35,7 @@ logger = logging.getLogger(__name__)
 User = get_user_model()
 
 INVALID_RECOVERY = {"detail": "The email or the code is not valid.", "code": "invalid_recovery"}
+INVALID_RESET = {"detail": "The verification expired. Verify the code again.", "code": "reset_expired"}
 
 
 class RecoveryThrottle(SimpleRateThrottle):
@@ -96,28 +98,49 @@ def password_reset_code(request):
     return Response({"ok": True}, status=status.HTTP_202_ACCEPTED)
 
 
-class PasswordResetSerializer(serializers.Serializer):
+RESET_SALT = "api.recovery.password-reset"
+RESET_MAX_AGE = 15 * 60
+
+
+def _reset_token(user, method):
+    # The password hash tail makes the token die once the password changes, so it works once.
+    return signing.dumps({"u": user.pk, "p": user.password[-12:], "m": method}, salt=RESET_SALT)
+
+
+def _user_of_reset_token(token):
+    try:
+        data = signing.loads(token, salt=RESET_SALT, max_age=RESET_MAX_AGE)
+    except signing.BadSignature:
+        return None, None
+    user = _people().filter(pk=data.get("u")).first()
+    if user is None or user.password[-12:] != data.get("p"):
+        return None, None
+    return user, data.get("m")
+
+
+class ResetVerifySerializer(serializers.Serializer):
     METHODS = ("email", "authenticator")
 
-    method = serializers.ChoiceField(choices=METHODS, default="authenticator")
+    method = serializers.ChoiceField(choices=METHODS)
     email = serializers.EmailField()
     token = serializers.RegexField(r"^[0-9]{6}$")
-    new_password = serializers.CharField(trim_whitespace=False, write_only=True)
 
 
-@extend_schema(tags=["auth"], request=PasswordResetSerializer, responses={200: OpenApiTypes.OBJECT})
+@extend_schema(
+    tags=["auth"],
+    request=ResetVerifySerializer,
+    responses={200: inline_serializer("PasswordResetVerified", {"reset_token": serializers.CharField()})},
+)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @throttle_classes([RecoveryThrottle])
-def password_reset(request):
-    """Sets a new password from the account's email and a fresh code: mailed (method email) or from its authenticator app.
+def password_reset_verify(request):
+    """Checks the account's email and a fresh code: mailed (method email) or from its authenticator app.
 
-    Every session of the account ends, so whoever knew the old password is signed out.
+    Answers a reset token, valid fifteen minutes and for one password change.
     """
-    serializer = PasswordResetSerializer(data=request.data)
+    serializer = ResetVerifySerializer(data=request.data)
     if not serializer.is_valid():
-        if "new_password" in serializer.errors:
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
         return Response(INVALID_RECOVERY, status=status.HTTP_400_BAD_REQUEST)
     data = serializer.validated_data
     user = _person_by_email(data["email"])
@@ -129,8 +152,32 @@ def password_reset(request):
         # verify_token throttles repeated failures on the device, so codes cannot be guessed here either.
         verified = device is not None and device.verify_token(data["token"])
     if not verified:
-        logger.warning("recovery.password_failed")
+        logger.warning("recovery.verify_failed")
         return Response(INVALID_RECOVERY, status=status.HTTP_400_BAD_REQUEST)
+    logger.info("recovery.verified user=%s method=%s", user.pk, data["method"])
+    return Response({"reset_token": _reset_token(user, data["method"])})
+
+
+class PasswordResetSerializer(serializers.Serializer):
+    reset_token = serializers.CharField()
+    new_password = serializers.CharField(trim_whitespace=False, write_only=True)
+
+
+@extend_schema(tags=["auth"], request=PasswordResetSerializer, responses={200: OpenApiTypes.OBJECT})
+@api_view(["POST"])
+@permission_classes([AllowAny])
+@throttle_classes([RecoveryThrottle])
+def password_reset(request):
+    """Sets a new password with the token of a verified code. Every session of the account ends."""
+    serializer = PasswordResetSerializer(data=request.data)
+    if not serializer.is_valid():
+        if "new_password" in serializer.errors:
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return Response(INVALID_RESET, status=status.HTTP_400_BAD_REQUEST)
+    data = serializer.validated_data
+    user, method = _user_of_reset_token(data["reset_token"])
+    if user is None:
+        return Response(INVALID_RESET, status=status.HTTP_400_BAD_REQUEST)
     try:
         validate_password(data["new_password"], user)
     except DjangoValidationError as error:
@@ -140,7 +187,7 @@ def password_reset(request):
     user.save(update_fields=["password"])
     sessions.end_others(user, keep_key="")
     PersonProfile.objects.update_or_create(user=user, defaults={"password_changed_at": timezone.now()})
-    record(user, ChangeRecord.Action.UPDATE, "profile", instance=user, note=f"Password reset with the {'emailed' if data['method'] == 'email' else 'authenticator'} code.")
+    record(user, ChangeRecord.Action.UPDATE, "profile", instance=user, note=f"Password reset with the {'emailed' if method == 'email' else 'authenticator'} code.")
     logger.info("recovery.password_reset user=%s", user.pk)
     return Response({"ok": True})
 

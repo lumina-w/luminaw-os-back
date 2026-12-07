@@ -175,6 +175,7 @@ urlpatterns = [
     path("auth/mfa/verify/", views.auth_mfa_verify, name="api-auth-mfa-verify"),
     path("auth/password-reset/", recovery.password_reset, name="api-auth-password-reset"),
     path("auth/password-reset/code/", recovery.password_reset_code, name="api-auth-password-reset-code"),
+    path("auth/password-reset/verify/", recovery.password_reset_verify, name="api-auth-password-reset-verify"),
     path("auth/recovery/owners/", recovery.recovery_owners, name="api-auth-recovery-owners"),
     path("auth/recovery/requests/", recovery.reset_request, name="api-auth-recovery-requests"),
     path("auth/invitations/<str:token>/", accept_invitation, name="api-auth-invitation"),

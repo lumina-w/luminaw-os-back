@@ -96,6 +96,7 @@ def floor():
                 "department": agent.department,
                 "runtime": agent.runtime,
                 "hands_off_to": agent.hands_off_to_id,
+                "reports_to": agent.reports_to_id,
                 "default_repository": agent.github_repository,
                 "state": state_of(agent, run, all_paused),
                 "run": (

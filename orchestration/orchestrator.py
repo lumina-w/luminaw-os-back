@@ -37,19 +37,24 @@ class Plan(BaseModel):
     tasks: list[PlannedTask]
 
 
-def _roster():
+def team(orchestrator):
+    """The agents that report to the orchestrator: the only ones it plans work for."""
+    return Agent.objects.select_related("user").filter(reports_to=orchestrator)
+
+
+def _roster(orchestrator):
     lines = []
-    for agent in Agent.objects.select_related("user").filter(user__is_active=True, paused=False):
+    for agent in team(orchestrator).filter(user__is_active=True, paused=False):
         lines.append(
             f"- {agent.name}: department {agent.department}, runtime {agent.runtime}, autonomy level {agent.autonomy_level}. "
             f"{(agent.objectives or agent.description or '').strip()[:400]}"
         )
-    return "\n".join(lines) or "- No agents are registered; every task goes to a person."
+    return "\n".join(lines) or "- No agent reports to you; every task goes to a person."
 
 
-def _clean(plan):
-    """Keep agent names that exist and dependencies on earlier tasks only (no cycles, no dangling keys)."""
-    names = set(Agent.objects.values_list("name", flat=True))
+def _clean(plan, orchestrator):
+    """Keep names of agents on the orchestrator's team and dependencies on earlier tasks only (no cycles, no dangling keys)."""
+    names = set(team(orchestrator).values_list("name", flat=True))
     seen, tasks = set(), []
     for item in plan.tasks:
         data = item.model_dump()
@@ -69,7 +74,7 @@ def propose(objective, user, client=None):
     context = "\n\n".join(
         part
         for part in (
-            f"Registered agents:\n{_roster()}",
+            f"Agents that report to you:\n{_roster(agent)}" if agent else "",
             f"Departments: {', '.join(value for value, _ in Department.choices)}.",
             knowledge.context_for(objective.product, query=objective.title),
         )
@@ -79,11 +84,11 @@ def propose(objective, user, client=None):
         f"Objective: {objective.title}\n\n{objective.description}\n\n"
         f"Product: {objective.product.name if objective.product_id else 'none'}.\n\n"
         "Split the objective into the smallest set of tasks that delivers it. Give each task acceptance criteria, "
-        "the department that owns it and, when a registered agent fits, that agent's exact name. "
+        "the department that owns it and, when an agent that reports to you fits, that agent's exact name. "
         "Engineering changes go to the agent that opens pull requests. Order tasks so dependencies come first."
     )
     plan, run = claude.ask(agent, prompt, Plan, title=f"Plan: {objective.title}", context=context, client=client)
-    objective.plan, objective.plan_run, objective.status = _clean(plan), run, Objective.Status.PROPOSED
+    objective.plan, objective.plan_run, objective.status = _clean(plan, agent), run, Objective.Status.PROPOSED
     objective.save(update_fields=["plan", "plan_run", "status", "updated_at"])
     publish("objective.plan_proposed", source="orchestration", instance=objective, product=objective.product_id, actor=user, payload={"title": objective.title, "tasks": len(objective.plan["tasks"])})
     return objective
@@ -151,6 +156,7 @@ def on_task_done(task):
         if objective.status == Objective.Status.DONE and not objective.report:
             objective.report = report(objective)
             objective.save(update_fields=["report", "updated_at"])
+            publish("objective.reported", source="orchestration", instance=objective, product=objective.product_id, payload={"title": objective.title, "report": objective.report})
 
 
 def report(objective):

@@ -1,4 +1,13 @@
-import { Button, Dialog, IconButton, Notice, Text, Tooltip, type IconName } from '@lumina-w/w-ui';
+import {
+  Button,
+  Dialog,
+  Icon,
+  IconButton,
+  List,
+  Text,
+  Tooltip,
+  type IconName,
+} from '@lumina-w/w-ui';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -9,6 +18,14 @@ import { describe, discardFailed, useSyncState, type OutboxItem } from '../../li
 import { dateFormatter } from '../profile/useProfileData';
 
 const RETRY_MS = 30_000;
+
+const STATES: { key: 'synced' | 'syncing' | 'pending' | 'offline' | 'failed'; icon: IconName }[] = [
+  { key: 'synced', icon: 'cloud-check' },
+  { key: 'syncing', icon: 'arrows-clockwise' },
+  { key: 'pending', icon: 'cloud-arrow-up' },
+  { key: 'offline', icon: 'cloud-slash' },
+  { key: 'failed', icon: 'cloud-warning' },
+];
 
 /**
  * Sync indicator for the navbar: synced, changes waiting, sending, offline or refused. It sends
@@ -120,6 +137,13 @@ export function SyncStatus() {
   }
 
   const dates = dateFormatter(locale, auth.user?.timezone);
+  const stateName = {
+    synced: copy.status.synced,
+    syncing: copy.status.syncing,
+    pending: copy.status.pendingName,
+    offline: copy.status.offline,
+    failed: copy.status.failedName,
+  };
   const what = (item: OutboxItem) => {
     const { resource, id, action } = describe(item);
     return [
@@ -161,41 +185,70 @@ export function SyncStatus() {
           </Text>
 
           {waiting && (
-            <ul className="grid gap-(--w-space-2)">
+            <List marker="dash">
               {pending.map((item) => (
                 <li key={item.id}>
-                  <Text variant="body-sm">
-                    {what(item)} · {dates.format(new Date(item.occurredAt))}
-                  </Text>
+                  {what(item)} · {dates.format(new Date(item.occurredAt))}
                 </li>
               ))}
-            </ul>
+            </List>
           )}
 
           {failed.length > 0 && (
-            <Notice tone="danger" title={copy.failedTitle}>
-              <div className="grid gap-(--w-space-2)">
-                <span>{copy.failedBody}</span>
-                <ul className="grid gap-(--w-space-2)">
-                  {failed.map((item) => (
-                    <li key={item.id} className="flex flex-wrap items-center gap-(--w-space-3)">
-                      <span>
-                        {what(item)} ({dates.format(new Date(item.occurredAt))}): {item.error}
-                      </span>
-                      <Button
-                        type="button"
-                        variant="tertiary"
-                        size="compact"
-                        onClick={() => discardFailed(item.id)}
-                      >
-                        {copy.discard}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Notice>
+            <div className="grid gap-(--w-space-2)">
+              <Text as="strong" variant="heading-xs" tone="danger">
+                {copy.failedTitle}
+              </Text>
+              <Text variant="body-sm" tone="secondary">
+                {copy.failedBody}
+              </Text>
+              <List marker="dash">
+                {failed.map((item) => (
+                  <li key={item.id} className="flex flex-wrap items-center gap-(--w-space-3)">
+                    <span>
+                      {what(item)} ({dates.format(new Date(item.occurredAt))}): {item.error}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="tertiary"
+                      size="compact"
+                      onClick={() => discardFailed(item.id)}
+                    >
+                      {copy.discard}
+                    </Button>
+                  </li>
+                ))}
+              </List>
+            </div>
           )}
+
+          <div className="grid gap-(--w-space-2)">
+            <Text as="strong" variant="heading-xs">
+              {copy.status.statesTitle}
+            </Text>
+            <List marker="dot" aria-label={copy.status.statesTitle}>
+              {STATES.map(({ key, icon: stateIcon }) => (
+                <li key={key}>
+                  <span className="inline-flex items-center gap-(--w-space-2) align-middle">
+                    <Icon name={stateIcon} />
+                    <strong>{stateName[key]}</strong>
+                  </span>
+                  : {copy.status.states[key]}
+                </li>
+              ))}
+            </List>
+          </div>
+
+          <div className="grid gap-(--w-space-2)">
+            <Text as="strong" variant="heading-xs">
+              {copy.status.whenTitle}
+            </Text>
+            <List marker="check">
+              {copy.status.when.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </List>
+          </div>
 
           <div>
             <Button

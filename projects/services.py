@@ -9,6 +9,7 @@ from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
+from governance.clock import action_time
 from hub import github
 from hub.models import Repository
 from work import engine
@@ -115,7 +116,7 @@ def close_sprint(sprint, *, went_well="", to_improve="", action_items=""):
     """The retrospective closes the sprint; what was not finished returns to the backlog."""
     if sprint.status != Sprint.Status.REVIEW:
         raise TaskStateError("Review the sprint before its retrospective.")
-    sprint.status, sprint.closed_at = Sprint.Status.CLOSED, timezone.now()
+    sprint.status, sprint.closed_at = Sprint.Status.CLOSED, action_time()
     sprint.went_well, sprint.to_improve, sprint.action_items = went_well, to_improve, action_items
     sprint.save(update_fields=["status", "closed_at", "went_well", "to_improve", "action_items"])
     unfinished = sprint.stories.exclude(task__status=Task.Status.DONE)
@@ -187,7 +188,7 @@ def approve_report(report, user):
 def mark_report_sent(report):
     if report.status != SprintReport.Status.APPROVED:
         raise TaskStateError("Only an approved report can be sent.")
-    report.status, report.sent_at = SprintReport.Status.SENT, timezone.now()
+    report.status, report.sent_at = SprintReport.Status.SENT, action_time()
     report.save(update_fields=["status", "sent_at", "updated_at"])
 
 

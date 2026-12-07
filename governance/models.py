@@ -447,3 +447,27 @@ class CompanySettings(models.Model):
     @classmethod
     def current(cls):
         return cls.objects.get_or_create(pk=1)[0]
+
+
+class IdempotencyRecord(models.Model):
+    """The answer to a write an offline device queued, so its retries apply it only once."""
+
+    RETENTION = timedelta(days=30)
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="idempotency_records")
+    key = models.CharField(max_length=128)
+    method = models.CharField(max_length=8)
+    path = models.CharField(max_length=512)
+    body_hash = models.CharField(max_length=64)
+    status_code = models.PositiveSmallIntegerField(null=True, blank=True, help_text="Empty while the first attempt runs.")
+    response_body = models.BinaryField(blank=True, default=b"")
+    content_type = models.CharField(max_length=100, blank=True)
+    occurred_at = models.DateTimeField(null=True, blank=True, help_text="When the person acted on the device, if it said so.")
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "key"], name="idempotency_key_per_user")]
+
+    @classmethod
+    def purge(cls, now=None):
+        return cls.objects.filter(created_at__lt=(now or timezone.now()) - cls.RETENTION).delete()

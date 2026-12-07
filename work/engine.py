@@ -6,6 +6,9 @@ from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
 
+from governance.clock import action_time
+from governance.models import IdempotencyRecord
+
 from .actions import REGISTRY, ActionError
 from .events import dispatch, publish
 from .models import Event, Objective, Run, Schedule, Task
@@ -150,7 +153,7 @@ def complete(task, user, evidence=None, now=None):
     if evidence:
         task.evidence = list(task.evidence) + list(evidence)
     with transaction.atomic():
-        _close(task, Task.Status.DONE, now or timezone.now(), user)
+        _close(task, Task.Status.DONE, now or action_time(), user)
 
 
 def cancel(task, user, now=None):
@@ -160,8 +163,8 @@ def cancel(task, user, now=None):
         raise TaskStateError("A running attempt cannot be cancelled; wait for it to finish.")
     task.next_attempt_at = None
     with transaction.atomic():
-        _close(task, Task.Status.CANCELLED, now or timezone.now(), user)
-        _complete_objective(task.objective, now or timezone.now())
+        _close(task, Task.Status.CANCELLED, now or action_time(), user)
+        _complete_objective(task.objective, now or action_time())
 
 
 def retry(task, now=None):
@@ -215,6 +218,7 @@ def due_tasks(now):
 def tick(now=None):
     """One pass of the engine; returns the ids of the tasks to run now."""
     now = now or timezone.now()
+    IdempotencyRecord.purge(now)
     reap_abandoned(now)
     fire_schedules(now)
     dispatch_pending(now)

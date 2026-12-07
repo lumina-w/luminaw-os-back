@@ -18,6 +18,7 @@ const components = [
   'cookieconsent',
   'marquee',
   'floatingactions',
+  'stepper',
 ];
 for (const component of components) {
   test(`${component} passes accessibility checks`, async ({ page }) => {

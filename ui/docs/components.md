@@ -318,6 +318,13 @@ Inline message in the page flow, with a 4px left bar and a tinted background: `i
 Value, label, optional note and trend. Sizes `lg` (landing headline), `md` (result grids),
 `sm` (dashboard KPIs). The trend is green when it is good news, red otherwise.
 
+## Stepper
+
+Position in a flow split into steps (password reset, onboarding): numbered steps in one row
+with `Index`, the current one marked with `aria-current="step"`, over a `ProgressBar` named by
+`progressLabel` ("Step 1 of 2"). Steps done and the current one are brand blue, the ones ahead
+muted. It only shows where the person is: the flow moves between steps, never the stepper.
+
 ## Breadcrumbs
 
 Path from the home page to the current one, above the page title (blog posts, OS settings), in

@@ -12,6 +12,8 @@ export { Quote } from '@/components/molecules/quote/quote';
 export type { QuoteProps, QuoteVariant } from '@/components/molecules/quote/quote';
 export { Stat } from '@/components/molecules/stat/stat';
 export type { StatProps, StatSize, StatTrend } from '@/components/molecules/stat/stat';
+export { Stepper } from '@/components/molecules/stepper/stepper';
+export type { StepperProps, StepperStep } from '@/components/molecules/stepper/stepper';
 export { Breadcrumbs } from '@/components/molecules/breadcrumbs/breadcrumbs';
 export type {
   BreadcrumbItem,

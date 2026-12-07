@@ -23,6 +23,7 @@ docker build --target assets ... -o type=local,dest=/tmp/os-assets .   # Tailwin
 uv lock                                             # after editing pyproject.toml (direct pins), Python from .python-version; run it in the dev image
 python manage.py load_portfolio_data                # idempotent catalogue seed, never in production
 python manage.py evaluate_knowledge [--full]        # knowledge agent reference set: retrieval only (free) or full (Claude API cost)
+python manage.py load_eval_cases <file.csv>         # load reference cases from the CSV export of the owner's template (all rows or none)
 python manage.py sync_integrations due              # the due pulls by hand; the production-only `sync` worker runs them every 5 minutes as the `integrations.sync_due` queue task; other jobs: meta, events, incremental, full, activity, profile, catalog, metrics
 python manage.py procrastinate worker --queues sync,work  # job queue worker (procrastinate, PostgreSQL only; on SQLite the queue migrations are skipped)
 ```

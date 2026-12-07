@@ -166,23 +166,20 @@ class EvalCaseSerializer(serializers.ModelSerializer):
         return [item.strip() for item in value]
 
     def validate_expected_refs(self, value):
-        refs = self._strings(value, "expected_refs")
-        unknown = sorted(set(refs) - set(Entry.objects.filter(ref__in=refs).values_list("ref", flat=True)))
-        if unknown:
-            raise serializers.ValidationError(f"Unknown entries: {', '.join(unknown)}.")
-        return refs
+        return self._strings(value, "expected_refs")
 
     def validate_expected_facts(self, value):
         return self._strings(value, "expected_facts")
 
     def validate(self, attrs):
-        kind = attrs.get("kind", getattr(self.instance, "kind", None))
-        refs = attrs.get("expected_refs", getattr(self.instance, "expected_refs", []))
-        facts = attrs.get("expected_facts", getattr(self.instance, "expected_facts", []))
-        if kind == EvalCase.Kind.UNANSWERABLE and (refs or facts):
-            raise serializers.ValidationError("A question that is not in the sources has no expected entries or facts.")
-        if kind == EvalCase.Kind.DOCUMENT and not refs:
-            raise serializers.ValidationError("A document question names the entries that hold its answer.")
+        try:
+            evaluation.check_case(
+                attrs.get("kind", getattr(self.instance, "kind", None)),
+                attrs.get("expected_refs", getattr(self.instance, "expected_refs", [])),
+                attrs.get("expected_facts", getattr(self.instance, "expected_facts", [])),
+            )
+        except evaluation.CaseError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
         return attrs
 
 

@@ -5,12 +5,14 @@ import re
 from collections import defaultdict
 from decimal import Decimal
 
+from django.db.models import Q
 from django.utils import timezone
 
 from orchestration import claude
+from work.models import Department
 
 from . import actions, services, text
-from .models import Chunk, EvalCase, EvalResult, EvalRun
+from .models import Chunk, Entry, EvalCase, EvalResult, EvalRun
 
 CITATION_MARK = re.compile(r"\[\d+\]")
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
@@ -112,3 +114,66 @@ def run(mode=EvalRun.Mode.RETRIEVAL, user=None, client=None):
     evaluation.finished_at = timezone.now()
     evaluation.save(update_fields=["cases", "metrics", "finished_at"])
     return evaluation
+
+
+class CaseError(ValueError):
+    pass
+
+
+def check_case(kind, refs, facts):
+    """The rules every reference case keeps, from the API or from a file."""
+    if kind == EvalCase.Kind.UNANSWERABLE and (refs or facts):
+        raise CaseError("A question that is not in the sources has no expected entries or facts.")
+    if kind == EvalCase.Kind.DOCUMENT and not refs:
+        raise CaseError("A document question names the entries that hold its answer.")
+    unknown = sorted(set(refs) - set(Entry.objects.filter(ref__in=refs).values_list("ref", flat=True)))
+    if unknown:
+        raise CaseError(f"Unknown entries: {', '.join(unknown)}.")
+
+
+def _split(value):
+    return [part.strip() for part in (value or "").split(";") if part.strip()]
+
+
+def _resolve_source(source):
+    """A source in the template is an entry ref or its exact title, the one people see in the OS."""
+    if Entry.objects.filter(ref=source).exists():
+        return source
+    refs = list(Entry.objects.filter(title__iexact=source).values_list("ref", flat=True)[:2])
+    if len(refs) != 1:
+        raise CaseError(f"No single entry is called {source!r}." if refs == [] else f"Several entries are called {source!r}: use its ref.")
+    return refs[0]
+
+
+def load_cases(rows, user=None):
+    """Create the cases of the reference template (question, kind, department, product, sources, facts, notes).
+    All or nothing: one bad row stops the load and every error is reported with its row number."""
+    from os_ui.models import Product
+
+    cases, errors = [], []
+    for number, row in enumerate(rows, start=2):
+        row = {key.strip().lower(): (value or "").strip() for key, value in row.items() if key}
+        question = row.get("question", "")
+        if not question or question.upper().startswith("EJEMPLO") or question.upper().startswith("EXAMPLE"):
+            continue
+        try:
+            kind, department = row.get("kind", ""), row.get("department", "")
+            if kind not in EvalCase.Kind.values:
+                raise CaseError(f"kind must be one of {', '.join(EvalCase.Kind.values)}.")
+            if department not in Department.values:
+                raise CaseError(f"department must be one of {', '.join(Department.values)}.")
+            product = None
+            if row.get("product"):
+                product = Product.objects.filter(Q(name__iexact=row["product"]) | Q(slug__iexact=row["product"])).first()
+                if product is None:
+                    raise CaseError(f"Unknown product {row['product']!r}.")
+            refs = [_resolve_source(source) for source in _split(row.get("sources"))]
+            facts = _split(row.get("facts"))
+            check_case(kind, refs, facts)
+        except CaseError as exc:
+            errors.append(f"row {number}: {exc}")
+            continue
+        cases.append(EvalCase(question=question, kind=kind, department=department, product=product, expected_refs=refs, expected_facts=facts, notes=row.get("notes", ""), created_by=user))
+    if errors:
+        raise CaseError("\n".join(errors))
+    return EvalCase.objects.bulk_create(cases)

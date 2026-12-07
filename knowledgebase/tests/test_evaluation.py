@@ -1,7 +1,7 @@
 from io import StringIO
 from unittest import mock
 
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import override_settings
 
 from knowledgebase import actions, evaluation
@@ -118,3 +118,42 @@ class EvaluationApiTests(EvaluationBase):
         task = Task.objects.get(pk=queued.json()["task"])
         self.assertEqual((task.action, task.params, task.max_attempts), ("knowledgebase.evaluate", {"mode": "full"}, 1))
         self.assertEqual(EvalResult.objects.filter(run__mode="full").count(), 0)
+
+
+class TemplateLoadTests(EvaluationBase):
+    def write(self, body):
+        import tempfile
+
+        handle = tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, encoding="utf-8")
+        handle.write(body)
+        handle.close()
+        return handle.name
+
+    def test_the_template_loads_by_title_or_ref_and_skips_examples(self):
+        path = self.write(
+            "question,kind,department,product,sources,facts,notes\n"
+            "EJEMPLO: borrar,document,operations,,Vacations,x,\n"
+            "¿Con cuánta anticipación pido vacaciones?,document,operations,,vacations,dos semanas,\n"
+            f"How do deploys work?,document,engineering,{self.product.name},{DEPLOY},backup; approval,\n"
+            "¿Hay política de vehículos?,unanswerable,operations,,,,trap\n"
+        )
+        out = StringIO()
+        call_command("load_eval_cases", path, stdout=out)
+        self.assertIn("Loaded 3 cases", out.getvalue())
+        loaded = EvalCase.objects.get(question__startswith="¿Con cuánta")
+        self.assertEqual((loaded.expected_refs, loaded.expected_facts), (["handbook:vacations"], ["dos semanas"]))
+        self.assertEqual(EvalCase.objects.get(question="How do deploys work?").product, self.product)
+
+    def test_one_bad_row_loads_nothing_and_names_every_error(self):
+        path = self.write(
+            "question;kind;department;product;sources;facts;notes\n"
+            "Good one;document;operations;;Vacations;;\n"
+            "Bad kind;guess;operations;;;;\n"
+            "Bad source;document;finance;;Nowhere;;\n"
+        )
+        before = EvalCase.objects.count()
+        with self.assertRaisesMessage(CommandError, "row 3: kind must be"):
+            call_command("load_eval_cases", path)
+        with self.assertRaisesMessage(CommandError, "row 4: No single entry is called 'Nowhere'"):
+            call_command("load_eval_cases", path)
+        self.assertEqual(EvalCase.objects.count(), before)

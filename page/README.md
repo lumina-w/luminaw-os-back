@@ -34,7 +34,7 @@
 - [License](#license)
 - [Contact](#contact)
 
-Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md](./DESIGN.md) · [docs/ROADMAP.md](./docs/ROADMAP.md)
+Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md](./DESIGN.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [docs/ROADMAP.md](./docs/ROADMAP.md)
 
 ## Stack
 

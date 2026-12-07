@@ -6,3 +6,7 @@ node_modules/
 
 # Byte-for-byte copy of lumina-w/engineering-standards docs/agent-standard.md.
 .agents/
+
+# "Branches and commits" is copied unchanged from engineering-standards
+# templates/docs/CONTRIBUTING.md; prettier would repad its tables.
+CONTRIBUTING.md

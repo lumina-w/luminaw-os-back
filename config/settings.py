@@ -173,6 +173,19 @@ PUBLIC_LEAD_ORIGINS = json.loads(os.environ.get("PUBLIC_LEAD_ORIGINS", "{}"))
 PUBLIC_LEAD_TURNSTILE_SECRET = os.environ.get("PUBLIC_LEAD_TURNSTILE_SECRET", "").strip()
 PUBLIC_LEAD_TURNSTILE_VERIFY_URL = os.environ.get("PUBLIC_LEAD_TURNSTILE_VERIFY_URL", "").strip()
 PUBLIC_LEAD_NOTIFICATION_EMAILS = env_list("PUBLIC_LEAD_NOTIFICATION_EMAILS")
+# The sales agent writes to inbound leads as this sender; without it every email stays a draft for the owner.
+SALES_FROM_EMAIL = os.environ.get("SALES_FROM_EMAIL", "").strip()
+SALES_REPLY_TO = os.environ.get("SALES_REPLY_TO", "").strip()
+SALES_SIGNATURE = os.environ.get("SALES_SIGNATURE", "").strip()
+# Public base URL of this API, for the unsubscribe link in sales emails (for example https://os.luminaw.co).
+OS_PUBLIC_URL = os.environ.get("OS_PUBLIC_URL", "").strip().rstrip("/")
+# WhatsApp for the sales agent, through Bird (bird.com). The number is connected to Bird with coexistence, so it
+# also stays in the WhatsApp Business app. Without the API key, the sending number and the webhook signing secret
+# the webhook refuses every call and nothing is sent.
+BIRD_API_KEY = os.environ.get("BIRD_API_KEY", "").strip()
+BIRD_API_URL = os.environ.get("BIRD_API_URL", "https://us1.platform.bird.com").strip().rstrip("/")
+BIRD_WEBHOOK_SECRET = os.environ.get("BIRD_WEBHOOK_SECRET", "").strip()
+WHATSAPP_FROM_NUMBER = os.environ.get("WHATSAPP_FROM_NUMBER", "").strip()
 
 # Internal panel API (/api/v1/) for luminaw-os-front. Session + CSRF + MFA + role permissions, JSON only.
 REST_FRAMEWORK = {

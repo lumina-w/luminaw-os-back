@@ -1,4 +1,8 @@
-"""Register the development and QA agents of the virtual office. Idempotent: an existing agent is left as it is."""
+"""Register the agents of the virtual office: Dev and QA on GitHub Actions, and one worker agent per business
+department, answering from the OS worker through the Claude API. Idempotent: an existing agent is left as it
+is, and a department whose capability already has a worker agent gets no second one."""
+
+from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
@@ -7,6 +11,7 @@ from api.agents import AgentSerializer
 from governance.access import access_for
 from governance.models import Agent
 from governance.roles import Section
+from work.models import Department
 
 User = get_user_model()
 
@@ -34,9 +39,89 @@ AGENTS = [
     },
 ]
 
+# Business departments: the worker runs them with the Claude API, assisting (level 1) inside a budget.
+WORKER_LIMITS = {
+    "runtime": Agent.Runtime.WORKER,
+    "autonomy_level": Agent.Autonomy.ASSISTANCE,
+    "model": "claude-sonnet-5-5",
+    "budget_per_run_usd": Decimal("0.50"),
+    "budget_per_month_usd": Decimal("20.00"),
+    "daily_run_limit": 30,
+}
+COMMERCIAL_GRANTS = {"role": "commercial", "sections": [Section.CATALOG.value, Section.COMMERCIAL.value]}
+TECHNICAL_GRANTS = {"role": "development", "sections": [Section.CATALOG.value, Section.TECHNICAL.value]}
+WORKERS = [
+    {
+        "name": "Sales",
+        "job_title": "Account executive",
+        "avatar": "amber",
+        "department": Department.COMMERCIAL,
+        "capability": Agent.Capability.COMMERCIAL,
+        "description": "Qualifies inbound leads and writes to them, drafts proposals and follow-ups, and reminds renewals.",
+        # Controlled execution so it sends the inbound lead emails itself (commercial/outreach.py).
+        "autonomy_level": Agent.Autonomy.CONTROLLED,
+        **COMMERCIAL_GRANTS,
+    },
+    {
+        "name": "Marketing",
+        "job_title": "Marketing lead",
+        "avatar": "violet",
+        "department": Department.MARKETING,
+        "capability": Agent.Capability.MARKETING,
+        "description": "Plans campaigns and the editorial calendar and drafts content for the owner to approve.",
+        **COMMERCIAL_GRANTS,
+    },
+    {
+        "name": "Support",
+        "job_title": "Customer success",
+        "avatar": "sky",
+        "department": Department.CUSTOMER_SUCCESS,
+        "capability": Agent.Capability.CUSTOMER_SUCCESS,
+        "description": "Triages tickets, suggests answers, watches churn risk and onboarding.",
+        **COMMERCIAL_GRANTS,
+    },
+    {
+        "name": "Finance",
+        "job_title": "Finance analyst",
+        "avatar": "teal",
+        "department": Department.FINANCE,
+        "capability": Agent.Capability.FINANCE,
+        "description": "Reads cash flow, revenue and expenses and prepares the monthly report.",
+        "role": "read_only",
+        "sections": [Section.CATALOG.value, Section.COMMERCIAL.value],
+    },
+    {
+        "name": "Design",
+        "job_title": "Product designer",
+        "avatar": "red",
+        "department": Department.DESIGN,
+        "capability": Agent.Capability.DESIGN,
+        "description": "Reviews design system changes and brand use across the products.",
+        **TECHNICAL_GRANTS,
+    },
+    {
+        "name": "Product",
+        "job_title": "Product manager",
+        "avatar": "blue",
+        "department": Department.PRODUCT,
+        "capability": Agent.Capability.PRODUCT,
+        "description": "Shapes the backlog and roadmaps from product data and client feedback.",
+        **TECHNICAL_GRANTS,
+    },
+    {
+        "name": "Ops",
+        "job_title": "Operations lead",
+        "avatar": "sky",
+        "department": Department.OPERATIONS,
+        "capability": Agent.Capability.OPERATIONS,
+        "description": "Writes the daily briefing and keeps an eye on availability, backups and incidents.",
+        **TECHNICAL_GRANTS,
+    },
+]
+
 
 class Command(BaseCommand):
-    help = "Create the Dev and QA agents of the virtual office if they do not exist."
+    help = "Create the Dev, QA and business department agents of the virtual office if they do not exist."
 
     def add_arguments(self, parser):
         parser.add_argument("--owner", help="Username of the OS owner recorded as their creator (defaults to the first owner).")
@@ -57,6 +142,17 @@ class Command(BaseCommand):
             if successor and agent.hands_off_to_id is None:
                 agent.hands_off_to = Agent.objects.get(name=successor)
                 agent.save(update_fields=["hands_off_to"])
+        for spec in WORKERS:
+            existing = Agent.objects.filter(name=spec["name"]).first() or Agent.objects.filter(
+                runtime=Agent.Runtime.WORKER, capability=spec["capability"]
+            ).first()
+            if existing is not None:
+                self.stdout.write(f"{existing.name} already covers {spec['department']}")
+                continue
+            serializer = AgentSerializer(data={**WORKER_LIMITS, **spec})
+            serializer.is_valid(raise_exception=True)
+            agent = serializer.save(created_by=owner)
+            self.stdout.write(f"Created {agent.name}")
 
     def _owner(self, username):
         if username:

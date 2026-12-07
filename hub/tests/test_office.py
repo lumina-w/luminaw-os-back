@@ -13,6 +13,7 @@ from django.utils import timezone
 from api.tests import APITestCaseBase
 from governance.models import Agent, AgentControl
 from hub import dispatch, office, webhooks
+from orchestration.tests.test_orchestration import FakeClaude, worker
 from work import engine
 from work.models import AgentMessage, Run, Task
 
@@ -175,7 +176,7 @@ class OfficeFlowTests(TestCase):
         self.assertEqual(list(Run.objects.values_list("external_id", "status")), [("9002", "succeeded")])
         self.assertEqual(kinds(self.dev), ["text", "accepted", "succeeded"])
 
-    def test_seed_command_registers_dev_and_qa_once(self):
+    def test_seed_command_registers_dev_qa_and_one_worker_per_department_once(self):
         Agent.objects.all().delete()
         owner = User.objects.create_user(username="seed-owner")
         from django.contrib.auth.models import Group
@@ -185,7 +186,54 @@ class OfficeFlowTests(TestCase):
         call_command("seed_office_agents", stdout=StringIO())
         dev = Agent.objects.get(name="Dev")
         self.assertEqual((dev.hands_off_to.name, dev.github_workflow, dev.job_title), ("QA", "claude.yml", "Software developer"))
-        self.assertEqual(Agent.objects.count(), 2)
+        workers = Agent.objects.filter(runtime=Agent.Runtime.WORKER)
+        self.assertEqual(Agent.objects.count(), 2 + workers.count())
+        self.assertEqual(
+            set(workers.values_list("department", flat=True)),
+            {"commercial", "marketing", "customer_success", "finance", "design", "product", "operations"},
+        )
+        sales = workers.get(name="Sales")
+        self.assertEqual((sales.capability, sales.autonomy_level, sales.daily_run_limit), ("commercial", Agent.Autonomy.CONTROLLED, 30))
+
+
+@override_settings(ANTHROPIC_API_KEY="test-key")
+class WorkerAgentOfficeTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user(username="owner", is_superuser=True)
+        self.sales = worker(self.owner, "Sales", "commercial", department="commercial")
+
+    def test_a_message_to_a_worker_agent_is_answered_through_the_claude_api(self):
+        with mock.patch("hub.tasks.answer_message.defer") as defer, self.captureOnCommitCallbacks(execute=True):
+            message = office.send(self.sales, self.owner, "Draft a follow-up for Acme")
+        defer.assert_called_once_with(message_id=message.pk)
+        self.assertEqual((message.task.department, message.task.assignee), ("commercial", self.sales.user))
+
+        fake = FakeClaude(office.OfficeReply(reply="Here is the follow-up for Acme."))
+        answer = office.reply(message.pk, client=fake)
+        self.assertEqual((answer.direction, answer.text, answer.task), ("from_agent", "Here is the follow-up for Acme.", message.task))
+        self.assertEqual((answer.run.status, answer.run.source, answer.run.action), ("succeeded", "worker", "office.reply"))
+        message.task.refresh_from_db()
+        self.assertEqual(message.task.status, Task.Status.DONE)
+        self.assertEqual(fake.calls[0]["messages"][0]["content"], "Draft a follow-up for Acme")
+
+    def test_the_reply_carries_the_recent_conversation(self):
+        AgentMessage.objects.create(agent=self.sales, direction=AgentMessage.Direction.TO_AGENT, text="Acme wants 20 seats", author=self.owner)
+        AgentMessage.objects.create(agent=self.sales, direction=AgentMessage.Direction.FROM_AGENT, text="Noted, 20 seats")
+        message = AgentMessage.objects.create(agent=self.sales, direction=AgentMessage.Direction.TO_AGENT, text="Price it", author=self.owner)
+        fake = FakeClaude(office.OfficeReply(reply="20 seats come to..."))
+        office.reply(message.pk, client=fake)
+        system = fake.calls[0]["system"][0]["text"]
+        self.assertIn("Person: Acme wants 20 seats", system)
+        self.assertIn("Sales: Noted, 20 seats", system)
+
+    def test_a_paused_or_unaffordable_worker_says_it_failed(self):
+        message = office.send(self.sales, self.owner, "Draft a follow-up")
+        self.sales.paused = True
+        self.sales.save()
+        note = office.reply(message.pk, client=FakeClaude())
+        self.assertEqual((note.kind, note.task), (AgentMessage.Kind.FAILED, message.task))
+        message.task.refresh_from_db()
+        self.assertEqual(message.task.status, Task.Status.FAILED)
 
 
 @override_settings(GITHUB_APP_PRIVATE_KEY="configured", **APP)

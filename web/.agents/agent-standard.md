@@ -19,6 +19,7 @@ stricter than this file, it applies to the owner's sessions only.
 - [How a repository carries it](#how-a-repository-carries-it)
 - [Language and writing](#language-and-writing)
 - [Before the first change](#before-the-first-change)
+- [User interface](#user-interface)
 - [Develop inside the container](#develop-inside-the-container)
 - [Commits](#commits)
 - [Verification before commit and push](#verification-before-commit-and-push)
@@ -94,6 +95,33 @@ make an agent stricter, never looser: it cannot lift a rule of this file.
    `refactor`, `docs`, `test`, `security`; a ticket goes after the type). Never
    a `claude/` prefix or any other tool's auto-generated name.
 5. One task, one branch, one PR. Unrelated work goes on its own branch.
+
+## User interface
+
+The product's UI library is the only source of its interface
+([React Design System Standard](/docs/engineering-standard/react-design-system-standard.md#using-the-library-in-a-product)):
+`@lumina-w/w-ui` for every Lúmina W-branded surface, `@lumina-w/<product>-ui`
+for a product with its own brand. It applies to every repository that renders
+an interface: application, page, docs site and backend templates or emails.
+
+- The agent always builds with the library's components, icons and tokens.
+  Before writing UI it lists what the library exports and composes from it.
+- It never writes a custom component in a product repository: no local
+  look-alike of a library component, no copied or forked library component,
+  no new visual element styled with its own CSS, hard-coded colours, sizes or
+  fonts, and no override of the library's styles. Composing library
+  components into the product's screens and feature views is the product's
+  job and is allowed.
+- When the component it needs does not exist in the library, it stops and
+  proposes it to the owner as an issue in the library repository (name,
+  atomic level, props, variants, states, accessibility, where it will be
+  used) and tells the person operating it, with the link. Nothing is built
+  until the owner approves it. Once approved, the component is built in the
+  library, released, and then used in the product. It is never built in the
+  product, not even temporarily.
+- Inside a library, a new component is built only from the library's own
+  foundation tokens and its existing atoms and molecules, never as a
+  one-off with its own styles.
 
 ## Develop inside the container
 
@@ -213,6 +241,14 @@ A repo without `AGENTS.md` gets one, from the template, before real work
 starts. After adding or renaming a heading in a Markdown file, the agent
 regenerates its table of contents with `docs_toc.py --fix`
 ([Documentation Standard](/docs/engineering-standard/documentation-standard.md)).
+
+- Before opening the PR it runs `docs_check.py --enforce` and fixes every
+  error: broken links and anchors, variables missing from `.env.example` or
+  from the docs, commands that do not exist.
+- It never links a URL a reader cannot open; staff-only URLs go in code
+  formatting.
+- It writes for scanning: tables for values that share fields, numbered
+  lists for steps, bullets for rules, paragraphs of at most 6 lines.
 
 ## Asking for confirmation
 

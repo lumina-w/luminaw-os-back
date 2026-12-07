@@ -205,6 +205,32 @@ def public_lead_unsubscribe(request):
 public_lead_unsubscribe.is_public_api = True
 
 
+@csrf_exempt
+@require_http_methods(["POST"])
+def whatsapp_webhook(request):
+    """Bird's WhatsApp webhook: one signed event per call (Standard Webhooks headers). Unsigned or unconfigured calls
+    change nothing; Bird retries anything that is not a 2xx."""
+    from django.http import HttpResponse
+
+    from commercial import whatsapp
+    from commercial.tasks import queue_whatsapp_reply
+
+    if not whatsapp.configured() or not whatsapp.valid_signature(request.body, request.headers):
+        return HttpResponse(status=403)
+    try:
+        payload = json.loads(request.body)
+    except ValueError:
+        return HttpResponse(status=400)
+    contact = whatsapp.receive(payload)
+    if contact is not None:
+        contact_id = contact.pk
+        transaction.on_commit(lambda: queue_whatsapp_reply(contact_id))
+    return HttpResponse(status=200)
+
+
+whatsapp_webhook.is_public_api = True
+
+
 def public_catalog_endpoint(view):
     """Mark a view as a read-only public catalog endpoint and enforce optional bearer token auth."""
 

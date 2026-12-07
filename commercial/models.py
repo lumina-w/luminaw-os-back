@@ -190,3 +190,56 @@ class LeadEmail(models.Model):
 
     def __str__(self):
         return f"Email {self.step} to lead {self.lead_id}"
+
+
+class WhatsAppContact(models.Model):
+    """A person who wrote to the sales WhatsApp number, and who answers them: the agent or a person."""
+
+    wa_id = models.CharField(max_length=64, unique=True, help_text="Where to write them: their number in E.164, or the business-scoped user ID when WhatsApp hides it.")
+    profile_name = models.CharField(max_length=200, blank=True)
+    name = models.CharField(max_length=200, blank=True)
+    company = models.CharField(max_length=200, blank=True)
+    product = models.ForeignKey("os_ui.Product", on_delete=models.SET_NULL, null=True, blank=True, related_name="whatsapp_contacts")
+    notes = models.TextField(blank=True, help_text="What the agent learned: needs, size, next step.")
+    lead = models.ForeignKey("os_ui.Lead", on_delete=models.SET_NULL, null=True, blank=True, related_name="whatsapp_contacts")
+    human_takeover = models.BooleanField(default=False, help_text="A person answers; the agent stays silent.")
+    opted_out_at = models.DateTimeField(null=True, blank=True)
+    last_inbound_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-last_inbound_at"]
+
+    def __str__(self):
+        return self.name or self.profile_name or self.wa_id
+
+
+class WhatsAppMessage(models.Model):
+    class Direction(models.TextChoices):
+        INBOUND = "inbound", "From the contact"
+        OUTBOUND = "outbound", "To the contact"
+
+    class Status(models.TextChoices):
+        RECEIVED = "received", "Received"
+        SENT = "sent", "Sent"
+        DELIVERED = "delivered", "Delivered"
+        READ = "read", "Read"
+        FAILED = "failed", "Failed"
+
+    contact = models.ForeignKey(WhatsAppContact, on_delete=models.CASCADE, related_name="messages")
+    direction = models.CharField(max_length=8, choices=Direction.choices)
+    wa_message_id = models.CharField(max_length=128, unique=True, null=True, blank=True)
+    text = models.TextField()
+    status = models.CharField(max_length=10, choices=Status.choices)
+    error = models.CharField(max_length=300, blank=True)
+    answered = models.BooleanField(default=False, help_text="For inbound messages: the agent or a person replied after it.")
+    sent_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    run = models.ForeignKey("work.Run", on_delete=models.SET_NULL, null=True, blank=True, related_name="whatsapp_messages")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["contact", "created_at", "pk"]
+
+    def __str__(self):
+        return f"{self.direction} {self.contact_id}"

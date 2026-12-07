@@ -37,6 +37,7 @@ from .knowledgebase import EntryViewSet, knowledge_ask, knowledge_search
 from .product_intel import RoadmapItemViewSet, product_intelligence, product_portfolio
 from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
 from .office import agent_messages, company_settings, executive_summary, office_floor, office_overview, roles_matrix
+from .whatsapp import conversation_messages, conversation_takeover, conversations
 from .commercial import ContractViewSet, DemoViewSet, ProposalTemplateViewSet, ProposalViewSet, commercial_summary, draft_proposal
 from .projects import (
     ClientProjectViewSet,
@@ -205,6 +206,9 @@ urlpatterns = [
     path("office/executive/", executive_summary, name="api-office-executive"),
     path("office/floor/", office_floor, name="api-office-floor"),
     path("office/agents/<int:pk>/messages/", agent_messages, name="api-office-agent-messages"),
+    path("whatsapp/conversations/", conversations, name="api-whatsapp-conversations"),
+    path("whatsapp/conversations/<int:pk>/messages/", conversation_messages, name="api-whatsapp-messages"),
+    path("whatsapp/conversations/<int:pk>/takeover/", conversation_takeover, name="api-whatsapp-takeover"),
     path("settings/company/", company_settings, name="api-settings-company"),
     path("roles/", roles_matrix, name="api-roles"),
     path("hub/catalog/", integrations_catalog, name="api-hub-catalog"),

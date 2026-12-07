@@ -43,6 +43,20 @@ function ProtectedShell() {
   return <AppShell />;
 }
 
+/**
+ * The two-factor pages only make sense for a signed-in session that still owes a code. A tab left
+ * on one after the session ended (or after the account changed) would post the code without a
+ * session and get a 403, so each page sends the person where their session actually stands.
+ */
+function MfaGate({ step }: { step: 'setup' | 'verify' }) {
+  const { auth } = useAuth();
+  if (!auth.authenticated) return <Navigate to="/login" replace />;
+  if (auth.mfa_verified) return <Navigate to="/" replace />;
+  const due = auth.mfa_enrolled ? 'verify' : 'setup';
+  if (step !== due) return <Navigate to={`/mfa/${due}`} replace />;
+  return step === 'setup' ? <MfaSetupPage /> : <MfaVerifyPage />;
+}
+
 export function AppRoutes() {
   const { loading } = useAuth();
   const location = useLocation();
@@ -64,8 +78,8 @@ export function AppRoutes() {
       <LoadingPage active={navigating} />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/mfa/setup" element={<MfaSetupPage />} />
-        <Route path="/mfa/verify" element={<MfaVerifyPage />} />
+        <Route path="/mfa/setup" element={<MfaGate step="setup" />} />
+        <Route path="/mfa/verify" element={<MfaGate step="verify" />} />
         <Route path="/invite/:token" element={<InvitePage />} />
         <Route element={<ProtectedShell />}>
           {modules.flatMap((module) =>

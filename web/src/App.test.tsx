@@ -170,6 +170,29 @@ describe('Lúmina W OS frontend', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 
+  it('sends a two-factor page without a session back to sign in', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            authenticated: false,
+            mfa_verified: false,
+            mfa_enrolled: false,
+            user: null,
+          }),
+      }),
+    );
+
+    renderApp(['/mfa/verify']);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in to Lúmina W OS' }),
+    ).toBeInTheDocument();
+  });
+
   it('renders localized WUI navigation without duplicate navbar links', async () => {
     stubSignedInFetch();
     mockViewport(true);

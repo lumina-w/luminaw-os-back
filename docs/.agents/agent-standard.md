@@ -13,6 +13,26 @@ user-level config and are not part of this standard. The owner's personal
 config is in [`claude-instructions.md`](claude-instructions.md); where it is
 stricter than this file, it applies to the owner's sessions only.
 
+## Contents
+
+<!-- toc -->
+- [How a repository carries it](#how-a-repository-carries-it)
+- [Language and writing](#language-and-writing)
+- [Before the first change](#before-the-first-change)
+- [User interface](#user-interface)
+- [Develop inside the container](#develop-inside-the-container)
+- [Commits](#commits)
+- [Verification before commit and push](#verification-before-commit-and-push)
+- [Collisions](#collisions)
+- [Pull requests](#pull-requests)
+- [Merging](#merging)
+- [Cleanup](#cleanup)
+- [Documentation](#documentation)
+- [Asking for confirmation](#asking-for-confirmation)
+- [How it is enforced](#how-it-is-enforced)
+- [Setting up a collaborator's machine](#setting-up-a-collaborators-machine)
+<!-- tocstop -->
+
 ## How a repository carries it
 
 Every product repository has, committed:
@@ -25,6 +45,14 @@ Every product repository has, committed:
 | `.claude/settings.json` | Claude Code | Registers the layer 2 hooks of this package, written by `setup.sh --claude`. |
 
 Templates for `AGENTS.md` and `CLAUDE.md` are in `templates/agents/`.
+
+This applies to every repository (owner decision of 2026-12-06). The
+`dev -> stg -> main` repositories, documentation repositories included, carry
+all four files and import both `@AGENTS.md` and `@.claude/shared-git-flow.md`.
+The main-only repositories (shared libraries, standards and configuration)
+carry `AGENTS.md`, `.agents/agent-standard.md` and `.claude/settings.json`,
+and their `CLAUDE.md` imports only `@AGENTS.md`: the shared git flow text
+describes `dev -> stg -> main`, which they do not use.
 
 Formatters and linters skip `.agents/` (for example a `.agents/` line in
 `.prettierignore`); otherwise they rewrap the copy and it stops being
@@ -43,6 +71,15 @@ make an agent stricter, never looser: it cannot lift a rule of this file.
 - Never use the em-dash (U+2014), anywhere. Use a comma, colon, period or
   parentheses.
 - Comment only what the code does not say by itself.
+- A time or date written for people (issue and PR comments, PR bodies,
+  reports, docs) is in Colombia time (`America/Bogota`, UTC-5) with the zone
+  next to it, for example `05:00 COT`. Convert UTC values from tools and logs
+  before writing them. UTC stays only where a machine reads it: cron
+  expressions, code, logs and stored timestamps; a cron schedule in prose
+  carries its Colombia equivalent.
+- Never write a parent-relative path: imports go through the `@/` alias and
+  links start at the repository root
+  ([Path Standard](/docs/engineering-standard/path-standard.md)).
 
 ## Before the first change
 
@@ -58,6 +95,33 @@ make an agent stricter, never looser: it cannot lift a rule of this file.
    `refactor`, `docs`, `test`, `security`; a ticket goes after the type). Never
    a `claude/` prefix or any other tool's auto-generated name.
 5. One task, one branch, one PR. Unrelated work goes on its own branch.
+
+## User interface
+
+The product's UI library is the only source of its interface
+([React Design System Standard](/docs/engineering-standard/react-design-system-standard.md#using-the-library-in-a-product)):
+`@lumina-w/w-ui` for every Lúmina W-branded surface, `@lumina-w/<product>-ui`
+for a product with its own brand. It applies to every repository that renders
+an interface: application, page, docs site and backend templates or emails.
+
+- The agent always builds with the library's components, icons and tokens.
+  Before writing UI it lists what the library exports and composes from it.
+- It never writes a custom component in a product repository: no local
+  look-alike of a library component, no copied or forked library component,
+  no new visual element styled with its own CSS, hard-coded colours, sizes or
+  fonts, and no override of the library's styles. Composing library
+  components into the product's screens and feature views is the product's
+  job and is allowed.
+- When the component it needs does not exist in the library, it stops and
+  proposes it to the owner as an issue in the library repository (name,
+  atomic level, props, variants, states, accessibility, where it will be
+  used) and tells the person operating it, with the link. Nothing is built
+  until the owner approves it. Once approved, the component is built in the
+  library, released, and then used in the product. It is never built in the
+  product, not even temporarily.
+- Inside a library, a new component is built only from the library's own
+  foundation tokens and its existing atoms and molecules, never as a
+  one-off with its own styles.
 
 ## Develop inside the container
 
@@ -142,10 +206,20 @@ around another branch's work on its own.
 - Main-only repos (no `dev` branch): every PR into `main` merges through
   auto-merge, so it lands only once CI passes. The repo's `automerge.yml`
   (calling `automerge-main.yml` of this package) arms it; in a repo that does
-  not have it yet, the agent that opened the PR arms it
-  (`gh pr merge --merge --auto`). No agent
-  merges into `main` by hand, and none merges a PR whose checks are red or
-  still running.
+  not have it yet, the agent tells the owner instead of arming it.
+- No agent merges a PR or arms auto-merge on one, in any repo and into any
+  branch (`gh pr merge`, `--auto`, the REST or GraphQL merge API). Agents
+  open PRs; the auto-merge workflows and the owner do the merging. GitHub
+  enforces it: agents act as the `luminaw-agents` App, which no branch's push
+  allowlist admits (`rules/flow.json`, `rules/main-only.json`).
+- When a PR waits on a person (a code owner review, an approval, a
+  promotion into `stg` or `main`, a merge only the owner makes), the agent
+  says so to the person operating it as soon as it knows, with the direct
+  link to the PR and what it needs from them. The PR is ready before it is
+  handed over: checks finished, branch up to date, description complete. A
+  promotion with no PR yet (`stg -> main`) is opened first. In CI, where
+  nobody reads the chat, the agent requests the review from the code owner
+  and comments the link and what is needed on the issue.
 - Every merge is a merge commit. Never squash, never rebase.
 - An agent never force-pushes a branch that maps to `main` or `master`, and
   never pushes to a `claude/*` branch.
@@ -164,7 +238,9 @@ models, endpoints, routes, environment variables, commands, CI or the app
 structure, the agent fixes what the change made false in `AGENTS.md`,
 `CLAUDE.md`, the README and `.env.example`, in the same PR, and nothing else.
 A repo without `AGENTS.md` gets one, from the template, before real work
-starts.
+starts. After adding or renaming a heading in a Markdown file, the agent
+regenerates its table of contents with `docs_toc.py --fix`
+([Documentation Standard](/docs/engineering-standard/documentation-standard.md)).
 
 ## Asking for confirmation
 

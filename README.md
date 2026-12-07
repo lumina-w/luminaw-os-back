@@ -9,17 +9,16 @@ Private Django panel for managing Lúmina W products, services, clients, sales, 
 Prerequisites: Docker and git. Nothing else is installed on the workstation (container dependencies standard): Python comes from `.python-version`, Node from `.nvmrc`, the Python dependencies from `uv.lock` and the Tailwind build from `pnpm-lock.yaml`, all inside the image.
 
 ```bash
-cp .env.example .env.local
-export PYTHON_VERSION=$(cat .python-version) NODE_VERSION=$(cat .nvmrc)
-docker compose --env-file .env.local up --build        # api (dev stage) on 127.0.0.1:8001 plus PostgreSQL 18
-docker compose run --rm api python manage.py migrate
-docker compose run --rm api python manage.py createsuperuser
-docker compose run --rm api python manage.py load_portfolio_data
+cp .env.example .env.local                             # .env.dev for the dev branch; same variables
+docker compose --env-file .env.local up --build        # migrate, api, worker, PostgreSQL 18 and Mailpit
+docker compose --env-file .env.local exec api python manage.py seed   # fictitious owner and catalogue
 ```
+
+The environment standard of engineering-standards drives this: `APP_ENV` (`local`, `dev`, `stg` or `prod`) says where the app runs and Django `DEBUG` follows from it (on in `local` and `dev` only); a missing or unknown value stops the app. Every `.env.<env>` holds exactly the variables of `.env.example`, the only env file in git. The Compose project is `os-api` on the `os-net` network, which `luminaw-os-front` joins. Ports and hostnames come from the registry (`rules/environments.json`, product `os`), published on loopback only: the API at `api.os.localhost:8001`, PostgreSQL at `db.os.localhost:55410`, the Mailpit inbox at `mail.os.localhost:55412` (SMTP `mailpit:1025` inside the network). `local` and `dev` keep separate database volumes (`os-api-local-db-data`, `os-api-dev-db-data`); `docker compose --env-file .env.local down -v` drops one and `seed` refills it. Local data is always fictitious: `seed` creates the owner from `SEED_OWNER_EMAIL`, `SEED_OWNER_PASSWORD` and `SEED_OWNER_TOTP_KEY` (load that base32 key into an authenticator app) and refuses to run in `stg` or `prod`. Every container runs with `TZ=America/Bogota` and logs one JSON object per line with the environment, `APP_VERSION` and the request id (`X-Request-ID`).
 
 The editor attaches to the same `api` service through `.devcontainer/devcontainer.json`. A change to `pyproject.toml`, `uv.lock` or `pnpm-lock.yaml` needs `docker compose up --build`. The dev container's `postCreateCommand` installs the git and Claude Code hooks of engineering-standards (`.devcontainer/install-standards.sh`: it fetches the pinned release into the gitignored `.lumina/` and runs its `setup.sh --claude`). Without the dev container, run `docker compose run --rm api bash .devcontainer/install-standards.sh` once per clone.
 
-Settings fail closed. `DJANGO_DEBUG` defaults to `false`, and with it off the app refuses to start without `DJANGO_SECRET_KEY` and `DATABASE_URL`. Local development sets `DJANGO_DEBUG=true` (as `.env.example` does), which enables a development secret key and the SQLite fallback for isolated component work and tests. `DATABASE_URL` query parameters such as `?sslmode=require` are passed to PostgreSQL. Passwords need at least 12 characters and must not be common or numeric only.
+Settings fail closed. In `stg` and `prod` the app refuses to start without `DJANGO_SECRET_KEY` and `DATABASE_URL`. `local` and `dev` allow a development secret key, and without `DATABASE_URL` (the test runner outside Compose) Django uses SQLite. `DATABASE_URL` query parameters such as `?sslmode=require` are passed to PostgreSQL. Passwords need at least 12 characters and must not be common or numeric only.
 
 ## Deployment
 
@@ -29,7 +28,7 @@ Variables (in `deploy/.env.<env>` on the VPS, never committed):
 
 - `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`: the environment's database; Compose builds `DATABASE_URL` from them.
 - `DJANGO_SECRET_KEY`: a long random secret.
-- `DJANGO_DEBUG=false`
+- `APP_ENV` and `APP_VERSION` are not in the file: `deploy-app.sh` exports `APP_ENV` (`stg` or `prod`) and Compose sets `APP_VERSION` to the image digest.
 - `DJANGO_ALLOWED_HOSTS`: `os.luminaw.co` (or `os-stg.luminaw.co`).
 - `DJANGO_CSRF_TRUSTED_ORIGINS=https://os.luminaw.co`
 - `DJANGO_TRUST_X_FORWARDED_PROTO=true`
@@ -89,8 +88,8 @@ Products and services accept custom-named external links. Use them for public si
 ## Verification
 
 ```bash
-docker compose run --rm -e DJANGO_DEBUG=true api python manage.py test -v 2
-docker compose run --rm -e DJANGO_DEBUG=true api python manage.py check
+docker compose --env-file .env.local run --rm --no-deps -e DATABASE_URL= api python manage.py test -v 2
+docker compose --env-file .env.local run --rm --no-deps api python manage.py check
 docker build --target assets --build-arg PYTHON_VERSION=$PYTHON_VERSION --build-arg NODE_VERSION=$NODE_VERSION -o type=local,dest=/tmp/os-assets . \
   && cp /tmp/os-assets/app/os_ui/static/os_ui/css/app.css os_ui/static/os_ui/css/app.css   # rebuild the committed Tailwind CSS
 ```

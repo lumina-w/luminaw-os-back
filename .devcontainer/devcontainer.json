@@ -1,9 +1,15 @@
 {
-  "name": "luminaw-os-back",
-  "initializeCommand": "printf 'PYTHON_VERSION=%s\\nNODE_VERSION=%s\\n' \"$(cat .python-version)\" \"$(cat .nvmrc)\" > .devcontainer/.env",
-  "dockerComposeFile": ["compose.yml"],
+  "name": "os-api",
+  "dockerComposeFile": [
+    "compose.yml"
+  ],
   "service": "api",
-  "runServices": ["api", "db"],
+  "runServices": [
+    "api",
+    "worker",
+    "db",
+    "mailpit"
+  ],
   "workspaceFolder": "/app",
   "shutdownAction": "stopCompose",
   "postCreateCommand": "bash .devcontainer/install-standards.sh",
@@ -12,7 +18,9 @@
       "settings": {
         "python.defaultInterpreterPath": "/opt/venv/bin/python"
       },
-      "extensions": ["ms-python.python"]
+      "extensions": [
+        "ms-python.python"
+      ]
     }
   }
 }

@@ -12,7 +12,7 @@ from django.contrib.auth.models import Group
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import URLPattern, get_resolver, reverse
 from django_otp import DEVICE_ID_SESSION_KEY
 from django_otp.oath import TOTP
@@ -99,29 +99,39 @@ class PhaseZeroFlowTests(TestCase):
 
 def load_settings_in_subprocess(env):
     """Import the settings module in a clean interpreter so module-level checks run with the given environment."""
-    clean_env = {key: value for key, value in os.environ.items() if not key.startswith("DJANGO_") and key != "DATABASE_URL"}
+    clean_env = {key: value for key, value in os.environ.items() if not key.startswith("DJANGO_") and key not in {"DATABASE_URL", "APP_ENV"}}
     clean_env.update(env)
     return subprocess.run([sys.executable, "-c", "import config.settings"], cwd=settings.BASE_DIR, env=clean_env, capture_output=True, text=True, timeout=60)
 
 
 class SettingsHardeningTests(TestCase):
-    def test_production_is_the_default_and_requires_a_secret_key(self):
-        result = load_settings_in_subprocess({})
+    def test_missing_or_unknown_app_env_stops_the_app(self):
+        for env in ({}, {"APP_ENV": "staging"}):
+            result = load_settings_in_subprocess(env)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("APP_ENV must be local, dev, stg or prod", result.stderr)
+
+    def test_prod_requires_a_secret_key(self):
+        result = load_settings_in_subprocess({"APP_ENV": "prod"})
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("DJANGO_SECRET_KEY is required", result.stderr)
 
-    def test_production_requires_a_database_url(self):
-        result = load_settings_in_subprocess({"DJANGO_SECRET_KEY": "x" * 60})
+    def test_stg_requires_a_database_url(self):
+        result = load_settings_in_subprocess({"APP_ENV": "stg", "DJANGO_SECRET_KEY": "x" * 60})
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("DATABASE_URL is required", result.stderr)
 
-    def test_production_settings_load_with_secret_and_database(self):
-        result = load_settings_in_subprocess({"DJANGO_SECRET_KEY": "x" * 60, "DATABASE_URL": "postgresql://os@db.example.test/os"})
+    def test_prod_settings_load_with_secret_and_database(self):
+        result = load_settings_in_subprocess({"APP_ENV": "prod", "DJANGO_SECRET_KEY": "x" * 60, "DATABASE_URL": "postgresql://os@db.example.test/os"})
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_debug_opts_in_to_the_development_fallbacks(self):
-        result = load_settings_in_subprocess({"DJANGO_DEBUG": "true"})
-        self.assertEqual(result.returncode, 0, result.stderr)
+    def test_debug_follows_app_env(self):
+        for app_env, debug in (("local", "True"), ("dev", "True"), ("prod", "False")):
+            env = {"APP_ENV": app_env, "DJANGO_SECRET_KEY": "x" * 60, "DATABASE_URL": "postgresql://os@db.example.test/os"}
+            clean_env = {key: value for key, value in os.environ.items() if not key.startswith("DJANGO_") and key not in {"DATABASE_URL", "APP_ENV"}}
+            clean_env.update(env)
+            result = subprocess.run([sys.executable, "-c", "import config.settings as s; print(s.DEBUG)"], cwd=settings.BASE_DIR, env=clean_env, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.stdout.strip(), debug, result.stderr)
 
     def test_database_url_keeps_query_options_and_decodes_credentials(self):
         config = database_from_url("postgresql://os%40app:p%2Fss@db.example.test:6543/lumina%5Fos?sslmode=require&connect_timeout=5", conn_max_age=30)
@@ -381,3 +391,58 @@ class PortfolioSeedTests(TestCase):
         mikairo = Product.objects.get(name="Mikairo")
         self.assertEqual(mikairo.state, "active")
         self.assertFalse(mikairo.external_links.exists())
+
+
+class LocalSeedTests(TestCase):
+    SEED_ENV = {"SEED_OWNER_EMAIL": "owner@example.test", "SEED_OWNER_PASSWORD": "Seed-Passw0rd-local", "SEED_OWNER_TOTP_KEY": "JBSWY3DPEHPK3PXP"}
+
+    def test_seed_creates_an_owner_with_a_confirmed_authenticator_and_is_idempotent(self):
+        from unittest import mock
+
+        from django.contrib.auth import get_user_model
+        from django.core.management import call_command
+        from django_otp.plugins.otp_totp.models import TOTPDevice
+
+        with mock.patch.dict(os.environ, self.SEED_ENV), override_settings(APP_ENV="local"):
+            call_command("seed", stdout=StringIO())
+            call_command("seed", stdout=StringIO())
+        owner = get_user_model().objects.get(username="owner")
+        self.assertTrue(owner.is_superuser)
+        self.assertTrue(owner.check_password("Seed-Passw0rd-local"))
+        self.assertTrue(owner.groups.filter(name="os-owner").exists())
+        device = TOTPDevice.objects.get(user=owner)
+        self.assertTrue(device.confirmed)
+        self.assertEqual(device.key, "48656c6c6f21deadbeef")
+        self.assertTrue(Product.objects.exists())
+
+    def test_seed_refuses_stg_and_prod(self):
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+
+        for app_env in ("stg", "prod"):
+            with override_settings(APP_ENV=app_env), self.assertRaises(CommandError):
+                call_command("seed", stdout=StringIO())
+
+
+class JsonLogTests(TestCase):
+    def test_log_lines_are_json_with_env_version_and_request_id(self):
+        import json
+        import logging
+
+        from config.observability import JsonFormatter, _request_id
+
+        token = _request_id.set("abc123")
+        try:
+            line = JsonFormatter().format(logging.LogRecord("os", logging.INFO, __file__, 1, "hello %s", ("world",), None))
+        finally:
+            _request_id.reset(token)
+        entry = json.loads(line)
+        self.assertEqual(entry["message"], "hello world")
+        self.assertEqual(entry["request_id"], "abc123")
+        self.assertIn("env", entry)
+        self.assertIn("version", entry)
+
+    def test_responses_echo_a_request_id(self):
+        response = self.client.get("/api/v1/health/", HTTP_X_REQUEST_ID="edge-1")
+        self.assertEqual(response["X-Request-ID"], "edge-1")
+        self.assertTrue(self.client.get("/api/v1/health/")["X-Request-ID"])

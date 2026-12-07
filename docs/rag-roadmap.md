@@ -50,13 +50,19 @@ Each phase is one PR against `dev`. A phase is done when its exit criterion hold
 - Exit: 20 to 30 cases per department written by the owner and a first full run stored as the baseline. Data
   questions are expected to fail at this point: there are no tools yet.
 
-### Phase 1: tags and permissions
+### Phase 1: tags and permissions (this PR)
 
-- `Entry` gains `departments`, `services`, `clients` (reusing `os_ui.Service` and `os_ui.Client`) and `sensitivity`
-  (public, internal, confidential, owner only). An entry can carry several of each.
+- `Entry` gains `departments` (empty and not `company_wide` means not classified yet), `company_wide`, `services`,
+  `clients` (reusing `os_ui.Service` and `os_ui.Client`) and `sensitivity`: public, internal (the default),
+  confidential (only people whose `Membership.departments` include one of the entry's) and owner only.
 - Permissions filter **before** search: the agent never receives a passage the asking person could not open.
-- One index: `orchestration/knowledge.py` stops being a separate store the agents read; everything reads `Entry`.
-- Sync tags entries from their source (repository, handbook section, product); untagged entries go to a review queue.
+- One index: `orchestration/knowledge.py` keeps `KnowledgeDocument` only as a cache of GitHub files; `context_for`, used
+  by every business agent, reads `Entry` (public and internal only) and `index()` runs `knowledgebase.sync` after it.
+  The lead outreach, whose text reaches people outside the company, keeps reading repository docs only.
+- Sync tags an entry from its source only while it is unclassified, so the owner's classification always wins:
+  repository paths by keyword (commercial, finance, marketing, design, support, product, operations; otherwise
+  engineering), the handbook company-wide, ADRs engineering. Procedures and manual entries wait for the owner:
+  `/api/v1/knowledge/entries/?unclassified=true` and the daily `knowledge-unclassified` alert.
 - Exit: every entry tagged; a test proves a person without access gets no confidential passage, directly or inside
   an answer.
 

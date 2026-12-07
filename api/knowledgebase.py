@@ -20,6 +20,7 @@ from .errors import AGENT_FALLBACK, public_detail
 from .permissions import IsOwner, IsVerifiedOSUser
 
 SAFE = ("GET", "HEAD", "OPTIONS")
+CLASSIFICATION_FIELDS = {"owner", "review_every_days", "product", "departments", "company_wide", "services", "clients", "sensitivity"}
 
 
 class KnowledgePermission(IsVerifiedOSUser):
@@ -30,18 +31,22 @@ class KnowledgePermission(IsVerifiedOSUser):
 
 
 def visible_entries(request):
-    return access_for(request.user).scope(Entry.objects.all(), field="product", include_unassigned=True)
+    scoped = access_for(request.user).scope(Entry.objects.all(), field="product", include_unassigned=True)
+    return services.readable(request.user, scoped)
 
 
 class EntrySerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source="product.name", read_only=True, default=None)
     owner_name = serializers.SerializerMethodField()
     review_due = serializers.DateField(read_only=True)
+    classified = serializers.BooleanField(read_only=True)
+    departments = serializers.ListField(child=serializers.ChoiceField(choices=Department.choices), required=False, allow_empty=True)
 
     class Meta:
         model = Entry
         fields = [
             "id", "ref", "source", "kind", "title", "url", "content", "product", "product_name", "owner", "owner_name",
+            "departments", "company_wide", "services", "clients", "sensitivity", "classified",
             "source_updated_at", "reviewed_at", "review_every_days", "review_due", "indexed_at",
         ]
         read_only_fields = ["ref", "source", "source_updated_at", "reviewed_at", "indexed_at"]
@@ -49,13 +54,16 @@ class EntrySerializer(serializers.ModelSerializer):
     def get_owner_name(self, obj) -> str | None:
         return (obj.owner.get_full_name() or obj.owner.username) if obj.owner_id else None
 
+    def validate_departments(self, value):
+        return list(dict.fromkeys(value))
+
 
 class EntryListSerializer(EntrySerializer):
     class Meta(EntrySerializer.Meta):
         fields = [field for field in EntrySerializer.Meta.fields if field != "content"]
 
 
-@extend_schema(tags=["knowledge"], parameters=[OpenApiParameter("kind", str), OpenApiParameter("stale", bool)])
+@extend_schema(tags=["knowledge"], parameters=[OpenApiParameter("kind", str), OpenApiParameter("stale", bool), OpenApiParameter("department", str), OpenApiParameter("unclassified", bool), OpenApiParameter("sensitivity", str)])
 class EntryViewSet(viewsets.ModelViewSet):
     permission_classes = [KnowledgePermission]
     queryset = Entry.objects.all()
@@ -65,15 +73,24 @@ class EntryViewSet(viewsets.ModelViewSet):
         return EntryListSerializer if self.action == "list" else EntrySerializer
 
     def get_queryset(self):
-        queryset = visible_entries(self.request).select_related("product", "owner")
-        kind = self.request.query_params.get("kind", "")
-        return queryset.filter(kind=kind) if kind else queryset
+        queryset = visible_entries(self.request).select_related("product", "owner").prefetch_related("services", "clients")
+        params = self.request.query_params
+        if params.get("kind"):
+            queryset = queryset.filter(kind=params["kind"])
+        if params.get("sensitivity"):
+            queryset = queryset.filter(sensitivity=params["sensitivity"])
+        if params.get("unclassified") == "true":
+            queryset = queryset.filter(pk__in=services.unclassified())
+        return queryset
 
     def list(self, request, *args, **kwargs):
         entries = list(self.get_queryset())
         if request.query_params.get("stale") == "true":
             due = {entry.pk for entry in services.stale()}
             entries = [entry for entry in entries if entry.pk in due]
+        department = request.query_params.get("department", "")
+        if department:
+            entries = [entry for entry in entries if entry.company_wide or department in entry.departments]
         return Response(self.get_serializer(entries, many=True).data)
 
     def perform_create(self, serializer):
@@ -85,8 +102,8 @@ class EntryViewSet(viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
         entry = serializer.instance
-        if entry.source != Entry.Source.MANUAL and set(serializer.validated_data) - {"owner", "review_every_days", "product"}:
-            raise serializers.ValidationError("A synced entry changes at its source; here only its owner, product and review frequency.")
+        if entry.source != Entry.Source.MANUAL and set(serializer.validated_data) - CLASSIFICATION_FIELDS:
+            raise serializers.ValidationError("A synced entry changes at its source; here only its owner, product, review frequency and classification.")
         before = EntryListSerializer(entry).data
         entry = serializer.save()
         services.index_entry(entry)

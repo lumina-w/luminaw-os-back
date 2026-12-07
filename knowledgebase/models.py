@@ -21,6 +21,12 @@ class Entry(models.Model):
         CONTEXT = "context", "Business context"
         HANDBOOK = "handbook", "Handbook"
 
+    class Sensitivity(models.TextChoices):
+        PUBLIC = "public", "Public"
+        INTERNAL = "internal", "Internal"
+        CONFIDENTIAL = "confidential", "Confidential: its departments only"
+        OWNER = "owner", "Owner only"
+
     class Source(models.TextChoices):
         GITHUB = "github", "GitHub"
         HANDBOOK = "handbook", "Handbook"
@@ -36,6 +42,11 @@ class Entry(models.Model):
     content = models.TextField()
     product = models.ForeignKey("os_ui.Product", on_delete=models.SET_NULL, null=True, blank=True, related_name="knowledge_entries")
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+", help_text="Who keeps it up to date.")
+    departments = models.JSONField(default=list, blank=True, help_text="Departments (work.models.Department) the entry belongs to; empty and not company-wide means not classified yet.")
+    company_wide = models.BooleanField(default=False, help_text="Belongs to every department, like the handbook.")
+    services = models.ManyToManyField("os_ui.Service", blank=True, related_name="knowledge_entries")
+    clients = models.ManyToManyField("os_ui.Client", blank=True, related_name="knowledge_entries")
+    sensitivity = models.CharField(max_length=12, choices=Sensitivity.choices, default=Sensitivity.INTERNAL)
     source_updated_at = models.DateTimeField(null=True, blank=True)
     reviewed_at = models.DateTimeField(null=True, blank=True)
     review_every_days = models.PositiveIntegerField(default=180)
@@ -47,6 +58,10 @@ class Entry(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def classified(self):
+        return self.company_wide or bool(self.departments)
 
     @property
     def review_due(self):

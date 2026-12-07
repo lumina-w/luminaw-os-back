@@ -1,4 +1,5 @@
-"""Index the docs repositories, the standards repository and every repository's CLAUDE.md as agent context."""
+"""Fetch the docs repositories, the standards repository and every repository's CLAUDE.md into a cache that
+knowledgebase.sync mirrors into the one index agents read (knowledgebase.Entry)."""
 
 import logging
 
@@ -65,6 +66,9 @@ def index(client_factory=github.GitHubClient):
                 KnowledgeDocument.objects.filter(repository=repo.full_name).exclude(path__in=seen).delete()
             except github.GitHubError as exc:
                 logger.warning("knowledge.index failed repo=%s error=%s", repo.full_name, exc)
+    from knowledgebase import services as knowledgebase
+
+    knowledgebase.sync()  # agents read the knowledge index, not this cache of GitHub files
     return written
 
 
@@ -76,17 +80,25 @@ def search(query, limit=20):
     return documents[:limit]
 
 
-def context_for(product=None, query="", limit_chars=CONTEXT_CHARS):
-    """Text an agent reads: the product's repository guides first, then documents matching the query."""
-    documents = []
+def context_for(product=None, query="", limit_chars=CONTEXT_CHARS, sources=None):
+    """Text an agent reads, from the one knowledge index (knowledgebase.Entry): the product's entries first, then
+    the passages that best match the query. Never confidential or owner-only entries. `sources` narrows it, for an
+    agent whose text leaves the company."""
+    from knowledgebase import services as knowledgebase
+
+    entries = knowledgebase.for_agents()
+    if sources:
+        entries = entries.filter(source__in=sources)
+    blocks, seen = [], set()
     if product is not None:
-        repos = Repository.objects.filter(product=product).values_list("full_name", flat=True)
-        documents.extend(KnowledgeDocument.objects.filter(repository__in=list(repos)))
+        for entry in entries.filter(product=product).order_by("kind", "title"):
+            seen.add(entry.pk)
+            blocks.append(f"## {entry.title} ({entry.ref})\n{entry.content}")
     if query:
-        documents.extend(doc for doc in search(query, limit=10) if doc not in documents)
+        for chunk, _ in knowledgebase.search(query, entries.exclude(pk__in=seen), limit=10):
+            blocks.append(f"## {chunk.entry.title} ({chunk.entry.ref})\n{chunk.text}")
     parts, used = [], 0
-    for doc in documents:
-        block = f"## {doc.repository}/{doc.path}\n{doc.content}"
+    for block in blocks:
         if used + len(block) > limit_chars:
             break
         parts.append(block)

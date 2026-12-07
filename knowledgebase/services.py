@@ -11,12 +11,24 @@ from infra.alerts import raise_alert, resolve_alert
 from infra.models import Alert
 from orchestration.models import KnowledgeDocument
 from os_ui.models import ProcessGuide
+from work.models import Department
 
 from . import text
 from .models import Chunk, Entry
 
 K1, B = 1.2, 0.75
 GITHUB_KIND = {"docs": Entry.Kind.DOCUMENTATION, "standards": Entry.Kind.STANDARDS, "guide": Entry.Kind.GUIDE}
+# A repository path naming one of these words belongs to that department; any other repository document is engineering.
+PATH_DEPARTMENTS = {
+    Department.COMMERCIAL: ("commercial", "sales", "pricing", "proposal", "comercial", "ventas"),
+    Department.FINANCE: ("finance", "billing", "invoice", "accounting", "finanzas", "facturacion"),
+    Department.MARKETING: ("marketing", "campaign", "seo"),
+    Department.DESIGN: ("design", "brand", "ux"),
+    Department.CUSTOMER_SUCCESS: ("support", "onboarding", "help", "soporte"),
+    Department.PRODUCT: ("product", "roadmap", "producto"),
+    Department.OPERATIONS: ("operations", "infrastructure", "backup", "secrets", "operaciones"),
+}
+AGENT_SENSITIVITIES = (Entry.Sensitivity.PUBLIC, Entry.Sensitivity.INTERNAL)
 
 
 def index_entry(entry):
@@ -31,7 +43,26 @@ def index_entry(entry):
     return entry
 
 
-def _upsert(ref, **fields):
+def path_departments(path):
+    words = set(text.WORD.findall(text.fold(path)))
+    return [str(department) for department, hints in PATH_DEPARTMENTS.items() if words & set(hints)] or [str(Department.ENGINEERING)]
+
+
+def _classify(entry, departments=(), company_wide=False):
+    """Sync tags an entry only while nobody has classified it, so the owner's choice always wins."""
+    if entry.classified or not (departments or company_wide):
+        return
+    entry.departments, entry.company_wide = list(departments), company_wide
+    entry.save(update_fields=["departments", "company_wide"])
+
+
+def _upsert(ref, departments=(), company_wide=False, **fields):
+    entry, changed = _write(ref, **fields)
+    _classify(entry, departments, company_wide)
+    return entry, changed
+
+
+def _write(ref, **fields):
     entry = Entry.objects.filter(ref=ref).first()
     if entry is not None and entry.title == fields["title"] and entry.content == fields["content"] and entry.url == fields.get("url", "") and entry.kind == fields["kind"]:
         if fields.get("source_updated_at") and entry.source_updated_at != fields["source_updated_at"]:
@@ -66,13 +97,14 @@ def sync():
         _, updated = _upsert(
             ref, source=Entry.Source.GITHUB, kind=_github_kind(document), title=document.title[:300], content=document.content,
             url=f"https://github.com/{document.repository}/blob/HEAD/{document.path}"[:400], product_id=products.get(document.repository), source_updated_at=document.indexed_at,
+            departments=path_departments(document.path),
         )
         changed += updated
     for article in HandbookArticle.objects.all():
         ref = f"handbook:{article.slug}"
         seen.add(ref)
         content = "\n\n".join(filter(None, [article.summary_en, article.body_en, article.title_es, article.summary_es, article.body_es]))
-        _, updated = _upsert(ref, source=Entry.Source.HANDBOOK, kind=Entry.Kind.HANDBOOK, title=article.title_en, content=content, url="", source_updated_at=article.updated_at)
+        _, updated = _upsert(ref, source=Entry.Source.HANDBOOK, kind=Entry.Kind.HANDBOOK, title=article.title_en, content=content, url="", source_updated_at=article.updated_at, company_wide=True)
         changed += updated
     for guide in ProcessGuide.objects.prefetch_related("steps"):
         ref = f"process:{guide.pk}"
@@ -85,7 +117,7 @@ def sync():
         seen.add(ref)
         _, updated = _upsert(
             ref, source=Entry.Source.ADR, kind=Entry.Kind.ADR, title=f"ADR {proposal.adr_number:04d}: {proposal.title}"[:300], content=proposal.adr_markdown(),
-            url="", product_id=proposal.product_id, source_updated_at=proposal.decided_at,
+            url="", product_id=proposal.product_id, source_updated_at=proposal.decided_at, departments=[str(Department.ENGINEERING)],
         )
         changed += updated
     removed, _ = Entry.objects.exclude(source=Entry.Source.MANUAL).exclude(ref__in=seen).delete()
@@ -137,6 +169,46 @@ def search(query, entries=None, limit=10, extra_terms=()):
         if len(shown) >= limit:
             break
     return shown
+
+
+def readable(user, entries=None):
+    """Entries a person may read by sensitivity; the caller scopes them to the person's products. Applied before any
+    search, so the agent never receives a passage the person could not open."""
+    from governance.access import access_for
+    from governance.models import Membership
+
+    entries = Entry.objects.all() if entries is None else entries
+    access = access_for(user)
+    if access is None:
+        return entries.none()
+    if access.is_owner:
+        return entries
+    membership = Membership.objects.filter(user=user).only("departments").first()
+    mine = set(membership.departments if membership else [])
+    confidential = [
+        pk for pk, departments, company_wide in Entry.objects.filter(sensitivity=Entry.Sensitivity.CONFIDENTIAL).values_list("pk", "departments", "company_wide")
+        if company_wide or mine & set(departments)
+    ]
+    return entries.filter(Q(sensitivity__in=AGENT_SENSITIVITIES) | Q(pk__in=confidential))
+
+
+def for_agents(entries=None):
+    """What a business agent may read on its own: never confidential or owner-only entries."""
+    entries = Entry.objects.all() if entries is None else entries
+    return entries.filter(sensitivity__in=AGENT_SENSITIVITIES)
+
+
+def unclassified():
+    return Entry.objects.filter(company_wide=False, departments=[])
+
+
+def check_classification():
+    count = unclassified().count()
+    if count:
+        raise_alert("knowledge-unclassified", Alert.Kind.COMPLIANCE, f"{count} knowledge entries have no department", detail=", ".join(unclassified().values_list("title", flat=True)[:10])[:500], severity="low")
+    else:
+        resolve_alert("knowledge-unclassified")
+    return count
 
 
 def stale(today=None):

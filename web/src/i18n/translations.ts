@@ -110,6 +110,8 @@ export const translations = {
         alreadyVerified: 'Already verified.',
         verifyFirst: 'Verify the code first.',
         emailFirst: 'Enter the email of your account first.',
+        sendFirst: 'Send the code to your email first.',
+        methodFirst: 'Choose how to verify first.',
         expired: 'The verification expired. Verify a new code.',
         sendingCode: 'Sending code',
         codeSent: 'If the email has an account, a code is on its way. It expires in 10 minutes.',
@@ -160,9 +162,12 @@ export const translations = {
       },
       signIn: 'Sign in',
       signingIn: 'Signing in...',
-      invalidCredentials: 'Check your username and password.',
-      signInLocked: 'Too many sign-in attempts. Wait before trying again.',
-      signInError: 'Unable to sign in. Try again.',
+      signInFailedTitle: 'Could not sign in',
+      invalidCredentials:
+        'The email or the password does not match an active account. Check both and try again.',
+      signInLocked:
+        'Too many failed attempts. Sign-in is paused for a few minutes: try again later or reset your password.',
+      signInError: 'The server could not be reached. Check your connection and try again.',
       mfaSetupTitle: 'Set up two-step verification',
       mfaSetupSubtitle:
         'Scan this QR code with your authenticator app, then enter the 6-digit code.',
@@ -1808,6 +1813,8 @@ export const translations = {
         alreadyVerified: 'Ya está verificado.',
         verifyFirst: 'Primero verifica el código.',
         emailFirst: 'Primero escribe el correo de tu cuenta.',
+        sendFirst: 'Primero envía el código a tu correo.',
+        methodFirst: 'Primero elige cómo verificar.',
         expired: 'La verificación venció. Verifica un código nuevo.',
         sendingCode: 'Enviando código',
         codeSent: 'Si el correo tiene una cuenta, el código va en camino. Vence en 10 minutos.',
@@ -1858,9 +1865,12 @@ export const translations = {
       },
       signIn: 'Iniciar sesión',
       signingIn: 'Iniciando sesión...',
-      invalidCredentials: 'Revisa tu correo y contraseña.',
-      signInLocked: 'Demasiados intentos de inicio de sesión. Espera antes de volver a intentar.',
-      signInError: 'No se pudo iniciar sesión. Vuelve a intentarlo.',
+      signInFailedTitle: 'No se pudo iniciar sesión',
+      invalidCredentials:
+        'El correo o la contraseña no coinciden con una cuenta activa. Revisa ambos e inténtalo de nuevo.',
+      signInLocked:
+        'Demasiados intentos fallidos. El inicio de sesión queda en pausa unos minutos: inténtalo más tarde o restablece tu contraseña.',
+      signInError: 'No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
       mfaSetupTitle: 'Configura la verificación en dos pasos',
       mfaSetupSubtitle:
         'Escanea este código QR con tu app autenticadora e ingresa el código de 6 dígitos.',

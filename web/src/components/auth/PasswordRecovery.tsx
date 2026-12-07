@@ -58,17 +58,37 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
   const [resetToken, setResetToken] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [codeSent, setCodeSent] = useState(false);
   const [sendingCode, setSendingCode] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [saving, setSaving] = useState(false);
   const [asking, setAsking] = useState(false);
   const verified = !!resetToken;
   const validEmail = EMAIL_PATTERN.test(email.trim());
-  const canVerify = !!method && validEmail && CODE_PATTERN.test(code);
+  const canVerify =
+    !!method && validEmail && (method === 'authenticator' || codeSent) && CODE_PATTERN.test(code);
   const complete = verified && !!password && !!confirm;
   // A locked verification still says why; so do the password inputs until it is verified.
   const locked = verified ? { disabled: true, disabledReason: r.alreadyVerified } : {};
   const waiting = verified ? {} : { disabled: true, disabledReason: r.verifyFirst };
+  // The email comes first; the method opens with it, and the code once there is one to type.
+  const methodLock = locked.disabled
+    ? locked
+    : validEmail
+      ? {}
+      : { disabled: true, disabledReason: r.emailFirst };
+  const codeReason = !validEmail
+    ? r.emailFirst
+    : !method
+      ? r.methodFirst
+      : method === 'email' && !codeSent
+        ? r.sendFirst
+        : null;
+  const codeLock = locked.disabled
+    ? locked
+    : codeReason
+      ? { disabled: true, disabledReason: codeReason }
+      : {};
 
   function failure(err: unknown, fallback: string) {
     const recovery = err instanceof ApiError ? err : null;
@@ -86,6 +106,7 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
         method: 'POST',
         body: JSON.stringify({ email: email.trim() }),
       });
+      setCodeSent(true);
       notify('success', r.successTitle, r.codeSent);
     } catch (err) {
       notify('danger', r.errorTitle, failure(err, r.error));
@@ -144,46 +165,55 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
 
   return (
     <form className="grid gap-(--w-space-6)" onSubmit={submit} noValidate>
-      <Field label={r.method} required>
-        {(control) => (
-          <Select
-            {...control}
-            {...locked}
-            name="method"
-            placeholder={p.choose}
-            options={(['email', 'authenticator'] as const).map((value) => ({
-              value,
-              label: r.methods[value],
-            }))}
-            emptyText={t.common.noOptions}
-            value={method}
-            onValueChange={(next) => {
-              setMethod(next as Method);
-              setCode('');
-            }}
-          />
-        )}
-      </Field>
-      <Field label={t.auth.email} placeholder={p.email} required>
-        {(control) => (
-          <Input
-            {...control}
-            {...locked}
-            type="email"
-            name="email"
-            autoComplete="username"
-            maxLength={254}
-            value={email}
-            onChange={(event) => setEmail(event.target.value.replace(/\s/g, ''))}
-          />
-        )}
-      </Field>
-      {method && (
-        <Field label={method === 'email' ? r.emailCode : r.appCode} placeholder={p.code} required>
+      <div className="grid gap-(--w-space-4) sm:grid-cols-2">
+        <Field label={t.auth.email} placeholder={p.email} required>
           {(control) => (
             <Input
               {...control}
               {...locked}
+              type="email"
+              name="email"
+              autoComplete="username"
+              maxLength={254}
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value.replace(/\s/g, ''));
+                setCodeSent(false);
+                setCode('');
+              }}
+            />
+          )}
+        </Field>
+        <Field label={r.method} required>
+          {(control) => (
+            <Select
+              {...control}
+              {...methodLock}
+              name="method"
+              placeholder={p.choose}
+              options={(['email', 'authenticator'] as const).map((value) => ({
+                value,
+                label: r.methods[value],
+              }))}
+              emptyText={t.common.noOptions}
+              value={method}
+              onValueChange={(next) => {
+                setMethod(next as Method);
+                setCodeSent(false);
+                setCode('');
+              }}
+            />
+          )}
+        </Field>
+        <Field
+          label={method === 'authenticator' ? r.appCode : r.emailCode}
+          placeholder={p.code}
+          required
+        >
+          {(control) => (
+            <Input
+              {...control}
+              {...codeLock}
               name="token"
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -193,7 +223,7 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
             />
           )}
         </Field>
-      )}
+      </div>
       <Actions>
         {method === 'email' && (
           <Button
@@ -222,32 +252,34 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
           {r.verify}
         </Button>
       </Actions>
-      <Field label={r.newPassword} placeholder={p.password} required>
-        {(control) => (
-          <PasswordInput
-            {...control}
-            {...waiting}
-            name="new_password"
-            autoComplete="new-password"
-            revealLabel={t.auth.showPassword}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        )}
-      </Field>
-      <Field label={r.confirmPassword} placeholder={p.password} required>
-        {(control) => (
-          <PasswordInput
-            {...control}
-            {...waiting}
-            name="confirm_password"
-            autoComplete="new-password"
-            revealLabel={t.auth.showPassword}
-            value={confirm}
-            onChange={(event) => setConfirm(event.target.value)}
-          />
-        )}
-      </Field>
+      <div className="grid gap-(--w-space-4) sm:grid-cols-2">
+        <Field label={r.newPassword} placeholder={p.password} required>
+          {(control) => (
+            <PasswordInput
+              {...control}
+              {...waiting}
+              name="new_password"
+              autoComplete="new-password"
+              revealLabel={t.auth.showPassword}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          )}
+        </Field>
+        <Field label={r.confirmPassword} placeholder={p.password} required>
+          {(control) => (
+            <PasswordInput
+              {...control}
+              {...waiting}
+              name="confirm_password"
+              autoComplete="new-password"
+              revealLabel={t.auth.showPassword}
+              value={confirm}
+              onChange={(event) => setConfirm(event.target.value)}
+            />
+          )}
+        </Field>
+      </div>
       <Actions>
         <Button type="button" variant="secondary" icon="arrow-left" onClick={onBack}>
           {r.backToSignIn}
@@ -348,74 +380,76 @@ function OwnerRequestForm({ onClose }: { onClose: () => void }) {
       <Text variant="body-sm" tone="secondary">
         {owners && owners.length === 0 ? r.noOwners : r.requestDescription}
       </Text>
-      <Field label={r.owner} required>
-        {(control) => (
-          <Select
-            {...control}
-            name="owner"
-            placeholder={p.choose}
-            options={(owners ?? []).map((item) => ({ value: String(item.id), label: item.name }))}
-            emptyText={r.noOwners}
-            value={owner}
-            onValueChange={setOwner}
-          />
-        )}
-      </Field>
-      <Field label={r.reason} required>
-        {(control) => (
-          <Select
-            {...control}
-            name="reason"
-            placeholder={p.choose}
-            options={(['email', 'authenticator', 'password'] as const).map((value) => ({
-              value,
-              label: r.reasons[value],
-            }))}
-            emptyText={t.common.noOptions}
-            value={reason}
-            onValueChange={(next) => setReason(next as Reason)}
-          />
-        )}
-      </Field>
-      <Field label={r.name} placeholder={p.name} required>
-        {(control) => (
-          <Input
-            {...control}
-            name="name"
-            autoComplete="name"
-            maxLength={150}
-            value={name}
-            onChange={(event) => setName(onlyNameCharacters(event.target.value))}
-          />
-        )}
-      </Field>
-      {needsEmail && (
-        <Field label={r.email} placeholder={p.email} required>
+      <div className="grid gap-(--w-space-4) sm:grid-cols-2">
+        <Field label={r.owner} required>
           {(control) => (
-            <Input
+            <Select
               {...control}
-              type="email"
-              name="email"
-              autoComplete="email"
-              maxLength={254}
-              value={email}
-              onChange={(event) => setEmail(event.target.value.replace(/\s/g, ''))}
+              name="owner"
+              placeholder={p.choose}
+              options={(owners ?? []).map((item) => ({ value: String(item.id), label: item.name }))}
+              emptyText={r.noOwners}
+              value={owner}
+              onValueChange={setOwner}
             />
           )}
         </Field>
-      )}
-      <Field label={r.details} placeholder={p.details} required>
-        {(control) => (
-          <Textarea
-            {...control}
-            name="details"
-            rows={3}
-            maxLength={2000}
-            value={details}
-            onChange={(event) => setDetails(event.target.value)}
-          />
+        <Field label={r.reason} required>
+          {(control) => (
+            <Select
+              {...control}
+              name="reason"
+              placeholder={p.choose}
+              options={(['email', 'authenticator', 'password'] as const).map((value) => ({
+                value,
+                label: r.reasons[value],
+              }))}
+              emptyText={t.common.noOptions}
+              value={reason}
+              onValueChange={(next) => setReason(next as Reason)}
+            />
+          )}
+        </Field>
+        <Field label={r.name} placeholder={p.name} required>
+          {(control) => (
+            <Input
+              {...control}
+              name="name"
+              autoComplete="name"
+              maxLength={150}
+              value={name}
+              onChange={(event) => setName(onlyNameCharacters(event.target.value))}
+            />
+          )}
+        </Field>
+        {needsEmail && (
+          <Field label={r.email} placeholder={p.email} required>
+            {(control) => (
+              <Input
+                {...control}
+                type="email"
+                name="email"
+                autoComplete="email"
+                maxLength={254}
+                value={email}
+                onChange={(event) => setEmail(event.target.value.replace(/\s/g, ''))}
+              />
+            )}
+          </Field>
         )}
-      </Field>
+        <Field label={r.details} placeholder={p.details} required className="sm:col-span-2">
+          {(control) => (
+            <Textarea
+              {...control}
+              name="details"
+              rows={3}
+              maxLength={2000}
+              value={details}
+              onChange={(event) => setDetails(event.target.value)}
+            />
+          )}
+        </Field>
+      </div>
       <Actions>
         <Button type="button" variant="secondary" icon="x" onClick={onClose}>
           {r.cancel}

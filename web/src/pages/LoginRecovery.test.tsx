@@ -5,10 +5,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import { ToastProvider } from '../contexts/ToastContext';
+import { ApiError } from '../lib/api';
 import { LoginPage } from './LoginPage';
 
+const login = vi.hoisted(() => vi.fn());
 vi.mock('../contexts/AuthContext', () => ({
-  useAuth: () => ({ login: vi.fn() }),
+  useAuth: () => ({ login }),
 }));
 
 type Call = { url: string; method: string; body?: string };
@@ -81,6 +83,15 @@ describe('Password recovery from the sign-in page', () => {
     expect(screen.getByRole('button', { name: 'Reset' })).toHaveClass('w-button--tertiary');
   });
 
+  it('reports wrong credentials in a toast, never inside the form', async () => {
+    login.mockRejectedValueOnce(new ApiError('Invalid credentials.', 400));
+    renderLogin();
+    await userEvent.type(screen.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
+    await userEvent.type(screen.getByLabelText(/^password/i), 'wrong-password');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await toast('Could not sign in')).toBeInTheDocument();
+    expect(screen.getByText(/does not match an active account/i).closest('form')).toBeNull();
+  });
   it('opens the new password only after the authenticator code is verified', async () => {
     const calls = stubApi({
       'POST /api/v1/auth/password-reset/verify/': [200, { reset_token: 'signed' }],
@@ -90,8 +101,8 @@ describe('Password recovery from the sign-in page', () => {
     const form = await openRecovery();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(form.getByLabelText(/^new password/i)).toBeDisabled();
-    await choose(form, /verification/i, 'Authenticator app (OTP)');
     await userEvent.type(form.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
+    await choose(form, /verification/i, 'Authenticator app (OTP)');
     await userEvent.type(form.getByRole('textbox', { name: /authenticator app/i }), '123456');
     await userEvent.click(form.getByRole('button', { name: 'Verify' }));
     expect(await toast('Verified. Choose your new password.')).toBeInTheDocument();
@@ -122,8 +133,9 @@ describe('Password recovery from the sign-in page', () => {
     });
     renderLogin();
     const form = await openRecovery();
-    await choose(form, /verification/i, 'Code by email');
     await userEvent.type(form.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
+    await choose(form, /verification/i, 'Code by email');
+    expect(form.getByRole('textbox', { name: /code from the email/i })).toBeDisabled();
     await userEvent.click(form.getByRole('button', { name: 'Send code' }));
     expect(await toast(/a code is on its way/i)).toBeInTheDocument();
     await userEvent.type(form.getByRole('textbox', { name: /code from the email/i }), '654321');
@@ -145,8 +157,8 @@ describe('Password recovery from the sign-in page', () => {
     });
     renderLogin();
     const form = await openRecovery();
-    await choose(form, /verification/i, 'Authenticator app (OTP)');
     await userEvent.type(form.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
+    await choose(form, /verification/i, 'Authenticator app (OTP)');
     await userEvent.type(form.getByRole('textbox', { name: /authenticator app/i }), '123456');
     await userEvent.click(form.getByRole('button', { name: 'Verify' }));
     expect(await toast('The email or the code is not valid.')).toBeInTheDocument();

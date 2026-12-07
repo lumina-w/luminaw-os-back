@@ -9,4 +9,4 @@ class MarketingConfig(AppConfig):
     name = "marketing"
 
     def ready(self):
-        from . import actions  # noqa: F401  registers the marketing agent actions
+        from marketing import actions  # noqa: F401  registers the marketing agent actions

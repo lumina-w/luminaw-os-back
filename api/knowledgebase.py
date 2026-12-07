@@ -14,8 +14,8 @@ from knowledgebase import actions, services
 from knowledgebase.models import Entry, Question
 from orchestration import claude
 
-from .errors import AGENT_FALLBACK, public_detail
-from .permissions import IsVerifiedOSUser
+from api.errors import AGENT_FALLBACK, public_detail
+from api.permissions import IsVerifiedOSUser
 
 SAFE = ("GET", "HEAD", "OPTIONS")
 

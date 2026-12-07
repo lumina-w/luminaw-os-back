@@ -25,9 +25,9 @@ from work import engine
 from work.engine import TaskStateError
 from work.models import Department
 
-from .errors import AGENT_FALLBACK, conflict, github_failed, public_detail
-from .offline import StaleVersionMixin
-from .permissions import IsOwner, IsVerifiedOSUser
+from api.errors import AGENT_FALLBACK, conflict, github_failed, public_detail
+from api.offline import StaleVersionMixin
+from api.permissions import IsOwner, IsVerifiedOSUser
 
 User = get_user_model()
 MANAGERS = {Member.Role.PRODUCT_OWNER, Member.Role.SCRUM_MASTER}

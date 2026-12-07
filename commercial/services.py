@@ -14,7 +14,7 @@ from work.engine import TaskStateError
 from work.events import publish
 from work.models import Department, Priority, Task
 
-from .models import Contract, Proposal, ProposalVersion
+from commercial.models import Contract, Proposal, ProposalVersion
 
 
 class _Blank(dict):

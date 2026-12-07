@@ -22,9 +22,9 @@ from work.actions import REGISTRY
 from work.events import CATALOG
 from work.models import Department, Event, Objective, Priority, Run, Schedule, Task, Trigger
 
-from .errors import conflict, github_failed
-from .offline import StaleVersionMixin
-from .permissions import IsOwner, IsVerifiedOSUser
+from api.errors import conflict, github_failed
+from api.offline import StaleVersionMixin
+from api.permissions import IsOwner, IsVerifiedOSUser
 
 User = get_user_model()
 MAX_RESULTS = 500

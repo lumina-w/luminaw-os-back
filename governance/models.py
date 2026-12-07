@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
-from .roles import ALLOWED_SECTIONS, REQUESTABLE_SECTIONS, OSRole, Section
+from governance.roles import ALLOWED_SECTIONS, REQUESTABLE_SECTIONS, OSRole, Section
 
 
 class Membership(models.Model):
@@ -38,7 +38,7 @@ class Membership(models.Model):
         return f"{self.user} membership"
 
     def clean(self):
-        from .access import role_from_groups
+        from governance.access import role_from_groups
 
         unknown = set(self.sections) - set(Section.values)
         if unknown:

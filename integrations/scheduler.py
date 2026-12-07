@@ -8,12 +8,12 @@ from django.utils import timezone
 from os_ui.audit import record as audit
 from os_ui.models import AuditEvent
 
-from .alerts import alert
-from .client import ProducerClient, ProducerError
-from .metrics import compute_metrics
-from .models import AlertNotice, SyncKind, SyncRun, destination_problem
-from .signer import AssertionSigner
-from .sync import SourceBusy, enabled_sources, leased, reconcile_full, record_tick, refresh_meta, sync_activity, sync_catalog, sync_events, sync_incremental, sync_profile
+from integrations.alerts import alert
+from integrations.client import ProducerClient, ProducerError
+from integrations.metrics import compute_metrics
+from integrations.models import AlertNotice, SyncKind, SyncRun, destination_problem
+from integrations.signer import AssertionSigner
+from integrations.sync import SourceBusy, enabled_sources, leased, reconcile_full, record_tick, refresh_meta, sync_activity, sync_catalog, sync_events, sync_incremental, sync_profile
 
 logger = logging.getLogger(__name__)
 

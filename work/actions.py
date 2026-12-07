@@ -102,8 +102,8 @@ def refresh_product(task, params):
     description="Publish task.overdue once for every open task past its due date.",
 )
 def check_overdue(task, params):
-    from .events import publish
-    from .models import Event, Task
+    from work.events import publish
+    from work.models import Event, Task
 
     today = timezone.localdate()
     notified = Event.objects.filter(name="task.overdue", object_type="task").values("object_id")

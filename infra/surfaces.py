@@ -9,7 +9,7 @@ nothing outside a laptop can probe them.
 
 from django.db import transaction
 
-from .models import Environment, Resource
+from infra.models import Environment, Resource
 
 ENVIRONMENTS = {"prod": Environment.PRODUCTION, "stg": Environment.STAGING, "dev": Environment.DEVELOPMENT}
 PROVIDERS = {

@@ -26,8 +26,8 @@ from security.models import (
 )
 from work.engine import TaskStateError
 
-from .errors import conflict, github_failed
-from .platform import AuditedViewSet, PlatformPermission
+from api.errors import conflict, github_failed
+from api.platform import AuditedViewSet, PlatformPermission
 
 PRODUCT = OpenApiParameter("product", int)
 

@@ -9,7 +9,7 @@ from governance.audit import record
 from governance.models import ChangeRecord
 from governance.roles import OSRole
 
-from .commercial import CommercialPermission, OwnerWritesPermission
+from api.commercial import CommercialPermission, OwnerWritesPermission
 
 __all__ = ["CommercialPermission", "OwnerWritesPermission", "GrowthViewSet", "require_owner", "scoped", "user_name"]
 

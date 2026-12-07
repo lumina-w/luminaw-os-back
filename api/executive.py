@@ -15,8 +15,8 @@ from governance.audit import record
 from governance.models import ChangeRecord
 from work.engine import TaskStateError
 
-from .errors import conflict
-from .platform import AuditedViewSet, PlatformPermission
+from api.errors import conflict
+from api.platform import AuditedViewSet, PlatformPermission
 
 MONTH = re.compile(r"^(\d{4})-(\d{2})$")
 

@@ -3,7 +3,7 @@ from procrastinate.contrib.django import app
 
 from work.tasks import WORK_QUEUE
 
-from . import actions, services
+from finance import actions, services
 
 
 @app.periodic(cron="30 13 * * *", periodic_id="finance-trm")

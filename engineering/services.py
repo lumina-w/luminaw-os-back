@@ -13,7 +13,7 @@ from infra.models import Alert, DesignSystem
 from work.engine import TaskStateError, spawn
 from work.models import Department, Priority
 
-from .models import ArchitectureProposal, Deployment, Release, StandardsResult, StandardsRule, TechDebt, TestSnapshot
+from engineering.models import ArchitectureProposal, Deployment, Release, StandardsResult, StandardsRule, TechDebt, TestSnapshot
 
 IMPACT_PRIORITY = {TechDebt.Impact.HIGH: Priority.HIGH, TechDebt.Impact.MEDIUM: Priority.MEDIUM, TechDebt.Impact.LOW: Priority.LOW}
 

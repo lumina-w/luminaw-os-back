@@ -2,8 +2,8 @@
 
 from django.utils.functional import Promise
 
-from .access import is_agent
-from .models import ChangeRecord
+from governance.access import is_agent
+from governance.models import ChangeRecord
 
 # Derived or bookkeeping fields that change on their own and are not decisions.
 IGNORED_FIELDS = {"id", "created_at", "updated_at", "client_count", "relationship_count", "relationships", "clients", "is_open"}

@@ -17,9 +17,9 @@ from infra.models import DesignSystem
 from work.engine import TaskStateError, spawn
 from work.models import Department
 
-from .agent_tasks import run_or_queue
-from .errors import conflict
-from .platform import AuditedViewSet, PlatformPermission
+from api.agent_tasks import run_or_queue
+from api.errors import conflict
+from api.platform import AuditedViewSet, PlatformPermission
 
 SYSTEM = OpenApiParameter("design_system", int)
 

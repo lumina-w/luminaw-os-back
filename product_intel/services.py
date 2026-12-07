@@ -11,7 +11,7 @@ from engineering.models import Deployment, Release
 from finance.services import month_start, shift_month
 from integrations.models import ActivityDaily, ExternalAccount, ProductCatalog, ProductSource
 
-from .models import RoadmapItem
+from product_intel.models import RoadmapItem
 
 TREND_DAYS = 90
 COHORT_MONTHS = 6

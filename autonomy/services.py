@@ -15,7 +15,7 @@ from work.engine import TaskStateError
 from work.events import publish
 from work.models import Run
 
-from .models import AgentEvaluation, Promotion, RunReview
+from autonomy.models import AgentEvaluation, Promotion, RunReview
 
 WINDOW_DAYS = 60
 GUARD_DAYS = 30

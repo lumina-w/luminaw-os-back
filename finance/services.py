@@ -21,7 +21,7 @@ from projects.services import project_figures
 from work.engine import TaskStateError
 from work.models import Run
 
-from .models import ExchangeRate, Expense, Invoice
+from finance.models import ExchangeRate, Expense, Invoice
 
 CENT = Decimal("0.01")
 ACTIVE_SUBSCRIPTIONS = ("active", "past_due")

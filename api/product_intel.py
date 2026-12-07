@@ -17,7 +17,7 @@ from os_ui.models import Product
 from product_intel import services
 from product_intel.models import RoadmapItem
 
-from .permissions import IsVerifiedOSUser
+from api.permissions import IsVerifiedOSUser
 
 SAFE = ("GET", "HEAD", "OPTIONS")
 QUARTER = r"^\d{4}-Q[1-4]$"

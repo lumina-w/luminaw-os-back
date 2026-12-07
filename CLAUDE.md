@@ -63,6 +63,7 @@ CI (`ci.yml` calling `product-ci.yml`) runs the test, check and makemigrations c
 ## Conventions
 
 - Code, commits, PRs, and documentation are in English. The panel UI supports English (default) and Spanish via Django i18n (`locale/es/LC_MESSAGES/django.po`).
+- Path standard (engineering-standards): Python imports are absolute from the repository root (`from api.errors import conflict`), never relative; Markdown links start at the repository root and shell scripts compute their root instead of climbing with two dots. A line that cannot comply carries `allow-parent-path` with its reason.
 - No em-dash (U+2014) anywhere.
 - Every change ships with its test (Django `TestCase`): `os_ui/tests.py`, `api/tests.py`, `governance/tests/`, `integrations/tests/`, `work/tests/`, `hub/tests/`, `infra/tests/`, `orchestration/tests/`, `commercial/tests/`, `projects/tests/`, `finance/tests/`, `engineering/tests/`, `security/tests/`, `design/tests/`, `product_intel/tests/`, `executive/tests/`, `knowledgebase/tests/`, `marketing/tests/`, `support/tests/`, `autonomy/tests/`, `attention/tests/` or `handbook/tests.py`.
 - Never log or store a token, the signing key or a producer payload outside the replica tables.

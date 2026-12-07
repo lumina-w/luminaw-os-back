@@ -16,9 +16,11 @@ stricter than this file, it applies to the owner's sessions only.
 ## Contents
 
 <!-- toc -->
+
 - [How a repository carries it](#how-a-repository-carries-it)
 - [Language and writing](#language-and-writing)
 - [Before the first change](#before-the-first-change)
+- [User interface](#user-interface)
 - [Develop inside the container](#develop-inside-the-container)
 - [Commits](#commits)
 - [Verification before commit and push](#verification-before-commit-and-push)
@@ -30,18 +32,19 @@ stricter than this file, it applies to the owner's sessions only.
 - [Asking for confirmation](#asking-for-confirmation)
 - [How it is enforced](#how-it-is-enforced)
 - [Setting up a collaborator's machine](#setting-up-a-collaborators-machine)
+
 <!-- tocstop -->
 
 ## How a repository carries it
 
 Every product repository has, committed:
 
-| File | Read by | What it holds |
-|---|---|---|
-| `AGENTS.md` | Codex, Cursor, Copilot, Gemini and most other agents | Pointer to this standard plus the repo's own commands, architecture and constraints. |
-| `.agents/agent-standard.md` | Every agent, through `AGENTS.md` | Byte-for-byte copy of this file. Never edited in the repo: change it here, then recopy. |
-| `CLAUDE.md` | Claude Code | Imports `@AGENTS.md`, so Claude reads the same text, plus `@.claude/shared-git-flow.md`. |
-| `.claude/settings.json` | Claude Code | Registers the layer 2 hooks of this package, written by `setup.sh --claude`. |
+| File                        | Read by                                              | What it holds                                                                            |
+| --------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `AGENTS.md`                 | Codex, Cursor, Copilot, Gemini and most other agents | Pointer to this standard plus the repo's own commands, architecture and constraints.     |
+| `.agents/agent-standard.md` | Every agent, through `AGENTS.md`                     | Byte-for-byte copy of this file. Never edited in the repo: change it here, then recopy.  |
+| `CLAUDE.md`                 | Claude Code                                          | Imports `@AGENTS.md`, so Claude reads the same text, plus `@.claude/shared-git-flow.md`. |
+| `.claude/settings.json`     | Claude Code                                          | Registers the layer 2 hooks of this package, written by `setup.sh --claude`.             |
 
 Templates for `AGENTS.md` and `CLAUDE.md` are in `templates/agents/`.
 
@@ -95,6 +98,33 @@ make an agent stricter, never looser: it cannot lift a rule of this file.
    a `claude/` prefix or any other tool's auto-generated name.
 5. One task, one branch, one PR. Unrelated work goes on its own branch.
 
+## User interface
+
+The product's UI library is the only source of its interface
+([React Design System Standard](/docs/engineering-standard/react-design-system-standard.md#using-the-library-in-a-product)):
+`@lumina-w/w-ui` for every Lúmina W-branded surface, `@lumina-w/<product>-ui`
+for a product with its own brand. It applies to every repository that renders
+an interface: application, page, docs site and backend templates or emails.
+
+- The agent always builds with the library's components, icons and tokens.
+  Before writing UI it lists what the library exports and composes from it.
+- It never writes a custom component in a product repository: no local
+  look-alike of a library component, no copied or forked library component,
+  no new visual element styled with its own CSS, hard-coded colours, sizes or
+  fonts, and no override of the library's styles. Composing library
+  components into the product's screens and feature views is the product's
+  job and is allowed.
+- When the component it needs does not exist in the library, it stops and
+  proposes it to the owner as an issue in the library repository (name,
+  atomic level, props, variants, states, accessibility, where it will be
+  used) and tells the person operating it, with the link. Nothing is built
+  until the owner approves it. Once approved, the component is built in the
+  library, released, and then used in the product. It is never built in the
+  product, not even temporarily.
+- Inside a library, a new component is built only from the library's own
+  foundation tokens and its existing atoms and molecules, never as a
+  one-off with its own styles.
+
 ## Develop inside the container
 
 Every work branch is developed inside the repository's Docker environment, as
@@ -109,8 +139,9 @@ repo's `AGENTS.md` gives) and from then on everything runs in it:
   `uv sync` or language runtime on the host, not even for the editor (the
   editor attaches through `.devcontainer/devcontainer.json`).
 - Installing, adding a dependency, running tests, linters, migrations and
-  scripts all happen in the container (`docker compose run --rm <service>
-  <command>` or `docker compose exec`). A new dependency goes into the
+  scripts all happen in the container
+  (`docker compose run --rm <service> <command>` or `docker compose exec`).
+  A new dependency goes into the
   manifest and lockfile and is picked up by rebuilding the image.
 - Environment values come from `.env.local` (from `.env.example`), passed to
   Compose; they are never exported in the host shell.
@@ -214,6 +245,14 @@ starts. After adding or renaming a heading in a Markdown file, the agent
 regenerates its table of contents with `docs_toc.py --fix`
 ([Documentation Standard](/docs/engineering-standard/documentation-standard.md)).
 
+- Before opening the PR it runs `docs_check.py --enforce` and fixes every
+  error: broken links and anchors, variables missing from `.env.example` or
+  from the docs, commands that do not exist.
+- It never links a URL a reader cannot open; staff-only URLs go in code
+  formatting.
+- It writes for scanning: tables for values that share fields, numbered
+  lists for steps, bullets for rules, paragraphs of at most 6 lines.
+
 ## Asking for confirmation
 
 The agent asks the human operating it before anything hard to reverse or
@@ -226,11 +265,11 @@ collides, and stop.
 
 Rules in prose rely on the agent following them. These layers do not:
 
-| Layer | Where | Applies to | Can a person skip it |
-|---|---|---|---|
-| 1. Git hooks (`hooks/`) | Every clone where `setup.sh` ran | Any agent and any person | Yes, `--no-verify` or not running `setup.sh` |
-| 2. Claude Code hooks (`claude-hooks/`) | `.claude/settings.json` of the repo | Claude Code sessions | Yes, by editing local settings |
-| 3. CI and branch protection | GitHub | Everything that reaches the remote | No |
+| Layer                                  | Where                               | Applies to                         | Can a person skip it                         |
+| -------------------------------------- | ----------------------------------- | ---------------------------------- | -------------------------------------------- |
+| 1. Git hooks (`hooks/`)                | Every clone where `setup.sh` ran    | Any agent and any person           | Yes, `--no-verify` or not running `setup.sh` |
+| 2. Claude Code hooks (`claude-hooks/`) | `.claude/settings.json` of the repo | Claude Code sessions               | Yes, by editing local settings               |
+| 3. CI and branch protection            | GitHub                              | Everything that reaches the remote | No                                           |
 
 Layer 3 is the real gate: commit lint, PR title, PR base validation, required
 checks and protected branches reject what breaks the rules whatever tool

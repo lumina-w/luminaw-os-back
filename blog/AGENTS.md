@@ -1,6 +1,6 @@
 # AGENTS.md
 
-> Última actualización: 2026-12-05
+> Última actualización: 2026-12-07
 
 Guía para agentes que trabajan en este repo distintos de Claude Code (por
 ejemplo Codex). La fuente de verdad es [`CLAUDE.md`](CLAUDE.md): léelo entero
@@ -13,7 +13,7 @@ quien sea o en CI, sigue [`.agents/agent-standard.md`](.agents/agent-standard.md
 el estándar de agentes de Lúmina W (ramas, commits, verificación, choques,
 PRs, merges, documentación, desarrollo dentro del contenedor). Es una copia
 exacta de `docs/agent-standard.md` de `lumina-w/engineering-standards`
-(`v0.18.1`): no se edita aquí, se cambia allá y se recopia. Este archivo y
+(`v1.4.0`): no se edita aquí, se cambia allá y se recopia. Este archivo y
 `CLAUDE.md` solo agregan lo propio de este repo y ganan donde se solapan.
 
 ## Cómo se reparte el trabajo

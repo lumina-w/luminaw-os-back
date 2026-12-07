@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   Badge,
   Button,
@@ -20,6 +20,7 @@ import {
 import { LoadingPage } from '../components/layout/LoadingPage';
 import { useLanguage } from '../contexts/LanguageContext';
 import { apiRequest } from '../lib/api';
+import { useSyncState } from '../lib/outbox';
 import { apiMessage, useWorkOptions } from '../lib/work';
 import type {
   AlertSeverity,
@@ -69,11 +70,15 @@ export function useFetch<T>(url: string | null) {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
+  const synced = useSyncState().revision;
+  const shown = useRef<string | null>(null);
 
   useEffect(() => {
     if (url === null) return;
     const request = new AbortController();
-    setLoading(true);
+    // A new address loads; the same one read again after a sync updates in place.
+    if (shown.current !== url) setLoading(true);
+    shown.current = url;
     setFailed(false);
     apiRequest<T>(url, { signal: request.signal })
       .then((body) => {
@@ -86,7 +91,7 @@ export function useFetch<T>(url: string | null) {
         if (!request.signal.aborted) setLoading(false);
       });
     return () => request.abort();
-  }, [url, revision]);
+  }, [url, revision, synced]);
 
   return { data, loading, failed, reload: () => setRevision((previous) => previous + 1) };
 }

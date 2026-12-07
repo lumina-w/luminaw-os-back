@@ -500,7 +500,7 @@ describe('Navbar account menu', () => {
     expect(signOut).toHaveBeenCalledOnce();
   });
 
-  it('shows the app status before the search', () => {
+  it('shows the search first, then the app status', () => {
     const { container } = render(
       <Navbar
         {...props}
@@ -510,8 +510,8 @@ describe('Navbar account menu', () => {
       />,
     );
     const slot = container.querySelector('.w-navbar__search') as HTMLElement;
-    expect(slot.firstElementChild).toBe(screen.getByRole('button', { name: 'Synced' }));
-    expect(slot.lastElementChild).toBe(screen.getByTestId('search'));
+    expect(slot.firstElementChild).toBe(screen.getByTestId('search'));
+    expect(slot.lastElementChild).toBe(screen.getByRole('button', { name: 'Synced' }));
   });
 
   it('opens the account menu from an icon button named with the account', () => {

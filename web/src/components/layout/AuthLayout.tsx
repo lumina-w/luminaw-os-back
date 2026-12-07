@@ -18,7 +18,7 @@ interface AuthLayoutProps {
   title: ReactNode;
   description: string;
   children: ReactNode;
-  /** `compact` keeps a form with two short columns from stretching across the screen. */
+  /** `compact` gives the password reset form a fixed width; `regular` hugs the sign-in form. */
   width?: 'regular' | 'compact';
 }
 
@@ -54,7 +54,7 @@ export function AuthLayout({ title, description, children, width = 'regular' }: 
         className={`grid ${
           width === 'compact'
             ? 'w-[min(calc(var(--w-layout-panel-narrow)*1.25),100%)]'
-            : 'w-[min(calc(var(--w-layout-panel-narrow)*1.5),100%)]'
+            : 'w-fit min-w-[min(var(--w-layout-panel-narrow),100%)] max-w-full'
         } gap-(--w-space-6)`}
       >
         <header className="flex flex-wrap items-center justify-between gap-(--w-space-3)">

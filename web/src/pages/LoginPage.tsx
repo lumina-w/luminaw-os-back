@@ -70,33 +70,31 @@ export function LoginPage() {
     >
       {submitting && <LoadingPage />}
       <form onSubmit={handleSubmit} className="grid gap-(--w-space-6)">
-        <div className="grid gap-(--w-space-4) sm:grid-cols-2">
-          <Field label={t.auth.email} placeholder={t.auth.recovery.placeholders.email} required>
-            {(control) => (
-              <Input
-                {...control}
-                name="email"
-                type="email"
-                maxLength={254}
-                autoComplete="username"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            )}
-          </Field>
-          <Field label={t.auth.password} placeholder={t.auth.passwordPlaceholder} required>
-            {(control) => (
-              <PasswordInput
-                {...control}
-                name="password"
-                autoComplete="current-password"
-                revealLabel={t.auth.showPassword}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            )}
-          </Field>
-        </div>
+        <Field label={t.auth.email} placeholder={t.auth.recovery.placeholders.email} required>
+          {(control) => (
+            <Input
+              {...control}
+              name="email"
+              type="email"
+              maxLength={254}
+              autoComplete="username"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          )}
+        </Field>
+        <Field label={t.auth.password} placeholder={t.auth.passwordPlaceholder} required>
+          {(control) => (
+            <PasswordInput
+              {...control}
+              name="password"
+              autoComplete="current-password"
+              revealLabel={t.auth.showPassword}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          )}
+        </Field>
         <Actions>
           <Button
             type="submit"

@@ -51,7 +51,7 @@
     "tokens:build": "node scripts/generate-tokens.mjs && node scripts/generate-icons.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
     "@storybook/addon-a11y": "10.6.6",

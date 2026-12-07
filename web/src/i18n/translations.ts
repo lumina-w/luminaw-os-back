@@ -99,6 +99,11 @@ export const translations = {
         description:
           'Verify it is you with a code by email or from your authenticator app, then choose a new password.',
         method: 'Verification',
+        steps: {
+          verify: 'Verify it is you',
+          password: 'New password',
+          progress: 'Step {step} of 2',
+        },
         methods: {
           email: 'Code by email',
           authenticator: 'Authenticator app (OTP)',
@@ -1805,6 +1810,11 @@ export const translations = {
         description:
           'Verifica que eres tú con un código por correo o de tu app de autenticación, y elige una contraseña nueva.',
         method: 'Verificación',
+        steps: {
+          verify: 'Verifica que eres tú',
+          password: 'Contraseña nueva',
+          progress: 'Paso {step} de 2',
+        },
         methods: {
           email: 'Código por correo',
           authenticator: 'App de autenticación (OTP)',

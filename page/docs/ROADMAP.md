@@ -4,6 +4,19 @@
 
 What is pending. Items marked "decision" need the owner (product or legal) before any code changes.
 
+## Contents
+
+<!-- toc -->
+
+- [Copy against code](#copy-against-code)
+- [Legal pages (decision, needs legal review)](#legal-pages-decision-needs-legal-review)
+- [Contact flow](#contact-flow)
+- [Tooling](#tooling)
+- [Security and SEO](#security-and-seo)
+- [Code](#code)
+
+<!-- tocstop -->
+
 ## Copy against code
 
 - [ ] Decision: the contact step says "Recibes confirmación inmediata por correo" (es) and "immediate confirmation by email" (en), but the form only posts the lead to Lúmina W OS and nothing in this repo sends the lead an email. Either have Lúmina W OS send the confirmation, or change the copy in `src/i18n/es.ts` and `src/i18n/en.ts`.

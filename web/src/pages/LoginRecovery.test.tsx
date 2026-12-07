@@ -81,34 +81,43 @@ describe('Password recovery from the sign-in page', () => {
     expect(screen.getByRole('button', { name: 'Reset' })).toHaveClass('w-button--tertiary');
   });
 
-  it('resets the password with the authenticator code in the sign-in card', async () => {
-    const calls = stubApi({ 'POST /api/v1/auth/password-reset/': [200, { ok: true }] });
+  it('opens the new password only after the authenticator code is verified', async () => {
+    const calls = stubApi({
+      'POST /api/v1/auth/password-reset/verify/': [200, { reset_token: 'signed' }],
+      'POST /api/v1/auth/password-reset/': [200, { ok: true }],
+    });
     renderLogin();
     const form = await openRecovery();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(form.getByLabelText(/^new password/i)).toBeDisabled();
     await choose(form, /verification/i, 'Authenticator app (OTP)');
     await userEvent.type(form.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
-    await userEvent.type(form.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
-    await userEvent.type(form.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-987');
-    expect(form.getByRole('button', { name: 'Update password' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
     await userEvent.type(form.getByRole('textbox', { name: /authenticator app/i }), '123456');
-    await userEvent.click(form.getByRole('button', { name: 'Update password' }));
-    expect(await toast('Password updated. Sign in with the new one.')).toBeInTheDocument();
-    expect(JSON.parse(calls.at(-1)!.body!)).toEqual({
+    await userEvent.click(form.getByRole('button', { name: 'Verify' }));
+    expect(await toast('Verified. Choose your new password.')).toBeInTheDocument();
+    expect(JSON.parse(calls[0]!.body!)).toEqual({
       method: 'authenticator',
       email: 'dana@luminaw.co',
       token: '123456',
+    });
+    expect(form.getByRole('textbox', { name: /^email/i })).toBeDisabled();
+    expect(form.getByRole('textbox', { name: /authenticator app/i })).toBeDisabled();
+    expect(form.getByRole('button', { name: 'Verify' })).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.type(form.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
+    await userEvent.type(form.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-987');
+    await userEvent.click(form.getByRole('button', { name: 'Update password' }));
+    expect(await toast('Password updated. Sign in with the new one.')).toBeInTheDocument();
+    expect(JSON.parse(calls.at(-1)!.body!)).toEqual({
+      reset_token: 'signed',
       new_password: 'Another-Valid-Pass-987',
     });
     expect(await screen.findByRole('button', { name: 'Reset' })).toBeInTheDocument();
   });
 
-  it('mails a code and resets the password with it', async () => {
+  it('mails a code, verifies it and then resets the password', async () => {
     const calls = stubApi({
       'POST /api/v1/auth/password-reset/code/': [202, { ok: true }],
+      'POST /api/v1/auth/password-reset/verify/': [200, { reset_token: 'signed' }],
       'POST /api/v1/auth/password-reset/': [200, { ok: true }],
     });
     renderLogin();
@@ -117,18 +126,19 @@ describe('Password recovery from the sign-in page', () => {
     await userEvent.type(form.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
     await userEvent.click(form.getByRole('button', { name: 'Send code' }));
     expect(await toast(/a code is on its way/i)).toBeInTheDocument();
-    expect(calls[0]).toMatchObject({ url: '/api/v1/auth/password-reset/code/', method: 'POST' });
     await userEvent.type(form.getByRole('textbox', { name: /code from the email/i }), '654321');
+    await userEvent.click(form.getByRole('button', { name: 'Verify' }));
+    expect(await toast('Verified. Choose your new password.')).toBeInTheDocument();
+    expect(JSON.parse(calls[1]!.body!)).toMatchObject({ method: 'email', token: '654321' });
     await userEvent.type(form.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
     await userEvent.type(form.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-987');
     await userEvent.click(form.getByRole('button', { name: 'Update password' }));
     expect(await toast('Password updated. Sign in with the new one.')).toBeInTheDocument();
-    expect(JSON.parse(calls.at(-1)!.body!)).toMatchObject({ method: 'email', token: '654321' });
   });
 
   it('says the email or the code is wrong without telling which', async () => {
     stubApi({
-      'POST /api/v1/auth/password-reset/': [
+      'POST /api/v1/auth/password-reset/verify/': [
         400,
         { detail: 'The email or the code is not valid.', code: 'invalid_recovery' },
       ],
@@ -138,10 +148,9 @@ describe('Password recovery from the sign-in page', () => {
     await choose(form, /verification/i, 'Authenticator app (OTP)');
     await userEvent.type(form.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
     await userEvent.type(form.getByRole('textbox', { name: /authenticator app/i }), '123456');
-    await userEvent.type(form.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
-    await userEvent.type(form.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-987');
-    await userEvent.click(form.getByRole('button', { name: 'Update password' }));
+    await userEvent.click(form.getByRole('button', { name: 'Verify' }));
     expect(await toast('The email or the code is not valid.')).toBeInTheDocument();
+    expect(form.getByLabelText(/^new password/i)).toBeDisabled();
   });
 
   it('asks the only owner for help in a dialog over the form', async () => {

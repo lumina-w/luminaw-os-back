@@ -42,9 +42,10 @@ function digits(value: string) {
 }
 
 /**
- * Email, a one-time code and the new password. The person chooses whether the code is mailed to
- * them or read from their authenticator app. It takes the place of the sign-in form in the same
- * card; whoever lost the email or the app asks an owner in a dialog over it.
+ * Two steps in the sign-in card. First the person proves it is them: they choose a code mailed to
+ * the account email or one from their authenticator app, and verify it. Only then the new password
+ * opens, and the verification locks. Whoever lost the email or the app asks an owner in a dialog
+ * over it.
  */
 export function PasswordResetForm({ onBack }: { onBack: () => void }) {
   const { t } = useLanguage();
@@ -54,25 +55,31 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
   const [method, setMethod] = useState<Method | ''>('');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
+  const [resetToken, setResetToken] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [sendingCode, setSendingCode] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   const [saving, setSaving] = useState(false);
   const [asking, setAsking] = useState(false);
+  const verified = !!resetToken;
   const validEmail = EMAIL_PATTERN.test(email.trim());
-  const complete = !!method && validEmail && CODE_PATTERN.test(code) && !!password && !!confirm;
+  const canVerify = !!method && validEmail && CODE_PATTERN.test(code);
+  const complete = verified && !!password && !!confirm;
+  // A locked verification still says why; so do the password inputs until it is verified.
+  const locked = verified ? { disabled: true, disabledReason: r.alreadyVerified } : {};
+  const waiting = verified ? {} : { disabled: true, disabledReason: r.verifyFirst };
 
   function failure(err: unknown, fallback: string) {
     const recovery = err instanceof ApiError ? err : null;
-    return recovery?.status === 429
-      ? r.throttled
-      : recovery?.code === 'invalid_recovery'
-        ? r.invalid
-        : errorMessage(err, fallback);
+    if (recovery?.status === 429) return r.throttled;
+    if (recovery?.code === 'invalid_recovery') return r.invalid;
+    if (recovery?.code === 'reset_expired') return r.expired;
+    return errorMessage(err, fallback);
   }
 
   async function sendCode() {
-    if (!validEmail || sendingCode) return;
+    if (!validEmail || sendingCode || verified) return;
     setSendingCode(true);
     try {
       await apiRequest('/api/v1/auth/password-reset/code/', {
@@ -87,6 +94,27 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
     }
   }
 
+  async function verify() {
+    if (!canVerify || verifying || verified) return;
+    setVerifying(true);
+    try {
+      const answer = await apiRequest<{ reset_token: string }>(
+        '/api/v1/auth/password-reset/verify/',
+        {
+          method: 'POST',
+          body: JSON.stringify({ method, email: email.trim(), token: code }),
+        },
+      );
+      setResetToken(answer.reset_token);
+      notify('success', r.successTitle, r.verified);
+    } catch (err) {
+      notify('danger', r.errorTitle, failure(err, r.error));
+      setCode('');
+    } finally {
+      setVerifying(false);
+    }
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!complete || saving) return;
@@ -98,13 +126,17 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
     try {
       await apiRequest('/api/v1/auth/password-reset/', {
         method: 'POST',
-        body: JSON.stringify({ method, email: email.trim(), token: code, new_password: password }),
+        body: JSON.stringify({ reset_token: resetToken, new_password: password }),
       });
       notify('success', r.successTitle, r.done);
       onBack();
     } catch (err) {
+      const recovery = err instanceof ApiError ? err : null;
+      if (recovery?.code === 'reset_expired') {
+        setResetToken('');
+        setCode('');
+      }
       notify('danger', r.errorTitle, failure(err, r.error));
-      setCode('');
     } finally {
       setSaving(false);
     }
@@ -116,6 +148,7 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
         {(control) => (
           <Select
             {...control}
+            {...locked}
             name="method"
             placeholder={p.choose}
             options={(['email', 'authenticator'] as const).map((value) => ({
@@ -135,6 +168,7 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
         {(control) => (
           <Input
             {...control}
+            {...locked}
             type="email"
             name="email"
             autoComplete="username"
@@ -146,50 +180,53 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
       </Field>
       {method && (
         <Field label={method === 'email' ? r.emailCode : r.appCode} placeholder={p.code} required>
-          {(control) =>
-            method === 'email' ? (
-              <div className="flex flex-nowrap items-start gap-(--w-space-3)">
-                <Input
-                  {...control}
-                  name="token"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  className="min-w-0 flex-1"
-                  value={code}
-                  onChange={(event) => setCode(digits(event.target.value))}
-                />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  icon="paper-plane-tilt"
-                  loading={sendingCode}
-                  loadingLabel={r.sendingCode}
-                  disabled={!validEmail}
-                  disabledReason={t.common.completeFields}
-                  onClick={() => void sendCode()}
-                >
-                  {r.sendCode}
-                </Button>
-              </div>
-            ) : (
-              <Input
-                {...control}
-                name="token"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={code}
-                onChange={(event) => setCode(digits(event.target.value))}
-              />
-            )
-          }
+          {(control) => (
+            <Input
+              {...control}
+              {...locked}
+              name="token"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChange={(event) => setCode(digits(event.target.value))}
+            />
+          )}
         </Field>
       )}
+      <Actions>
+        {method === 'email' && (
+          <Button
+            type="button"
+            variant="secondary"
+            icon="paper-plane-tilt"
+            loading={sendingCode}
+            loadingLabel={r.sendingCode}
+            disabled={verified || !validEmail}
+            disabledReason={verified ? r.alreadyVerified : r.emailFirst}
+            onClick={() => void sendCode()}
+          >
+            {r.sendCode}
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant={verified ? 'secondary' : 'primary'}
+          icon="shield-check"
+          loading={verifying}
+          loadingLabel={r.verifying}
+          disabled={verified || !canVerify}
+          disabledReason={verified ? r.alreadyVerified : t.common.completeFields}
+          onClick={() => void verify()}
+        >
+          {r.verify}
+        </Button>
+      </Actions>
       <Field label={r.newPassword} placeholder={p.password} required>
         {(control) => (
           <PasswordInput
             {...control}
+            {...waiting}
             name="new_password"
             autoComplete="new-password"
             revealLabel={t.auth.showPassword}
@@ -202,6 +239,7 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
         {(control) => (
           <PasswordInput
             {...control}
+            {...waiting}
             name="confirm_password"
             autoComplete="new-password"
             revealLabel={t.auth.showPassword}
@@ -220,7 +258,7 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
           loading={saving}
           loadingLabel={r.submitting}
           disabled={!complete}
-          disabledReason={t.common.completeFields}
+          disabledReason={verified ? t.common.completeFields : r.verifyFirst}
         >
           {r.submit}
         </Button>

@@ -5,7 +5,7 @@ from api.offline import StaleVersionMixin
 from api.urls import router
 
 # Editable resources that predate the offline rules: an edit made offline against an old copy
-# overwrites a newer change. The list may only shrink (issue: offline version checks).
+# overwrites a newer change. The list may only shrink (#159).
 VERSION_GAPS = {
     "products",
     "services",

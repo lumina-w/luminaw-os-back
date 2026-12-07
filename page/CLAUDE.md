@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 @.agents/agent-standard.md
 
 Byte-for-byte copy of `docs/agent-standard.md` in
-`lumina-w/engineering-standards` (`v0.18.1`). Not edited here. The rest of
+`lumina-w/engineering-standards` (`v1.4.0`). Not edited here. The rest of
 this file is specific to this repo and wins where they overlap.
 
 ## Project
@@ -108,7 +108,7 @@ The TOC is **sticky on the left at ≥1024px** (`position: sticky; top: 88px`) a
 @.agents/agent-standard.md
 
 Byte-for-byte copy of `docs/agent-standard.md` in
-`lumina-w/engineering-standards` (`v0.18.1`). Not edited here. The rest of
+`lumina-w/engineering-standards` (`v1.4.0`). Not edited here. The rest of
 this file is specific to this repo and wins where they overlap.
 
 ## Editing conventions

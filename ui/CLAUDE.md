@@ -27,6 +27,8 @@ Stories render every atom on a light and a dark surface (`data-surface`); keep t
   required), except `tertiary`, which never has one, including while loading: animate its
   underline from left to right instead. Usage per atom in `docs/components.md`. Labels in stories and state props (`loadingLabel`, `pressedLabel`)
   name the state on display ("Sending", "Saved"), not the action.
+- Button labels start with their verb: the infinitive in Spanish ("Guardar", "Restablecer"), the
+  imperative in English ("Save", "Reset"), never another form. Rule in `docs/components.md`.
 - Disabled controls and disabled options require a meaningful `disabledReason`. Show the reason
   in a tooltip.
 - Selects, checkboxes, radios and menus are always styled by w-ui (never browser defaults)

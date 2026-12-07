@@ -150,7 +150,7 @@ Label above, control, then helper or error text below. Connect them with `htmlFo
 `aria-describedby`.
 
 `PasswordInput` is an Input for passwords with a reveal button (`revealLabel`, pressed while the
-password shows); its icon keeps the icon blue
+password shows): an eye to show it and a crossed eye to hide it, cross-faded; its icon keeps the icon blue
 (`--w-color-action-primary`), like every icon outside a button.
 
 | Atom                      | Use it for                                                                        |
@@ -440,7 +440,7 @@ can be featured or wide. Article cards also support the tall layout.
 
 ## Dialog and pagination
 
-`Dialog` uses a native modal dialog and leaves its open state to the caller. `size="narrow"` makes it `--w-layout-panel-narrow` wide with `--w-space-8` padding, for single-column forms such as a sign-in, a code or a new password. A dialog never scrolls sideways: long words and button labels wrap, and anything wider is clipped. Escape and a click
+`Dialog` uses a native modal dialog and leaves its open state to the caller. `size="narrow"` makes it at least `--w-layout-panel-narrow` wide, wider when its content needs it, with `--w-space-8` padding, for single-column forms such as a sign-in, a code or a new password. A dialog never scrolls sideways: long words and button labels wrap, and anything wider is clipped. Escape and a click
 on the backdrop call `onClose` (a press that starts inside the dialog, such as a text selection,
 never closes it). Opening and closing fade, backdrop included, so closing one dialog while
 opening another in the same render cross-fades between them. `ConfirmDialog` adds confirmation

@@ -1,6 +1,6 @@
 # Icons
 
-71 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
+72 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
 wavival.dev already used) except the `logo-platzi` mark. Standalone icons use the primary brand
 blue in every theme; icons inside buttons inherit the button's color.
 
@@ -51,7 +51,7 @@ blue in every theme; icons inside buttons inherit the button's color.
 | `briefcase`, `calculator`                                                                                                                 | Services, quote                              |
 | `chart-line-up`, `coin`                                                                                                                   | Growth, pricing                              |
 | `shield-check`, `cpu`, `stack`, `compass`                                                                                                 | Security, technology, layers, strategy       |
-| `eye-slash`, `wifi-slash`                                                                                                                 | Hidden, offline                              |
+| `eye`, `eye-slash`, `wifi-slash`                                                                                                          | Shown, hidden, offline                       |
 | `arrows-clockwise`                                                                                                                        | Sync now, refresh                            |
 | `cloud-check`, `cloud-arrow-up`, `cloud-slash`, `cloud-warning`                                                                           | Synced, pending upload, offline, sync failed |
 | `logo-facebook`, `logo-github`, `logo-google`, `logo-instagram`, `logo-linkedin`, `logo-platzi`, `logo-tiktok`, `logo-whatsapp`, `logo-x` | Third-party marks                            |

@@ -262,6 +262,14 @@ class Agent(models.Model):
         related_name="handed_off_from",
         help_text="Agent that takes over when a pull request of this agent is merged, for example QA after development.",
     )
+    reports_to = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reports",
+        help_text="Agent it reports to, normally the orchestrator; empty means it reports to the owner.",
+    )
     paused = models.BooleanField(default=False)
     paused_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_agents")

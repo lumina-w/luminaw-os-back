@@ -1,9 +1,9 @@
 // i18n runtime helpers.
 // Astro infers the active locale from the URL (root => 'es', /en/* => 'en').
 // Components resolve copy via `useTranslations(Astro.currentLocale)`.
-import { es } from './es';
-import { en } from './en';
-import type { Dictionary } from './es';
+import { es } from '@/i18n/es';
+import { en } from '@/i18n/en';
+import type { Dictionary } from '@/i18n/es';
 
 export const languages = {
   es: 'Español',

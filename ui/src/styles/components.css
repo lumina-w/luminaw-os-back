@@ -823,6 +823,139 @@
     white-space: normal;
   }
 
+  .w-date-input {
+    position: relative;
+    width: 100%;
+    min-width: var(--w-size-input-min-width);
+    max-width: 100%;
+  }
+  .w-date-input__button {
+    display: flex;
+    align-items: center;
+    gap: var(--w-space-2);
+    padding-right: var(--w-space-3-5);
+    text-align: left;
+    cursor: pointer;
+  }
+  .w-date-input__button[aria-expanded='true'] {
+    border-color: var(--w-color-text-link);
+  }
+  .w-date-input__button--placeholder {
+    color: var(--w-color-text-secondary);
+  }
+  .w-date-input__value {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .w-date-input__icon {
+    color: var(--w-color-action-primary);
+  }
+  .w-date-input__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: var(--w-z-index-overlay);
+    box-sizing: border-box;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    margin: var(--w-space-1-5) 0 0;
+    padding: var(--w-space-3);
+    border: var(--w-border-width-thin) solid var(--w-color-border-strong);
+    border-radius: var(--w-radius-control);
+    background-color: var(--w-color-bg-surface);
+    box-shadow: var(--w-shadow-overlay);
+    color: var(--w-color-text-primary);
+    font-family: var(--w-font-body-md-family);
+    font-size: var(--w-font-body-md-size);
+    opacity: 0;
+    translate: 0 calc(var(--w-space-1-5) * -1);
+    visibility: hidden;
+    transition:
+      opacity var(--w-duration-base) var(--w-easing-exit),
+      translate var(--w-duration-base) var(--w-easing-exit),
+      visibility 0s linear var(--w-duration-base);
+  }
+  .w-date-input__panel[data-open] {
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+    transition:
+      opacity var(--w-duration-base) var(--w-easing-enter),
+      translate var(--w-duration-base) var(--w-easing-enter),
+      visibility 0s;
+  }
+  .w-date-input__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--w-space-2);
+    margin-bottom: var(--w-space-2);
+  }
+  .w-date-input__header .w-icon-button {
+    color: var(--w-color-action-primary);
+  }
+  .w-date-input__title {
+    font-weight: var(--w-font-weight-semibold);
+    text-transform: capitalize;
+  }
+  .w-date-input__grid {
+    border-collapse: collapse;
+  }
+  .w-date-input__grid th {
+    padding: var(--w-space-1);
+    color: var(--w-color-text-secondary);
+    font-size: var(--w-font-caption-sm-size);
+    font-weight: var(--w-font-weight-semibold);
+    text-transform: capitalize;
+  }
+  .w-date-input__grid td {
+    padding: var(--w-space-0-5);
+    text-align: center;
+  }
+  .w-date-input__day {
+    display: inline-grid;
+    place-items: center;
+    width: var(--w-size-form-target);
+    height: var(--w-size-form-target);
+    padding: 0;
+    border: var(--w-border-width-thin) solid transparent;
+    border-radius: var(--w-radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--w-duration-fast) var(--w-easing-standard),
+      color var(--w-duration-fast) var(--w-easing-standard);
+  }
+  .w-date-input__day:hover,
+  .w-date-input__day[data-focus] {
+    background-color: var(--w-color-bg-subtle);
+    color: var(--w-color-text-link);
+  }
+  .w-date-input__day:focus-visible {
+    outline: var(--w-border-width-thick) solid var(--w-color-focus-ring);
+    outline-offset: 1px;
+  }
+  .w-date-input__day--other {
+    color: var(--w-color-text-secondary);
+  }
+  .w-date-input__day[aria-current='date'] {
+    border-color: var(--w-color-action-primary);
+  }
+  .w-date-input__day[aria-pressed='true'] {
+    background-color: var(--w-color-action-primary);
+    color: var(--w-color-text-on-action);
+    font-weight: var(--w-font-weight-semibold);
+  }
+  .w-date-input__day[aria-disabled='true'] {
+    color: var(--w-color-text-secondary);
+    opacity: var(--w-opacity-disabled);
+    cursor: not-allowed;
+  }
+
   .w-check {
     display: inline-flex;
     align-items: center;

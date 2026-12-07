@@ -391,6 +391,34 @@ icon buttons and filter chips remain keyboard focusable while blocking activatio
 controls retain their disabled behavior and their tooltip wrapper can receive keyboard focus.
 For an IconButton wrapped in a label Tooltip, the disabled reason replaces the visible label bubble.
 
+## Date input
+
+`DateInput` is the date field: never `<Input type="date">`, whose picker is the browser's own and
+cannot take the brand. The trigger reads like an input with the chosen date (formatted with
+`locale`, `dateStyle: 'medium'`) and a `calendar-blank` icon in the icon blue. It opens a calendar
+below it that fades and slides: the month title between previous and next buttons, weekday
+headers and six weeks. Today has a blue outline, the chosen day is filled blue, days outside
+`min` and `max` are dimmed and cannot be chosen. Keys: arrows move a day or a week, Page Up and
+Page Down a month, Home and End to the start and end of the week, Enter or Space choose, Escape
+closes and returns focus to the trigger. The value is `YYYY-MM-DD` (`onValueChange`), `name`
+submits it through a hidden input, and it takes the `Field` control props like `Select`.
+Pass translated `labels` (`open`, `previousMonth`, `nextMonth`) and `weekStartsOn` (1, Monday, by
+default).
+
+```tsx
+<Field label="Due date" placeholder="Choose a date">
+  {(control) => (
+    <DateInput
+      {...control}
+      locale="es-CO"
+      labels={{ open: 'Elegir fecha', previousMonth: 'Mes anterior', nextMonth: 'Mes siguiente' }}
+      value={due}
+      onValueChange={setDue}
+    />
+  )}
+</Field>
+```
+
 ## Search field
 
 Search input (`type="search"`) with a leading magnifying glass, optional keyboard shortcut hint

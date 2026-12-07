@@ -18,6 +18,7 @@ import {
   Price,
   Quote,
   Stat,
+  Stepper,
   Tag,
   TextLink,
   ThemeToggle,
@@ -278,6 +279,33 @@ describe('Stat', () => {
     expect(trends[1]).toHaveClass('w-tone--success');
     expect(trends[2]).toHaveClass('w-tone--danger');
     expect(screen.getByText('2025')).toHaveClass('w-tone--secondary');
+  });
+});
+
+describe('Stepper', () => {
+  it('marks the current step and fills the bar to it', () => {
+    render(
+      <Stepper
+        current={2}
+        progressLabel="Step 2 of 3"
+        steps={[{ label: 'Company' }, { label: 'Team' }, { label: 'Billing' }]}
+      />,
+    );
+    const steps = screen.getAllByRole('listitem');
+    expect(steps).toHaveLength(3);
+    expect(steps[0]).toHaveClass('w-stepper__step--done');
+    expect(steps[1]).toHaveAttribute('aria-current', 'step');
+    expect(steps[2]).toHaveClass('w-stepper__step--ahead');
+    expect(screen.getByText('Billing')).toHaveClass('w-tone--secondary');
+    const bar = screen.getByRole('progressbar', { name: 'Step 2 of 3' });
+    expect(bar).toHaveAttribute('aria-valuenow', String(Math.round((2 / 3) * 100)));
+  });
+
+  it('keeps an out-of-range step inside the flow', () => {
+    render(
+      <Stepper current={9} progressLabel="Done" steps={[{ label: 'One' }, { label: 'Two' }]} />,
+    );
+    expect(screen.getByText('Two').closest('li')).toHaveAttribute('aria-current', 'step');
   });
 });
 

@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       '@lumina-w/w-ui':
-        specifier: 3.7.1
-        version: 3.7.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 3.7.2
+        version: 3.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-three/drei':
         specifier: ^10.7.9
         version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.3)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
@@ -1160,8 +1160,8 @@ packages:
     resolution: {gitHosted: true, integrity: sha512-P++ZbvOx4DXFGggf9y2PIPEIrRkMJvxDQ86htu0IbRR4bWWw2Gzmz0pJc4STYGmzMfqaX95K9B4dPhpdT10OCg==, tarball: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/7b67b2b477c099fc7aef008942347980ea3b2a2c}
     version: 0.31.0
 
-  '@lumina-w/w-ui@3.7.1':
-    resolution: {integrity: sha512-t9wVggHY5MI69QWWcPaNUGue9c4Ght43dw9Zny3NpIqDsgc/wpYTclstEVhZQh+6GjA3OcYdrlRCKxL+LwaljA==, tarball: https://npm.pkg.github.com/download/@lumina-w/w-ui/3.7.1/839606a1111384f26464bf12d5ce03c64d21488a}
+  '@lumina-w/w-ui@3.7.2':
+    resolution: {integrity: sha512-v2ZkM8jGGzSb8DRhB9q6Mqjj+o9Vo4qZoGj/eUk0L6MHAGvACgXlHciEUuVoWJMT29d0wydgXkP+A9MseVmmzw==, tarball: https://npm.pkg.github.com/download/@lumina-w/w-ui/3.7.2/7c5aa1ddd8a49ec82cc1f1fbd0b7484b1de56d91}
     engines: {node: '>=24 <25'}
     peerDependencies:
       react: ^19.0.0
@@ -4472,7 +4472,7 @@ snapshots:
     dependencies:
       '@commitlint/config-conventional': 21.3.0
 
-  '@lumina-w/w-ui@3.7.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@lumina-w/w-ui@3.7.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -4733,7 +4733,7 @@ snapshots:
 
   '@testing-library/dom@10.4.2':
     dependencies:
-      '@babel/code-frame': 7.29.7
+      '@babel/code-frame': 7.29.17
       '@babel/runtime': 7.29.16
       '@types/aria-query': 5.0.4
       aria-query: 5.3.0

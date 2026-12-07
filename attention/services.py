@@ -18,7 +18,7 @@ from hub.models import Issue, PullRequest, Repository, SecurityAlert
 from infra.models import Alert, Incident
 from work.models import Task
 
-from .models import Snooze
+from attention.models import Snooze
 
 SEVERITIES = ("critical", "high", "medium", "low")
 RANK = {severity: rank for rank, severity in enumerate(SEVERITIES)}

@@ -6,7 +6,7 @@ never reaches the queue from a request and a rolled-back write publishes nothing
 
 from django.utils import timezone
 
-from .models import Event
+from work.models import Event
 
 # Every event a module may publish, with what it means. Triggers can only subscribe to these.
 CATALOG = {
@@ -65,8 +65,8 @@ def publish(name, *, source, payload=None, product=None, actor=None, instance=No
 
 def dispatch(event, now=None):
     """Create one task per matching enabled trigger, then mark the event dispatched."""
-    from .engine import spawn
-    from .models import Trigger
+    from work.engine import spawn
+    from work.models import Trigger
 
     now = now or timezone.now()
     triggers = Trigger.objects.filter(enabled=True, event_name=event.name)

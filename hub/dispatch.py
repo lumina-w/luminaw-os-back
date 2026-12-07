@@ -7,7 +7,7 @@ from work.engine import TaskStateError
 from work.events import publish
 from work.models import AgentMessage, Run, Task
 
-from . import github, office
+from hub import github, office
 
 
 class AgentUnavailable(TaskStateError):

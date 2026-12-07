@@ -13,7 +13,7 @@ from work.engine import TaskStateError, spawn
 from work.events import publish
 from work.models import Department, Priority
 
-from .models import DeployRequest, Environment
+from infra.models import DeployRequest, Environment
 
 DEVOPS_LEVEL = Agent.Autonomy.CONTROLLED
 

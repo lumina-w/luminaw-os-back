@@ -17,7 +17,7 @@ from orchestration.tests.test_orchestration import FakeClaude, worker
 from work import engine
 from work.models import AgentMessage, Run, Task
 
-from .test_hub import APP, JSON, FakeGitHub, make_agent
+from hub.tests.test_hub import APP, JSON, FakeGitHub, make_agent
 
 User = get_user_model()
 

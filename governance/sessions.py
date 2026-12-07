@@ -3,7 +3,7 @@
 from django.contrib.sessions.models import Session
 from django.utils import timezone
 
-from .models import SignInSession
+from governance.models import SignInSession
 
 
 def remember(request, user):

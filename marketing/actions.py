@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict
 from orchestration import claude, knowledge
 from work.actions import ActionError, Param, register
 
-from .models import Campaign, Channel, ContentItem
+from marketing.models import Campaign, Channel, ContentItem
 
 MAX_IDEAS = 20
 

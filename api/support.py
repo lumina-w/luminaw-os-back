@@ -22,10 +22,10 @@ from support.models import Cancellation, ChurnRisk, HelpArticle, Onboarding, Onb
 from work.engine import TaskStateError, spawn
 from work.models import Department
 
-from .agent_tasks import run_or_queue
-from .errors import conflict
-from .growth import CommercialPermission, GrowthViewSet, require_owner, scoped, user_name
-from .offline import StaleVersionMixin
+from api.agent_tasks import run_or_queue
+from api.errors import conflict
+from api.growth import CommercialPermission, GrowthViewSet, require_owner, scoped, user_name
+from api.offline import StaleVersionMixin
 
 
 def _ask_agent(request, *, title, product, action_name, params):

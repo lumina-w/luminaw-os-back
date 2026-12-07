@@ -9,8 +9,8 @@ never shown as "no accounts" or "no activity".
 from django.db.models import Count, Q
 from django.utils import timezone
 
-from .models import ProductCatalog, ProductProfile, ProductSource, SyncKind, SyncRun
-from .scheduler import is_stale
+from integrations.models import ProductCatalog, ProductProfile, ProductSource, SyncKind, SyncRun
+from integrations.scheduler import is_stale
 
 # The `capabilities` enum of contract 1.1.0 (`/meta`).
 CONTRACT_CAPABILITIES = ("accounts", "events", "activity", "plans", "subscriptions", "payments", "contacts", "organizations", "profile")

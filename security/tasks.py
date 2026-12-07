@@ -2,7 +2,7 @@ from procrastinate.contrib.django import app
 
 from work.tasks import WORK_QUEUE
 
-from . import services
+from security import services
 
 
 @app.periodic(cron="30 11 * * *", periodic_id="security-daily")

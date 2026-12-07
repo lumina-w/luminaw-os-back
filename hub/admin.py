@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Integration, IntegrationActivity, Repository, SecurityAlert
+from hub.models import Integration, IntegrationActivity, Repository, SecurityAlert
 
 admin.site.register(Integration)
 admin.site.register(Repository)

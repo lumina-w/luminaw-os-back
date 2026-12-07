@@ -36,10 +36,10 @@ from os_ui.models import AuditEvent
 
 from infra.surfaces import apply_catalog_surfaces
 
-from . import catalog as catalog_contract
-from .alerts import alert
-from .client import ProducerError
-from .models import (
+from integrations import catalog as catalog_contract
+from integrations.alerts import alert
+from integrations.client import ProducerError
+from integrations.models import (
     AlertNotice, ActivityDaily, CommercialEvent, ExternalAccount, ProductCatalog, ProductProfile, ProductSource, SyncKind, SyncRun,
     destination_problem,
 )

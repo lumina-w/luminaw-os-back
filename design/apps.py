@@ -9,4 +9,4 @@ class DesignConfig(AppConfig):
     name = "design"
 
     def ready(self):
-        from . import actions  # noqa: F401  registers the design agent action
+        from design import actions  # noqa: F401  registers the design agent action

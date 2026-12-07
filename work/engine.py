@@ -9,9 +9,9 @@ from django.utils import timezone
 from governance.clock import action_time
 from governance.models import IdempotencyRecord
 
-from .actions import REGISTRY, ActionError
-from .events import dispatch, publish
-from .models import Event, Objective, Run, Schedule, Task
+from work.actions import REGISTRY, ActionError
+from work.events import dispatch, publish
+from work.models import Event, Objective, Run, Schedule, Task
 
 logger = logging.getLogger(__name__)
 

@@ -22,7 +22,7 @@ after data loss or as the restore drill that verifies a backup.
 
 Do not use it to undo a single bad write: the change log
 (`governance.ChangeRecord`) and the audit trail are the place to start.
-How backups are made is in [operations](../operations.md#backup).
+How backups are made is in [operations](/docs/operations.md#backup).
 
 ## Before you start
 

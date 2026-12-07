@@ -20,10 +20,10 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from integrations.selectors import product_commercial_snapshot
 
-from .forms import ClientForm, CommercialRelationshipForm, ExternalLinkForm, OpportunityForm, ProcessGuideForm, ProductForm, ServiceForm, TokenForm, ToolLinkForm, WinOpportunityForm
-from .models import Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, Product, PublishState, Service, ToolLink
-from .roles import Role, role_of, role_required
-from .security import qr_code_svg, safe_next_url
+from os_ui.forms import ClientForm, CommercialRelationshipForm, ExternalLinkForm, OpportunityForm, ProcessGuideForm, ProductForm, ServiceForm, TokenForm, ToolLinkForm, WinOpportunityForm
+from os_ui.models import Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, Product, PublishState, Service, ToolLink
+from os_ui.roles import Role, role_of, role_required
+from os_ui.security import qr_code_svg, safe_next_url
 
 logger = logging.getLogger(__name__)
 

@@ -12,7 +12,7 @@ from rest_framework.response import Response
 from attention import services
 from attention.models import Snooze
 
-from .permissions import IsVerifiedOSUser
+from api.permissions import IsVerifiedOSUser
 
 
 class InboxQuery(serializers.Serializer):

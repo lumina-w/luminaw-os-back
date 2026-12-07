@@ -9,4 +9,4 @@ class CommercialConfig(AppConfig):
     name = "commercial"
 
     def ready(self):
-        from . import actions  # noqa: F401  registers the commercial actions
+        from commercial import actions  # noqa: F401  registers the commercial actions

@@ -8,7 +8,7 @@ from hub import github
 from hub.models import Repository
 from infra.models import DesignSystem
 
-from .models import KnowledgeDocument
+from orchestration.models import KnowledgeDocument
 
 logger = logging.getLogger(__name__)
 

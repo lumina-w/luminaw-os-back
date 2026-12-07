@@ -46,9 +46,9 @@ from governance.models import ChangeRecord
 from governance.roles import OSRole, Section
 from os_ui.security import qr_code_svg
 
-from .approvals import ApprovalRequestMixin
-from .permissions import IsOwner, IsVerifiedOSUser, SectionPermission
-from .serializers import (
+from api.approvals import ApprovalRequestMixin
+from api.permissions import IsOwner, IsVerifiedOSUser, SectionPermission
+from api.serializers import (
     ClientSerializer,
     ContactSerializer,
     CommercialRelationshipSerializer,
@@ -679,7 +679,7 @@ class OpportunityViewSet(GovernedViewSet):
         record(request.user, ChangeRecord.Action.UPDATE, "opportunities", instance=opportunity, before=before, after=after, product_id=opportunity.product_id, note="Marked won")
         from work.events import publish
 
-        from .projects import win_hook
+        from api.projects import win_hook
 
         project = win_hook(opportunity, request.user)
         publish("opportunity.won", source="commercial", actor=request.user, instance=opportunity, object_type="opportunities", product=opportunity.product, payload={"project": project.pk if project else None})

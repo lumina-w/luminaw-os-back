@@ -13,7 +13,7 @@ from work import engine
 from work.events import publish
 from work.models import Department, Objective, Task
 
-from . import claude, knowledge
+from orchestration import claude, knowledge
 
 DepartmentName = Literal["engineering", "product", "design", "commercial", "marketing", "finance", "customer_success", "operations"]
 

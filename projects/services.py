@@ -16,7 +16,7 @@ from work import engine
 from work.engine import TaskStateError
 from work.models import Department, Run, Task
 
-from .models import ClientProject, Deliverable, Milestone, Sprint, SprintReport, Story
+from projects.models import ClientProject, Deliverable, Milestone, Sprint, SprintReport, Story
 
 BOARD = {
     "todo": (Task.Status.TODO,),

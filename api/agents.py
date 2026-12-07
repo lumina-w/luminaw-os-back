@@ -21,8 +21,8 @@ from os_ui.models import Product
 from work.actions import REGISTRY
 from work.models import Department, Run
 
-from .people import _validate_grants
-from .permissions import IsOwner
+from api.people import _validate_grants
+from api.permissions import IsOwner
 
 User = get_user_model()
 

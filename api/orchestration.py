@@ -21,10 +21,10 @@ from orchestration.tasks import plan_objective
 from work.engine import TaskStateError
 from work.models import Objective, Task
 
-from .errors import AGENT_FALLBACK, conflict, github_failed
-from .office import OfficeReader
-from .permissions import IsOwner, IsVerifiedOSUser
-from .work import ObjectiveSerializer, TaskDetailSerializer
+from api.errors import AGENT_FALLBACK, conflict, github_failed
+from api.office import OfficeReader
+from api.permissions import IsOwner, IsVerifiedOSUser
+from api.work import ObjectiveSerializer, TaskDetailSerializer
 
 logger = logging.getLogger(__name__)
 

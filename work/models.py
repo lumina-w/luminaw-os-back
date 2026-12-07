@@ -70,7 +70,7 @@ class TaskTemplate(models.Model):
         abstract = True
 
     def clean(self):
-        from .actions import validate_action
+        from work.actions import validate_action
 
         super().clean()
         validate_action(self.action, self.params)
@@ -145,7 +145,7 @@ class Trigger(TaskTemplate):
         return self.name
 
     def clean(self):
-        from .events import CATALOG
+        from work.events import CATALOG
 
         super().clean()
         if self.event_name not in CATALOG:
@@ -227,7 +227,7 @@ class Task(models.Model):
         return bool(self.action)
 
     def clean(self):
-        from .actions import validate_action
+        from work.actions import validate_action
 
         super().clean()
         validate_action(self.action, self.params)

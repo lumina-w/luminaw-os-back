@@ -40,7 +40,7 @@ from os_ui.models import AuditEvent, Product
 from work.models import Department
 from os_ui.security import qr_code_svg
 
-from .permissions import IsVerifiedOSUser
+from api.permissions import IsVerifiedOSUser
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -103,7 +103,7 @@ def _invalid_code():
 
 
 def _payload(request):
-    from .views import _auth_payload
+    from api.views import _auth_payload
 
     return Response(_auth_payload(request))
 

@@ -10,8 +10,8 @@ from work import engine
 from work.actions import ActionError, Param, register
 from work.models import Department, Task
 
-from . import services
-from .models import ProposalTemplate
+from commercial import services
+from commercial.models import ProposalTemplate
 
 
 class ProposalDraft(BaseModel):

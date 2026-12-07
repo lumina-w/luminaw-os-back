@@ -19,7 +19,7 @@ from work.engine import TaskStateError
 from work.events import publish
 from work.models import Department, Priority, Task
 
-from .models import Cancellation, ChurnRisk, Onboarding, SatisfactionResponse, SupportPolicy, Ticket, TicketMessage
+from support.models import Cancellation, ChurnRisk, Onboarding, SatisfactionResponse, SupportPolicy, Ticket, TicketMessage
 
 CANCEL_EVENTS = ("subscription.cancellation_scheduled", "subscription.canceled")
 RISK_WINDOW_DAYS = 90

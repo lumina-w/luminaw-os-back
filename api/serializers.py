@@ -16,7 +16,7 @@ from os_ui.models import (
     ToolLink,
 )
 
-from .profile import photo_url
+from api.profile import photo_url
 
 
 class LeadSerializer(serializers.ModelSerializer):

@@ -19,8 +19,8 @@ from os_ui.models import Product, PublishState
 from work import engine
 from work.models import AgentMessage, Department, Priority
 
-from . import whatsapp
-from .models import WhatsAppContact, WhatsAppMessage
+from commercial import whatsapp
+from commercial.models import WhatsAppContact, WhatsAppMessage
 
 logger = logging.getLogger(__name__)
 

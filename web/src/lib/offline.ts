@@ -23,6 +23,8 @@ const PRIVATE_PREFIXES = [
   '/api/v1/audit/',
   '/api/v1/platform/credentials/',
   '/api/v1/profile/sessions/',
+  // Answers with the key of a new authenticator: a secret that must never stay on the device.
+  '/api/v1/profile/authenticator/',
 ];
 
 function storageAvailable(): boolean {

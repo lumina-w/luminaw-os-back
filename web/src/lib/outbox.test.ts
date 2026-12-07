@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { installFakeCaches, setNavigatorOnline } from '../test/fakeCaches';
 import { apiRequest, clearCsrfToken, requestNow, syncOutbox } from './api';
-import { clearOfflineData, markOnline, saveOffline, setOfflineUser } from './offline';
+import { clearOfflineData, isStorable, markOnline, saveOffline, setOfflineUser } from './offline';
 import {
   clearOutbox,
   describe as describeItem,
@@ -68,6 +68,15 @@ describe('what never waits for the connection', () => {
     '/api/v1/agents/1/pause/',
   ])('lets %s wait', (path) => {
     expect(isOnlineOnly(path)).toBe(false);
+  });
+
+  it.each([
+    '/api/v1/auth/me/',
+    '/api/v1/profile/authenticator/',
+    '/api/v1/platform/credentials/',
+    '/api/v1/finance/invoices/',
+  ])('never keeps the answer of %s on the device', (path) => {
+    expect(isStorable(path)).toBe(false);
   });
 
   it('names the record and the action of a change', () => {

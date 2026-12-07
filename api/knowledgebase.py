@@ -3,19 +3,21 @@ ones, and may ask the knowledge agent; the owner writes manual entries, marks re
 
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import serializers, status, viewsets
+from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.response import Response
 
 from governance.access import access_for
 from governance.audit import record
 from governance.models import ChangeRecord
-from knowledgebase import actions, services
-from knowledgebase.models import Entry, Question
+from knowledgebase import actions, evaluation, services
+from knowledgebase.models import Entry, EvalCase, EvalResult, EvalRun, Question
 from orchestration import claude
+from work import engine
+from work.models import Department
 
 from .errors import AGENT_FALLBACK, public_detail
-from .permissions import IsVerifiedOSUser
+from .permissions import IsOwner, IsVerifiedOSUser
 
 SAFE = ("GET", "HEAD", "OPTIONS")
 
@@ -150,3 +152,94 @@ def knowledge_ask(request):
     except claude.AgentRunError as exc:
         return Response({"detail": public_detail(exc, AGENT_FALLBACK), "code": "agent_error"}, status=status.HTTP_409_CONFLICT)
     return Response(QuestionSerializer(question).data, status=status.HTTP_201_CREATED)
+
+
+class EvalCaseSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EvalCase
+        fields = ["id", "question", "kind", "department", "product", "expected_refs", "expected_facts", "notes", "active", "created_at", "updated_at"]
+        read_only_fields = ["created_at", "updated_at"]
+
+    def _strings(self, value, field):
+        if not isinstance(value, list) or not all(isinstance(item, str) and item.strip() for item in value):
+            raise serializers.ValidationError(f"{field} must be a list of non-empty strings.")
+        return [item.strip() for item in value]
+
+    def validate_expected_refs(self, value):
+        refs = self._strings(value, "expected_refs")
+        unknown = sorted(set(refs) - set(Entry.objects.filter(ref__in=refs).values_list("ref", flat=True)))
+        if unknown:
+            raise serializers.ValidationError(f"Unknown entries: {', '.join(unknown)}.")
+        return refs
+
+    def validate_expected_facts(self, value):
+        return self._strings(value, "expected_facts")
+
+    def validate(self, attrs):
+        kind = attrs.get("kind", getattr(self.instance, "kind", None))
+        refs = attrs.get("expected_refs", getattr(self.instance, "expected_refs", []))
+        facts = attrs.get("expected_facts", getattr(self.instance, "expected_facts", []))
+        if kind == EvalCase.Kind.UNANSWERABLE and (refs or facts):
+            raise serializers.ValidationError("A question that is not in the sources has no expected entries or facts.")
+        if kind == EvalCase.Kind.DOCUMENT and not refs:
+            raise serializers.ValidationError("A document question names the entries that hold its answer.")
+        return attrs
+
+
+@extend_schema(tags=["knowledge"])
+class EvalCaseViewSet(viewsets.ModelViewSet):
+    """The reference set, owner only: it holds business facts."""
+
+    permission_classes = [IsOwner]
+    serializer_class = EvalCaseSerializer
+    queryset = EvalCase.objects.all()
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user)
+
+
+class EvalResultSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EvalResult
+        fields = [
+            "id", "case", "question", "kind", "department", "retrieved_refs", "retrieval_hit", "answer", "answered", "cited_refs",
+            "correct", "invented", "citation_precision", "unsupported_numbers", "cost_usd", "error",
+        ]
+
+
+class EvalRunSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EvalRun
+        fields = ["id", "mode", "cases", "metrics", "started_at", "finished_at"]
+        read_only_fields = ["cases", "metrics", "started_at", "finished_at"]
+
+
+class EvalRunDetailSerializer(EvalRunSerializer):
+    results = EvalResultSerializer(many=True, read_only=True)
+
+    class Meta(EvalRunSerializer.Meta):
+        fields = [*EvalRunSerializer.Meta.fields, "results"]
+
+
+@extend_schema(tags=["knowledge"])
+class EvalRunViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin, viewsets.GenericViewSet):
+    """A retrieval run is free and answers at once; a full run asks the agent per case, so it goes to the queue
+    as one attempt (a retry would pay again) and its result appears here when it finishes."""
+
+    permission_classes = [IsOwner]
+    queryset = EvalRun.objects.all()
+
+    def get_serializer_class(self):
+        return EvalRunDetailSerializer if self.action == "retrieve" else EvalRunSerializer
+
+    def create(self, request, *args, **kwargs):
+        data = EvalRunSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        if data.validated_data["mode"] == EvalRun.Mode.FULL:
+            task = engine.spawn(
+                title="Evaluate the knowledge agent", department=Department.OPERATIONS, action="knowledgebase.evaluate",
+                params={"mode": EvalRun.Mode.FULL}, created_by=request.user, max_attempts=1,
+            )
+            return Response({"task": task.pk, "status": task.status}, status=status.HTTP_202_ACCEPTED)
+        run = evaluation.run(EvalRun.Mode.RETRIEVAL, user=request.user)
+        return Response(EvalRunDetailSerializer(run).data, status=status.HTTP_201_CREATED)

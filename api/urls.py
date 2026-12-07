@@ -33,7 +33,7 @@ from .security import (
 )
 from .attention import attention_inbox, attention_snooze
 from .executive import DecisionViewSet, KPIViewSet, executive_dashboard, metric_registry, refresh_kpis
-from .knowledgebase import EntryViewSet, knowledge_ask, knowledge_search
+from .knowledgebase import EntryViewSet, EvalCaseViewSet, EvalRunViewSet, knowledge_ask, knowledge_search
 from .product_intel import RoadmapItemViewSet, product_intelligence, product_portfolio
 from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
 from .office import agent_messages, company_settings, executive_summary, office_floor, office_overview, roles_matrix
@@ -149,6 +149,8 @@ router.register("design/assets", BrandAssetViewSet, basename="api-design-asset")
 router.register("executive/kpis", KPIViewSet, basename="api-executive-kpi")
 router.register("executive/decisions", DecisionViewSet, basename="api-executive-decision")
 router.register("knowledge/entries", EntryViewSet, basename="api-knowledge-entry")
+router.register("knowledge/eval-cases", EvalCaseViewSet, basename="api-knowledge-eval-case")
+router.register("knowledge/eval-runs", EvalRunViewSet, basename="api-knowledge-eval-run")
 router.register("autonomy/runs", ReviewableRunViewSet, basename="api-autonomy-run")
 router.register("autonomy/promotions", PromotionViewSet, basename="api-autonomy-promotion")
 router.register("autonomy/model-routes", ModelRouteViewSet, basename="api-autonomy-model-route")

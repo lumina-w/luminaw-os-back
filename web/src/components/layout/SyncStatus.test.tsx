@@ -65,6 +65,19 @@ describe('sync indicator', () => {
     expect(await screen.findByRole('button', { name: 'Synced' })).toBeInTheDocument();
   });
 
+  it('explains every state and when it syncs in the detail', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(json({ authenticated: false }))),
+    );
+    renderStatus();
+    await userEvent.click(await screen.findByRole('button', { name: 'Synced' }));
+    const states = await screen.findByRole('list', { name: 'States' });
+    expect(states.querySelectorAll('li')).toHaveLength(5);
+    expect(screen.getByText('Waiting to sync')).toBeInTheDocument();
+    expect(screen.getByText('Every 30 seconds while a change waits.')).toBeInTheDocument();
+  });
+
   it('counts what waits offline and confirms the first kept change once', async () => {
     renderStatus();
     await keepOffline('/api/v1/tasks/5/start/');

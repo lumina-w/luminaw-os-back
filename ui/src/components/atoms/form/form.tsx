@@ -86,8 +86,8 @@ export type PasswordInputProps = InputProps & {
 };
 
 /**
- * Password input with a button that reveals what was typed. Its icon keeps the icon blue, like
- * every icon outside a button.
+ * Password input with a button that reveals what was typed: an eye to show it, a crossed eye to
+ * hide it, cross-faded. Its icon keeps the icon blue, like every icon outside a button.
  */
 export function PasswordInput({ revealLabel, className, ...props }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
@@ -104,7 +104,9 @@ export function PasswordInput({ revealLabel, className, ...props }: PasswordInpu
         disabled={disabled}
         onClick={() => setVisible((shown) => !shown)}
       >
-        <Icon name="eye-slash" />
+        {/* Both icons stay mounted so the swap can cross-fade: eye shows, eye-slash hides. */}
+        <Icon name="eye" className="w-password-input__icon w-password-input__icon--show" />
+        <Icon name="eye-slash" className="w-password-input__icon w-password-input__icon--hide" />
       </button>
     </span>
   );

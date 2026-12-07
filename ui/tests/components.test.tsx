@@ -801,6 +801,13 @@ describe('PasswordInput', () => {
     expect(input).toHaveAttribute('type', 'text');
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
   });
+
+  it('shows an eye to reveal and a crossed eye to hide', () => {
+    render(<PasswordInput aria-label="Password" revealLabel="Show password" />);
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+    expect(toggle.querySelector('.w-password-input__icon--show')).not.toBeNull();
+    expect(toggle.querySelector('.w-password-input__icon--hide')).not.toBeNull();
+  });
 });
 
 describe('Field placeholder', () => {
@@ -824,6 +831,12 @@ describe('Card padding', () => {
 });
 
 describe('Dialog', () => {
+  it('centres itself and lets a narrow one grow with its content', () => {
+    const css = readFileSync(resolve(__dirname, '../src/styles/components.css'), 'utf8');
+    expect(css).toMatch(/\.w-dialog \{[^}]*margin: auto;/);
+    expect(css).toMatch(/\.w-dialog--narrow \{[^}]*width: fit-content;/);
+  });
+
   it('takes the narrow panel width only when asked', () => {
     const { rerender } = render(
       <Dialog open title="Sign in" onClose={() => {}} size="narrow">

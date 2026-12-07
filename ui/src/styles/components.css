@@ -643,6 +643,19 @@
   .w-password-input__toggle:disabled {
     cursor: not-allowed;
   }
+  .w-password-input__icon {
+    grid-area: 1 / 1;
+    transition: opacity var(--w-duration-moderate) var(--w-easing-standard);
+  }
+  .w-password-input__toggle[aria-pressed='true'] .w-password-input__icon--show,
+  .w-password-input__toggle[aria-pressed='false'] .w-password-input__icon--hide {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .w-password-input__icon {
+      transition: none;
+    }
+  }
   .w-input {
     width: 100%;
     min-width: var(--w-size-input-min-width);
@@ -2290,6 +2303,8 @@
     box-sizing: border-box;
     width: min(36rem, calc(100vw - 2rem));
     max-width: calc(100vw - 2rem);
+    /* Centred in the viewport even under a CSS reset that zeroes margins. */
+    margin: auto;
     /* Content never scrolls sideways: long words wrap and anything wider is clipped. */
     overflow-x: clip;
     overflow-wrap: anywhere;
@@ -2303,8 +2318,10 @@
     max-width: 100%;
     white-space: normal;
   }
+  /* At least the narrow panel wide, wider when its content needs it. */
   .w-dialog--narrow {
-    width: min(var(--w-layout-panel-narrow), calc(100vw - 2rem));
+    width: fit-content;
+    min-width: min(var(--w-layout-panel-narrow), calc(100vw - 2rem));
     padding: var(--w-space-8);
   }
   .w-dialog-trigger {

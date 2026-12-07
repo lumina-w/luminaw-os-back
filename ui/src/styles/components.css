@@ -1645,6 +1645,27 @@
     color: var(--w-color-text-primary);
   }
 
+  .w-stepper {
+    display: grid;
+    gap: var(--w-space-3);
+  }
+  .w-stepper__list {
+    display: grid;
+    grid-template-columns: repeat(var(--w-stepper-count, 2), minmax(0, 1fr));
+    gap: var(--w-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .w-stepper__step {
+    display: flex;
+    align-items: center;
+    gap: var(--w-space-2);
+    min-width: 0;
+  }
+  .w-stepper__label {
+    transition: color var(--w-duration-moderate) var(--w-easing-standard);
+  }
   .w-stat {
     display: grid;
     gap: var(--w-space-2);

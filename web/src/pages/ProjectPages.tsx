@@ -19,6 +19,7 @@ import { RecordCards, RecordForm } from '../components/platform/RecordCards';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { apiRequest } from '../lib/api';
+import { isPending } from '../lib/outbox';
 import { apiMessage } from '../lib/work';
 import type {
   Client,
@@ -268,7 +269,8 @@ function Backlog({ project }: { project: ClientProject }) {
         `/api/v1/projects/${project.id}/write-stories/`,
         { method: 'POST', body: '{}' },
       );
-      if (result.queued) setMessage({ tone: 'info', text: p.agentQueued });
+      if (isPending(result)) setMessage({ tone: 'info', text: t.offline.agentQueued });
+      else if (result.queued) setMessage({ tone: 'info', text: p.agentQueued });
       else if (result.status === 'failed')
         setMessage({ tone: 'danger', text: result.error || t.work.actionError });
       setRevision((previous) => previous + 1);

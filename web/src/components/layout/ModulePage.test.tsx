@@ -1,3 +1,4 @@
+import { ToastProvider } from '../../contexts/ToastContext';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -79,9 +80,11 @@ function renderAt(path: string) {
     <ThemeProvider>
       <LanguageProvider>
         <AuthProvider>
-          <MemoryRouter initialEntries={[path]}>
-            <AppRoutes />
-          </MemoryRouter>
+          <ToastProvider>
+            <MemoryRouter initialEntries={[path]}>
+              <AppRoutes />
+            </MemoryRouter>
+          </ToastProvider>
         </AuthProvider>
       </LanguageProvider>
     </ThemeProvider>,

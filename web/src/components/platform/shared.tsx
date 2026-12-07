@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button, Notice, type IconName, type StatusTone } from '@lumina-w/w-ui';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { apiRequest } from '../../lib/api';
+import { isPending } from '../../lib/outbox';
 import { apiMessage, useWorkOptions } from '../../lib/work';
 import type { Repository } from '../../types/api';
 import { RecordForm, type FieldSpec } from './RecordCards';
@@ -158,7 +159,8 @@ export function AgentButton({
     setMessage(null);
     try {
       const answer = await apiRequest<AgentAnswer>(url, { method: 'POST', body: '{}' });
-      if (answer.queued) setMessage({ tone: 'info', text: t.phase3.queued });
+      if (isPending(answer)) setMessage({ tone: 'info', text: t.offline.agentQueued });
+      else if (answer.queued) setMessage({ tone: 'info', text: t.phase3.queued });
       else if (answer.status !== 'done')
         setMessage({ tone: 'danger', text: answer.error || t.work.actionError });
       onDone();

@@ -1,5 +1,6 @@
 import {
   Breadcrumbs,
+  ConfirmDialog,
   Logo,
   ModuleSearch,
   type ModuleSearchItem,
@@ -20,6 +21,9 @@ import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { apiRequest } from '../../lib/api';
 import { moduleByKey, moduleForPath, navigationGroups } from '../../navigation';
 import type { HandbookArticle } from '../../types/api';
+import { clearOutbox, pendingItems, useSyncState } from '../../lib/outbox';
+import { ConnectionNotice } from './ConnectionNotice';
+import { SyncStatus } from './SyncStatus';
 import { LoadingPage } from './LoadingPage';
 
 export function AppShell() {
@@ -196,7 +200,17 @@ export function AppShell() {
     }
   }
 
+  const { pending } = useSyncState();
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false);
+
+  // Signing out deletes what is still on the device, so changes not synced yet are confirmed.
+  function requestSignOut() {
+    if (pendingItems().length > 0) setConfirmingSignOut(true);
+    else void signOut();
+  }
+
   async function signOut() {
+    setConfirmingSignOut(false);
     try {
       await logout();
       navigate('/login', { replace: true });
@@ -246,9 +260,10 @@ export function AppShell() {
               }),
               items: [
                 { label: t.nav.profile, href: '/profile' },
-                { label: t.nav.signOut, danger: true, onSelect: signOut },
+                { label: t.nav.signOut, danger: true, onSelect: requestSignOut },
               ],
             }}
+            status={<SyncStatus />}
             search={
               <ModuleSearch
                 items={searchItems}
@@ -269,12 +284,31 @@ export function AppShell() {
         </div>
 
         <main className="mx-auto w-full max-w-(--w-layout-container) flex-1 px-(--w-space-4) py-(--w-space-6) md:px-(--w-space-8)">
+          <div className="mb-(--w-space-4) empty:hidden">
+            <ConnectionNotice />
+          </div>
           <div className="mb-(--w-space-4)" onClick={handleNavClick}>
             <Breadcrumbs items={breadcrumbs} label={t.nav.breadcrumbs} />
           </div>
           <h1 className="w-sr-only">{breadcrumbs[breadcrumbs.length - 1].label}</h1>
           <Outlet />
         </main>
+        <ConfirmDialog
+          className="m-auto"
+          open={confirmingSignOut}
+          title={t.offline.status.signOutTitle}
+          tone="danger"
+          confirmIcon="sign-out"
+          confirmLabel={t.offline.status.signOutConfirm}
+          cancelLabel={t.offline.status.signOutCancel}
+          onConfirm={() => {
+            clearOutbox();
+            void signOut();
+          }}
+          onClose={() => setConfirmingSignOut(false)}
+        >
+          {t.offline.status.signOutBody.replace('{count}', String(pending.length))}
+        </ConfirmDialog>
       </div>
     </div>
   );

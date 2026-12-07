@@ -13,14 +13,14 @@ import {
   StatusBadge,
   Text,
 } from '@lumina-w/w-ui';
-import { GrantsFields } from '../components/people/GrantsFields';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { useLanguage } from '../contexts/LanguageContext';
-import { useToast } from '../contexts/ToastContext';
-import { apiRequest } from '../lib/api';
-import { errorMessage, onlyNameCharacters } from '../components/profile/profileFields';
-import { useWorkOptions } from '../lib/work';
-import type { AccountStatus, Grants, InvitableRole, Person, Product } from '../types/api';
+import { GrantsFields } from '@/components/people/GrantsFields';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useToast } from '@/contexts/ToastContext';
+import { apiRequest } from '@/lib/api';
+import { errorMessage, onlyNameCharacters } from '@/components/profile/profileFields';
+import { useWorkOptions } from '@/lib/work';
+import type { AccountStatus, Grants, InvitableRole, Person, Product } from '@/types/api';
 
 const STATUS_TONES: Record<
   NonNullable<AccountStatus>,

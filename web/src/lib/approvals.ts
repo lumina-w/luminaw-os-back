@@ -1,4 +1,4 @@
-import type { Approval, Section, UserSummary } from '../types/api';
+import type { Approval, Section, UserSummary } from '@/types/api';
 
 /** A write by a collaborator answers 202 with the pending approval instead of the saved record. */
 export function isPendingApproval(value: unknown): value is Approval {

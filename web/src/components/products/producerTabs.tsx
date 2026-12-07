@@ -12,14 +12,14 @@ import {
   TextLink,
   type TabItem,
 } from '@lumina-w/w-ui';
-import type { Locale, Translations } from '../../i18n/translations';
+import type { Locale, Translations } from '@/i18n/translations';
 import type {
   CatalogPlan,
   LocalizedText,
   ProductCatalog,
   ProductProfile,
   ProductSnapshot,
-} from '../../types/api';
+} from '@/types/api';
 
 /**
  * Tabs of a product fed by an integration source. Every value comes from the

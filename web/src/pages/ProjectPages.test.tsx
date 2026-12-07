@@ -2,12 +2,12 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { ClientProject, Sprint, SprintBoard, Story } from '../types/api';
-import { BacklogPage, SprintsPage } from './ProjectPages';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { ClientProject, Sprint, SprintBoard, Story } from '@/types/api';
+import { BacklogPage, SprintsPage } from '@/pages/ProjectPages';
 
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { id: 1, role: 'owner' } } }),
 }));
 

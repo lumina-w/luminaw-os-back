@@ -2,13 +2,13 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { HandbookArticle, HandbookSection } from '../types/api';
-import { HandbookPage } from './HandbookPage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { HandbookArticle, HandbookSection } from '@/types/api';
+import { HandbookPage } from '@/pages/HandbookPage';
 
 const role = vi.hoisted(() => ({ value: 'read_only' }));
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { role: role.value } } }),
 }));
 

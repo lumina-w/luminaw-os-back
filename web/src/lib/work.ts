@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { StatusTone } from '@lumina-w/w-ui';
-import { ApiError, apiRequest } from './api';
-import type { ObjectiveStatus, Product, RunStatus, TaskStatus, WorkCatalog } from '../types/api';
+import { ApiError, apiRequest } from '@/lib/api';
+import type { ObjectiveStatus, Product, RunStatus, TaskStatus, WorkCatalog } from '@/types/api';
 
 export const TASK_TONES: Record<TaskStatus, StatusTone> = {
   todo: 'neutral',

@@ -10,15 +10,15 @@ import {
   Text,
   Textarea,
 } from '@lumina-w/w-ui';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { useToast } from '../../contexts/ToastContext';
-import { ApiError, apiRequest } from '../../lib/api';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useToast } from '@/contexts/ToastContext';
+import { ApiError, apiRequest } from '@/lib/api';
 import {
   CODE_PATTERN,
   EMAIL_PATTERN,
   errorMessage,
   onlyNameCharacters,
-} from '../profile/profileFields';
+} from '@/components/profile/profileFields';
 
 type Method = 'email' | 'authenticator';
 type Reason = 'email' | 'authenticator' | 'password';

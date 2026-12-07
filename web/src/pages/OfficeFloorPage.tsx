@@ -13,17 +13,17 @@ import {
   TextLink,
   Textarea,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { OfficeScene } from '../components/office/OfficeScene';
-import { SceneBoundary } from '../components/office/SceneBoundary';
-import { canRender3d } from '../components/office/webgl';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { OfficeScene } from '@/components/office/OfficeScene';
+import { SceneBoundary } from '@/components/office/SceneBoundary';
+import { canRender3d } from '@/components/office/webgl';
 
-const Office3D = lazy(() => import('../components/office/Office3D'));
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { apiMessage } from '../lib/work';
-import type { AgentMessage, FloorAgent, OfficeFloor } from '../types/api';
+const Office3D = lazy(() => import('@/components/office/Office3D'));
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { apiMessage } from '@/lib/work';
+import type { AgentMessage, FloorAgent, OfficeFloor } from '@/types/api';
 
 export const FLOOR_REFRESH_MS = 3000;
 

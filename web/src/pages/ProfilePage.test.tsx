@@ -2,10 +2,10 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ToastProvider } from '../contexts/ToastContext';
-import type { AuthState, ProfileDetails, ProfileSession, UserSummary } from '../types/api';
-import { ProfilePage } from './ProfilePage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import type { AuthState, ProfileDetails, ProfileSession, UserSummary } from '@/types/api';
+import { ProfilePage } from '@/pages/ProfilePage';
 
 const user: UserSummary = {
   id: 7,
@@ -97,7 +97,7 @@ const READS: Record<string, (url: string) => unknown> = {
 };
 const setAuthState = vi.fn();
 
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth, logout: vi.fn(), setAuthState }),
 }));
 

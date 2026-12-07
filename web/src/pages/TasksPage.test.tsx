@@ -1,14 +1,14 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { Task, TaskDetail, WorkCatalog } from '../types/api';
-import { TasksPage } from './TasksPage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { Task, TaskDetail, WorkCatalog } from '@/types/api';
+import { TasksPage } from '@/pages/TasksPage';
 
 const session = vi.hoisted(() => ({ user: { id: 5, role: 'development' } }));
 
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: session.user } }),
 }));
 

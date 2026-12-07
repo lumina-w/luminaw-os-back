@@ -1,13 +1,13 @@
 import 'fake-indexeddb/auto';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { LanguageProvider } from '../../contexts/LanguageContext';
-import { ToastProvider } from '../../contexts/ToastContext';
-import { apiRequest, clearCsrfToken } from '../../lib/api';
-import { clearOfflineData, markOffline, markOnline, setOfflineUser } from '../../lib/offline';
-import { clearOutbox, outboxReady } from '../../lib/outbox';
-import { installFakeCaches, setNavigatorOnline } from '../../test/fakeCaches';
-import { SyncStatus } from './SyncStatus';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import { apiRequest, clearCsrfToken } from '@/lib/api';
+import { clearOfflineData, markOffline, markOnline, setOfflineUser } from '@/lib/offline';
+import { clearOutbox, outboxReady } from '@/lib/outbox';
+import { installFakeCaches, setNavigatorOnline } from '@/test/fakeCaches';
+import { SyncStatus } from '@/components/layout/SyncStatus';
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -17,7 +17,7 @@ function json(body: unknown, status = 200) {
 }
 
 // The session itself is covered elsewhere; the indicator only reads the time zone from it.
-vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ auth: { user: null } }) }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ auth: { user: null } }) }));
 
 function renderStatus() {
   return render(

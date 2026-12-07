@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import type { AuthState } from '../types/api';
-import { loadOutboxFor } from './outbox';
+import type { AuthState } from '@/types/api';
+import { loadOutboxFor } from '@/lib/outbox';
 
 /**
  * Offline copy of what the signed-in person last read, so an installed app still opens

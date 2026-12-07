@@ -1,7 +1,13 @@
 import 'fake-indexeddb/auto';
-import { installFakeCaches, setNavigatorOnline } from '../test/fakeCaches';
-import { apiRequest, clearCsrfToken, requestNow, syncOutbox } from './api';
-import { clearOfflineData, isStorable, markOnline, saveOffline, setOfflineUser } from './offline';
+import { installFakeCaches, setNavigatorOnline } from '@/test/fakeCaches';
+import { apiRequest, clearCsrfToken, requestNow, syncOutbox } from '@/lib/api';
+import {
+  clearOfflineData,
+  isStorable,
+  markOnline,
+  saveOffline,
+  setOfflineUser,
+} from '@/lib/offline';
 import {
   clearOutbox,
   describe as describeItem,
@@ -12,7 +18,7 @@ import {
   outboxSaved,
   pendingItems,
   useSyncState,
-} from './outbox';
+} from '@/lib/outbox';
 import { renderHook } from '@testing-library/react';
 
 function json(body: unknown, status = 200) {

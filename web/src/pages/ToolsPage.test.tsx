@@ -1,10 +1,10 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { ToolLink } from '../types/api';
-import { ToolsPage } from './ToolsPage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { ToolLink } from '@/types/api';
+import { ToolsPage } from '@/pages/ToolsPage';
 
 const session = vi.hoisted(() => ({
   user: {
@@ -14,7 +14,7 @@ const session = vi.hoisted(() => ({
   },
 }));
 
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: session.user } }),
 }));
 

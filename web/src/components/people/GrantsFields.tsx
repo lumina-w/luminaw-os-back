@@ -1,6 +1,6 @@
 import { Checkbox, Field, Select, Text } from '@lumina-w/w-ui';
-import { useLanguage } from '../../contexts/LanguageContext';
-import type { Grants, InvitableRole, Product, Section } from '../../types/api';
+import { useLanguage } from '@/contexts/LanguageContext';
+import type { Grants, InvitableRole, Product, Section } from '@/types/api';
 
 /** Mirrors governance/roles.py: the sections each role may be granted and where it may request changes. */
 export const ROLE_SECTIONS: Record<InvitableRole, Section[]> = {

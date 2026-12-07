@@ -1,11 +1,11 @@
-import { moduleCopy } from './modules';
-import { offlineCopy } from './offline';
-import { phase3Copy } from './phase3';
-import { phase4Copy } from './phase4';
-import { phase5Copy } from './phase5';
-import { phase6Copy } from './phase6';
-import { attentionCopy } from './attention';
-import { technicalCopy } from './technical';
+import { moduleCopy } from '@/i18n/modules';
+import { offlineCopy } from '@/i18n/offline';
+import { phase3Copy } from '@/i18n/phase3';
+import { phase4Copy } from '@/i18n/phase4';
+import { phase5Copy } from '@/i18n/phase5';
+import { phase6Copy } from '@/i18n/phase6';
+import { attentionCopy } from '@/i18n/attention';
+import { technicalCopy } from '@/i18n/technical';
 
 export type Locale = 'en' | 'es';
 

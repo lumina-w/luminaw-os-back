@@ -1,4 +1,4 @@
-import type { FloorAgent } from '../../types/api';
+import type { FloorAgent } from '@/types/api';
 
 /**
  * Where everything sits in the 3D office, in metres on the floor plane (x to the right, z towards the

@@ -1,12 +1,12 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { Objective } from '../types/api';
-import { BriefingPanel, ObjectivePlanPanel } from './OrchestrationPages';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { Objective } from '@/types/api';
+import { BriefingPanel, ObjectivePlanPanel } from '@/pages/OrchestrationPages';
 
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { id: 1, role: 'owner' } } }),
 }));
 

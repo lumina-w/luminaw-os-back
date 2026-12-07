@@ -1,5 +1,5 @@
-import { installFakeCaches, setNavigatorOnline } from '../test/fakeCaches';
-import { ApiError, apiRequest } from './api';
+import { installFakeCaches, setNavigatorOnline } from '@/test/fakeCaches';
+import { ApiError, apiRequest } from '@/lib/api';
 import {
   clearOfflineData,
   connectivity,
@@ -7,7 +7,7 @@ import {
   offlineUser,
   readOffline,
   setOfflineUser,
-} from './offline';
+} from '@/lib/offline';
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {

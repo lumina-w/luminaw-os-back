@@ -1,9 +1,9 @@
 import { Button, Notice } from '@lumina-w/w-ui';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { useAuth } from '../../contexts/AuthContext';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { useConnectivity } from '../../lib/offline';
-import { dateFormatter } from '../profile/useProfileData';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useConnectivity } from '@/lib/offline';
+import { dateFormatter } from '@/components/profile/useProfileData';
 
 /**
  * Tells the person when they work without a connection (what they see was saved on the device,

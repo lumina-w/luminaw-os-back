@@ -1,12 +1,12 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { Opportunity, Product } from '../types/api';
-import { OpportunitiesPage } from './OpportunitiesPage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { Opportunity, Product } from '@/types/api';
+import { OpportunitiesPage } from '@/pages/OpportunitiesPage';
 
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { role: 'owner', permissions: { can_edit_crm: true } } } }),
 }));
 

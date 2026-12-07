@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FloorAgent } from '../../types/api';
+import type { FloorAgent } from '@/types/api';
 import {
   CHARACTERS,
   COLUMNS,
@@ -16,7 +16,7 @@ import {
   route,
   speechBubbles,
   targetOf,
-} from './officeLayout';
+} from '@/components/office/officeLayout';
 
 const agent = (overrides: Partial<FloorAgent>): FloorAgent => ({
   id: 1,

@@ -10,9 +10,9 @@ import {
 } from '@lumina-w/w-ui';
 import brandMark from '@lumina-w/w-ui/brands/lumina-w/icon-192.png';
 import { useEffect, useRef, useState } from 'react';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { useTheme } from '../../contexts/ThemeContext';
-import { LoadingPage } from './LoadingPage';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useTheme } from '@/contexts/ThemeContext';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 
 interface AuthLayoutProps {
   title: ReactNode;

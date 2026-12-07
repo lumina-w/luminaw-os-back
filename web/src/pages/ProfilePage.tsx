@@ -14,22 +14,22 @@ import {
   Tabs,
   Text,
 } from '@lumina-w/w-ui';
-import { ProfileEditDialog } from '../components/profile/ProfileEditDialog';
+import { ProfileEditDialog } from '@/components/profile/ProfileEditDialog';
 import {
   ageOn,
   dateFormatter,
   formatBirthDate,
   useProfileData,
-} from '../components/profile/useProfileData';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { useToast } from '../contexts/ToastContext';
+} from '@/components/profile/useProfileData';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useToast } from '@/contexts/ToastContext';
 import type {
   ProfileActivityItem,
   ProfileActivityPage,
   ProfileDetails,
   Section,
-} from '../types/api';
+} from '@/types/api';
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (

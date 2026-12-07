@@ -1,11 +1,11 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../../contexts/LanguageContext';
-import { ThemeProvider } from '../../contexts/ThemeContext';
-import { clearCsrfToken } from '../../lib/api';
-import type { CatalogTechnical } from '../../types/api';
-import { TechnicalProfilePanel } from './TechnicalProfilePanel';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { clearCsrfToken } from '@/lib/api';
+import type { CatalogTechnical } from '@/types/api';
+import { TechnicalProfilePanel } from '@/components/products/TechnicalProfilePanel';
 
 const technical: CatalogTechnical = {
   commercial_status: 'beta',

@@ -2,16 +2,16 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ToastProvider } from '../contexts/ToastContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { Invitation, Person } from '../types/api';
-import { InvitationsPage } from './InvitationsPage';
-import { InvitePage } from './InvitePage';
-import { PeoplePage } from './PeoplePage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { Invitation, Person } from '@/types/api';
+import { InvitationsPage } from '@/pages/InvitationsPage';
+import { InvitePage } from '@/pages/InvitePage';
+import { PeoplePage } from '@/pages/PeoplePage';
 
 const setAuthState = vi.fn();
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { id: 1, role: 'owner' } }, setAuthState }),
 }));
 

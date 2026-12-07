@@ -1,9 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { ChangeRecord } from '../types/api';
-import { AuditLogPage } from './AuditLogPage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { ChangeRecord } from '@/types/api';
+import { AuditLogPage } from '@/pages/AuditLogPage';
 
 const entry: ChangeRecord = {
   id: 1,

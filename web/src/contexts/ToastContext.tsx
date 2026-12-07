@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
 import { ToastRegion, useToasts, type ToastTone } from '@lumina-w/w-ui';
-import { useLanguage } from './LanguageContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ToastContextValue {
   /** The one way the app reports the outcome of a change: a toast in the top right corner. */

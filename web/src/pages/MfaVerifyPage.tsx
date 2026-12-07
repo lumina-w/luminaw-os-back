@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Field, Input, Notice } from '@lumina-w/w-ui';
-import { AuthLayout } from '../components/layout/AuthLayout';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import type { AuthState } from '../types/api';
+import { AuthLayout } from '@/components/layout/AuthLayout';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import type { AuthState } from '@/types/api';
 
 export function MfaVerifyPage() {
   const { logout, setAuthState } = useAuth();

@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button, Dialog, Field, Input, Notice, Text, Textarea } from '@lumina-w/w-ui';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../../lib/api';
-import { isPendingApproval } from '../../lib/approvals';
-import type { ExternalLink } from '../../types/api';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import { isPendingApproval } from '@/lib/approvals';
+import type { ExternalLink } from '@/types/api';
 
 type EditLinkDialogProps = {
   /** Link being edited. `null` keeps the dialog closed. */

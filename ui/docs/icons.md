@@ -1,6 +1,6 @@
 # Icons
 
-72 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
+74 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
 wavival.dev already used) except the `logo-platzi` mark. Standalone icons use the primary brand
 blue in every theme; icons inside buttons inherit the button's color.
 
@@ -25,6 +25,7 @@ blue in every theme; icons inside buttons inherit the button's color.
 | `arrow-bend-down-right`                                                                                                                   | Reply in a thread                            |
 | `arrow-square-out`                                                                                                                        | Link that opens another site                 |
 | `caret-down`                                                                                                                              | Dropdown and select trigger                  |
+| `caret-left`, `caret-right`                                                                                                               | Previous and next month in `DateInput`       |
 | `x`                                                                                                                                       | Close a dialog, menu or chip                 |
 | `list`                                                                                                                                    | Open the navigation menu                     |
 | `list-bullets`, `squares-four`                                                                                                            | List and grid view toggles                   |

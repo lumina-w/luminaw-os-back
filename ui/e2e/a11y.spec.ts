@@ -31,6 +31,8 @@ const stories = [
   'atoms-progressbar--default',
   'atoms-radio--default',
   'atoms-select--default',
+  'molecules-dateinput--default',
+  'molecules-dateinput--selected',
   'atoms-skeleton--default',
   'atoms-slider--default',
   'atoms-spinner--default',

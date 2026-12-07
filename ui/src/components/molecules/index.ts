@@ -24,6 +24,8 @@ export type {
   PageLoaderProps,
   PageLoaderTone,
 } from '@/components/molecules/page-loader/page-loader';
+export { DateInput } from '@/components/molecules/date-input/date-input';
+export type { DateInputLabels, DateInputProps } from '@/components/molecules/date-input/date-input';
 export { DropdownMenu } from '@/components/molecules/dropdown-menu/dropdown-menu';
 export type {
   DropdownMenuIdentity,

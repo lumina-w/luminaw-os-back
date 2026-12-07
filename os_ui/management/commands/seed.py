@@ -11,7 +11,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 
 class Command(BaseCommand):
-    help = "Load the fictitious owner and the portfolio catalogue into a local or dev database. Idempotent."
+    help = "Load the fictitious owner, the portfolio catalogue and the office agents into a local or dev database. Idempotent."
 
     def handle(self, *args, **options):
         if settings.APP_ENV not in {"local", "dev"}:
@@ -46,4 +46,5 @@ class Command(BaseCommand):
                 user=owner, name="Seed authenticator", defaults={"key": hex_key, "confirmed": True}
             )
         call_command("load_portfolio_data", verbosity=0)
+        call_command("seed_office_agents", owner=owner.username, verbosity=0)
         self.stdout.write(f"{'Created' if created else 'Updated'} the owner {email} and loaded the catalogue.")

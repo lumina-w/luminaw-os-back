@@ -429,6 +429,18 @@ class LocalSeedTests(TestCase):
             call_command("seed", stdout=StringIO())
         self.assertEqual(list(TOTPDevice.objects.filter(user=owner)), [own])
 
+    def test_seed_creates_the_office_agents(self):
+        from unittest import mock
+
+        from django.core.management import call_command
+
+        from governance.models import Agent
+
+        with mock.patch.dict(os.environ, self.SEED_ENV), override_settings(APP_ENV="local"):
+            call_command("seed", stdout=StringIO())
+            call_command("seed", stdout=StringIO())
+        self.assertTrue(Agent.objects.filter(name="Orchestrator").exists())
+
     def test_seed_refuses_stg_and_prod(self):
         from django.core.management import call_command
         from django.core.management.base import CommandError

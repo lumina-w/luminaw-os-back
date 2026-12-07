@@ -13,17 +13,19 @@ Private React SPA for **Lúmina W OS**, consuming the Django REST Framework API 
 
 Prerequisites: Docker and git. Node (version in `.nvmrc`) and the dependencies from `pnpm-lock.yaml` live in the image (container dependencies standard). The build reads `@lumina-w/w-ui` from GitHub Packages, so export a token with `read:packages` as `NPM_TOKEN`; it is passed as a build secret and never lands in a layer.
 
-Start `luminaw-os-back` with its own `docker compose up` first: this project joins that project's network and proxies `/api` to it as `luminaw-os-back.localhost:8001`. Then:
+Start `luminaw-os-back` first (`docker compose --env-file .env.local up --build` there): it creates the `os-net` network that this project (Compose project `os-app`) joins, and the Vite proxy sends `/api` to its `api` service (`http://api:8001`), keeping the browser's Host. Then:
 
 ```bash
-cp .env.local.example .env.local
-export NODE_VERSION=$(cat .nvmrc) NPM_TOKEN=<read:packages token>
+cp .env.example .env.local                        # .env.dev for the dev branch; same variables
+export NPM_TOKEN=<read:packages token>            # build secret, never in an env file
 docker compose --env-file .env.local up --build   # Vite dev server (dev stage) on 127.0.0.1:5173
 ```
 
-The editor attaches to the same `web` service through `.devcontainer/devcontainer.json`. A change to `package.json` or `pnpm-lock.yaml` needs `docker compose up --build`. The dev container's `postCreateCommand` installs the git and Claude Code hooks of engineering-standards (`.devcontainer/install-standards.sh`: it fetches the pinned release into the gitignored `.lumina/` and runs its `setup.sh --claude`). Without the dev container, run `docker compose run --rm web bash .devcontainer/install-standards.sh` once per clone.
+Environment standard (engineering-standards): `APP_ENV` (`local`, `dev`, `stg` or `prod`) says where the app runs and the dev server refuses to start without a known value; every `.env.<env>` holds exactly the variables of `.env.example`, the only env file in git. The registry (`rules/environments.json`, product `os`) gives the app `app.os.localhost:5173`, the only Host the dev server answers. The container runs with `TZ=America/Bogota`; `node_modules` is an anonymous volume, so after a manifest change run `up --build --renew-anon-volumes`. The front never starts a database.
 
-Open `http://luminaw-os-front.localhost:5173`. The ignored `.env.local` points the Vite proxy to the local OS API.
+The editor attaches to the same `web` service through `.devcontainer/devcontainer.json`. A change to `package.json` or `pnpm-lock.yaml` needs `docker compose --env-file .env.local up --build --renew-anon-volumes`. The dev container's `postCreateCommand` installs the git and Claude Code hooks of engineering-standards (`.devcontainer/install-standards.sh`: it fetches the pinned release into the gitignored `.lumina/` and runs its `setup.sh --claude`). Without the dev container, run `docker compose --env-file .env.local run --rm web bash .devcontainer/install-standards.sh` once per clone.
+
+Open `http://app.os.localhost:5173` and sign in with the owner that `python manage.py seed` creates in luminaw-os-back.
 
 Vite proxies `/api/*` to `VITE_API_TARGET` so session cookies and CSRF stay same-origin in local development.
 
@@ -39,9 +41,9 @@ Production only (`os.luminaw.co`; Lúmina OS has no staging). `Dockerfile` (stag
 
 ## Scripts
 
-Run every command in the dev image, `docker compose run --rm web <command>`:
+Run every command in the dev image, `docker compose --env-file .env.local run --rm web <command>`:
 
-- `pnpm dev`: `http://luminaw-os-front.localhost:5173` (what the `web` service runs)
+- `pnpm dev`: `http://app.os.localhost:5173` (what the `web` service runs)
 - `pnpm build`: typecheck and production bundle to `dist/`
 - `pnpm typecheck`: TypeScript check
 - `pnpm lint`: ESLint (`--max-warnings=0`)

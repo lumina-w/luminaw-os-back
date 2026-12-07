@@ -37,10 +37,16 @@ function brandIconsPlugin(): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => {
+const APP_ENVS = ['local', 'dev', 'stg', 'prod'];
+
+export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const apiTarget =
-    process.env.VITE_API_TARGET || env.VITE_API_TARGET || 'http://luminaw-os-back.localhost:8001';
+  const appEnv = process.env.APP_ENV || env.APP_ENV || '';
+  // Environment standard: the dev server only starts when it knows where it runs.
+  if (command === 'serve' && !process.env.VITEST && !APP_ENVS.includes(appEnv)) {
+    throw new Error('APP_ENV must be local, dev, stg or prod.');
+  }
+  const apiTarget = process.env.VITE_API_TARGET || env.VITE_API_TARGET || 'http://api:8001';
 
   return {
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
@@ -95,10 +101,13 @@ export default defineConfig(({ mode }) => {
     ],
     server: {
       port: 5173,
+      // Registry hostname only; Vite refuses other Host headers (DNS rebinding).
+      allowedHosts: ['app.os.localhost'],
       proxy: {
         '/api': {
           target: apiTarget,
-          changeOrigin: true,
+          // Keeps the browser's Host and Origin, which the API allows and trusts for CSRF.
+          changeOrigin: false,
         },
       },
     },

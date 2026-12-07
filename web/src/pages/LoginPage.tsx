@@ -49,7 +49,11 @@ export function LoginPage() {
 
   if (view === 'reset') {
     return (
-      <AuthLayout title={t.auth.recovery.title} description={t.auth.recovery.description}>
+      <AuthLayout
+        title={t.auth.recovery.title}
+        description={t.auth.recovery.description}
+        width="compact"
+      >
         <PasswordResetForm onBack={() => setView('signIn')} />
       </AuthLayout>
     );

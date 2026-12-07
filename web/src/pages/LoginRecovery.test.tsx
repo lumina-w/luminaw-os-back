@@ -1,10 +1,11 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import { ToastProvider } from '../contexts/ToastContext';
+import { RESEND_SECONDS } from '../components/auth/PasswordRecovery';
 import { ApiError } from '../lib/api';
 import { LoginPage } from './LoginPage';
 
@@ -135,9 +136,17 @@ describe('Password recovery from the sign-in page', () => {
     const form = await openRecovery();
     await userEvent.type(form.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
     await choose(form, /verification/i, 'Code by email');
-    expect(form.getByRole('textbox', { name: /code from the email/i })).toBeDisabled();
+    expect(form.queryByRole('textbox', { name: /code from the email/i })).not.toBeInTheDocument();
+    expect(form.queryByRole('button', { name: 'Verify' })).not.toBeInTheDocument();
+    expect(form.getByRole('button', { name: 'Send code' })).toHaveClass('w-button--secondary');
     await userEvent.click(form.getByRole('button', { name: 'Send code' }));
     expect(await toast(/a code is on its way/i)).toBeInTheDocument();
+    expect(form.getByRole('button', { name: 'Send code' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(form.getByRole('button', { name: 'Verify' })).toHaveClass('w-button--primary');
+    expect(form.getByRole('button', { name: 'Resend code' })).toHaveClass('w-button--tertiary');
     await userEvent.type(form.getByRole('textbox', { name: /code from the email/i }), '654321');
     await userEvent.click(form.getByRole('button', { name: 'Verify' }));
     expect(await toast('Verified. Choose your new password.')).toBeInTheDocument();
@@ -146,6 +155,38 @@ describe('Password recovery from the sign-in page', () => {
     await userEvent.type(form.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-987');
     await userEvent.click(form.getByRole('button', { name: 'Update password' }));
     expect(await toast('Password updated. Sign in with the new one.')).toBeInTheDocument();
+  });
+
+  it('lets the person resend the mailed code only after the countdown', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const calls = stubApi({ 'POST /api/v1/auth/password-reset/code/': [202, { ok: true }] });
+      renderLogin();
+      await user.click(screen.getByRole('button', { name: 'Reset' }));
+      await screen.findByRole('heading', { name: 'Reset your password' });
+      const form = within(document.querySelector('form')!);
+      await user.type(form.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
+      await user.click(form.getByRole('combobox', { name: /verification/i }));
+      await user.click(await screen.findByRole('option', { name: 'Code by email' }));
+      await user.click(form.getByRole('button', { name: 'Send code' }));
+      expect(await form.findByText(/new one in 1:00/)).toBeInTheDocument();
+      expect(form.getByRole('button', { name: 'Resend code' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+      await act(async () => {
+        vi.advanceTimersByTime(RESEND_SECONDS * 1000);
+      });
+      expect(form.getByText('Did not get it? Ask for a new code.')).toBeInTheDocument();
+      await user.click(form.getByRole('button', { name: 'Resend code' }));
+      await waitFor(() =>
+        expect(calls.filter((call) => call.url.endsWith('/code/'))).toHaveLength(2),
+      );
+      expect(await form.findByText(/new one in 1:00/)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('says the email or the code is wrong without telling which', async () => {

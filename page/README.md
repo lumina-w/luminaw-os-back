@@ -10,11 +10,12 @@ Lúmina W Landing Page: marketing site of the Lúmina W software studio.
 [![Blog](https://img.shields.io/badge/Blog-blog.luminaw.co-407bff?style=for-the-badge&logo=ghost&logoColor=white)](https://blog.luminaw.co)
 [![TerraCore](https://img.shields.io/badge/TerraCore-terracoreapp.co-407bff?style=for-the-badge&logo=leaflet&logoColor=white)](https://terracoreapp.co)
 
-## Table of contents
+## Contents
+
+<!-- toc -->
 
 - [Stack](#stack)
 - [Local setup](#local-setup)
-  - [npm scripts](#npm-scripts)
 - [Environment variables](#environment-variables)
 - [Architecture](#architecture)
   - [Page composition](#page-composition)
@@ -30,8 +31,12 @@ Lúmina W Landing Page: marketing site of the Lúmina W software studio.
 - [SEO surface](#seo-surface)
 - [Troubleshooting](#troubleshooting)
 - [Roadmap / known gaps](#roadmap--known-gaps)
+- [Contributing](#contributing)
+- [Security](#security)
 - [License](#license)
 - [Contact](#contact)
+
+<!-- tocstop -->
 
 Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md](./DESIGN.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [docs/ROADMAP.md](./docs/ROADMAP.md)
 
@@ -47,32 +52,14 @@ Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md
 | Form      | Browser POST to the Lúmina W OS public lead API (`/api/public/v1/leads/`) with Cloudflare Turnstile   |
 | Analytics | Google Analytics 4, consent-gated by the cookies banner                                               |
 | SEO       | `@astrojs/sitemap`, JSON-LD `@graph`, `robots.txt`, `llms.txt`                                        |
-| Hosting   | Vercel (`vercel.json` + `api/` functions)                                                             |
+| Hosting   | Vercel (`vercel.json`, static build with no Functions)                                                |
 | Tooling   | Prettier (+ prettier-plugin-astro, prettier-plugin-tailwindcss), ESLint 10 with `eslint-plugin-astro` |
 
 ## Local setup
 
-```bash
-git clone git@github.com:wavival/LP-Lumina-W.git
-cd LP-Lumina-W
-npm install
-npm run dev                      # http://localhost:4321
-```
+Clone `lumina-w/luminaw-page`, install the dependencies and start the dev server with the commands in [AGENTS.md, Commands](/AGENTS.md#commands), the only place they are written. Node `>= 22.12.0` is enforced by `package.json` (`engines`), which Vercel also reads, and pinned in `.nvmrc` for CI.
 
-`npm run dev` serves the static site with HMR. The contact form sends only from a production build (see [Environment variables](#environment-variables)), so locally and on PR previews it shows its error on submit. GA4 only loads after user consent.
-
-### npm scripts
-
-| Script                 | What it does                                                      |
-| ---------------------- | ----------------------------------------------------------------- |
-| `npm run dev`          | Astro dev server with HMR (port 4321)                             |
-| `npm run build`        | Static build to `dist/` + generates `sitemap-index.xml`           |
-| `npm run preview`      | Serve the built `dist/` locally                                   |
-| `npm run astro`        | Astro CLI passthrough (e.g. `npm run astro -- add <integration>`) |
-| `npm run format`       | `prettier --write .`                                              |
-| `npm run format:check` | `prettier --check .` (CI gate)                                    |
-
-Node `>= 22.12.0` is enforced by `package.json` (`engines`), which Vercel also reads, and pinned in `.nvmrc` for CI.
+The dev server serves the static site with HMR. The contact form sends only from a production build (see [Environment variables](#environment-variables)), so locally and on PR previews it shows its error on submit. GA4 only loads after user consent.
 
 ## Environment variables
 
@@ -196,7 +183,7 @@ When adding tests, Vitest + Astro's container API is the natural fit.
 
 ## Deploying to Vercel
 
-Production is **Vercel**, deployed from `main`. Changes reach `main` only through PRs `dev -> stg -> main` (see `CLAUDE.md` § Git); every PR also gets a Vercel preview.
+Production is **Vercel**, deployed from `main`. Changes reach `main` only through PRs `dev -> stg -> main` (see [`.claude/shared-git-flow.md`](/.claude/shared-git-flow.md)); every PR also gets a Vercel preview.
 
 ### One-time setup
 
@@ -250,6 +237,14 @@ The Cookies policy at `/cookies` documents this exact behavior, update both if y
 ## Roadmap / known gaps
 
 Pending work, decisions and known gaps live in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Contributing
+
+Branches, commits, checks and reviews are in [CONTRIBUTING.md](/CONTRIBUTING.md).
+
+## Security
+
+Report vulnerabilities privately as described in [SECURITY.md](/SECURITY.md), never in a public issue.
 
 ## License
 

@@ -4,6 +4,38 @@ Reference for the Lúmina W landing design system. Single source of truth is `sr
 
 The system is deliberately **editorial, square, sober**. Not playful, not maximalist, not glassmorphism. Closer in spirit to a print publication than a SaaS dashboard.
 
+## Contents
+
+<!-- toc -->
+
+- [Tokens](#tokens)
+  - [Brand](#brand)
+  - [Surfaces](#surfaces)
+  - [Typography](#typography)
+  - [Text colors](#text-colors)
+  - [Radii + elevation](#radii--elevation)
+  - [Spacing](#spacing)
+- [Components](#components)
+  - [Buttons](#buttons)
+  - [Animated underline (anchors only)](#animated-underline-anchors-only)
+  - [Eyebrow](#eyebrow)
+  - [Section heading + ghost numeral](#section-heading--ghost-numeral)
+  - [Grids with hairline borders](#grids-with-hairline-borders)
+  - [TerraCore dashboard mock](#terracore-dashboard-mock)
+  - [Forms (Contact)](#forms-contact)
+  - [Marquee](#marquee)
+  - [Manifesto](#manifesto)
+  - [Legal pages](#legal-pages)
+  - [Navbar](#navbar)
+  - [Footer](#footer)
+  - [Loader](#loader)
+  - [Cursor glow](#cursor-glow)
+- [Motion principles](#motion-principles)
+- [Accessibility](#accessibility)
+- [Files of interest](#files-of-interest)
+
+<!-- tocstop -->
+
 ## Tokens
 
 ### Brand

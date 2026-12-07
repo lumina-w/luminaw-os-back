@@ -1,6 +1,6 @@
 # Variables de entorno
 
-> Última actualización: 2026-10-01
+> Última actualización: 2026-12-07
 
 Todas las variables que lee el código. En local van en `.env.local` (copia de
 `.env.local.example`, no se versiona); en producción, en las variables de entorno
@@ -103,10 +103,11 @@ la subida falla o la imagen se sube pero no se ve.
 ## Secretos de GitHub Actions
 
 No son variables del código: se configuran en el repositorio y los usan los
-workflows. `GITLEAKS_LICENSE` (escaneo de secretos en `ci.yml`), `PROMOTE_TOKEN`
-(automerge y promoción `dev -> stg`), `DEV_STANDARDS_DEPLOY_KEY` (`commit-lint.yml`
-y `pr-title.yml`) y `CLAUDE_CODE_OAUTH_TOKEN` (`claude-code-review.yml`). Cómo se
-usan: [`.claude/shared-git-flow.md`](../.claude/shared-git-flow.md) y
+workflows. `GITLEAKS_LICENSE` (escaneo de secretos en `ci.yml`),
+`AUTOMERGE_APP_PRIVATE_KEY` (secreto de la organización: clave de la GitHub App
+`lumina-w-automerge`, para el automerge y la promoción `dev -> stg`) y
+`CLAUDE_CODE_OAUTH_TOKEN` (`claude-code-review.yml`). Cómo se usan:
+[`.claude/shared-git-flow.md`](../.claude/shared-git-flow.md) y
 [`DEPLOY.md`](DEPLOY.md).
 
 ## Problemas frecuentes

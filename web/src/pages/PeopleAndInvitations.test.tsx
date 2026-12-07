@@ -107,7 +107,12 @@ describe('People and invitations', () => {
       'GET /api/v1/products/': [200, [product]],
       'POST /api/v1/invitations/': [
         201,
-        { ...invitation, id: 5, invite_url: 'http://localhost:5173/invite/abc', qr_svg: '<svg/>' },
+        {
+          ...invitation,
+          id: 5,
+          invite_url: 'http://app.os.localhost:5173/invite/abc',
+          qr_svg: '<svg/>',
+        },
       ],
     });
     const user = userEvent.setup();
@@ -118,7 +123,7 @@ describe('People and invitations', () => {
     await user.type(within(dialog).getByRole('textbox', { name: /Email/ }), 'sam@example.com');
     await user.click(within(dialog).getByRole('checkbox', { name: 'TerraCore' }));
     await user.click(within(dialog).getByRole('button', { name: 'Invite' }));
-    expect(await screen.findByText('http://localhost:5173/invite/abc')).toBeInTheDocument();
+    expect(await screen.findByText('http://app.os.localhost:5173/invite/abc')).toBeInTheDocument();
     const post = calls.find(
       (call) => call.method === 'POST' && call.url === '/api/v1/invitations/',
     );

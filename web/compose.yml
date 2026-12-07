@@ -1,14 +1,18 @@
-# luminaw-os-front in `local` and `dev` (container dependencies and environment
-# standards, engineering-standards). Start it with
-#   export NODE_VERSION=$(cat .nvmrc) NPM_TOKEN=<read:packages token>
-#   docker compose --env-file .env.local up --build
-# The web service runs the `dev` stage of Dockerfile (Vite on 5173) with the
-# source bind-mounted for hot reload; node_modules stays the image's own, so a
-# package.json or pnpm-lock.yaml change needs a rebuild. /api goes to
-# VITE_API_TARGET (.env.local): the api service of the luminaw-os-back Compose
-# project, reached on its network under its role hostname, so that project
-# must be up first.
-name: luminaw-os-front
+# luminaw-os-front in `local` and `dev` (environment and container dependencies
+# standards, engineering-standards). Start luminaw-os-back first (it creates the
+# os-net network), then
+#   export NPM_TOKEN=<GitHub token with read:packages>   # build secret, never in an env file
+#   docker compose --env-file .env.local up --build      # local (work branches)
+#   docker compose --env-file .env.dev up --build        # dev (the dev branch)
+# Every value comes from that env file, which has exactly the variables of
+# .env.example. The registry (rules/environments.json, product `os`) gives the
+# app app.os.localhost:5173, published on loopback only. The web service runs
+# the `dev` stage of Dockerfile (Vite) with the source bind-mounted for hot
+# reload; node_modules is an anonymous volume renewed on every rebuild, so a
+# package.json or pnpm-lock.yaml change needs `up --build --renew-anon-volumes`.
+# /api goes to VITE_API_TARGET, the api service of the os-api project. The
+# front never starts a database.
+name: os-app
 
 services:
   web:
@@ -16,28 +20,29 @@ services:
       context: .
       target: dev
       args:
-        NODE_VERSION: ${NODE_VERSION:?set NODE_VERSION from .nvmrc}
+        NODE_VERSION: ${NODE_VERSION:?set NODE_VERSION in the env file}
       secrets:
         - npm_token
-    env_file: .env.local
+    env_file: .env.${APP_ENV:?pass --env-file .env.local or .env.dev}
+    environment:
+      TZ: America/Bogota
     networks:
-      - default
-      - os-back
+      - product
     volumes:
       - .:/app
       - /app/node_modules
     ports:
       - "127.0.0.1:5173:5173"
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/', { headers: { host: 'app.os.localhost:5173' } }).then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       interval: 15s
       timeout: 5s
       retries: 5
       start_period: 20s
 
 networks:
-  os-back:
-    name: luminaw-os-back_default
+  product:
+    name: os-net
     external: true
 
 secrets:

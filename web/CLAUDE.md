@@ -14,8 +14,9 @@ this file is specific to this repo and wins where they overlap.
 ## Commands
 
 ```bash
-# Run inside the dev image: docker compose run --rm web <command> (compose.yml; NODE_VERSION from .nvmrc, NPM_TOKEN for @lumina-w/w-ui)
-pnpm dev # http://luminaw-os-front.localhost:5173 (proxies /api to VITE_API_TARGET)
+# Environment standard: docker compose --env-file .env.local up --build (project os-app on the os-net network of luminaw-os-back; NPM_TOKEN exported for @lumina-w/w-ui)
+# Run inside the dev image: docker compose --env-file .env.local run --rm web <command>; APP_ENV must be local|dev|stg|prod
+pnpm dev # http://app.os.localhost:5173 (proxies /api to VITE_API_TARGET, http://api:8001, keeping the Host)
 pnpm typecheck
 pnpm lint
 pnpm format:check

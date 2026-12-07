@@ -18,7 +18,7 @@ this file is specific to this repo and wins where they overlap.
 # Run inside the dev image: docker compose --env-file .env.local run --rm --no-deps api <command>
 # APP_ENV (local|dev|stg|prod) decides DEBUG; missing or unknown stops the app
 python manage.py test -v 2                          # full suite; pass -e DATABASE_URL= so it runs on in-memory SQLite
-python manage.py seed                               # fictitious owner (SEED_OWNER_* in .env.local) plus catalogue; local and dev only
+python manage.py seed                               # owner account (SEED_OWNER_*) plus catalogue; local and dev only; the compose migrate service runs it on every up
 python manage.py check                              # system checks
 python manage.py makemigrations --check --dry-run   # no missing migrations
 docker build --target assets ... -o type=local,dest=/tmp/os-assets .   # Tailwind build (pnpm-lock.yaml), then copy app.css back (README, Verification)

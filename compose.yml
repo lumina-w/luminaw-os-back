@@ -8,8 +8,8 @@
 # mail.os.localhost:55412, published on loopback only. The api and worker run
 # the `dev` stage of Dockerfile with the source bind-mounted; the virtualenv
 # stays in /opt/venv inside the image, so a pyproject.toml or uv.lock change
-# needs a rebuild. `migrate` applies migrations before the api and the
-# worker start. Each environment keeps its own database volume, so `local`
+# needs a rebuild. `migrate` applies migrations and runs `seed` before the
+# api and the worker start. Each environment keeps its own database volume, so `local`
 # and `dev` never share data; `docker compose down -v` drops it and
 # `python manage.py seed` refills it. deploy/app/compose.yml runs stg and prod.
 name: os-api
@@ -37,10 +37,11 @@ x-app: &app
       condition: service_completed_successfully
 
 services:
-  # Applies migrations once per `up`, before the api and the worker start.
+  # Applies migrations once per `up`, before the api and the worker start, then
+  # makes sure the seeded owner exists (seed is idempotent and only runs here).
   migrate:
     <<: *app
-    command: python manage.py migrate --noinput
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed"
     depends_on:
       db:
         condition: service_healthy

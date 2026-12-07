@@ -1,23 +1,22 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Field, Input, Notice, PasswordInput, Text } from '@lumina-w/w-ui';
+import { Button, Field, Input, PasswordInput, Text } from '@lumina-w/w-ui';
 import { Actions, PasswordResetForm } from '../components/auth/PasswordRecovery';
 import { AuthLayout } from '../components/layout/AuthLayout';
 import { LoadingPage } from '../components/layout/LoadingPage';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useToast } from '../contexts/ToastContext';
 import { ApiError } from '../lib/api';
 
 export function LoginPage() {
   const { login } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const { notify } = useToast();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<'invalidCredentials' | 'signInLocked' | 'signInError' | null>(
-    null,
-  );
   const [submitting, setSubmitting] = useState(false);
   const [view, setView] = useState<'signIn' | 'reset'>('signIn');
   const canSubmit = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && password.length > 0;
@@ -25,7 +24,6 @@ export function LoginPage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!canSubmit || submitting) return;
-    setError(null);
     setSubmitting(true);
     try {
       const next = await login(email.trim(), password);
@@ -38,11 +36,11 @@ export function LoginPage() {
       }
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) {
-        setError('signInLocked');
+        notify('warning', t.auth.signInFailedTitle, t.auth.signInLocked);
       } else if (err instanceof ApiError && err.status === 400) {
-        setError('invalidCredentials');
+        notify('danger', t.auth.signInFailedTitle, t.auth.invalidCredentials);
       } else {
-        setError('signInError');
+        notify('danger', t.auth.signInFailedTitle, t.auth.signInError);
       }
     } finally {
       setSubmitting(false);
@@ -51,7 +49,11 @@ export function LoginPage() {
 
   if (view === 'reset') {
     return (
-      <AuthLayout title={t.auth.recovery.title} description={t.auth.recovery.description}>
+      <AuthLayout
+        title={t.auth.recovery.title}
+        description={t.auth.recovery.description}
+        width="compact"
+      >
         <PasswordResetForm onBack={() => setView('signIn')} />
       </AuthLayout>
     );
@@ -68,32 +70,33 @@ export function LoginPage() {
     >
       {submitting && <LoadingPage />}
       <form onSubmit={handleSubmit} className="grid gap-(--w-space-6)">
-        {error && <Notice tone="danger">{t.auth[error]}</Notice>}
-        <Field label={t.auth.email} placeholder={t.auth.recovery.placeholders.email} required>
-          {(control) => (
-            <Input
-              {...control}
-              name="email"
-              type="email"
-              maxLength={254}
-              autoComplete="username"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          )}
-        </Field>
-        <Field label={t.auth.password} placeholder={t.auth.passwordPlaceholder} required>
-          {(control) => (
-            <PasswordInput
-              {...control}
-              name="password"
-              autoComplete="current-password"
-              revealLabel={t.auth.showPassword}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          )}
-        </Field>
+        <div className="grid gap-(--w-space-4) sm:grid-cols-2">
+          <Field label={t.auth.email} placeholder={t.auth.recovery.placeholders.email} required>
+            {(control) => (
+              <Input
+                {...control}
+                name="email"
+                type="email"
+                maxLength={254}
+                autoComplete="username"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            )}
+          </Field>
+          <Field label={t.auth.password} placeholder={t.auth.passwordPlaceholder} required>
+            {(control) => (
+              <PasswordInput
+                {...control}
+                name="password"
+                autoComplete="current-password"
+                revealLabel={t.auth.showPassword}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            )}
+          </Field>
+        </div>
         <Actions>
           <Button
             type="submit"

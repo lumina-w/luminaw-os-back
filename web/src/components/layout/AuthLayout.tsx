@@ -18,9 +18,11 @@ interface AuthLayoutProps {
   title: ReactNode;
   description: string;
   children: ReactNode;
+  /** `compact` keeps a form with two short columns from stretching across the screen. */
+  width?: 'regular' | 'compact';
 }
 
-export function AuthLayout({ title, description, children }: AuthLayoutProps) {
+export function AuthLayout({ title, description, children, width = 'regular' }: AuthLayoutProps) {
   const { t, toggleLocale } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const [changingPreference, setChangingPreference] = useState(false);
@@ -49,7 +51,11 @@ export function AuthLayout({ title, description, children }: AuthLayoutProps) {
       <Card
         as="section"
         padding="spacious"
-        className="grid w-fit min-w-[min(var(--w-layout-panel-narrow),100%)] max-w-full gap-(--w-space-6)"
+        className={`grid ${
+          width === 'compact'
+            ? 'w-[min(calc(var(--w-layout-panel-narrow)*1.25),100%)]'
+            : 'w-[min(calc(var(--w-layout-panel-narrow)*1.5),100%)]'
+        } gap-(--w-space-6)`}
       >
         <header className="flex flex-wrap items-center justify-between gap-(--w-space-3)">
           <Logo brand="lumina-w" src={brandMark} product={t.productName} size="sm" />

@@ -30,6 +30,8 @@ INSTALLED_APPS = [
     "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "infra", "orchestration", "commercial", "projects", "finance", "engineering", "security", "design", "product_intel", "executive", "attention", "knowledgebase", "marketing", "support", "autonomy", "integrations", "public_api", "handbook", "api",
 ]
 MIDDLEWARE = [
+    # Outermost, so every answer under /api/ is JSON whatever layer failed (api/middleware.py).
+    "api.middleware.ApiErrorMiddleware",
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",

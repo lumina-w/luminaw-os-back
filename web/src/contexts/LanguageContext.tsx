@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { translations, type Locale, type Translations } from '../i18n/translations';
-import { setOfflineMessages } from '../lib/offline';
+import { translations, type Locale, type Translations } from '@/i18n/translations';
+import { setOfflineMessages } from '@/lib/offline';
 
 interface LanguageContextValue {
   locale: Locale;

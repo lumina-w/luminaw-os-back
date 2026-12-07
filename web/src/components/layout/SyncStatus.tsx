@@ -9,13 +9,13 @@ import {
   type IconName,
 } from '@lumina-w/w-ui';
 import { useEffect, useRef, useState } from 'react';
-import { useAuth } from '../../contexts/AuthContext';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { useToast } from '../../contexts/ToastContext';
-import { syncOutbox } from '../../lib/api';
-import { useConnectivity } from '../../lib/offline';
-import { describe, discardFailed, useSyncState, type OutboxItem } from '../../lib/outbox';
-import { dateFormatter } from '../profile/useProfileData';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useToast } from '@/contexts/ToastContext';
+import { syncOutbox } from '@/lib/api';
+import { useConnectivity } from '@/lib/offline';
+import { describe, discardFailed, useSyncState, type OutboxItem } from '@/lib/outbox';
+import { dateFormatter } from '@/components/profile/useProfileData';
 
 const RETRY_MS = 30_000;
 

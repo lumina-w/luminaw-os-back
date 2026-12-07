@@ -15,13 +15,13 @@ import {
   Text,
   Textarea,
 } from '@lumina-w/w-ui';
-import { AgentSpecFields, emptySpec, specOf } from '../components/agents/AgentSpecFields';
-import { DEFAULT_SECTIONS, GrantsFields } from '../components/people/GrantsFields';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import { apiMessage, useWorkOptions } from '../lib/work';
-import type { Agent, AgentSpec, Grants, IssuedAgentToken, Product } from '../types/api';
+import { AgentSpecFields, emptySpec, specOf } from '@/components/agents/AgentSpecFields';
+import { DEFAULT_SECTIONS, GrantsFields } from '@/components/people/GrantsFields';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import { apiMessage, useWorkOptions } from '@/lib/work';
+import type { Agent, AgentSpec, Grants, IssuedAgentToken, Product } from '@/types/api';
 
 const emptyGrants: Grants = {
   role: 'read_only',

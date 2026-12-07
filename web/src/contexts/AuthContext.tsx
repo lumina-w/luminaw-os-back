@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { apiRequest, clearCsrfToken, requestNow } from '../lib/api';
-import { SESSION_PATH, clearOfflineData, rememberSession } from '../lib/offline';
-import { clearOutbox } from '../lib/outbox';
-import type { AuthState } from '../types/api';
+import { apiRequest, clearCsrfToken, requestNow } from '@/lib/api';
+import { SESSION_PATH, clearOfflineData, rememberSession } from '@/lib/offline';
+import { clearOutbox } from '@/lib/outbox';
+import type { AuthState } from '@/types/api';
 
 interface AuthContextValue {
   auth: AuthState;

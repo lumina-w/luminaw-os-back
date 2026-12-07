@@ -13,12 +13,12 @@ import {
   Text,
   type StatusTone,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RecordCards, RecordForm, type FieldSpec } from '../components/platform/RecordCards';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { apiMessage } from '../lib/work';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RecordCards, RecordForm, type FieldSpec } from '@/components/platform/RecordCards';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { apiMessage } from '@/lib/work';
 import type {
   Client,
   CommercialSummary,
@@ -30,8 +30,8 @@ import type {
   ProposalStatus,
   ProposalTemplate,
   Service,
-} from '../types/api';
-import { useFetch } from './HubPages';
+} from '@/types/api';
+import { useFetch } from '@/pages/HubPages';
 
 const PROPOSAL_TONES: Record<ProposalStatus, StatusTone> = {
   draft: 'neutral',

@@ -11,25 +11,25 @@ import {
   TextLink,
   type StatusTone,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RecordCards } from '../components/platform/RecordCards';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RecordCards } from '@/components/platform/RecordCards';
 import {
   Moves,
   choices,
   useDates,
   useProductChoices,
   useRepositoryChoices,
-} from '../components/platform/shared';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
+} from '@/components/platform/shared';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import type {
   AvailabilityRow,
   DeployRequest,
   DeployWorkflow,
   ObservabilityLink,
   RestoreDrill,
-} from '../types/api';
-import { useFetch } from './HubPages';
+} from '@/types/api';
+import { useFetch } from '@/pages/HubPages';
 
 const STATUS_TONES: Record<AvailabilityRow['status'], StatusTone> = {
   unknown: 'neutral',

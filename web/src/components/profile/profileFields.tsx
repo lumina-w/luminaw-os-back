@@ -1,6 +1,6 @@
 import { Field, Input } from '@lumina-w/w-ui';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { ApiError } from '../../lib/api';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError } from '@/lib/api';
 
 export const CODE_PATTERN = /^[0-9]{6}$/;
 

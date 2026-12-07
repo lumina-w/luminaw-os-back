@@ -1,5 +1,5 @@
-import { localizeSeededText } from '../i18n/translations';
-import { LoadingPage } from '../components/layout/LoadingPage';
+import { localizeSeededText } from '@/i18n/translations';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -13,13 +13,13 @@ import {
   StatusBadge,
   Text,
 } from '@lumina-w/w-ui';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import type { DashboardPayload } from '../types/api';
-import { useAuth } from '../contexts/AuthContext';
-import { AttentionPanel } from '../components/attention/AttentionPanel';
-import { ExecutiveSummaryPanel } from './OfficePages';
-import { BriefingPanel } from './OrchestrationPages';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import type { DashboardPayload } from '@/types/api';
+import { useAuth } from '@/contexts/AuthContext';
+import { AttentionPanel } from '@/components/attention/AttentionPanel';
+import { ExecutiveSummaryPanel } from '@/pages/OfficePages';
+import { BriefingPanel } from '@/pages/OrchestrationPages';
 
 export function DashboardPage() {
   const { locale, t } = useLanguage();

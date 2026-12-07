@@ -15,13 +15,13 @@ import {
   internalNavigation,
 } from '@lumina-w/w-ui';
 import { useNavigate, useParams } from 'react-router-dom';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import { modules } from '../navigation';
-import type { HandbookArticle, HandbookSection } from '../types/api';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { DeleteRecordDialog } from '@/components/records/DeleteRecordDialog';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import { modules } from '@/navigation';
+import type { HandbookArticle, HandbookSection } from '@/types/api';
 
 type Localized = { title_en: string; title_es: string };
 type FormError = 'invalid' | 'saveError';

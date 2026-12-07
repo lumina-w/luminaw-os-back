@@ -1,5 +1,5 @@
-import { localizeSeededText } from '../i18n/translations';
-import { LoadingPage } from '../components/layout/LoadingPage';
+import { localizeSeededText } from '@/i18n/translations';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 import { Link, useParams } from 'react-router-dom';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
@@ -16,11 +16,11 @@ import {
   Text,
   Textarea,
 } from '@lumina-w/w-ui';
-import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import type { Service } from '../types/api';
+import { DeleteRecordDialog } from '@/components/records/DeleteRecordDialog';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import type { Service } from '@/types/api';
 
 export function ServicesPage() {
   const { slug } = useParams();

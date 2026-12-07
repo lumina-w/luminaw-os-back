@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { apiRequest } from '../../lib/api';
+import { apiRequest } from '@/lib/api';
 
 /** Loads a profile endpoint again whenever `revision` changes; `failed` stays false while loading. */
 export function useProfileData<T>(path: string, revision: number) {

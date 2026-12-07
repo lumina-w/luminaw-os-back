@@ -1,18 +1,18 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
 import type {
   AICostReport,
   AutonomyScorecards,
   PromotionRecord,
   Scorecard,
   WorkflowOverview,
-} from '../types/api';
-import { AICostsPage, AutonomyPage, PromotionsPage, WorkflowsPage } from './AutonomyPages';
+} from '@/types/api';
+import { AICostsPage, AutonomyPage, PromotionsPage, WorkflowsPage } from '@/pages/AutonomyPages';
 
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { id: 1, role: 'owner' } } }),
 }));
 

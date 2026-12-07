@@ -13,13 +13,13 @@ import {
   StatusDot,
   Text,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RunDetailDialog } from '../components/work/RunDetailDialog';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { RUN_TONES, apiMessage } from '../lib/work';
-import type { CompanyProfile, ExecutiveSummary, OfficeOverview } from '../types/api';
-import { ApprovalsPage } from './ApprovalsPage';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RunDetailDialog } from '@/components/work/RunDetailDialog';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { RUN_TONES, apiMessage } from '@/lib/work';
+import type { CompanyProfile, ExecutiveSummary, OfficeOverview } from '@/types/api';
+import { ApprovalsPage } from '@/pages/ApprovalsPage';
 
 const REFRESH_MS = 15000;
 

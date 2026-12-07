@@ -14,17 +14,17 @@ import {
 import brandMark from '@lumina-w/w-ui/brands/lumina-w/icon-192.png';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { useTheme } from '../../contexts/ThemeContext';
-import { useBreakpoint } from '../../hooks/useBreakpoint';
-import { apiRequest } from '../../lib/api';
-import { moduleByKey, moduleForPath, navigationGroups } from '../../navigation';
-import type { HandbookArticle } from '../../types/api';
-import { clearOutbox, pendingItems, useSyncState } from '../../lib/outbox';
-import { ConnectionNotice } from './ConnectionNotice';
-import { SyncStatus } from './SyncStatus';
-import { LoadingPage } from './LoadingPage';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useTheme } from '@/contexts/ThemeContext';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
+import { apiRequest } from '@/lib/api';
+import { moduleByKey, moduleForPath, navigationGroups } from '@/navigation';
+import type { HandbookArticle } from '@/types/api';
+import { clearOutbox, pendingItems, useSyncState } from '@/lib/outbox';
+import { ConnectionNotice } from '@/components/layout/ConnectionNotice';
+import { SyncStatus } from '@/components/layout/SyncStatus';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 
 export function AppShell() {
   const { auth, logout } = useAuth();

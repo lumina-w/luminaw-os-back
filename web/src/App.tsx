@@ -1,22 +1,22 @@
 import { pageLoaderTiming } from '@lumina-w/w-ui';
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { AppShell } from './components/layout/AppShell';
-import { LoadingPage } from './components/layout/LoadingPage';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { LanguageProvider, useLanguage } from './contexts/LanguageContext';
-import { ThemeProvider } from './contexts/ThemeContext';
-import { ToastProvider } from './contexts/ToastContext';
-import { ModulePage } from './components/layout/ModulePage';
-import { legacyRedirects, modules } from './navigation';
-import { AccountStatusPage } from './pages/AccountStatusPage';
-import { InvitePage } from './pages/InvitePage';
-import { LoginPage } from './pages/LoginPage';
-import { MfaSetupPage } from './pages/MfaSetupPage';
-import { MfaVerifyPage } from './pages/MfaVerifyPage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
-import { HandbookPage } from './pages/HandbookPage';
-import { ProfilePage } from './pages/ProfilePage';
+import { AppShell } from '@/components/layout/AppShell';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import { ModulePage } from '@/components/layout/ModulePage';
+import { legacyRedirects, modules } from '@/navigation';
+import { AccountStatusPage } from '@/pages/AccountStatusPage';
+import { InvitePage } from '@/pages/InvitePage';
+import { LoginPage } from '@/pages/LoginPage';
+import { MfaSetupPage } from '@/pages/MfaSetupPage';
+import { MfaVerifyPage } from '@/pages/MfaVerifyPage';
+import { ProductDetailPage } from '@/pages/ProductDetailPage';
+import { HandbookPage } from '@/pages/HandbookPage';
+import { ProfilePage } from '@/pages/ProfilePage';
 
 function ProtectedShell() {
   const { auth, loading } = useAuth();

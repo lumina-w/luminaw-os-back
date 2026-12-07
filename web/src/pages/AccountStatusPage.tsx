@@ -1,7 +1,7 @@
 import { Button, Text } from '@lumina-w/w-ui';
-import { AuthLayout } from '../components/layout/AuthLayout';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
+import { AuthLayout } from '@/components/layout/AuthLayout';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 /** Shown instead of the app while the owner has not approved the account, or after it was closed. */
 export function AccountStatusPage({ status }: { status: 'pending' | 'rejected' | 'suspended' }) {

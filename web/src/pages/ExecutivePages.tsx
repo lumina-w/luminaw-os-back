@@ -10,19 +10,19 @@ import {
   Text,
   type StatusTone,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RecordCards } from '../components/platform/RecordCards';
-import { Moves, choices, useDates, useProductChoices } from '../components/platform/shared';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RecordCards } from '@/components/platform/RecordCards';
+import { Moves, choices, useDates, useProductChoices } from '@/components/platform/shared';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import type {
   ExecutiveDashboard,
   ExecutiveDecision,
   KPIRecord,
   KPIRow,
   MetricDefinition,
-} from '../types/api';
-import { useFetch } from './HubPages';
+} from '@/types/api';
+import { useFetch } from '@/pages/HubPages';
 
 const KPI_TONES: Record<KPIRow['status'], StatusTone> = {
   on_track: 'success',

@@ -1,12 +1,12 @@
-import { LoadingPage } from '../components/layout/LoadingPage';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Code, Field, Figure, Input, Notice, Text } from '@lumina-w/w-ui';
-import { AuthLayout } from '../components/layout/AuthLayout';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import type { AuthState, MfaSetupPayload } from '../types/api';
+import { AuthLayout } from '@/components/layout/AuthLayout';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import type { AuthState, MfaSetupPayload } from '@/types/api';
 
 export function MfaSetupPage() {
   const { setAuthState } = useAuth();

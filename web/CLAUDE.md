@@ -42,6 +42,7 @@ pnpm build
 ## Conventions
 
 - Code, commits, PRs, and docs in English. UI supports English and Spanish (`src/i18n/translations.ts`).
+- Path standard (engineering-standards): code imports through the `@/` alias of `src/` (`tsconfig.json` paths, `resolve.alias` in `vite.config.ts`), never a relative specifier; ESLint `no-restricted-imports` rejects one. A line that cannot comply carries `allow-parent-path` with its reason.
 - `@lumina-w/w-ui` is the sole source of truth for components, styles, tokens, variables, icons, fonts, and brand assets. Never create local substitutes, visual overrides, or hardcoded design values. Add missing design primitives upstream in WUI. The app owns layout composition, routes, and translations.
 - Never push directly to `dev`, `stg`, or `main`; open PRs against `dev`.
 - Every new feature works offline by default: reads are kept on the device and writes queue through `apiRequest`. When adding one:

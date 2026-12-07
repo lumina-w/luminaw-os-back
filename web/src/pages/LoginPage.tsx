@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Field, Input, PasswordInput, Text } from '@lumina-w/w-ui';
-import { Actions, PasswordResetForm } from '../components/auth/PasswordRecovery';
-import { AuthLayout } from '../components/layout/AuthLayout';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { useToast } from '../contexts/ToastContext';
-import { ApiError } from '../lib/api';
+import { Actions, PasswordResetForm } from '@/components/auth/PasswordRecovery';
+import { AuthLayout } from '@/components/layout/AuthLayout';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useToast } from '@/contexts/ToastContext';
+import { ApiError } from '@/lib/api';
 
 export function LoginPage() {
   const { login } = useAuth();

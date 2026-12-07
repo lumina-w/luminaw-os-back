@@ -1,12 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { AgentMessage, OfficeFloor } from '../types/api';
-import { OfficeFloorPage } from './OfficeFloorPage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { AgentMessage, OfficeFloor } from '@/types/api';
+import { OfficeFloorPage } from '@/pages/OfficeFloorPage';
 
 const role = { current: 'owner' };
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { id: 1, role: role.current } } }),
 }));
 

@@ -1,4 +1,4 @@
-import { LoadingPage } from '../components/layout/LoadingPage';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -13,9 +13,9 @@ import {
   TextLink,
   internalNavigation,
 } from '@lumina-w/w-ui';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import type { PublicCatalogOverview } from '../types/api';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import type { PublicCatalogOverview } from '@/types/api';
 
 export function PublicCatalogPage() {
   const { locale, t } = useLanguage();

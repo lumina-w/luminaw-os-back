@@ -1,14 +1,14 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { Approval } from '../types/api';
-import { ApprovalsPage, type ApprovalsView } from './ApprovalsPage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { Approval } from '@/types/api';
+import { ApprovalsPage, type ApprovalsView } from '@/pages/ApprovalsPage';
 
 const session = vi.hoisted(() => ({ user: { id: 1, role: 'owner' } }));
 
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: session.user } }),
 }));
 

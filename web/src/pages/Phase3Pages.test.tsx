@@ -1,8 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
 import type {
   AccessReview,
   DeployRequest,
@@ -10,15 +10,15 @@ import type {
   EngineeringHistoryRow,
   IntegrationCatalogRow,
   Vulnerability,
-} from '../types/api';
-import { DesignReviewsPage } from './DesignPages';
-import { EngineeringHistoryPage } from './EngineeringPages';
-import { IntegrationLimitsPage } from './GovernancePages';
-import { DeploysPage } from './OperationsPages';
-import { AccessReviewsPage, VulnerabilitiesPage } from './SecurityPages';
+} from '@/types/api';
+import { DesignReviewsPage } from '@/pages/DesignPages';
+import { EngineeringHistoryPage } from '@/pages/EngineeringPages';
+import { IntegrationLimitsPage } from '@/pages/GovernancePages';
+import { DeploysPage } from '@/pages/OperationsPages';
+import { AccessReviewsPage, VulnerabilitiesPage } from '@/pages/SecurityPages';
 
 const role = { current: 'owner' };
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { id: 1, role: role.current } } }),
 }));
 

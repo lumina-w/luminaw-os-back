@@ -13,13 +13,13 @@ import {
   TextLink,
   Textarea,
 } from '@lumina-w/w-ui';
-import { RecordCards } from '../components/platform/RecordCards';
-import { Moves, useDates, useProductChoices } from '../components/platform/shared';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { apiMessage } from '../lib/work';
-import type { KnowledgeAnswer, KnowledgeEntry, KnowledgePassage } from '../types/api';
+import { RecordCards } from '@/components/platform/RecordCards';
+import { Moves, useDates, useProductChoices } from '@/components/platform/shared';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { apiMessage } from '@/lib/work';
+import type { KnowledgeAnswer, KnowledgeEntry, KnowledgePassage } from '@/types/api';
 
 /** Every knowledge entry with its kind, source and review date; the owner writes policies, manuals and context. */
 export function KnowledgeLibraryPage({ stale = false }: { stale?: boolean }) {

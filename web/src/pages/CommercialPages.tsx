@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Badge, Card, Field, Heading, Notice, Select, Text } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RecordCards } from '../components/platform/RecordCards';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { writeAccess } from '../lib/approvals';
-import type { Client, Opportunity } from '../types/api';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RecordCards } from '@/components/platform/RecordCards';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { writeAccess } from '@/lib/approvals';
+import type { Client, Opportunity } from '@/types/api';
 
 interface ContactRecord {
   id: number;

@@ -1,11 +1,11 @@
 import { Card, EmptyState, StatusBadge, Tabs, TextLink, type TabItem } from '@lumina-w/w-ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { apiRequest } from '../../lib/api';
-import { activeTab, moduleByKey, type ModuleKey } from '../../navigation';
-import type { HandbookArticleSummary } from '../../types/api';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { activeTab, moduleByKey, type ModuleKey } from '@/navigation';
+import type { HandbookArticleSummary } from '@/types/api';
 
 function PendingPanel({
   title,

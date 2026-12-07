@@ -13,10 +13,10 @@ import {
   Tabs,
   Text,
 } from '@lumina-w/w-ui';
-import { useAuth } from '../../contexts/AuthContext';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { useToast } from '../../contexts/ToastContext';
-import { apiRequest } from '../../lib/api';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useToast } from '@/contexts/ToastContext';
+import { apiRequest } from '@/lib/api';
 import type {
   AuthState,
   DocumentType,
@@ -24,7 +24,7 @@ import type {
   ProfileDetails,
   ProfileSession,
   UserSummary,
-} from '../../types/api';
+} from '@/types/api';
 import {
   CODE_PATTERN,
   COMPANY_EMAIL_DOMAIN,
@@ -38,8 +38,8 @@ import {
   onlyNameCharacters,
   onlyPhoneCharacters,
   usernameOf,
-} from './profileFields';
-import { ageOn, dateFormatter, useProfileData } from './useProfileData';
+} from '@/components/profile/profileFields';
+import { ageOn, dateFormatter, useProfileData } from '@/components/profile/useProfileData';
 
 type ProfileEditDialogProps = {
   open: boolean;

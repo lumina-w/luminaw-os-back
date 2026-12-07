@@ -11,8 +11,8 @@ import {
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import * as THREE from 'three';
 import { FilterChip, StatusDot, Text } from '@lumina-w/w-ui';
-import { useLanguage } from '../../contexts/LanguageContext';
-import type { AgentMessage, FloorAgent } from '../../types/api';
+import { useLanguage } from '@/contexts/LanguageContext';
+import type { AgentMessage, FloorAgent } from '@/types/api';
 import {
   COLUMNS,
   DEPARTMENTS,
@@ -32,7 +32,7 @@ import {
   targetOf,
   type Placement,
   type Point,
-} from './officeLayout';
+} from '@/components/office/officeLayout';
 
 /**
  * The office floor in 3D: one room per department around a central hall, Kenney's CC0 furniture

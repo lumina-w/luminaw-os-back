@@ -111,7 +111,8 @@ describe('Password recovery from the sign-in page', () => {
     renderLogin();
     const form = await openRecovery();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(form.getByLabelText(/^new password/i)).toBeDisabled();
+    expect(form.getByRole('progressbar', { name: 'Step 1 of 2' })).toBeInTheDocument();
+    expect(form.queryByRole('button', { name: 'Update password' })).not.toBeInTheDocument();
     await userEvent.type(form.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
     await choose(form, /verification/i, 'Authenticator app (OTP)');
     await userEvent.type(form.getByRole('textbox', { name: /authenticator app/i }), '123456');
@@ -122,9 +123,14 @@ describe('Password recovery from the sign-in page', () => {
       email: 'dana@luminaw.co',
       token: '123456',
     });
-    expect(form.getByRole('textbox', { name: /^email/i })).toBeDisabled();
-    expect(form.getByRole('textbox', { name: /authenticator app/i })).toBeDisabled();
-    expect(form.getByRole('button', { name: 'Verify' })).toHaveAttribute('aria-disabled', 'true');
+    // Step one closes and step two, the new password, takes its place.
+    expect(form.queryByRole('textbox', { name: /^email/i })).not.toBeInTheDocument();
+    expect(form.queryByRole('button', { name: 'Verify' })).not.toBeInTheDocument();
+    expect(form.getByText('New password', { selector: 'li span' }).closest('li')).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
+    expect(form.getByRole('progressbar', { name: 'Step 2 of 2' })).toBeInTheDocument();
     await userEvent.type(form.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
     await userEvent.type(form.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-987');
     await userEvent.click(form.getByRole('button', { name: 'Update password' }));

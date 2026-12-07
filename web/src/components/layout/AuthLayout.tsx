@@ -53,7 +53,7 @@ export function AuthLayout({ title, description, children, width = 'regular' }: 
         padding="spacious"
         className={`grid ${
           width === 'compact'
-            ? 'w-[min(calc(var(--w-layout-panel-narrow)*1.25),100%)]'
+            ? 'w-[min(calc(var(--w-layout-panel-narrow)*1.375),100%)]'
             : 'w-fit min-w-[min(var(--w-layout-panel-narrow),100%)] max-w-full'
         } gap-(--w-space-6)`}
       >

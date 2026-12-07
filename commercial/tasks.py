@@ -5,7 +5,7 @@ from work import engine
 from work.models import Department, Task
 from work.tasks import WORK_QUEUE
 
-from . import services
+from commercial import services
 
 
 @app.periodic(cron="0 12 * * *", periodic_id="commercial-renewal-reminders")
@@ -26,7 +26,7 @@ def followups(timestamp: int = 0):
 
 @app.task(name="commercial.lead_first_touch", queue=WORK_QUEUE)
 def lead_first_touch(lead_id: int):
-    from . import outreach
+    from commercial import outreach
 
     outreach.first_touch(lead_id)
 
@@ -35,14 +35,14 @@ def lead_first_touch(lead_id: int):
 @app.task(name="commercial.lead_follow_ups", queue=WORK_QUEUE, queueing_lock="commercial-lead-follow-ups")
 def lead_follow_ups(timestamp: int = 0):
     """Hourly on weekdays, 08:00 to 17:00 Colombia time."""
-    from . import outreach
+    from commercial import outreach
 
     outreach.follow_ups()
 
 
 @app.task(name="commercial.whatsapp_reply", queue=WORK_QUEUE)
 def whatsapp_reply(contact_id: int):
-    from . import sales_chat
+    from commercial import sales_chat
 
     sales_chat.reply(contact_id)
 
@@ -51,7 +51,7 @@ def queue_whatsapp_reply(contact_id):
     """Answer a contact a few seconds from now; messages that arrive meanwhile share the same reply."""
     from procrastinate.exceptions import AlreadyEnqueued
 
-    from .whatsapp import REPLY_DELAY
+    from commercial.whatsapp import REPLY_DELAY
 
     try:
         whatsapp_reply.configure(

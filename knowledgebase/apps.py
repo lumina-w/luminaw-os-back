@@ -9,4 +9,4 @@ class KnowledgebaseConfig(AppConfig):
     name = "knowledgebase"
 
     def ready(self):
-        from . import actions  # noqa: F401  registers the knowledge actions
+        from knowledgebase import actions  # noqa: F401  registers the knowledge actions

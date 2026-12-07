@@ -5,8 +5,8 @@ from pydantic import BaseModel, ConfigDict
 from orchestration import claude, knowledge
 from work.actions import ActionError, Param, register
 
-from . import services
-from .models import ArchitectureProposal
+from engineering import services
+from engineering.models import ArchitectureProposal
 
 
 class ProposalText(BaseModel):

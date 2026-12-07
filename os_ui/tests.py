@@ -20,9 +20,9 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from config.environment import database_from_url
 
-from .admin import AuditEventAdmin
-from .models import AuditEvent, Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, ProcessStep, Product
-from .roles import Role
+from os_ui.admin import AuditEventAdmin
+from os_ui.models import AuditEvent, Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, ProcessStep, Product
+from os_ui.roles import Role
 
 
 def current_token(device):

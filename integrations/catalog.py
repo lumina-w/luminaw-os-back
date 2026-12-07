@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 from django.utils.dateparse import parse_datetime
 
-from .client import ProducerError
+from integrations.client import ProducerError
 
 SCOPE_CATALOG = "catalog:read"
 SCOPE_CATALOG_WRITE = "catalog:write"

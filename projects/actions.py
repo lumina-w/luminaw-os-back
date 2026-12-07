@@ -6,8 +6,8 @@ from pydantic import BaseModel, ConfigDict
 from orchestration import claude, knowledge
 from work.actions import ActionError, Param, register
 
-from . import services
-from .models import ClientProject, SprintReport
+from projects import services
+from projects.models import ClientProject, SprintReport
 
 
 class StoryDraft(BaseModel):

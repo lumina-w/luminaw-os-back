@@ -12,9 +12,9 @@ from infra import devops, operations
 from infra.models import DeployRequest, DeployWorkflow, ObservabilityLink, RestoreDrill
 from work.engine import TaskStateError
 
-from .agent_tasks import run_or_queue
-from .errors import conflict
-from .platform import AuditedViewSet, PlatformPermission
+from api.agent_tasks import run_or_queue
+from api.errors import conflict
+from api.platform import AuditedViewSet, PlatformPermission
 
 
 def _name(user):

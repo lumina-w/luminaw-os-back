@@ -161,6 +161,8 @@ A backup is not verified until it has been restored into an isolated database: d
 
 ## Restore
 
+Step by step, with how to verify and roll back: [restore the database](runbooks/restore-database.md).
+
 1. Stop application writes or direct traffic to maintenance mode.
 2. Create an empty target database with the expected owner.
 3. Restore the backup.

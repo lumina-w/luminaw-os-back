@@ -9,8 +9,8 @@ from integrations.sync import sync_catalog, update_technical
 from os_ui.models import Product
 from os_ui.tests import make_user, sign_in_verified
 
-from .fakes import CATALOG_PREFIX, ProducerTestCase, stamp
-from .test_catalog import CATALOG_URL
+from integrations.tests.fakes import CATALOG_PREFIX, ProducerTestCase, stamp
+from integrations.tests.test_catalog import CATALOG_URL
 
 
 class TechnicalTestCase(ProducerTestCase):

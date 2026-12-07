@@ -6,8 +6,8 @@ from pydantic import BaseModel, ConfigDict
 from orchestration import claude
 from work.actions import register
 
-from . import services
-from .models import Question
+from knowledgebase import services
+from knowledgebase.models import Question
 
 PASSAGES = 8
 MIN_HITS = 1  # expand only when the question finds nothing, often a different language

@@ -9,8 +9,8 @@ from integrations.models import ProductSource
 from integrations.selectors import Health as SourceHealth
 from integrations.selectors import source_health
 
-from . import details, github
-from .models import Dependency, Integration, IntegrationActivity, PullRequest, Repository, SecurityAlert
+from hub import details, github
+from hub.models import Dependency, Integration, IntegrationActivity, PullRequest, Repository, SecurityAlert
 
 logger = logging.getLogger(__name__)
 

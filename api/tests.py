@@ -711,6 +711,17 @@ class AgentPrincipalTests(APITestCaseBase):
         self.assertEqual(self.create_agent(name="Seller", role="commercial", sections=["technical"]).status_code, 400)
         self.assertEqual(self.create_agent(name="Boss", role="owner").status_code, 400)
 
+    def test_new_agents_report_to_the_orchestrator_and_reporting_lines_cannot_loop(self):
+        boss = self.create_agent(name="Orchestrator", runtime="worker", capability="orchestrator").json()
+        self.assertIsNone(boss["reports_to"])
+        helper = self.create_agent().json()
+        self.assertEqual(helper["reports_to"], boss["id"])
+        loop = self.client.patch(f"/api/v1/agents/{boss['id']}/", {"reports_to": helper["id"]}, content_type="application/json")
+        self.assertEqual(loop.status_code, 400)
+        self.assertIn("reports_to", loop.json())
+        to_owner = self.client.patch(f"/api/v1/agents/{helper['id']}/", {"reports_to": None}, content_type="application/json")
+        self.assertEqual((to_owner.status_code, to_owner.json()["reports_to"]), (200, None))
+
     def test_an_agent_reads_its_scope_and_its_writes_wait_for_approval(self):
         agent_id = self.create_agent().json()["id"]
         issued = self.issue(agent_id)

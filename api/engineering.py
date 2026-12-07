@@ -15,9 +15,9 @@ from hub.github import GitHubError
 from work.engine import TaskStateError, spawn
 from work.models import Department
 
-from .agent_tasks import run_or_queue
-from .errors import conflict, github_failed
-from .platform import AuditedViewSet, PlatformPermission
+from api.agent_tasks import run_or_queue
+from api.errors import conflict, github_failed
+from api.platform import AuditedViewSet, PlatformPermission
 
 REPOSITORY = OpenApiParameter("repository", int)
 

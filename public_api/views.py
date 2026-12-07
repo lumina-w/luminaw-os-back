@@ -19,7 +19,7 @@ from rest_framework import serializers
 
 from os_ui.models import Lead, Product, PublishState, Service
 
-from .serializers import SUPPORTED_LANGS, serialize_product, serialize_service
+from public_api.serializers import SUPPORTED_LANGS, serialize_product, serialize_service
 
 logger = logging.getLogger(__name__)
 

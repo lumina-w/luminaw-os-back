@@ -1,7 +1,7 @@
 from api.tests import APITestCaseBase
 from governance.models import ChangeRecord
 
-from .models import HandbookArticle, HandbookSection
+from handbook.models import HandbookArticle, HandbookSection
 
 
 class HandbookAPITests(APITestCaseBase):

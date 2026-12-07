@@ -19,10 +19,10 @@ from orchestration import claude
 from work.engine import TaskStateError
 from work.models import AgentMessage, Run, Task
 
-from . import dispatch as dispatcher
-from . import github
-from . import runs as run_actions
-from .models import Repository
+from hub import dispatch as dispatcher
+from hub import github
+from hub import runs as run_actions
+from hub.models import Repository
 
 logger = logging.getLogger(__name__)
 
@@ -96,6 +96,7 @@ def floor():
                 "department": agent.department,
                 "runtime": agent.runtime,
                 "hands_off_to": agent.hands_off_to_id,
+                "reports_to": agent.reports_to_id,
                 "default_repository": agent.github_repository,
                 "state": state_of(agent, run, all_paused),
                 "run": (
@@ -174,7 +175,7 @@ def send(agent, user, text, repository=""):
         if agent.runtime == Agent.Runtime.GITHUB:
             dispatcher.dispatch(task, user, repository=_repository_for(agent, repository))
         elif agent.runtime == Agent.Runtime.WORKER:
-            from .tasks import answer_message
+            from hub.tasks import answer_message
 
             transaction.on_commit(lambda: answer_message.defer(message_id=message.pk))
     return message

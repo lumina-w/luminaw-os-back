@@ -24,7 +24,7 @@ from orchestration import claude, knowledge
 from os_ui.models import Lead
 from work.models import AgentMessage
 
-from .models import LeadEmail, LeadOutreach
+from commercial.models import LeadEmail, LeadOutreach
 
 logger = logging.getLogger(__name__)
 

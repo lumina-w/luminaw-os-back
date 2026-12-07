@@ -12,8 +12,8 @@ from integrations.models import CommercialEvent
 from orchestration import claude, knowledge
 from work.actions import ActionError, Param, register
 
-from . import services
-from .models import Cancellation, ChurnRisk, Ticket
+from support import services
+from support.models import Cancellation, ChurnRisk, Ticket
 
 
 class Triage(BaseModel):

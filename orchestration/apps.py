@@ -11,8 +11,8 @@ class OrchestrationConfig(AppConfig):
     def ready(self):
         from work.engine import DONE_HOOKS
 
-        from . import actions  # noqa: F401  registers the agent actions
-        from .orchestrator import on_task_done
+        from orchestration import actions  # noqa: F401  registers the agent actions
+        from orchestration.orchestrator import on_task_done
 
         if on_task_done not in DONE_HOOKS:
             DONE_HOOKS.append(on_task_done)

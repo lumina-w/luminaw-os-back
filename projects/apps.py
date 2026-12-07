@@ -9,4 +9,4 @@ class ProjectsConfig(AppConfig):
     name = "projects"
 
     def ready(self):
-        from . import actions  # noqa: F401  registers the project actions
+        from projects import actions  # noqa: F401  registers the project actions

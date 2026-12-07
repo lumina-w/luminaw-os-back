@@ -5,8 +5,8 @@ The REST pull request list has no review decision, merge state or check rollup; 
 
 from django.db import transaction
 
-from . import github
-from .models import Issue, PullRequest
+from hub import github
+from hub.models import Issue, PullRequest
 
 QUERY = """
 query($owner: String!, $name: String!) {

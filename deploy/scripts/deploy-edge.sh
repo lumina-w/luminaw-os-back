@@ -11,7 +11,8 @@
 #                         network that exists.
 set -euo pipefail
 
-SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/../edge" && pwd)"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SRC="${here%/*}/edge"
 DEST="${SHARED_EDGE_DIR:-/opt/shared-edge}"
 IMAGE="$(sed -n 's/^[[:space:]]*image:[[:space:]]*//p' "$SRC/compose.yml" | head -n 1)"
 CHECK=false SKIP_TLS=false CREATE_NETS=false

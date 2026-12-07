@@ -13,6 +13,7 @@ import {
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 import { ApiError, apiRequest } from '@/lib/api';
+import { otpDigits } from '@/lib/otp';
 import {
   CODE_PATTERN,
   EMAIL_PATTERN,
@@ -36,10 +37,6 @@ function Title({ children }: { children: ReactNode }) {
       {children}
     </Text>
   );
-}
-
-function digits(value: string) {
-  return value.replace(/[^0-9]/g, '').slice(0, 6);
 }
 
 /** Seconds before a mailed code can be sent again; the code itself lives ten minutes. */
@@ -280,9 +277,8 @@ export function PasswordResetForm({ onBack }: { onBack: () => void }) {
                       name="token"
                       inputMode="numeric"
                       autoComplete="one-time-code"
-                      maxLength={6}
                       value={code}
-                      onChange={(event) => setCode(digits(event.target.value))}
+                      onChange={(event) => setCode(otpDigits(event.target.value))}
                     />
                   )}
                 </Field>

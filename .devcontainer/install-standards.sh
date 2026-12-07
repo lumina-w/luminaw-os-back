@@ -13,7 +13,7 @@
 
 set -euo pipefail
 
-STANDARDS_REF="${STANDARDS_REF:-v0.31.0}"
+STANDARDS_REF="${STANDARDS_REF:-v1.11.0}"
 STANDARDS_URL="${STANDARDS_URL:-https://github.com/lumina-w/engineering-standards.git}"
 
 command -v git >/dev/null || { echo "install-standards: git is not installed in this image; add it to the dev stage." >&2; exit 1; }

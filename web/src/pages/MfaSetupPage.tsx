@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ApiError, apiRequest } from '@/lib/api';
 import type { AuthState, MfaSetupPayload } from '@/types/api';
+import { otpDigits } from '@/lib/otp';
 
 export function MfaSetupPage() {
   const { setAuthState } = useAuth();
@@ -84,9 +85,8 @@ export function MfaSetupPage() {
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     pattern="[0-9]{6}"
-                    maxLength={6}
                     value={token}
-                    onChange={(event) => setToken(event.target.value.replace(/[^0-9]/g, ''))}
+                    onChange={(event) => setToken(otpDigits(event.target.value))}
                   />
                   <Button
                     type="submit"

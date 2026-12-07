@@ -7,7 +7,7 @@ Lúmina W OS: private Django panel (server-rendered templates, Tailwind CSS) for
 @AGENTS.md
 
 `AGENTS.md` points to `.agents/agent-standard.md`, a byte-for-byte copy of
-`docs/agent-standard.md` in `lumina-w/engineering-standards` (`v0.31.0`). Not
+`docs/agent-standard.md` in `lumina-w/engineering-standards` (`v1.4.0`). Not
 edited here. The rest of
 this file is specific to this repo and wins where they overlap.
 

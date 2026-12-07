@@ -1,15 +1,16 @@
 # Checkpoint
 
 ## Current state
-- Branch `chore/adopt-engineering-standards-v1`, PR #161 against `dev` for issue #152 (adopt engineering-standards v1.0.0).
-- `.claude/shared-git-flow.md` recopied from `docs/claude-git-flow.md` of engineering-standards (v1.0.1 checkout; the file is unchanged since 1.0.0): auto-merge and promotion run only as the `lumina-w-automerge` App, no `PROMOTE_TOKEN` fallback.
-- CI fix round 1: `attention/tests/test_attention.py` now builds task due dates with `timezone.localdate(NOW)`, the same local (America/Bogota) date `attention/services.py` `_own_tasks` compares against, so the two `CollectTests` no longer fail between 00:00 and 05:00 UTC.
+- Branch `chore/adopt-engineering-standards-v1-4-0`, PR against `dev` for issue #183 (adopt engineering-standards v1.4.0).
+- `.agents/agent-standard.md` is a byte-for-byte copy of `docs/agent-standard.md` at engineering-standards v1.4.0 (taken from the v1.5.0 checkout; v1.5.0 does not change the file, see its changelog). It now carries a `## Contents` table, the Colombia time rule, the no parent-relative path rule, the "PR waits on a person" rule and the `docs_toc.py --fix` rule.
+- `AGENTS.md` and `CLAUDE.md` name the copy's version as `v1.4.0`.
+- Earlier: `.claude/shared-git-flow.md` recopied for v1.0.0 (PR #161, issue #152).
 
 ## What this change did
-- Adoption step 3 (recopy the shared git flow).
-- Steps 1 and 2 need no change here: `automerge-dev.yml` uses `secrets: inherit`, so it already passes `AUTOMERGE_APP_PRIVATE_KEY`; the `PROMOTE_TOKEN` removal from `promote-dev-to-stg.yml` ships in the upgrade PR #156 (refs to v1.0.1, which adapts the secrets itself). No `shared-release-main-only.yml` caller and no `DEV_STANDARDS_DEPLOY_KEY` in this repo.
-- Fixed the time-of-day dependent attention tests that failed CI on this PR (test-only change; the service already used the local date correctly).
+- Adoption step 1 of v1.4.0 (recopy `.agents/agent-standard.md`), plus the version reference in `AGENTS.md` and `CLAUDE.md`.
 
 ## Pending
-- Merge PR #156 (refs to v1.0.1 and the `PROMOTE_TOKEN` removal).
-- Owner: once every caller is on 1.0.0, delete the `PROMOTE_TOKEN`, `BRANCH_PROTECTION_TOKEN` and `DEV_STANDARDS_DEPLOY_KEY` secrets.
+- Workflow refs are upgraded separately in PR #182.
+- `package.json` (`@lumina-w/dev-standards` at `#v0.31.0`, with `pnpm-lock.yaml`) and `.devcontainer/install-standards.sh` (`STANDARDS_REF` default `v0.31.0`) still point at v0.31.0; bumping them needs a `pnpm install` lock refresh and is its own task.
+- Not adopted from earlier releases (out of this issue's scope): the v1.2.0 `docs` job calling `shared-docs-check.yml` with `docs_toc.py --fix` tables in this repo's Markdown, and the v1.3.0 documentation file set (`SECURITY.md`, `CONTRIBUTING.md`, slimmer `CLAUDE.md`).
+- Owner: from PR #161, once every caller is on 1.0.0, delete the `PROMOTE_TOKEN`, `BRANCH_PROTECTION_TOKEN` and `DEV_STANDARDS_DEPLOY_KEY` secrets.

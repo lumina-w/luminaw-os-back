@@ -13,6 +13,25 @@ user-level config and are not part of this standard. The owner's personal
 config is in [`claude-instructions.md`](claude-instructions.md); where it is
 stricter than this file, it applies to the owner's sessions only.
 
+## Contents
+
+<!-- toc -->
+- [How a repository carries it](#how-a-repository-carries-it)
+- [Language and writing](#language-and-writing)
+- [Before the first change](#before-the-first-change)
+- [Develop inside the container](#develop-inside-the-container)
+- [Commits](#commits)
+- [Verification before commit and push](#verification-before-commit-and-push)
+- [Collisions](#collisions)
+- [Pull requests](#pull-requests)
+- [Merging](#merging)
+- [Cleanup](#cleanup)
+- [Documentation](#documentation)
+- [Asking for confirmation](#asking-for-confirmation)
+- [How it is enforced](#how-it-is-enforced)
+- [Setting up a collaborator's machine](#setting-up-a-collaborators-machine)
+<!-- tocstop -->
+
 ## How a repository carries it
 
 Every product repository has, committed:
@@ -51,6 +70,15 @@ make an agent stricter, never looser: it cannot lift a rule of this file.
 - Never use the em-dash (U+2014), anywhere. Use a comma, colon, period or
   parentheses.
 - Comment only what the code does not say by itself.
+- A time or date written for people (issue and PR comments, PR bodies,
+  reports, docs) is in Colombia time (`America/Bogota`, UTC-5) with the zone
+  next to it, for example `05:00 COT`. Convert UTC values from tools and logs
+  before writing them. UTC stays only where a machine reads it: cron
+  expressions, code, logs and stored timestamps; a cron schedule in prose
+  carries its Colombia equivalent.
+- Never write a parent-relative path: imports go through the `@/` alias and
+  links start at the repository root
+  ([Path Standard](/docs/engineering-standard/path-standard.md)).
 
 ## Before the first change
 
@@ -156,6 +184,14 @@ around another branch's work on its own.
   open PRs; the auto-merge workflows and the owner do the merging. GitHub
   enforces it: agents act as the `luminaw-agents` App, which no branch's push
   allowlist admits (`rules/flow.json`, `rules/main-only.json`).
+- When a PR waits on a person (a code owner review, an approval, a
+  promotion into `stg` or `main`, a merge only the owner makes), the agent
+  says so to the person operating it as soon as it knows, with the direct
+  link to the PR and what it needs from them. The PR is ready before it is
+  handed over: checks finished, branch up to date, description complete. A
+  promotion with no PR yet (`stg -> main`) is opened first. In CI, where
+  nobody reads the chat, the agent requests the review from the code owner
+  and comments the link and what is needed on the issue.
 - Every merge is a merge commit. Never squash, never rebase.
 - An agent never force-pushes a branch that maps to `main` or `master`, and
   never pushes to a `claude/*` branch.
@@ -174,7 +210,9 @@ models, endpoints, routes, environment variables, commands, CI or the app
 structure, the agent fixes what the change made false in `AGENTS.md`,
 `CLAUDE.md`, the README and `.env.example`, in the same PR, and nothing else.
 A repo without `AGENTS.md` gets one, from the template, before real work
-starts.
+starts. After adding or renaming a heading in a Markdown file, the agent
+regenerates its table of contents with `docs_toc.py --fix`
+([Documentation Standard](/docs/engineering-standard/documentation-standard.md)).
 
 ## Asking for confirmation
 

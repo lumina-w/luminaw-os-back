@@ -149,9 +149,9 @@ class CollectTests(APITestCaseBase):
         Alert.objects.create(key="down:okroot", kind="downtime", severity="critical", title="okroot.co down", product=self.okroot)
         Alert.objects.create(key="old", kind="downtime", severity="high", title="Resolved", resolved_at=NOW)
         Incident.objects.create(title="Login outage", severity="sev2", created_by=self.owner, product=self.okroot)
-        Task.objects.create(title="Renew certificate", assignee=self.owner, due_date=NOW.date() - timedelta(days=1))
+        Task.objects.create(title="Renew certificate", assignee=self.owner, due_date=timezone.localdate(NOW) - timedelta(days=1))
         Task.objects.create(title="Waiting on vendor", assignee=self.owner, status=Task.Status.BLOCKED)
-        Task.objects.create(title="Not yet due", assignee=self.owner, due_date=NOW.date() + timedelta(days=3))
+        Task.objects.create(title="Not yet due", assignee=self.owner, due_date=timezone.localdate(NOW) + timedelta(days=3))
 
     def keys(self, user, **filters):
         return [item.key for item in services.collect(user, now=NOW, **filters)]

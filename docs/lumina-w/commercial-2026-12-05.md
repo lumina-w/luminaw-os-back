@@ -1,8 +1,9 @@
 # Comercial: Lúmina W
 
 > Creado: 2026-09-29
+> Última actualización: 2026-12-05 (sync: solo partes que dependen del código, por ser doc acotado)
 > Fuentes: `product-2026-09-24.md` (que cita `public/llms.txt` de `luminaw-page`), `business-model-2026-09-24.md` (placeholder, sin contenido), `status-2026-09-26.md`, `roadmap-2026-09-26.md` y `design-2026-09-24.md` de este repo.
-> Este doc no está en `docs.managed` ni en `docs.protected` de `docs-sync.config.yml`: el sync diario no lo crea ni lo edita. Se escribe y mantiene a mano, igual que `business-model`.
+> Desde el 2026-12-05 este doc está en `docs.managed` y en `docs.bounded` de `docs-sync.config.yml`: el sync solo cambia lo que depende del código (funcionalidades, límites, URLs verificadas y contradicciones entre el código y la oferta); el resto se mantiene a mano.
 > Regla de esta versión: solo información que ya existe en algún doc de este repo. Todo lo que no tiene fuente queda marcado **[PENDIENTE]**, sin completarlo por supuesto.
 
 ## Objetivo comercial
@@ -34,7 +35,7 @@ Productos SaaS listados en el sitio (`product-2026-09-24.md`, tabla de `es.ts`):
 | Producto | Estado declarado | URL |
 |---|---|---|
 | TerraCore (SaaS agroindustria) | `live` (preventa con cupos limitados, según `llms.txt`) | `https://terracoreapp.co` |
-| Root (app de nutrición) | `soon` (próximamente) | `https://wavival.dev/root` |
+| OKroot (app de nutrición para celíacos, diabéticos e intolerantes a la lactosa) | `live` (preventa activa, cupos limitados, según `es.ts` y `llms.txt`); reemplazó a Root (`soon`, `wavival.dev/root`) en el PR #21 de luminaw-page (2026-09-30) | `https://okroot.co` |
 
 ## Cliente ideal
 
@@ -68,7 +69,7 @@ Documentado a través de las opciones del campo `need` del formulario de contact
 | `internal_system` | Construir un sistema interno (inventario, CRM, etc.) |
 | `web_platform` | Desarrollar una aplicación web o plataforma |
 | `digital_presence` | Presencia digital (landing, sitio web) |
-| `needs_guidance` | No sé exactamente, necesita orientación |
+| `needs_guidance` | No sé exactamente, necesito orientación |
 
 ## Diferenciadores documentados
 
@@ -96,28 +97,27 @@ Funnel de conversión (decisión, 2026-09-29):
 Contenido → landing/formulario o agenda de reunión → discovery/calificación → propuesta → proyecto
 ```
 
-Mecánica ya documentada del primer paso ("landing/formulario"), a partir del formulario de contacto de `luminaw.co` (`POST /api/contact`, `product-2026-09-24.md`):
+Mecánica del primer paso ("landing/formulario"), según el código de `luminaw-page` en `dev` (ver `product`). Desde el 2026-12-05 (#42) el formulario ya no usa `POST /api/contact`, Supabase ni Resend/Brevo; envía a Lumina OS:
 
-1. El visitante llena el formulario: `name`, `company`, `email`, `phone`, `message`, `need`, `stage` y la casilla de `consent` (obligatoria, enlaza a la política de privacidad).
-2. El campo `stage` clasifica al lead en una de tres etapas: `exploring` (explorando opciones, sin urgencia), `evaluating_vendors` (evaluando proveedores activamente), `ready_to_start` (listo para empezar pronto).
-3. El lead se guarda en la tabla compartida `public.leads` de Supabase (`product = 'luminaw'`), junto con `locale`, `source` (ruta de origen) y `user_agent`; no se guarda IP.
-4. Un email duplicado no crea una fila nueva: responde `200 { ok: true, duplicate: true }` y la notificación interna sale marcada "Lead repetido" (`UNIQUE (product, email)`).
-5. Se notifica por Resend al correo `CONTACT_TO`, sin bloquear la respuesta al usuario: un correo fallido no pierde el lead.
-6. Solo guarda leads con `VERCEL_ENV=production`; en staging y local el formulario responde `503 storage_disabled` (no hay base de staging).
+1. El visitante llena el formulario: `name`, `company`, `email`, `phone`, `need`, `stage`, la casilla de `consent` (obligatoria, enlaza a la política de privacidad) y `message`, que desde #42 es opcional.
+2. El campo `stage` clasifica al lead en una de tres etapas: `exploring` (explorando opciones, sin urgencia), `evaluating_vendors` (evaluando proveedores activamente), `ready_to_start` (listo para empezar pronto). Se envía como `declared_stage`; `need` se envía como `interest`.
+3. El navegador envía el lead a `/api/public/v1/leads/` de Lumina OS, con un token de Cloudflare Turnstile, `locale`, `source` (ruta de origen) y un `submission_id`.
+4. Qué guarda Lumina OS, cómo trata un correo repetido y a quién notifica: no verificado desde `luminaw-page`.
+5. Solo funciona en builds de producción con las variables `PUBLIC_LEAD_*` y `PUBLIC_TURNSTILE_*` configuradas; en staging, Preview y local el botón queda deshabilitado con "El formulario no está disponible en este entorno.".
 
 Para el camino de Desarrollo a Medida, la primera etapa documentada de "discovery/calificación" es Discovery (2 semanas, ver "Oferta").
 
-**[PENDIENTE]:** URL o mecanismo de "agenda de reunión" (ver "CTAs" abajo: no hay una URL de agenda documentada en el repo, solo el formulario y WhatsApp), qué pasa entre la calificación y la propuesta (formato de propuesta, quién la elabora), qué define el paso de propuesta a proyecto, tasa de conversión, criterios de calificación más allá de `need`/`stage`.
+**[PENDIENTE]:** qué pasa entre la calificación y la propuesta (formato de propuesta, quién la elabora), qué define el paso de propuesta a proyecto, tasa de conversión, criterios de calificación más allá de `need`/`stage`.
 
 ## CTAs
 
 Regla de priorización (decisión, 2026-09-29): para contenido de alta intención comercial, priorizar "Agenda una reunión" como CTA cuando exista una URL válida documentada.
 
-Estado de esa condición en este repo: ningún doc de `luminaw-docs` documenta una URL de agenda de reunión (Calendly u otra). Los únicos puntos de contacto documentados son el formulario de `luminaw.co` (`POST /api/contact`) y WhatsApp `+57 310 828 3088` (`product-2026-09-24.md`). Hasta que exista y esté documentada esa URL, la regla no se puede aplicar todavía sobre este repo.
+Estado de esa condición: desde el PR #21 de luminaw-page (2026-09-30) las páginas `/contacto` y `/en/contact` incrustan Calendly en `https://calendly.com/contact-luminaw/30min` (verificado en `src/pages/contacto.astro`), y el CTA del navbar "Agenda llamada" apunta a `/contacto` (ver `product`). Otros puntos de contacto: el formulario de `luminaw.co` (envía a Lumina OS) y WhatsApp `+57 310 828 3088`. Si esa URL de Calendly responde en vivo: no verificado.
 
 Regla de diseño ya documentada (`design-2026-09-24.md`, `CLAUDE.md`/`AGENTS.md` de `luminaw-page`), compatible con lo anterior: los CTAs son siempre texto plano, sin flechas ni iconos, tanto en botones como en enlaces tipo CTA.
 
-**[PENDIENTE]:** URL documentada de "Agenda una reunión"; copy exacto de los CTAs (textos de botones) usados en `luminaw.co`, el contenido de `src/i18n/es.ts`/`en.ts` no forma parte de este repo, solo se referencia desde `product-2026-09-24.md`.
+**[PENDIENTE]:** copy exacto de los CTAs (textos de botones) usados en `luminaw.co`, el contenido de `src/i18n/es.ts`/`en.ts` no forma parte de este repo, solo se referencia desde `product-2026-09-24.md`.
 
 ## URLs
 
@@ -128,9 +128,11 @@ Regla de diseño ya documentada (`design-2026-09-24.md`, `CLAUDE.md`/`AGENTS.md`
 | `/terms`, `/en/terms` | Términos y condiciones | `product-2026-09-24.md` |
 | `/privacy`, `/en/privacy` | Política de privacidad | `product-2026-09-24.md` |
 | `/cookies`, `/en/cookies` | Política de cookies | `product-2026-09-24.md` |
+| `/contacto`, `/en/contact` | Página de contacto con agenda | `product` (`src/pages/` de luminaw-page) |
+| `https://calendly.com/contact-luminaw/30min` | Agenda de reunión de 30 min (incrustada en `/contacto`) | `src/pages/contacto.astro` de luminaw-page |
 | `https://blog.luminaw.co` | Blog | `product-2026-09-24.md` |
 | `https://terracoreapp.co` | TerraCore | `product-2026-09-24.md` |
-| `https://wavival.dev/root` | Root (OKRoot) | `product-2026-09-24.md` |
+| `https://okroot.co` | OKroot (reemplaza a `https://wavival.dev/root`, que ya no aparece en `es.ts`) | `src/i18n/es.ts` de luminaw-page |
 | `contact@luminaw.co` | Contacto público | `product-2026-09-24.md` |
 | WhatsApp `+57 310 828 3088` | Contacto público | `product-2026-09-24.md` |
 
@@ -148,10 +150,13 @@ Claims de estado de producto, con su verificación tal como la registran los doc
 
 | Claim | Estado según `es.ts` / `llms.txt` | Verificación |
 |---|---|---|
-| TerraCore está en producción / preventa con cupos limitados | `live` | `status-2026-09-26.md`: "no verificado en vivo" si el formulario ya llegó a `main` y si `leads.sql` ya se aplicó en Supabase de producción |
-| Root está próximamente | `soon` | Sin más verificación documentada |
+| TerraCore está en producción / preventa con cupos limitados | `live` | `status-2026-09-26.md`: "no verificado en vivo" si el formulario ya llegó a `main` y si `leads.sql` ya se aplicó en Supabase de producción. **[PENDIENTE]** Esa verificación ya no aplica al formulario de `dev`, que desde #42 (2026-12-05) envía a Lumina OS y no usa `leads.sql` |
+| Root está próximamente | `soon` | **[PENDIENTE]** El código ya no lo dice: desde el PR #21 de luminaw-page (2026-09-30) `es.ts` lista OKroot como `live` ("Preventa activa · Cupos limitados", `https://okroot.co`) y Root desapareció. Decidir el claim vigente |
 | `luminaw.co` funciona en Vercel desde `main` | - | `product-2026-09-24.md`: "no verificado en vivo" |
 
 Regla de uso (decisión, 2026-09-29): no inventar métricas, clientes, testimonios, resultados, cifras, certificaciones ni casos de éxito. Todo claim verificable debe poder respaldarse con la documentación disponible.
 
-**[PENDIENTE]:** métricas de resultados de clientes, testimonios, casos de estudio publicados (existe la categoría `casos-estudio` en `blog-w`, pero ningún doc del repo referencia contenido publicado en ella), cifras de clientes o de negocio, cualquier claim numérico de desempeño del producto.
+**[PENDIENTE]:** métricas de resultados de clientes, testimonios, casos de estudio publicados (existía la categoría `casos-estudio` en `blog-w`; hoy `src/lib/categories.ts` solo tiene `ia`, `producto`, `diseno`, `desarrollo` y `seguridad`, así que el blog no tiene categoría de casos de estudio), cifras de clientes o de negocio, cualquier claim numérico de desempeño del producto.
+
+---
+*Sincronizado: 2026-12-05 | Commits revisados: luminaw-page 43c69b3, blog-w fa73a54*

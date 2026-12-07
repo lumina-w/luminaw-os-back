@@ -4,28 +4,24 @@ Private Django panel for managing Lúmina W products, services, clients, sales, 
 
 ## Local setup
 
-Prerequisites: Python 3.11+, Node.js 20+, and PostgreSQL 15+.
+Prerequisites: Docker and git. Nothing else is installed on the workstation (container dependencies standard): Python comes from `.python-version`, Node from `.nvmrc`, the Python dependencies from `uv.lock` and the Tailwind build from `pnpm-lock.yaml`, all inside the image.
 
 ```bash
-createdb luminaw_os
-python3 -m venv .venv
-. .venv/bin/activate
-pip install --require-hashes -r requirements.txt
-npm ci
-cp .env.example .env
-export $(grep -v '^#' .env | xargs)
-python manage.py migrate
-python manage.py createsuperuser
-python manage.py load_portfolio_data
-npm run css:build
-DJANGO_DEBUG=true DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,luminaw-os-back.localhost DJANGO_CSRF_TRUSTED_ORIGINS=http://luminaw-os-front.localhost:5173 python manage.py runserver 127.0.0.1:8001
+cp .env.example .env.local
+export PYTHON_VERSION=$(cat .python-version) NODE_VERSION=$(cat .nvmrc)
+docker compose --env-file .env.local up --build        # api (dev stage) on 127.0.0.1:8001 plus PostgreSQL 18
+docker compose run --rm api python manage.py migrate
+docker compose run --rm api python manage.py createsuperuser
+docker compose run --rm api python manage.py load_portfolio_data
 ```
+
+The editor attaches to the same `api` service through `.devcontainer/devcontainer.json`. A change to `pyproject.toml`, `uv.lock` or `pnpm-lock.yaml` needs `docker compose up --build`. The dev container's `postCreateCommand` installs the git and Claude Code hooks of engineering-standards (`.devcontainer/install-standards.sh`: it fetches the pinned release into the gitignored `.lumina/` and runs its `setup.sh --claude`). Without the dev container, run `docker compose run --rm api bash .devcontainer/install-standards.sh` once per clone.
 
 Settings fail closed. `DJANGO_DEBUG` defaults to `false`, and with it off the app refuses to start without `DJANGO_SECRET_KEY` and `DATABASE_URL`. Local development sets `DJANGO_DEBUG=true` (as `.env.example` does), which enables a development secret key and the SQLite fallback for isolated component work and tests. `DATABASE_URL` query parameters such as `?sslmode=require` are passed to PostgreSQL. Passwords need at least 12 characters and must not be common or numeric only.
 
 ## Deployment
 
-Lúmina OS runs on the shared Hostinger VPS, one Docker Compose project per environment (`luminaw-os-production` from `main`, `luminaw-os-staging` from `stg`): PostgreSQL 18, `web` (Gunicorn; the entrypoint applies migrations) and, in production only, `sync` (job queue worker: product pulls every 5 minutes over a private network per product, and the scheduled and event-triggered automations). CD (`.github/workflows/cd.yml`) builds and scans the image, pushes it to GHCR and deploys it by digest. This repo also versions the VPS shared edge (`deploy/edge`, installed by root into `/opt/shared-edge`): the only nginx on ports 80 and 443, terminating TLS for Lúmina OS, TerraCore, OKroot and Mikairo. Setup, variables, cutover and recovery: `docs/operations.md`. Template of the per-environment variables: `deploy/env.example`.
+Lúmina OS runs on the shared Hostinger VPS, one Docker Compose project per environment (`luminaw-os-production` from `main`, `luminaw-os-staging` from `stg`): PostgreSQL 18, `web` (Gunicorn; the entrypoint applies migrations; the API and admin) and, in production only, `sync` (job queue worker: product pulls every 5 minutes over a private network per product, and the scheduled and event-triggered automations). CD (`.github/workflows/cd.yml`) builds and scans the image, pushes it to GHCR and deploys it by digest. The UI is `luminaw-os-front`, deployed by its own CD into the Compose project of `deploy/front` (production only); the edge sends `/api/`, `/admin/` and `/static/` to Django and every other path to it. This repo also versions the VPS shared edge (`deploy/edge`, installed by root into `/opt/shared-edge`): the only nginx on ports 80 and 443, terminating TLS for Lúmina OS, TerraCore, OKroot and Mikairo. Setup, variables, cutover and recovery: `docs/operations.md`. Template of the per-environment variables: `deploy/env.example`.
 
 Variables (in `deploy/.env.<env>` on the VPS, never committed):
 
@@ -41,6 +37,7 @@ Variables (in `deploy/.env.<env>` on the VPS, never committed):
 - Product integrations: `INTEGRATIONS_ENVIRONMENT` (`dev`, `stg` or `prod`; default `dev`), `INTEGRATIONS_SIGNING_KEY` (Ed25519 private key, PEM), `INTEGRATIONS_SIGNING_KEY_ID`, `INTEGRATIONS_ALLOWED_HOSTS` (hosts a producer base URL may use; empty allows none), `INTEGRATIONS_ALERT_EMAILS`; production only, see `docs/operations.md`.
 - Public catalog API: `PUBLIC_CATALOG_TOKEN` (optional bearer token for `/api/public/v1/`; empty serves published catalog records read-only).
 - Agents and integrations hub: `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_WEBHOOK_SECRET` (GitHub App for repositories, PRs, security alerts and agent dispatch), `ANTHROPIC_API_KEY` (orchestrator and Claude agents), `OS_BRIEFING_EMAILS` (daily briefing recipients). Client project repositories: `GITHUB_PROJECT_TEMPLATES` (dev-standards template repositories, owner/name, comma separated) and `GITHUB_PROJECT_OWNER`. Finance: `TRM_SOURCE_URL` (official TRM on datos.gov.co; empty disables the daily fetch). Platform status: `VERCEL_TOKEN`, `VERCEL_TEAM_ID`, `CLOUDFLARE_API_TOKEN`, `HOSTINGER_API_TOKEN`. Each is optional: without it the feature reports itself as not configured.
+- Sales WhatsApp through Bird (optional): `BIRD_API_KEY`, `BIRD_API_URL`, `BIRD_WEBHOOK_SECRET`, `WHATSAPP_FROM_NUMBER`. Bird sends `whatsapp.*` events to `/api/public/v1/whatsapp/webhook/`; without the key, the number and the secret the webhook refuses every call and nothing is sent.
 - Public catalog API: `PUBLIC_CATALOG_TOKEN` (optional bearer token for the read-only catalog endpoints). The separate lead submission endpoint is disabled until its origin and Turnstile settings are configured; see [operations](docs/operations.md#lead-intake-configuration).
 - Email (alerts): `EMAIL_HOST` (Brevo SMTP relay in production; empty prints to the console), `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`.
 - Backups (`deploy/.env.<env>` only): `BACKUP_GPG_RECIPIENT_FILE`, `BACKUP_RCLONE_REMOTE`, `BACKUP_RCLONE_CONFIG`.
@@ -60,7 +57,7 @@ Open `http://luminaw-os-back.localhost:8001/login/`, sign in with the administra
 - Component catalog: `/catalog/`
 - Integrations status (admin role): `/integrations/`
 
-Use `npm run css:watch` in another terminal while editing templates.
+Rebuild the CSS with the `assets` stage command under Verification after editing templates.
 
 ## Application structure
 
@@ -77,7 +74,7 @@ os_ui/
   templates/pages/              Module pages and reference screens
   static/os_ui/css/             Tailwind source and generated stylesheet
 integrations/                   Product data replica, signed pulls, sync jobs and their status page
-public_api/                     Read-only public catalog and separate lead intake (/api/public/v1/)
+public_api/                     Read-only public catalog, lead intake and the WhatsApp webhook (/api/public/v1/)
 contract/internal-commercial/   Vendored internal commercial API contract (OpenAPI, checksum)
 docs/                           Design system, architecture, and operations guides; ipi-program/ holds the product-integration program records; products/terracore/ holds TerraCore internal and commercial product documentation
 ```
@@ -89,10 +86,10 @@ Products and services accept custom-named external links. Use them for public si
 ## Verification
 
 ```bash
-export DJANGO_DEBUG=true
-python manage.py test -v 2
-python manage.py check
-npm run css:build
+docker compose run --rm -e DJANGO_DEBUG=true api python manage.py test -v 2
+docker compose run --rm -e DJANGO_DEBUG=true api python manage.py check
+docker build --target assets --build-arg PYTHON_VERSION=$PYTHON_VERSION --build-arg NODE_VERSION=$NODE_VERSION -o type=local,dest=/tmp/os-assets . \
+  && cp /tmp/os-assets/app/os_ui/static/os_ui/css/app.css os_ui/static/os_ui/css/app.css   # rebuild the committed Tailwind CSS
 ```
 
 The test flow signs in, creates a TerraCore opportunity, verifies its same-day visibility on Home, marks it won twice, confirms one commercial relationship and product client entry, checks the administration link, reads a guide, and confirms protected read and write routes redirect without a session. The integrations tests pull from a fake producer that verifies each signed assertion and answers in contract shapes: replay, cursor expiry, erasure, reconciliation drift, outage and catch-up, interrupted reconciliation, overlapping runs and data freshness.

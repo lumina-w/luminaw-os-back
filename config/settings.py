@@ -27,7 +27,7 @@ INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "drf_spectacular", "drf_spectacular_sidecar",
-    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "infra", "orchestration", "commercial", "projects", "finance", "engineering", "security", "design", "product_intel", "executive", "knowledgebase", "marketing", "support", "autonomy", "integrations", "public_api", "handbook", "api",
+    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "infra", "orchestration", "commercial", "projects", "finance", "engineering", "security", "design", "product_intel", "executive", "attention", "knowledgebase", "marketing", "support", "autonomy", "integrations", "public_api", "handbook", "api",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
@@ -173,6 +173,19 @@ PUBLIC_LEAD_ORIGINS = json.loads(os.environ.get("PUBLIC_LEAD_ORIGINS", "{}"))
 PUBLIC_LEAD_TURNSTILE_SECRET = os.environ.get("PUBLIC_LEAD_TURNSTILE_SECRET", "").strip()
 PUBLIC_LEAD_TURNSTILE_VERIFY_URL = os.environ.get("PUBLIC_LEAD_TURNSTILE_VERIFY_URL", "").strip()
 PUBLIC_LEAD_NOTIFICATION_EMAILS = env_list("PUBLIC_LEAD_NOTIFICATION_EMAILS")
+# The sales agent writes to inbound leads as this sender; without it every email stays a draft for the owner.
+SALES_FROM_EMAIL = os.environ.get("SALES_FROM_EMAIL", "").strip()
+SALES_REPLY_TO = os.environ.get("SALES_REPLY_TO", "").strip()
+SALES_SIGNATURE = os.environ.get("SALES_SIGNATURE", "").strip()
+# Public base URL of this API, for the unsubscribe link in sales emails (for example https://os.luminaw.co).
+OS_PUBLIC_URL = os.environ.get("OS_PUBLIC_URL", "").strip().rstrip("/")
+# WhatsApp for the sales agent, through Bird (bird.com). The number is connected to Bird with coexistence, so it
+# also stays in the WhatsApp Business app. Without the API key, the sending number and the webhook signing secret
+# the webhook refuses every call and nothing is sent.
+BIRD_API_KEY = os.environ.get("BIRD_API_KEY", "").strip()
+BIRD_API_URL = os.environ.get("BIRD_API_URL", "https://us1.platform.bird.com").strip().rstrip("/")
+BIRD_WEBHOOK_SECRET = os.environ.get("BIRD_WEBHOOK_SECRET", "").strip()
+WHATSAPP_FROM_NUMBER = os.environ.get("WHATSAPP_FROM_NUMBER", "").strip()
 
 # Internal panel API (/api/v1/) for luminaw-os-front. Session + CSRF + MFA + role permissions, JSON only.
 REST_FRAMEWORK = {
@@ -190,6 +203,8 @@ REST_FRAMEWORK = {
         "rest_framework.parsers.JSONParser",
     ],
     "EXCEPTION_HANDLER": "api.exceptions.exception_handler",
+    # Signed-out account recovery (api/recovery.py), per client address.
+    "DEFAULT_THROTTLE_RATES": {"recovery": os.environ.get("DJANGO_RECOVERY_RATE", "10/hour")},
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
@@ -206,6 +221,7 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "REDOC_DIST": "SIDECAR",
     "ENUM_NAME_OVERRIDES": {
+        "DepartmentEnum": "work.models.Department",
         "TaskStatusEnum": "work.models.Task.Status",
         "ObjectiveStatusEnum": "work.models.Objective.Status",
         "RunStatusEnum": "work.models.Run.Status",

@@ -130,9 +130,10 @@ Reported by the owner during the VPS session, [NOT VERIFIED] in code or logs: Br
 
 ## Backups
 
-- Cron at 02:00 server time, UTC (`ops/install-cron.sh`, idempotent) runs `ops/backup-all.sh`: `pg_dump` and a tar of the media volume into `/opt/backups/{postgres,media}/{daily,weekly}/`, 7 daily and 4 weekly, log in `/var/log/terracore-backup.log`.
-- Backups live only on the VPS disk. The offsite copy with `rclone` is implemented and switched off (`BACKUP_OFFSITE_ENABLED`).
-- The documentation has no record of a restore test, and stg has no backups (audit, `DEPLOYMENT.md:122-123`). Restore (`ops/restore-pg.sh`) only against a local or disposable database, never against production.
+- Since 2026-12-05 the repo's `ops/backup-all.sh` no longer runs: the owner had its unencrypted 02:00 cron and its plaintext files in `/opt/backups/{terracore,postgres,media}` removed. Running `ops/install-cron.sh` again would bring it back.
+- Databases `terracore-db` and `terracore-stg-db`: age-encrypted dump daily at 04:30 UTC (`~deploy/bin/db-backup.sh`), kept 30 days in `/opt/backups/encrypted/<container>/` and in Cloudflare R2 (`lumina-w-backups/db/<container>/`).
+- Media volumes `terracore_prod_media_data` and `terracore_prod_private_media`: age-encrypted tar daily at 04:40 UTC (`~deploy/bin/volume-backup.sh`), same retention, R2 `lumina-w-backups/volumes/<volume>/`.
+- Restore tested on 2026-12-05: the production dump from R2, decrypted off the VPS, restored into a throwaway PostgreSQL 17 with 67 tables and no errors. Restore only against a local or disposable database, never against production. Details and keys: `docs/lumina-w/infrastructure-2026-12-05.md`.
 
 ## What to verify on the VPS (read-only first)
 

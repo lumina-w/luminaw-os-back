@@ -2,7 +2,7 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 
-from . import profile, views
+from . import profile, recovery, views
 from .agents import AgentViewSet
 from .approvals import ApprovalViewSet
 from .audit import ChangeRecordViewSet
@@ -31,11 +31,13 @@ from .security import (
     policy,
     security_overview,
 )
+from .attention import attention_inbox, attention_snooze
 from .executive import DecisionViewSet, KPIViewSet, executive_dashboard, metric_registry, refresh_kpis
 from .knowledgebase import EntryViewSet, knowledge_ask, knowledge_search
 from .product_intel import RoadmapItemViewSet, product_intelligence, product_portfolio
 from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
 from .office import agent_messages, company_settings, executive_summary, office_floor, office_overview, roles_matrix
+from .whatsapp import conversation_messages, conversation_takeover, conversations
 from .commercial import ContractViewSet, DemoViewSet, ProposalTemplateViewSet, ProposalViewSet, commercial_summary, draft_proposal
 from .projects import (
     ClientProjectViewSet,
@@ -172,10 +174,18 @@ urlpatterns = [
     path("auth/logout/", views.auth_logout, name="api-auth-logout"),
     path("auth/mfa/setup/", views.auth_mfa_setup, name="api-auth-mfa-setup"),
     path("auth/mfa/verify/", views.auth_mfa_verify, name="api-auth-mfa-verify"),
+    path("auth/password-reset/", recovery.password_reset, name="api-auth-password-reset"),
+    path("auth/recovery/admins/", recovery.recovery_admins, name="api-auth-recovery-admins"),
+    path("auth/recovery/requests/", recovery.reset_request, name="api-auth-recovery-requests"),
     path("auth/invitations/<str:token>/", accept_invitation, name="api-auth-invitation"),
     path("profile/", profile.profile_update, name="api-profile"),
     path("profile/password/", profile.profile_password, name="api-profile-password"),
+    path("profile/authenticator/", profile.profile_authenticator, name="api-profile-authenticator"),
     path("profile/photo/", profile.profile_photo, name="api-profile-photo"),
+    path("profile/details/", profile.profile_details, name="api-profile-details"),
+    path("profile/sessions/", profile.profile_sessions, name="api-profile-sessions"),
+    path("profile/sessions/<int:pk>/", profile.profile_session_end, name="api-profile-session-end"),
+    path("profile/activity/", profile.profile_activity, name="api-profile-activity"),
     path("users/<int:pk>/photo/", profile.user_photo, name="api-user-photo"),
     path("platform/costs/", cost_summary, name="api-platform-costs"),
     path("security/policy/", policy, name="api-security-policy"),
@@ -194,6 +204,9 @@ urlpatterns = [
     path("office/executive/", executive_summary, name="api-office-executive"),
     path("office/floor/", office_floor, name="api-office-floor"),
     path("office/agents/<int:pk>/messages/", agent_messages, name="api-office-agent-messages"),
+    path("whatsapp/conversations/", conversations, name="api-whatsapp-conversations"),
+    path("whatsapp/conversations/<int:pk>/messages/", conversation_messages, name="api-whatsapp-messages"),
+    path("whatsapp/conversations/<int:pk>/takeover/", conversation_takeover, name="api-whatsapp-takeover"),
     path("settings/company/", company_settings, name="api-settings-company"),
     path("roles/", roles_matrix, name="api-roles"),
     path("hub/catalog/", integrations_catalog, name="api-hub-catalog"),
@@ -209,6 +222,8 @@ urlpatterns = [
     path("commercial/opportunities/<int:pk>/draft-proposal/", draft_proposal, name="api-commercial-draft-proposal"),
     path("design/catalog/", design_catalog, name="api-design-catalog"),
     path("engineering/history/", engineering_history, name="api-engineering-history"),
+    path("attention/", attention_inbox, name="api-attention"),
+    path("attention/snooze/", attention_snooze, name="api-attention-snooze"),
     path("executive/dashboard/", executive_dashboard, name="api-executive-dashboard"),
     path("executive/metrics/", metric_registry, name="api-executive-metrics"),
     path("executive/refresh/", refresh_kpis, name="api-executive-refresh"),

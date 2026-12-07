@@ -112,12 +112,37 @@ class PullRequest(models.Model):
     url = models.URLField(max_length=300)
     draft = models.BooleanField(default=False)
     base = models.CharField(max_length=100, blank=True)
+    head = models.CharField(max_length=255, blank=True)
+    review_decision = models.CharField(max_length=20, blank=True, help_text="GitHub reviewDecision: APPROVED, CHANGES_REQUESTED or REVIEW_REQUIRED.")
+    merge_state = models.CharField(max_length=12, blank=True, help_text="GitHub mergeStateStatus, for example CLEAN, BLOCKED, BEHIND or DIRTY.")
+    checks_state = models.CharField(max_length=10, blank=True, help_text="Rollup of the head commit's checks: SUCCESS, PENDING, FAILURE or ERROR.")
+    requested_reviewers = models.JSONField(default=list, blank=True)
+    labels = models.JSONField(default=list, blank=True)
+    auto_merge = models.BooleanField(default=False)
     opened_at = models.DateTimeField()
     updated_at = models.DateTimeField()
 
     class Meta:
         ordering = ["-updated_at"]
         constraints = [models.UniqueConstraint(fields=["repository", "number"], name="hub_pr_unique")]
+
+
+class Issue(models.Model):
+    """An open issue (not a pull request); closed ones are dropped on the next sync."""
+
+    repository = models.ForeignKey(Repository, on_delete=models.CASCADE, related_name="issues")
+    number = models.PositiveIntegerField()
+    title = models.CharField(max_length=300)
+    author = models.CharField(max_length=100, blank=True)
+    url = models.URLField(max_length=300)
+    labels = models.JSONField(default=list, blank=True)
+    assignees = models.JSONField(default=list, blank=True)
+    opened_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["-updated_at"]
+        constraints = [models.UniqueConstraint(fields=["repository", "number"], name="hub_issue_unique")]
 
 
 class SecurityAlert(models.Model):

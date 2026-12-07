@@ -15,7 +15,7 @@ class OfficeTests(APITestCaseBase):
     def setUp(self):
         super().setUp()
         self.dev = self._make_user("dev-office", "os-development")
-        Membership.objects.filter(user=self.dev).update(department="engineering")
+        Membership.objects.filter(user=self.dev).update(departments=["engineering"])
         self.owner = self._make_user("owner-office", "os-owner")
         agent_user = User.objects.create_user(username="agent-dev")
         self.agent = Agent.objects.create(user=agent_user, name="Dev agent", department="engineering", created_by=self.owner)
@@ -53,10 +53,14 @@ class OfficeTests(APITestCaseBase):
         self.assertTrue(ChangeRecord.objects.filter(object_type="company").exists())
         self.assertEqual(self.client.put("/api/v1/settings/company/", {"country": "Colombia"}, content_type=JSON).status_code, 400)
 
-    def test_people_carry_a_department(self):
-        response = self.client.patch(f"/api/v1/people/{self.dev.pk}/", {"department": "commercial"}, content_type=JSON)
+    def test_people_belong_to_several_departments(self):
+        response = self.client.patch(f"/api/v1/people/{self.dev.pk}/", {"departments": ["commercial", "engineering", "commercial"]}, content_type=JSON)
         self.assertEqual(response.status_code, 200, response.content)
-        self.assertEqual(response.json()["department"], "commercial")
+        self.assertEqual(response.json()["departments"], ["commercial", "engineering"])
+        floor = {item["key"]: item["people"] for item in self.client.get("/api/v1/office/").json()["departments"]}
+        self.assertIn(self.dev.pk, [person["id"] for person in floor["commercial"]])
+        self.assertIn(self.dev.pk, [person["id"] for person in floor["engineering"]])
+        self.assertEqual(self.client.patch(f"/api/v1/people/{self.dev.pk}/", {"departments": ["nowhere"]}, content_type=JSON).status_code, 400)
 
     def test_read_only_reads_the_office_and_collaborators_do_not(self):
         self._make_user("viewer-office", "os-read-only")

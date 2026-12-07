@@ -4,5 +4,11 @@
     "css:build": "tailwindcss -i ./os_ui/static/os_ui/css/input.css -o ./os_ui/static/os_ui/css/app.css --minify",
     "css:watch": "tailwindcss -i ./os_ui/static/os_ui/css/input.css -o ./os_ui/static/os_ui/css/app.css --watch"
   },
-  "devDependencies": { "tailwindcss": "^3.4.17" }
+  "devDependencies": {
+    "@lumina-w/dev-standards": "github:lumina-w/engineering-standards#v0.31.0"
+  },
+  "dependencies": {
+    "tailwindcss": "^3.4.17"
+  },
+  "packageManager": "pnpm@12.5.1"
 }

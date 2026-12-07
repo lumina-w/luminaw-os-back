@@ -1,0 +1,40 @@
+{
+  "sources": {
+    "blog-w": {
+      "branch": "dev",
+      "sha": "fa73a54d364170c7efcab5884c19a6272cc74598"
+    },
+    "luminaw-page": {
+      "branch": "dev",
+      "sha": "43c69b3284ba5c196f94d9f9e5672dc2815733ff"
+    },
+    "terracore-back": {
+      "branch": "dev",
+      "sha": "53c973f1f87a79ab71a80fc57f671d5d3a17958e"
+    },
+    "terracore-front": {
+      "branch": "dev",
+      "sha": "5ae0b1d4088a396ac0859018b67ede470e03db9b"
+    },
+    "terracore-page": {
+      "branch": "dev",
+      "sha": "1344c92adec4493291c6eaf3cbe372d1d4e194c8"
+    },
+    "okroot-back": {
+      "branch": "dev",
+      "sha": "dd36c145322d35bc8b4f0cc6b5dc42a170d4834c"
+    },
+    "okroot-front": {
+      "branch": "dev",
+      "sha": "e67299b44e76b84a2f947188ae03dcde35b44f80"
+    },
+    "okroot-page": {
+      "branch": "dev",
+      "sha": "65d1092b6439a4a3923c16a29f67d7d0eec17028"
+    },
+    "agents": {
+      "branch": "main",
+      "sha": "bc80c7463160a37cb157f1c22317efbbcc35f2d4"
+    }
+  }
+}

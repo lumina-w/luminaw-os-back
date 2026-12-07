@@ -362,6 +362,49 @@ class PersonProfile(models.Model):
         return f"{self.user} profile"
 
 
+class PasswordResetCode(models.Model):
+    """A one-time code mailed to a person who forgot their password. Only its hash is stored."""
+
+    LIFETIME = timedelta(minutes=10)
+    MAX_ATTEMPTS = 5
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="password_reset_codes")
+    code_hash = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    @staticmethod
+    def hash(code):
+        return hashlib.sha256(f"{settings.SECRET_KEY}:{code}".encode()).hexdigest()
+
+    @classmethod
+    def issue(cls, user):
+        """Replaces any earlier code of the person and returns the new plain code, to be mailed once."""
+        cls.objects.filter(user=user, used_at__isnull=True).delete()
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        cls.objects.create(user=user, code_hash=cls.hash(code), expires_at=timezone.now() + cls.LIFETIME)
+        return code
+
+    @classmethod
+    def redeem(cls, user, code):
+        """True once for the right code of a live, unused one; every wrong guess counts toward the limit."""
+        current = cls.objects.filter(user=user, used_at__isnull=True, expires_at__gt=timezone.now()).order_by("-created_at").first()
+        if current is None or current.attempts >= cls.MAX_ATTEMPTS:
+            return False
+        if not secrets.compare_digest(current.code_hash, cls.hash(code)):
+            current.attempts += 1
+            current.save(update_fields=["attempts"])
+            return False
+        current.used_at = timezone.now()
+        current.save(update_fields=["used_at"])
+        return True
+
+    def __str__(self):
+        return f"{self.user} reset code"
+
+
 class SignInSession(models.Model):
     """A session a person opened, so they can see where they are signed in and end it."""
 

@@ -7,3 +7,4 @@ pnpm-lock.yaml
 src/styles/tokens.css
 src/icons/icon-data.ts
 src/assets/icons
+.agents/

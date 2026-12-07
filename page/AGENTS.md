@@ -32,7 +32,7 @@ Every agent, on anyone's machine or in CI, follows
 [`.agents/agent-standard.md`](.agents/agent-standard.md): the Lúmina W agent
 standard (branches, commits, verification, collision checks, PRs, merge
 limits, docs, developing inside the container). It is a byte-for-byte copy of
-`docs/agent-standard.md` in `lumina-w/engineering-standards` (`v1.6.0`):
+`docs/agent-standard.md` in `lumina-w/engineering-standards` (`v1.9.0`):
 never edit it here; change it there and recopy it. This file and `CLAUDE.md`
 add only what is specific to this repo and win where they overlap.
 

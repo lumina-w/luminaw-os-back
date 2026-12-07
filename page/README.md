@@ -1,7 +1,6 @@
-<h1 align="left">
-  <img src="public/brand/logo.webp" width="32px" valign="middle">
-  Lúmina W • Landing Page
-</h1>
+# Lúmina W Landing Page
+
+Lúmina W Landing Page: marketing site of the Lúmina W software studio.
 
 ![Banner principal](.github/assets/banner-main.png)
 

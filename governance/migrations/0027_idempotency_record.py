@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("governance", "0025_person_profile_phone"),
+        ("governance", "0026_password_reset_code"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 

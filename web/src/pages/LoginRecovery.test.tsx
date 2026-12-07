@@ -84,6 +84,16 @@ describe('Password recovery from the sign-in page', () => {
     expect(screen.getByRole('button', { name: 'Reset' })).toHaveClass('w-button--tertiary');
   });
 
+  it('keeps the sign-in email and password in one column', () => {
+    stubApi({});
+    renderLogin();
+    const email = screen.getByRole('textbox', { name: /^email/i });
+    const password = screen.getByLabelText(/^password/i);
+    for (const input of [email, password]) {
+      expect(input.closest('[class*="grid-cols-2"]')).toBeNull();
+    }
+  });
+
   it('reports wrong credentials in a toast, never inside the form', async () => {
     login.mockRejectedValueOnce(new ApiError('Invalid credentials.', 400));
     renderLogin();

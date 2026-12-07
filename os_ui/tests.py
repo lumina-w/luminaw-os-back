@@ -415,6 +415,20 @@ class LocalSeedTests(TestCase):
         self.assertEqual(device.key, "48656c6c6f21deadbeef")
         self.assertTrue(Product.objects.exists())
 
+    def test_seed_without_a_key_leaves_authenticator_enrollment_to_the_owner(self):
+        from unittest import mock
+
+        from django.core.management import call_command
+        from django_otp.plugins.otp_totp.models import TOTPDevice
+
+        env = {**self.SEED_ENV, "SEED_OWNER_TOTP_KEY": ""}
+        with mock.patch.dict(os.environ, env), override_settings(APP_ENV="local"):
+            call_command("seed", stdout=StringIO())
+            owner = get_user_model().objects.get(username="owner")
+            own = TOTPDevice.objects.create(user=owner, name="Authenticator app", confirmed=True)
+            call_command("seed", stdout=StringIO())
+        self.assertEqual(list(TOTPDevice.objects.filter(user=owner)), [own])
+
     def test_seed_refuses_stg_and_prod(self):
         from django.core.management import call_command
         from django.core.management.base import CommandError

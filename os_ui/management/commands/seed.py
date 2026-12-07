@@ -19,12 +19,14 @@ class Command(BaseCommand):
         email = os.environ.get("SEED_OWNER_EMAIL", "").strip()
         password = os.environ.get("SEED_OWNER_PASSWORD", "")
         totp_key = os.environ.get("SEED_OWNER_TOTP_KEY", "").strip().replace(" ", "").upper()
-        if not (email and password and totp_key):
-            raise CommandError("SEED_OWNER_EMAIL, SEED_OWNER_PASSWORD and SEED_OWNER_TOTP_KEY are required.")
-        try:
-            hex_key = base64.b32decode(totp_key + "=" * (-len(totp_key) % 8)).hex()
-        except ValueError as exc:
-            raise CommandError("SEED_OWNER_TOTP_KEY must be base32.") from exc
+        if not (email and password):
+            raise CommandError("SEED_OWNER_EMAIL and SEED_OWNER_PASSWORD are required.")
+        hex_key = None
+        if totp_key:
+            try:
+                hex_key = base64.b32decode(totp_key + "=" * (-len(totp_key) % 8)).hex()
+            except ValueError as exc:
+                raise CommandError("SEED_OWNER_TOTP_KEY must be base32.") from exc
 
         user_model = get_user_model()
         owner, created = user_model.objects.get_or_create(
@@ -37,8 +39,11 @@ class Command(BaseCommand):
         owner.set_password(password)
         owner.save()
         owner.groups.add(Group.objects.get_or_create(name="os-owner")[0])
-        TOTPDevice.objects.update_or_create(
-            user=owner, name="Seed authenticator", defaults={"key": hex_key, "confirmed": True}
-        )
+        # Without a key the owner enrolls their own authenticator at the first sign-in (the app shows the QR);
+        # a device they enrolled is never touched here.
+        if hex_key:
+            TOTPDevice.objects.update_or_create(
+                user=owner, name="Seed authenticator", defaults={"key": hex_key, "confirmed": True}
+            )
         call_command("load_portfolio_data", verbosity=0)
         self.stdout.write(f"{'Created' if created else 'Updated'} the owner {email} and loaded the catalogue.")

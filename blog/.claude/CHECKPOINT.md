@@ -4,17 +4,19 @@
 
 ## Current state
 
-- Workflows still call engineering-standards `v0.36.0` on `dev`. PR #147 (v1.0.1 ref upgrade from `propagate-release.yml`) bumps the refs and already adapts the callers' `secrets:` to v1.0.0 (drops `DEV_STANDARDS_DEPLOY_KEY` and `PROMOTE_TOKEN`, adds `AUTOMERGE_APP_PRIVATE_KEY` to `promote-dev-to-stg.yml`).
-- PR #148 (issue #146) recopies `.claude/shared-git-flow.md` from engineering-standards v1.0.0 and updates the Actions secrets list in `docs/ENVIRONMENT.md`.
+- Workflows on `dev` call engineering-standards `v1.4.0` (PR #155, merged).
+- `.claude/shared-git-flow.md` is byte-identical to `docs/claude-git-flow.md` of engineering-standards.
+- PR for issue #156 recopies `.agents/agent-standard.md` from engineering-standards v1.4.0.
 
 ## This change
 
-- `.claude/shared-git-flow.md`: byte-identical to `docs/claude-git-flow.md` at v1.0.0 (App identities instead of `PROMOTE_TOKEN`).
-- `docs/ENVIRONMENT.md`: secrets list now names `AUTOMERGE_APP_PRIVATE_KEY`.
-- Not applicable: `RELEASE_APP_PRIVATE_KEY` (repo uses `shared-release.yml`, not the main-only one); `automerge-dev.yml` uses `secrets: inherit`.
+- `.agents/agent-standard.md`: byte-identical to `docs/agent-standard.md` at v1.4.0 (table of contents, repo-kind rule, Colombia time, no parent-relative paths, no agent arms auto-merge, tell the operator when a PR waits on a person, regenerate TOCs with `docs_toc.py --fix`). v1.5.0 does not change that file.
+- `CLAUDE.md` and `AGENTS.md`: version reference `v0.18.1` -> `v1.4.0`, dates updated.
+- Not applicable from v1.4.0: the license rule (repo has no LICENSE file; adoption only asks for the recopy).
 
 ## Pending
 
-- Merge #147 so the workflow refs and secrets match v1.0.x.
-- `.agents/agent-standard.md` has drifted from the canonical `docs/agent-standard.md` (CLAUDE.md still says v0.18.1); needs its own recopy PR.
-- Owner: delete `PROMOTE_TOKEN` and `DEV_STANDARDS_DEPLOY_KEY` once every caller is on v1.0.0.
+- Owner: delete `PROMOTE_TOKEN` and `DEV_STANDARDS_DEPLOY_KEY` once every caller is on v1.0.0 (if not done yet).
+- Repo docs (`CLAUDE.md`, `AGENTS.md`, `docs/`) are in Spanish, while the agent standard asks for English in everything written into a repository; needs an owner decision.
+- No `LICENSE` file; the standard says product repositories are proprietary (`templates/docs/licenses/PROPRIETARY`). Own task.
+- No Docker environment yet (Develop inside the container section). Own task.

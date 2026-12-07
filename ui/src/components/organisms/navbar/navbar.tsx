@@ -51,7 +51,7 @@ export interface NavbarProps {
   /** App search (`ModuleSearch`), shown on desktop and mobile next to the menu toggle. */
   search?: ReactNode;
   /**
-   * App status before the search, shown on desktop and mobile: a sync indicator built from an
+   * App status after the search, shown on desktop and mobile: a sync indicator built from an
    * `IconButton` (`cloud-check`, `cloud-arrow-up`, `cloud-slash`, `cloud-warning`) in a `Tooltip`.
    */
   status?: ReactNode;
@@ -174,8 +174,8 @@ export function Navbar({
         </nav>
         {(status || search) && (
           <div className="w-navbar__search">
-            {status}
             {search}
+            {status}
           </div>
         )}
         <span ref={toggleRef} className="w-navbar__toggle">

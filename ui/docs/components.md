@@ -501,7 +501,8 @@ the account label (the person's name) opens a `DropdownMenu` aligned to the end,
 actions. Use it for the profile link and sign out, in that order, with sign out last and
 `danger`. Do not open a dialog from the CTA to fake a menu. When both are given, `account` wins; in
 the mobile menu, choosing an item also closes the menu. `search` takes a `ModuleSearch`, shown on
-desktop and next to the menu toggle on mobile. Pass `account.identity` (`name`, `detail` such as the role, optional photo `src`) to show the
+desktop and next to the menu toggle on mobile. On desktop the controls read, left to right, search,
+`status` (the sync indicator), language and theme, with one equal gap between them. Pass `account.identity` (`name`, `detail` such as the role, optional photo `src`) to show the
 person instead of the icon button: a small `Avatar`, the name and the detail under it, and a caret
 that turns when the menu opens.
 
@@ -522,7 +523,7 @@ that turns when the menu opens.
 ## Module search
 
 `ModuleSearch` is the app-wide search of signed-in apps: a search icon button, and Ctrl+K (⌘K on
-Apple devices), open a modal that filters the product's modules, sections and actions as the user
+Apple devices), open a modal, horizontally centred, that filters the product's modules, sections and actions as the user
 types. With an empty query it lists the `primary` items (all items when none is primary). Matching
 ignores accents and case and also reads `category` and `keywords` (synonyms, old names, the other
 language). Arrows move, Enter opens the highlighted result, Escape clears the query and then

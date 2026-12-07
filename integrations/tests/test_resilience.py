@@ -15,7 +15,7 @@ from integrations.sync import leased, reconcile_full, sync_events, sync_incremen
 from os_ui.models import AuditEvent, Client, Product
 from os_ui.tests import make_user, sign_in_verified
 
-from .fakes import ProducerTestCase, account, stamp
+from integrations.tests.fakes import ProducerTestCase, account, stamp
 
 
 class ReconcileBeforeEventsTests(ProducerTestCase):

@@ -9,9 +9,9 @@ from django.utils import timezone
 from hub import github
 from hub.models import Dependency
 
-from . import probes
-from .alerts import raise_alert, resolve_alert
-from .models import Alert, Credential, DesignSystem, Resource, ResourceCheck, RestoreDrill, Subscription
+from infra import probes
+from infra.alerts import raise_alert, resolve_alert
+from infra.models import Alert, Credential, DesignSystem, Resource, ResourceCheck, RestoreDrill, Subscription
 
 logger = logging.getLogger(__name__)
 

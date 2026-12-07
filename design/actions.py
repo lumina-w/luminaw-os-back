@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict
 from orchestration import claude, knowledge
 from work.actions import ActionError, Param, register
 
-from .models import DesignReview
+from design.models import DesignReview
 
 
 class Finding(BaseModel):

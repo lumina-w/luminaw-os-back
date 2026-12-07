@@ -6,8 +6,8 @@ from pydantic import BaseModel, ConfigDict
 from orchestration import claude
 from work.actions import ActionError, Param, register
 
-from . import services
-from .models import Question
+from knowledgebase import services
+from knowledgebase.models import Question
 
 PASSAGES = 8
 MIN_HITS = 1  # expand only when the question finds nothing, often a different language
@@ -73,8 +73,8 @@ def check_freshness(task, params):
     params={"mode": Param("str", "retrieval or full", required=False)},
 )
 def evaluate(task, params):
-    from . import evaluation
-    from .models import EvalRun
+    from knowledgebase import evaluation
+    from knowledgebase.models import EvalRun
 
     mode = params.get("mode") or EvalRun.Mode.RETRIEVAL
     if mode not in EvalRun.Mode.values:

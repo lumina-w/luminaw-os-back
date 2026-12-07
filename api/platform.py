@@ -17,8 +17,8 @@ from infra.models import Alert, ChecklistItem, Credential, DesignSystem, Inciden
 from infra.posture import CHECKLIST
 from os_ui.models import Product
 
-from .hub import AlertSerializer, RepositorySerializer
-from .office import OfficeReader
+from api.hub import AlertSerializer, RepositorySerializer
+from api.office import OfficeReader
 
 
 class PlatformPermission(OfficeReader):

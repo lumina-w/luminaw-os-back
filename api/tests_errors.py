@@ -8,7 +8,7 @@ from hub.github import GitHubError
 from orchestration.claude import AgentRunError
 from work.engine import TaskStateError
 
-from .errors import AGENT_FALLBACK, GITHUB_FAILED, PUBLIC_MESSAGES, STATE_FALLBACK, conflict, github_failed
+from api.errors import AGENT_FALLBACK, GITHUB_FAILED, PUBLIC_MESSAGES, STATE_FALLBACK, conflict, github_failed
 
 DOMAIN_ERRORS = {"TaskStateError", "AgentRunError"}
 

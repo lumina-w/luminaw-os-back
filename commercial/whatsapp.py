@@ -20,7 +20,7 @@ from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from .models import WhatsAppContact, WhatsAppMessage
+from commercial.models import WhatsAppContact, WhatsAppMessage
 
 logger = logging.getLogger(__name__)
 

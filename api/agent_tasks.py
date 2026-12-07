@@ -6,7 +6,7 @@ from rest_framework.response import Response
 
 from work import engine
 
-from .errors import AGENT_FALLBACK, public_detail
+from api.errors import AGENT_FALLBACK, public_detail
 
 
 def run_or_queue(task, **extra):

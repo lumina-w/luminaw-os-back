@@ -14,7 +14,7 @@ from commercial.models import WhatsAppContact, WhatsAppMessage
 from governance.audit import record
 from governance.models import ChangeRecord
 
-from .permissions import IsOwner
+from api.permissions import IsOwner
 
 SEND_FAILED = {
     "WhatsApp is not configured.",

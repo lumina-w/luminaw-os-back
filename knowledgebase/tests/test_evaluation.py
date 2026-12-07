@@ -10,7 +10,7 @@ from orchestration import claude
 from orchestration.tests.test_orchestration import FakeClaude, worker
 from work.models import Task
 
-from .test_knowledgebase import KnowledgeBase
+from knowledgebase.tests.test_knowledgebase import KnowledgeBase
 
 DEPLOY = "github:lumina-w/okroot-back/docs/deploy.md"
 

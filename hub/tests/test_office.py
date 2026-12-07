@@ -17,7 +17,7 @@ from orchestration.tests.test_orchestration import FakeClaude, worker
 from work import engine
 from work.models import AgentMessage, Run, Task
 
-from .test_hub import APP, JSON, FakeGitHub, make_agent
+from hub.tests.test_hub import APP, JSON, FakeGitHub, make_agent
 
 User = get_user_model()
 
@@ -194,6 +194,28 @@ class OfficeFlowTests(TestCase):
         )
         sales = workers.get(name="Sales")
         self.assertEqual((sales.capability, sales.autonomy_level, sales.daily_run_limit), ("commercial", Agent.Autonomy.CONTROLLED, 30))
+        boss = Agent.objects.get(capability=Agent.Capability.ORCHESTRATOR)
+        self.assertEqual((boss.name, boss.runtime, boss.autonomy_level, boss.reports_to), ("Orchestrator", "worker", Agent.Autonomy.CONTROLLED, None))
+        self.assertEqual(set(Agent.objects.exclude(pk=boss.pk).values_list("reports_to", flat=True)), {boss.pk})
+        levels = dict(Agent.objects.values_list("name", "autonomy_level"))
+        self.assertEqual((levels["Dev"], levels["QA"], levels["Ops"], levels["Product"]), (2, 2, 0, 1))
+
+    def test_seed_puts_existing_agents_under_the_orchestrator_and_aligns_autonomy_on_request(self):
+        from django.contrib.auth.models import Group
+
+        Agent.objects.all().delete()
+        owner = User.objects.create_user(username="seed-owner")
+        owner.groups.add(Group.objects.get_or_create(name="os-owner")[0])
+        ops = make_agent(owner, name="Ops", runtime=Agent.Runtime.WORKER, capability=Agent.Capability.OPERATIONS, autonomy_level=1)
+        promoted = make_agent(owner, name="Marketing", runtime=Agent.Runtime.WORKER, capability=Agent.Capability.MARKETING, autonomy_level=3)
+        call_command("seed_office_agents", stdout=StringIO())
+        ops.refresh_from_db()
+        self.assertEqual((ops.reports_to.name, ops.autonomy_level), ("Orchestrator", 1))
+        call_command("seed_office_agents", "--align-autonomy", stdout=StringIO())
+        ops.refresh_from_db()
+        promoted.refresh_from_db()
+        self.assertEqual((ops.autonomy_level, promoted.autonomy_level), (0, 3))
+        self.assertEqual(Agent.objects.filter(capability=Agent.Capability.ORCHESTRATOR).count(), 1)
 
 
 @override_settings(ANTHROPIC_API_KEY="test-key")

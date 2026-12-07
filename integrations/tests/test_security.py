@@ -14,7 +14,7 @@ from integrations.scheduler import run_due
 from integrations.sync import refresh_meta
 from os_ui.models import AuditEvent
 
-from .fakes import ProducerTestCase
+from integrations.tests.fakes import ProducerTestCase
 
 
 class DestinationAllowlistTests(ProducerTestCase):

@@ -14,7 +14,7 @@ from integrations.models import SyncRun
 from integrations.signer import AssertionSigner
 from integrations.sync import sync_events
 
-from .fakes import ProducerTestCase
+from integrations.tests.fakes import ProducerTestCase
 
 
 class SignerTests(ProducerTestCase):

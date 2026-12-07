@@ -9,8 +9,8 @@ import hashlib
 import json
 from decimal import Decimal
 
-from .models import ExternalAccount, MetricSnapshot, SyncKind
-from .sync import source_today, tracked
+from integrations.models import ExternalAccount, MetricSnapshot, SyncKind
+from integrations.sync import source_today, tracked
 
 DEFINITION_VERSION = 1
 

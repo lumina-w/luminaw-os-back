@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Approval, ChangeRecord, Membership
+from governance.models import Approval, ChangeRecord, Membership
 
 
 @admin.register(Membership)

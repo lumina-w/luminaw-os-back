@@ -13,8 +13,8 @@ from orchestration.models import KnowledgeDocument
 from os_ui.models import ProcessGuide
 from work.models import Department
 
-from . import text
-from .models import Chunk, Entry
+from knowledgebase import text
+from knowledgebase.models import Chunk, Entry
 
 K1, B = 1.2, 0.75
 GITHUB_KIND = {"docs": Entry.Kind.DOCUMENTATION, "standards": Entry.Kind.STANDARDS, "guide": Entry.Kind.GUIDE}

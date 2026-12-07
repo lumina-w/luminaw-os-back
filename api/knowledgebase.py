@@ -16,8 +16,8 @@ from orchestration import claude
 from work import engine
 from work.models import Department
 
-from .errors import AGENT_FALLBACK, public_detail
-from .permissions import IsOwner, IsVerifiedOSUser
+from api.errors import AGENT_FALLBACK, public_detail
+from api.permissions import IsOwner, IsVerifiedOSUser
 
 SAFE = ("GET", "HEAD", "OPTIONS")
 CLASSIFICATION_FIELDS = {"owner", "review_every_days", "product", "departments", "company_wide", "services", "clients", "sensitivity"}

@@ -15,8 +15,8 @@ from work import engine
 from work.events import publish
 from work.models import AgentMessage, Run, Task
 
-from . import github, office
-from .sync import github_integration, log
+from hub import github, office
+from hub.sync import github_integration, log
 
 CLOSING = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", re.IGNORECASE)
 RUN_STATUS = {"queued": Run.Status.QUEUED, "requested": Run.Status.QUEUED, "waiting": Run.Status.QUEUED, "pending": Run.Status.QUEUED, "in_progress": Run.Status.RUNNING}

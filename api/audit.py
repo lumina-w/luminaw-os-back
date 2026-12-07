@@ -14,7 +14,7 @@ from rest_framework.decorators import action
 from governance.audit import record
 from governance.models import ChangeRecord
 
-from .permissions import IsOwner
+from api.permissions import IsOwner
 
 MAX_RESULTS = 500
 MAX_EXPORT = 100_000

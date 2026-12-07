@@ -9,4 +9,4 @@ class FinanceConfig(AppConfig):
     name = "finance"
 
     def ready(self):
-        from . import actions  # noqa: F401  registers the finance actions
+        from finance import actions  # noqa: F401  registers the finance actions

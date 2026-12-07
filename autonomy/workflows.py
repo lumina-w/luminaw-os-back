@@ -10,7 +10,7 @@ from governance.models import Agent
 from hub.models import Repository
 from work.models import Objective
 
-from .models import WorkflowRun
+from autonomy.models import WorkflowRun
 
 
 class WorkflowInputError(ValueError):

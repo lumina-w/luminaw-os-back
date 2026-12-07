@@ -11,8 +11,8 @@ from django.utils import timezone
 from orchestration import claude
 from work.models import Department
 
-from . import actions, services, text
-from .models import Chunk, Entry, EvalCase, EvalResult, EvalRun
+from knowledgebase import actions, services, text
+from knowledgebase.models import Chunk, Entry, EvalCase, EvalResult, EvalRun
 
 CITATION_MARK = re.compile(r"\[\d+\]")
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")

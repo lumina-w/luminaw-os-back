@@ -11,7 +11,7 @@ from integrations.models import ActivityDaily, CommercialEvent, ExternalAccount,
 from integrations.scheduler import run_due
 from integrations.sync import CIRCUIT_THRESHOLD, reconcile_full, refresh_meta, source_today, sync_activity, sync_events, sync_incremental
 
-from .fakes import ProducerTestCase, account, stamp
+from integrations.tests.fakes import ProducerTestCase, account, stamp
 
 
 class MetaTests(ProducerTestCase):

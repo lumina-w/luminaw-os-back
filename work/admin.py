@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Event, Objective, Run, Schedule, Task, Trigger
+from work.models import Event, Objective, Run, Schedule, Task, Trigger
 
 
 @admin.register(Objective)

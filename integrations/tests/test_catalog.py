@@ -13,8 +13,8 @@ from integrations.sync import sync_catalog
 from os_ui.models import Product
 from os_ui.tests import make_user, sign_in_verified
 
-from .fakes import CATALOG_PREFIX, ProducerTestCase, stamp
-from .test_contract_and_views import mismatches
+from integrations.tests.fakes import CATALOG_PREFIX, ProducerTestCase, stamp
+from integrations.tests.test_contract_and_views import mismatches
 
 CATALOG_DIR = Path(settings.BASE_DIR) / "contract" / "catalog" / "v1"
 CATALOG_URL = "https://mikairo.test/internal/catalog/v1"

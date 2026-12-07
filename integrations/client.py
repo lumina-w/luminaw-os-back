@@ -18,8 +18,8 @@ import uuid
 
 import httpx
 
-from .models import destination_problem
-from .signer import AssertionSigner
+from integrations.models import destination_problem
+from integrations.signer import AssertionSigner
 
 logger = logging.getLogger(__name__)
 

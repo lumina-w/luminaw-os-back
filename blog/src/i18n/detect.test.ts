@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { autoRedirectLocale } from './detect';
+import { autoRedirectLocale } from '@/i18n/detect';
 
 function run(headers: Record<string, string>, over: Partial<Parameters<typeof autoRedirectLocale>[0]> = {}) {
   const map = new Map(Object.entries(headers));

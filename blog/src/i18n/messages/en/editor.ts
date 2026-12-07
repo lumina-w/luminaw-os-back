@@ -1,4 +1,4 @@
-import type { editor as es } from '../es/editor';
+import type { editor as es } from '@/i18n/messages/es/editor';
 
 export const editor: typeof es = {
   meta: { writeTitle: 'Write', editTitle: 'Edit post' },

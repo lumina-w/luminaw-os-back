@@ -1,6 +1,6 @@
 import { CATEGORIES } from '@/lib/categories';
 
-import type { Locale } from './config';
+import type { Locale } from '@/i18n/config';
 
 /**
  * Rutas por idioma. Las páginas viven en `src/app` con nombres en inglés (las

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { pickLocale } from './config';
-import { fmt, pluralize } from './format';
-import { isPagePath, localizeHref, parsePublicPath, toPublicPath } from './paths';
+import { pickLocale } from '@/i18n/config';
+import { fmt, pluralize } from '@/i18n/format';
+import { isPagePath, localizeHref, parsePublicPath, toPublicPath } from '@/i18n/paths';
 
 describe('toPublicPath', () => {
   it('translates segments in Spanish, with no prefix', () => {

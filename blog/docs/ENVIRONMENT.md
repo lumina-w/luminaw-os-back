@@ -107,7 +107,7 @@ workflows. `GITLEAKS_LICENSE` (escaneo de secretos en `ci.yml`),
 `AUTOMERGE_APP_PRIVATE_KEY` (secreto de la organización: clave de la GitHub App
 `lumina-w-automerge`, para el automerge y la promoción `dev -> stg`) y
 `CLAUDE_CODE_OAUTH_TOKEN` (`claude-code-review.yml`). Cómo se usan:
-[`.claude/shared-git-flow.md`](../.claude/shared-git-flow.md) y
+[`.claude/shared-git-flow.md`](/.claude/shared-git-flow.md) y
 [`DEPLOY.md`](DEPLOY.md).
 
 ## Problemas frecuentes

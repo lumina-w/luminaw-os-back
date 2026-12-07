@@ -74,7 +74,7 @@ async function main() {
     if (!spec[lang]?.chip || !spec[lang]?.title) throw new Error(`spec.${lang} necesita chip y title.`);
     if (spec[lang].title.split(/\s+/).length > 6) throw new Error(`spec.${lang}.title: máximo 6 palabras.`);
   }
-  const svg = readFileSync(path.resolve(path.dirname(specPath), spec.art), 'utf8');
+  const svg = readFileSync(path.resolve(spec.art), 'utf8');
   if (!svg.includes('viewBox="0 0 560 630"')) throw new Error('El arte debe ser un <svg viewBox="0 0 560 630">.');
 
   const font = readFileSync(path.join(HERE, 'inter.woff2')).toString('base64');

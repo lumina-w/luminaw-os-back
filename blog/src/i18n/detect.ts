@@ -1,4 +1,4 @@
-import { pickLocale, type Locale } from './config';
+import { pickLocale, type Locale } from '@/i18n/config';
 
 const BOT_UA = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|discord|embedly|preview|lighthouse/i;
 

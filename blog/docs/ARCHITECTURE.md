@@ -39,7 +39,7 @@ Las categorías son `ia`, `producto`, `diseno`, `desarrollo` y `seguridad`
   `src/lib/db.ts` (cliente) y `src/lib/posts.ts` (consultas de posts).
 - **Componentes interactivos: client components.** `Nav`, `PostCard`,
   `PostRow`, `Comments`, `PostEditor` y los formularios. El mapa completo está
-  en [`DESIGN.md`](../DESIGN.md#componentes).
+  en [`DESIGN.md`](/DESIGN.md#componentes).
 - **Layout dinámico.** El nav, el footer y el `ViewerProvider` salen de la base
   en cada request (`export const dynamic = 'force-dynamic'` en `layout.tsx`).
   El `ViewerProvider` entrega al cliente qué posts guardó o dio like la persona.
@@ -229,7 +229,7 @@ OAuth. El texto vive en `src/i18n/messages/{es,en}/legal.ts` y lo muestran
 ## Tema y estilos
 
 El diseño viene del handoff de Claude Design y se porta al pixel
-([`DESIGN.md`](../DESIGN.md)). `src/styles/globals.css` trae los tokens y las
+([`DESIGN.md`](/DESIGN.md)). `src/styles/globals.css` trae los tokens y las
 clases del prototipo (`.nav`, `.post-card`, `.prose`...). Las pantallas que el
 diseño no cubre usan las mismas primitivas, al final del archivo. Tailwind CSS 4
 se importa sin preflight a propósito; `tailwind.config.ts` solo declara

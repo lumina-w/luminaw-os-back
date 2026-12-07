@@ -1,4 +1,4 @@
-import type { common as es } from '../es/common';
+import type { common as es } from '@/i18n/messages/es/common';
 
 export const common: typeof es = {
   skipLink: 'Skip to content',

@@ -1,4 +1,4 @@
-import type { categories as es } from '../es/categories';
+import type { categories as es } from '@/i18n/messages/es/categories';
 
 export const categories: typeof es = {
   ia: {

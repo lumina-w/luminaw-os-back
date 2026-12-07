@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildFeed, xmlEscape } from './feed';
+import { buildFeed, xmlEscape } from '@/lib/feed';
 
 const channel = {
   title: 'Blog & Co',

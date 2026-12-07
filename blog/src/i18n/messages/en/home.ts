@@ -1,4 +1,4 @@
-import type { home as es } from '../es/home';
+import type { home as es } from '@/i18n/messages/es/home';
 
 export const home: typeof es = {
   meta: {

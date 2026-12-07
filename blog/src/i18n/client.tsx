@@ -4,9 +4,9 @@ import NextLink from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useMemo, type ComponentProps, type ReactNode } from 'react';
 
-import type { Locale } from './config';
-import type { ClientMessages } from './messages';
-import { localizeHref, parsePublicPath, toPublicPath } from './paths';
+import type { Locale } from '@/i18n/config';
+import type { ClientMessages } from '@/i18n/messages';
+import { localizeHref, parsePublicPath, toPublicPath } from '@/i18n/paths';
 
 const LocaleContext = createContext<{ locale: Locale; t: ClientMessages } | null>(null);
 

@@ -1,4 +1,4 @@
-import type { products as es } from '../es/products';
+import type { products as es } from '@/i18n/messages/es/products';
 
 export const products: typeof es = {
   meta: {

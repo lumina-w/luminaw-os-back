@@ -1,4 +1,4 @@
-import type { seo as es } from '../es/seo';
+import type { seo as es } from '@/i18n/messages/es/seo';
 
 export const seo: typeof es = {
   page: 'Page {page}',

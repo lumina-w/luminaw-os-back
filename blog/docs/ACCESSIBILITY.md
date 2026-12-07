@@ -3,7 +3,7 @@
 > Última actualización: 2026-10-01
 
 Qué está implementado, cómo se verificó y qué falta. El objetivo es WCAG 2.1 AA.
-Los tokens de color y el foco están en [`DESIGN.md`](../DESIGN.md).
+Los tokens de color y el foco están en [`DESIGN.md`](/DESIGN.md).
 
 ## Implementado
 

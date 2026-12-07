@@ -1,4 +1,4 @@
-import type { post as es } from '../es/post';
+import type { post as es } from '@/i18n/messages/es/post';
 
 export const post: typeof es = {
   notFoundTitle: 'Post not found',

@@ -24,10 +24,10 @@ adds what is specific here.
 ## Setup
 
 Develop inside the dev image (`docker compose run --rm api <command>`, see
-`compose.yml`) as the [README](/README.md) describes. Set `DJANGO_DEBUG=true`
-locally: settings fail closed and otherwise need a secret key and
-`DATABASE_URL`. `python manage.py load_portfolio_data` seeds the catalogue;
-never run it in production.
+`compose.yml`) as the [README](/README.md) describes, with
+`--env-file .env.local`: `APP_ENV` in that file decides the settings and a
+missing value stops the app. `python manage.py seed` loads the fictitious
+owner and the catalogue; it refuses to run in `stg` or `prod`.
 
 ## Branches and commits
 

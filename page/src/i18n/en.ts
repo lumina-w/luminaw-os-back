@@ -2,7 +2,7 @@
 // Mirror every key in es.ts (typed as Dictionary enforces the shape).
 // No dashes as connectors in user-facing copy (see CLAUDE.md). Proper nouns
 // (TerraCore, Lúmina W), hrefs, icons and image bases stay untranslated.
-import type { Dictionary } from './es';
+import type { Dictionary } from '@/i18n/es';
 
 export const en: Dictionary = {
   meta: {

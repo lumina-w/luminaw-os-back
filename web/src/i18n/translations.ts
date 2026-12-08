@@ -718,6 +718,9 @@ export const translations = {
         repository: 'Repository',
         repositoryEmpty: 'No repositories synced yet.',
         repositoryPlaceholder: 'Choose a repository',
+        repositoryCurrent: 'Current task ({repository})',
+        repositoryHelper:
+          'Keep the current task to give it an instruction, or choose a repository to start a new task there.',
         send: 'Send',
         sending: 'Sending',
         sendError: 'The message could not be delivered.',
@@ -2435,6 +2438,9 @@ export const translations = {
         repository: 'Repositorio',
         repositoryEmpty: 'Todavía no hay repositorios sincronizados.',
         repositoryPlaceholder: 'Elige un repositorio',
+        repositoryCurrent: 'Tarea actual ({repository})',
+        repositoryHelper:
+          'Deja la tarea actual para darle una instrucción, o elige un repositorio para empezar una tarea nueva allí.',
         send: 'Enviar',
         sending: 'Enviando',
         sendError: 'No se pudo entregar el mensaje.',

@@ -45,6 +45,7 @@ const floor: OfficeFloor = {
         url: 'https://github.com/lumina-w/okroot-back/actions/runs/1',
         status: 'running',
         started_at: '2026-12-04T14:59:00Z',
+        repository: 'lumina-w/okroot-back',
       },
     },
     {
@@ -132,6 +133,30 @@ describe('Office floor', () => {
       text: 'Use the CSV helper',
       repository: '',
     });
+  });
+
+  it('offers the current task or another repository while the agent works', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: /Talk to Dev/ }));
+    expect(
+      await screen.findByText(/Keep the current task to give it an instruction/),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Repository')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Fix the login' } });
+    expect(screen.getByRole('button', { name: 'Send' })).not.toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
+  it('requires a repository for an idle agent', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: /Talk to QA/ }));
+    await screen.findByText('Conversation with QA');
+    fireEvent.change(screen.getByLabelText(/Message/), {
+      target: { value: 'Validate the export' },
+    });
+    expect(screen.getByRole('button', { name: 'Send' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('lets read-only users watch without talking', async () => {

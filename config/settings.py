@@ -9,20 +9,20 @@ from config.environment import database_from_url, env_bool, env_int, env_list
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Fail closed: production is the default, and local development opts in with DJANGO_DEBUG=true.
-DEBUG = env_bool("DJANGO_DEBUG", False)
+# Environment standard (engineering-standards): APP_ENV is the only thing that says where the app runs, and
+# every framework switch is derived from it. An unknown or missing value stops the app.
+APP_ENV = os.environ.get("APP_ENV", "").strip()
+if APP_ENV not in {"local", "dev", "stg", "prod"}:
+    raise ImproperlyConfigured("APP_ENV must be local, dev, stg or prod.")
+DEBUG = APP_ENV in {"local", "dev"}
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
 if not SECRET_KEY:
     if not DEBUG:
-        raise ImproperlyConfigured("DJANGO_SECRET_KEY is required when DJANGO_DEBUG is false.")
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY is required in stg and prod.")
     SECRET_KEY = "development-only-insecure-key"
 
-ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost")
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
-if DEBUG:
-    CSRF_TRUSTED_ORIGINS = list(
-        dict.fromkeys([*CSRF_TRUSTED_ORIGINS, "http://localhost:5173", "http://127.0.0.1:5173"])
-    )
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
@@ -30,7 +30,9 @@ INSTALLED_APPS = [
     "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "infra", "orchestration", "commercial", "projects", "finance", "engineering", "security", "design", "product_intel", "executive", "attention", "knowledgebase", "marketing", "support", "autonomy", "integrations", "public_api", "handbook", "notifications", "api",
 ]
 MIDDLEWARE = [
-    # Outermost, so every answer under /api/ is JSON whatever layer failed (api/middleware.py).
+    # First, so every answer (errors included) carries the request id of its log lines.
+    "config.observability.RequestIdMiddleware",
+    # Next, so every answer under /api/ is JSON whatever inner layer failed (api/middleware.py).
     "api.middleware.ApiErrorMiddleware",
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
@@ -50,10 +52,10 @@ database_url = os.environ.get("DATABASE_URL", "").strip()
 if database_url:
     DATABASES = {"default": database_from_url(database_url, conn_max_age=env_int("DJANGO_CONN_MAX_AGE", 60))}
 elif DEBUG:
-    # SQLite is only a local fallback for component development and tests.
+    # SQLite only backs the test runner outside Compose; local and dev run PostgreSQL in Compose.
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 else:
-    raise ImproperlyConfigured("DATABASE_URL is required when DJANGO_DEBUG is false.")
+    raise ImproperlyConfigured("DATABASE_URL is required in stg and prod.")
 if DATABASES["default"]["ENGINE"].endswith("sqlite3"):
     # The job queue schema is PL/pgSQL; on SQLite the queue is only reachable through procrastinate's in-memory connector.
     MIGRATION_MODULES = {"procrastinate": None}
@@ -260,7 +262,7 @@ EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST else
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "").strip()
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "").strip()
-EMAIL_USE_TLS = True
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Lúmina OS <no-reply@luminaw.co>").strip()
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
@@ -268,8 +270,8 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
-    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
+    "formatters": {"json": {"()": "config.observability.JsonFormatter"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json"}},
     "root": {"handlers": ["console"], "level": os.environ.get("DJANGO_LOG_LEVEL", "INFO").upper()},
     "loggers": {
         "django.security": {"handlers": ["console"], "level": "WARNING", "propagate": False},

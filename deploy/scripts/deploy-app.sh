@@ -20,6 +20,8 @@ case "$ENVIRONMENT" in stg) LONG=staging ;; prod) LONG=production ;; esac
 export COMPOSE_PROJECT_NAME="luminaw-os-$LONG"
 export EDGE_ALIAS="luminaw-os-$LONG-web"
 export LUMINAW_OS_ENV_FILE="$ENV_FILE"
+# Environment standard: the stack is told where it runs, so an env file cannot claim another environment.
+export APP_ENV="$ENVIRONMENT"
 
 # Production adds the integration sync and the private product networks
 # (LW-STD-IPI ADR-013); staging has no integrations.

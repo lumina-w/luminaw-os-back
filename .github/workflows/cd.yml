@@ -28,7 +28,7 @@ jobs:
     outputs:
       digest: ${{ steps.push.outputs.digest }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # BuildKit with the GitHub Actions cache: a push that leaves the lockfiles
       # alone reuses the dependency layers instead of reinstalling them.

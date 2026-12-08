@@ -30,3 +30,58 @@ Design: pulled transactional outbox plus reconciliation, as fixed by the Lúmina
 - Product databases remain their own source of truth.
 - Credentials live only in deployment environment variables, never in links, the database or the repository.
 - Lúmina OS keeps only the data the contract allows; personal data is limited to B2B billing contacts, and only once approved.
+
+## Open work
+
+What is still open in `luminaw-os-back`, as of 2026-12-07. Each item says what is missing and who it waits on. Front work lives in the same path of `luminaw-os-front` (`docs/roadmap.md`). Remove an item when it closes; the history stays in git and the pull requests.
+
+### Promotion to production
+
+- [ ] `stg -> main` pull request (`dev -> stg` #175 merged on 2026-12-07). Waits on: the owner merges it by hand.
+- [ ] After the deploy, in the production web container: `python manage.py migrate` and `python manage.py seed_office_agents --align-autonomy` (orchestrator, reporting lines and roadmap autonomy levels). Waits on: the owner (SSH to the VPS).
+- [ ] Confirm which agents production has today (the owner sees 3). Waits on: the owner.
+
+### Environments and sample data
+
+- [ ] #204: environment standard for local and dev, plus `manage.py seed` with fictitious data for every module (`os_ui/seed_data/`). Waits on: the owner's code owner approval (it touches workflows). After it merges, run the local stack from the `luminaw-os-back-dev` checkout with its own `.env.local` and `.env.dev`.
+- Local and dev hold fictitious data only (owner decision, 2026-12-07). Real data and real integrations (GitHub App, the Mikairo source, `INTEGRATIONS_*` keys) live only in production.
+- [ ] Slack integration: does not exist yet; define what the OS should show from Slack before building it. Waits on: the owner.
+
+### Offline sync
+
+- [ ] #158: `GET /api/v1/profile/authenticator/` creates a TOTP device and returns the secret without `no-store`. Labelled for the dev agent.
+- [ ] #159: version checks and action time for 54 editable resources, in batches labelled `dev-ft-ready` one at a time, since they all edit `VERSION_GAPS`: #167 clients, catalogue and links (first), #168 commercial and finance, #169 platform, #170 security and the GitHub hub, #171 marketing, support and knowledge, #172 engineering, design, executive and people.
+
+### Notifications
+
+- [ ] In-app notifications and Web Push (VAPID) from the PWA service worker, with an immediate notice to the owner when someone asks for help. Branch `feature/notifications` holds only the `pywebpush` dependency, uncommitted. Waits on: Claude; production VAPID keys from the owner.
+- [ ] Native Android and iOS apps (Capacitor, FCM/APNs): later. iOS needs an Apple Developer account and a Mac. Waits on: the owner.
+
+### WhatsApp sales agent (Bird)
+
+The number is connected in Bird with coexistence; `BIRD_API_KEY`, `BIRD_API_URL` and `WHATSAPP_FROM_NUMBER` are in `deploy/.env.prod`.
+
+- [ ] Bird webhook to `https://os.luminaw.co/api/public/v1/whatsapp/webhook/` with `whatsapp.received`, `sent`, `delivered`, `read`, `failed`, `rejected`; the owner sets `BIRD_WEBHOOK_SECRET` in `deploy/.env.prod` and restarts. Waits on: production deploy.
+- [ ] Real test from another phone; confirm that answers sent from the WhatsApp Business app reach the webhook as outbound events. Waits on: the webhook.
+- [ ] Sales limits: raise `daily_run_limit` (30 today) and the monthly budget, shared by email and WhatsApp. Waits on: the owner.
+- [ ] Next phases: templates to write first and follow-ups after 24 hours, audio and images.
+
+### Email sales agent
+
+- [ ] Production settings: `SALES_FROM_EMAIL`, `SALES_REPLY_TO`, `SALES_SIGNATURE`, `OS_PUBLIC_URL`, SMTP; SPF, DKIM and DMARC of the sending domain; `PUBLIC_LEAD_ORIGINS` and Turnstile. Waits on: the owner (signature name and title, sending address).
+- [ ] Check that `terracore-docs` is indexed and linked to the product, and that TerraCore publishes its `ProductCatalog` (without it the agent quotes no prices and hands the conversation to the owner).
+
+### Orchestrator and agent hierarchy
+
+- [ ] Deliver `objective.reported` to the owner (a trigger that emails it or opens a task). Waits on: Claude.
+- [ ] Roadmap agents the seed does not create yet: AppSec (level 1), Architecture (1), DevOps (2), Knowledge. Waits on: the owner's decision.
+- [ ] First real run in production: an objective, the orchestrator's plan, approval and the cycle up to the report. Waits on: production deploy.
+
+### Knowledge (RAG)
+
+Phases in [rag-roadmap.md](/docs/rag-roadmap.md); phases 0 and 1 merged in `dev` (#166).
+
+- [ ] Reference questions: 20 to 30 per department, at least 3 traps each. Waits on: the owner and area leads.
+- [ ] Load them in production and run the baseline: `python manage.py load_eval_cases <csv>` and `python manage.py evaluate_knowledge --full`. Waits on: the questions and production deploy.
+- [ ] Classify the entries the sync does not label (`?unclassified=true`, alert `knowledge-unclassified`). Waits on: the owner.
+- [ ] Phases 2 to 6 (live data tools, router, verified answers, hybrid search with Voyage `voyage-4`, operation). Waits on: Claude, after the baseline.

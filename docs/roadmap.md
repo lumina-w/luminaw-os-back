@@ -41,9 +41,15 @@ What is still open in `luminaw-os-back`, as of 2026-12-07. Each item says what i
 - [ ] After the deploy, in the production web container: `python manage.py migrate` and `python manage.py seed_office_agents --align-autonomy` (orchestrator, reporting lines and roadmap autonomy levels). Waits on: the owner (SSH to the VPS).
 - [ ] Confirm which agents production has today (the owner sees 3). Waits on: the owner.
 
+### Waiting on the owner's review
+
+- [ ] Code owner approval (they touch workflows): #217 (engineering-standards v1.12.0 baseline) and #219 (path standard).
+- [ ] Major dependency updates Renovate does not merge by itself: Django 6 (#213), anthropic v2 (#212), `@lumina-w/dev-standards` v1 and v0.36 (#209, #208), postgres 19 (#206), pnpm 12.26 (#196), and GitHub Actions majors that also need code owner approval: checkout 7 (#197), build-push 7 (#200), login 4 (#201), setup-buildx 4 (#205).
+- [ ] engineering-standards upgrade pull requests of `lumina-w-release` (#222 v1.14.0, #224 v1.14.1) show as blocked although they should merge without approval. Waits on: Claude, to find the cause.
+
 ### Environments and sample data
 
-- [ ] #204: environment standard for local and dev, plus `manage.py seed` with fictitious data for every module (`os_ui/seed_data/`). Waits on: the owner's code owner approval (it touches workflows). After it merges, run the local stack from the `luminaw-os-back-dev` checkout with its own `.env.local` and `.env.dev`.
+- [ ] Run the local stack from the `luminaw-os-back-dev` checkout, with its own `.env.local` and `.env.dev`, and retire the `os-back-env` worktree (environment standard and sample data merged with #204). Waits on: Claude.
 - Local and dev hold fictitious data only (owner decision, 2026-12-07). Real data and real integrations (GitHub App, the Mikairo source, `INTEGRATIONS_*` keys) live only in production.
 - [ ] Slack integration: does not exist yet; define what the OS should show from Slack before building it. Waits on: the owner.
 

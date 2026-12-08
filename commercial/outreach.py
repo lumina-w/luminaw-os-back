@@ -20,6 +20,7 @@ from django.utils import timezone
 from pydantic import BaseModel, ConfigDict, Field
 
 from governance.models import Agent
+from knowledgebase.models import Entry
 from orchestration import claude, knowledge
 from os_ui.models import Lead
 from work.models import AgentMessage
@@ -135,7 +136,7 @@ def _context(lead):
     parts = []
     if product is not None:
         parts.append(f"Product: {product.name}\n{product.description}\n{product.public_description_es or product.public_description_en}")
-        parts.append(knowledge.context_for(product=product, query=product.name, limit_chars=CONTEXT_CHARS))
+        parts.append(knowledge.context_for(product=product, query=product.name, limit_chars=CONTEXT_CHARS, sources=[Entry.Source.GITHUB]))  # emails leave the company: product docs only
     elif lead.service is not None:
         parts.append(f"Service: {lead.service.name}\n{getattr(lead.service, 'description', '')}")
     return "\n\n".join(part for part in parts if part)

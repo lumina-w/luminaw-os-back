@@ -95,8 +95,12 @@ class OfflineReplayMiddleware:
                 record.response_body = response.content
                 record.content_type = response.get("Content-Type", "")
                 record.save(update_fields=["status_code", "response_body", "content_type"])
+            elif response.status_code >= 500:
+                # The view failed part way: undo whatever it wrote, so the retry the front sends
+                # later starts clean instead of repeating half a change.
+                transaction.set_rollback(True)
             else:
-                # A refused or failed write changed nothing to remember; a retry runs it again.
+                # A refused write changed nothing to remember; a retry runs it again.
                 record.delete()
         return response
 

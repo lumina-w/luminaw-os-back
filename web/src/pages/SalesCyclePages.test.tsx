@@ -1,13 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { CommercialSummary, Contract, Proposal } from '../types/api';
-import { ContractsPage, ProposalsPage, SalesOverviewPage } from './SalesCyclePages';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { CommercialSummary, Contract, Proposal } from '@/types/api';
+import { ContractsPage, ProposalsPage, SalesOverviewPage } from '@/pages/SalesCyclePages';
 
 const role = { current: 'owner' };
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { id: 1, role: role.current } } }),
 }));
 

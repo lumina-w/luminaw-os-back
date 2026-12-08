@@ -1,6 +1,6 @@
 import { Checkbox, Field, Input, Select, Text, Textarea } from '@lumina-w/w-ui';
-import { useLanguage } from '../../contexts/LanguageContext';
-import type { AgentRuntime, AgentSpec, WorkCatalog } from '../../types/api';
+import { useLanguage } from '@/contexts/LanguageContext';
+import type { AgentRuntime, AgentSpec, WorkCatalog } from '@/types/api';
 
 export const emptySpec: AgentSpec = {
   department: 'operations',

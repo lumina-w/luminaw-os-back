@@ -10,8 +10,8 @@ import {
   TextLink,
   type StatusTone,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RecordCards } from '../components/platform/RecordCards';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RecordCards } from '@/components/platform/RecordCards';
 import {
   AgentButton,
   Moves,
@@ -19,17 +19,17 @@ import {
   choices,
   useDates,
   useProductChoices,
-} from '../components/platform/shared';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
+} from '@/components/platform/shared';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import type {
   BrandAsset,
   DesignCatalogRow,
   DesignReview,
   DesignSystemRecord,
   TokenChange,
-} from '../types/api';
-import { useFetch } from './HubPages';
+} from '@/types/api';
+import { useFetch } from '@/pages/HubPages';
 
 /** Per design system: latest version, recent releases, token changes and the repositories that consume it. */
 export function DesignCatalogPage() {

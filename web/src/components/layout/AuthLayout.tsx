@@ -10,17 +10,19 @@ import {
 } from '@lumina-w/w-ui';
 import brandMark from '@lumina-w/w-ui/brands/lumina-w/icon-192.png';
 import { useEffect, useRef, useState } from 'react';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { useTheme } from '../../contexts/ThemeContext';
-import { LoadingPage } from './LoadingPage';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useTheme } from '@/contexts/ThemeContext';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 
 interface AuthLayoutProps {
   title: ReactNode;
   description: string;
   children: ReactNode;
+  /** `compact` gives the password reset form a fixed width; `regular` hugs the sign-in form. */
+  width?: 'regular' | 'compact';
 }
 
-export function AuthLayout({ title, description, children }: AuthLayoutProps) {
+export function AuthLayout({ title, description, children, width = 'regular' }: AuthLayoutProps) {
   const { t, toggleLocale } = useLanguage();
   const { theme, toggleTheme } = useTheme();
   const [changingPreference, setChangingPreference] = useState(false);
@@ -48,7 +50,12 @@ export function AuthLayout({ title, description, children }: AuthLayoutProps) {
       <LoadingPage active={changingPreference} />
       <Card
         as="section"
-        className="grid w-full min-w-0 max-w-(--w-breakpoint-sm) gap-(--w-space-6)"
+        padding="spacious"
+        className={`grid ${
+          width === 'compact'
+            ? 'w-[min(calc(var(--w-layout-panel-narrow)*1.375),100%)]'
+            : 'w-fit min-w-[min(var(--w-layout-panel-narrow),100%)] max-w-full'
+        } gap-(--w-space-6)`}
       >
         <header className="flex flex-wrap items-center justify-between gap-(--w-space-3)">
           <Logo brand="lumina-w" src={brandMark} product={t.productName} size="sm" />

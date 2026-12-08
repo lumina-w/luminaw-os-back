@@ -15,19 +15,19 @@ import {
   StatusBadge,
   Text,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RunDetailDialog } from '../components/work/RunDetailDialog';
-import { TaskDetailDialog } from '../components/work/TaskDetailDialog';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RunDetailDialog } from '@/components/work/RunDetailDialog';
+import { TaskDetailDialog } from '@/components/work/TaskDetailDialog';
 import {
   TaskFields,
   emptyTaskFields,
   paramsComplete,
   type TaskFieldsValue,
-} from '../components/work/TaskFields';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { RUN_TONES, apiMessage, useWorkOptions } from '../lib/work';
-import type { BusEvent, Run, Schedule, Trigger } from '../types/api';
+} from '@/components/work/TaskFields';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { RUN_TONES, apiMessage, useWorkOptions } from '@/lib/work';
+import type { BusEvent, Run, Schedule, Trigger } from '@/types/api';
 
 function useList<T>(url: string) {
   const [items, setItems] = useState<T[]>([]);

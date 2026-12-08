@@ -11,12 +11,12 @@ import {
   Text,
   type StatusTone,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RecordCards } from '../components/platform/RecordCards';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { apiMessage } from '../lib/work';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RecordCards } from '@/components/platform/RecordCards';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { apiMessage } from '@/lib/work';
 import type {
   CashFlowMonth,
   Client,
@@ -30,8 +30,8 @@ import type {
   Product,
   Profitability,
   SubscriptionRevenue,
-} from '../types/api';
-import { useFetch } from './HubPages';
+} from '@/types/api';
+import { useFetch } from '@/pages/HubPages';
 
 const list = <T,>(data: T[] | null) => (Array.isArray(data) ? data : []);
 

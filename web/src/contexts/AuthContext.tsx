@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { apiRequest, clearCsrfToken } from '../lib/api';
-import type { AuthState } from '../types/api';
+import { apiRequest, clearCsrfToken, requestNow } from '@/lib/api';
+import { SESSION_PATH, clearOfflineData, rememberSession } from '@/lib/offline';
+import { clearOutbox } from '@/lib/outbox';
+import type { AuthState } from '@/types/api';
 
 interface AuthContextValue {
   auth: AuthState;
@@ -26,7 +28,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshAuth = useCallback(async () => {
     try {
-      const data = await apiRequest<AuthState>('/api/v1/auth/me/');
+      const data = await apiRequest<AuthState>(SESSION_PATH);
+      // A session read back from the device is always signed in, so this answer came from the server.
+      if (!data.authenticated) void clearOfflineData();
       setAuth(data);
       return data;
     } catch {
@@ -39,10 +43,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void refreshAuth();
+    // A session opened from the device copy is confirmed with the server once it is reachable.
+    const recheck = () => void refreshAuth();
+    window.addEventListener('online', recheck);
+    return () => window.removeEventListener('online', recheck);
   }, [refreshAuth]);
 
+  useEffect(() => {
+    void rememberSession(auth).catch(() => {});
+  }, [auth]);
+
   const login = useCallback(async (email: string, password: string) => {
-    const data = await apiRequest<AuthState>('/api/v1/auth/login/', {
+    const data = await requestNow<AuthState>('/api/v1/auth/login/', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
@@ -55,6 +67,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     await apiRequest('/api/v1/auth/logout/', { method: 'POST' });
     clearCsrfToken();
+    clearOutbox();
+    await clearOfflineData();
     setAuth(DEFAULT_AUTH);
   }, []);
 

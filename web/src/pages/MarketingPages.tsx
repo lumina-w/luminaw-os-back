@@ -15,8 +15,8 @@ import {
   TextLink,
   type StatusTone,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RecordCards, type FieldSpec } from '../components/platform/RecordCards';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RecordCards, type FieldSpec } from '@/components/platform/RecordCards';
 import {
   AgentButton,
   Moves,
@@ -24,9 +24,9 @@ import {
   useDates,
   useProductChoices,
   type Move,
-} from '../components/platform/shared';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
+} from '@/components/platform/shared';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import type {
   Campaign,
   ChannelMetricRecord,
@@ -35,8 +35,8 @@ import type {
   MarketingAttribution,
   MarketingOverview,
   SocialAccount,
-} from '../types/api';
-import { useFetch } from './HubPages';
+} from '@/types/api';
+import { useFetch } from '@/pages/HubPages';
 
 const CONTENT_TONES: Record<ContentItem['status'], StatusTone> = {
   idea: 'neutral',

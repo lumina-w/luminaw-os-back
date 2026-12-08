@@ -11,12 +11,12 @@ import {
   Row,
   Text,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { apiMessage } from '../lib/work';
-import type { Briefing, KnowledgeHit, KnowledgeSource, Objective } from '../types/api';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { apiMessage } from '@/lib/work';
+import type { Briefing, KnowledgeHit, KnowledgeSource, Objective } from '@/types/api';
 
 /** The orchestrator's part of an objective: ask for a plan, review it, approve it, read the report. */
 export function ObjectivePlanPanel({

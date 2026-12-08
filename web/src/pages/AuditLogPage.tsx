@@ -11,10 +11,10 @@ import {
   Text,
   TextLink,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import type { ChangeAction, ChangeRecord } from '../types/api';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import type { ChangeAction, ChangeRecord } from '@/types/api';
 
 const ACTIONS: ChangeAction[] = [
   'create',

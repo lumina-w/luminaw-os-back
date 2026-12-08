@@ -1,21 +1,22 @@
 import { pageLoaderTiming } from '@lumina-w/w-ui';
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { AppShell } from './components/layout/AppShell';
-import { LoadingPage } from './components/layout/LoadingPage';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { LanguageProvider, useLanguage } from './contexts/LanguageContext';
-import { ThemeProvider } from './contexts/ThemeContext';
-import { ModulePage } from './components/layout/ModulePage';
-import { legacyRedirects, modules } from './navigation';
-import { AccountStatusPage } from './pages/AccountStatusPage';
-import { InvitePage } from './pages/InvitePage';
-import { LoginPage } from './pages/LoginPage';
-import { MfaSetupPage } from './pages/MfaSetupPage';
-import { MfaVerifyPage } from './pages/MfaVerifyPage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
-import { HandbookPage } from './pages/HandbookPage';
-import { ProfilePage } from './pages/ProfilePage';
+import { AppShell } from '@/components/layout/AppShell';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import { ModulePage } from '@/components/layout/ModulePage';
+import { legacyRedirects, modules } from '@/navigation';
+import { AccountStatusPage } from '@/pages/AccountStatusPage';
+import { InvitePage } from '@/pages/InvitePage';
+import { LoginPage } from '@/pages/LoginPage';
+import { MfaSetupPage } from '@/pages/MfaSetupPage';
+import { MfaVerifyPage } from '@/pages/MfaVerifyPage';
+import { ProductDetailPage } from '@/pages/ProductDetailPage';
+import { HandbookPage } from '@/pages/HandbookPage';
+import { ProfilePage } from '@/pages/ProfilePage';
 
 function ProtectedShell() {
   const { auth, loading } = useAuth();
@@ -42,6 +43,20 @@ function ProtectedShell() {
   return <AppShell />;
 }
 
+/**
+ * The two-factor pages only make sense for a signed-in session that still owes a code. A tab left
+ * on one after the session ended (or after the account changed) would post the code without a
+ * session and get a 403, so each page sends the person where their session actually stands.
+ */
+function MfaGate({ step }: { step: 'setup' | 'verify' }) {
+  const { auth } = useAuth();
+  if (!auth.authenticated) return <Navigate to="/login" replace />;
+  if (auth.mfa_verified) return <Navigate to="/" replace />;
+  const due = auth.mfa_enrolled ? 'verify' : 'setup';
+  if (step !== due) return <Navigate to={`/mfa/${due}`} replace />;
+  return step === 'setup' ? <MfaSetupPage /> : <MfaVerifyPage />;
+}
+
 export function AppRoutes() {
   const { loading } = useAuth();
   const location = useLocation();
@@ -63,8 +78,8 @@ export function AppRoutes() {
       <LoadingPage active={navigating} />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/mfa/setup" element={<MfaSetupPage />} />
-        <Route path="/mfa/verify" element={<MfaVerifyPage />} />
+        <Route path="/mfa/setup" element={<MfaGate step="setup" />} />
+        <Route path="/mfa/verify" element={<MfaGate step="verify" />} />
         <Route path="/invite/:token" element={<InvitePage />} />
         <Route element={<ProtectedShell />}>
           {modules.flatMap((module) =>
@@ -97,11 +112,13 @@ export function App() {
   return (
     <ThemeProvider>
       <LanguageProvider>
-        <AuthProvider>
-          <BrowserRouter>
-            <AppRoutes />
-          </BrowserRouter>
-        </AuthProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </AuthProvider>
+        </ToastProvider>
       </LanguageProvider>
     </ThemeProvider>
   );

@@ -1,17 +1,18 @@
+import { AttentionPanel } from '@/components/attention/AttentionPanel';
 import type { IconName } from '@lumina-w/w-ui';
 import type { ReactNode } from 'react';
 import { matchPath } from 'react-router-dom';
-import { AgentsPage } from './pages/AgentsPage';
-import { ApprovalsPage } from './pages/ApprovalsPage';
-import { AuditLogPage } from './pages/AuditLogPage';
+import { AgentsPage } from '@/pages/AgentsPage';
+import { ApprovalsPage } from '@/pages/ApprovalsPage';
+import { AuditLogPage } from '@/pages/AuditLogPage';
 import {
   AICostsPage,
   AutonomyPage,
   PromotionsPage,
   RunReviewsPage,
   WorkflowsPage,
-} from './pages/AutonomyPages';
-import { EventsPage, RunsPage, SchedulesPage, TriggersPage } from './pages/AutomationsPages';
+} from '@/pages/AutonomyPages';
+import { EventsPage, RunsPage, SchedulesPage, TriggersPage } from '@/pages/AutomationsPages';
 import {
   ExchangeRatesPage,
   ExpensesPage,
@@ -20,16 +21,16 @@ import {
   InvoicesPage,
   ProfitabilityPage,
   SubscriptionRevenuePage,
-} from './pages/FinancePages';
-import { HubIntegrationsPage, IntegrationActivityPage, RepositoriesPage } from './pages/HubPages';
-import { ClientsPage } from './pages/ClientsPage';
-import { DashboardPage } from './pages/DashboardPage';
+} from '@/pages/FinancePages';
+import { HubIntegrationsPage, IntegrationActivityPage, RepositoriesPage } from '@/pages/HubPages';
+import { ClientsPage } from '@/pages/ClientsPage';
+import { DashboardPage } from '@/pages/DashboardPage';
 import {
   BrandAssetsPage,
   DesignCatalogPage,
   DesignReviewsPage,
   TokenChangesPage,
-} from './pages/DesignPages';
+} from '@/pages/DesignPages';
 import {
   ArchitecturePage,
   DeploymentsPage,
@@ -37,11 +38,11 @@ import {
   ReleasesPage,
   StandardsPage,
   TechDebtPage,
-} from './pages/EngineeringPages';
-import { DecisionsPage, ExecutiveDashboardPage, KPIsPage } from './pages/ExecutivePages';
-import { IntegrationLimitsPage } from './pages/GovernancePages';
-import { ProductIntelligencePage, RoadmapPage } from './pages/IntelligencePages';
-import { KnowledgeAskPage, KnowledgeLibraryPage } from './pages/KnowledgeBasePages';
+} from '@/pages/EngineeringPages';
+import { DecisionsPage, ExecutiveDashboardPage, KPIsPage } from '@/pages/ExecutivePages';
+import { IntegrationLimitsPage } from '@/pages/GovernancePages';
+import { ProductIntelligencePage, RoadmapPage } from '@/pages/IntelligencePages';
+import { KnowledgeAskPage, KnowledgeLibraryPage } from '@/pages/KnowledgeBasePages';
 import {
   CancellationsPage,
   ChurnRiskPage,
@@ -51,7 +52,7 @@ import {
   SupportOverviewPage,
   SupportPolicyPage,
   TicketsPage,
-} from './pages/CustomerSuccessPages';
+} from '@/pages/CustomerSuccessPages';
 import {
   CampaignsPage,
   ChannelMetricsPage,
@@ -59,13 +60,13 @@ import {
   KeywordsPage,
   MarketingOverviewPage,
   SocialAccountsPage,
-} from './pages/MarketingPages';
+} from '@/pages/MarketingPages';
 import {
   AvailabilityPage,
   BackupsPage,
   DeploysPage,
   ObservabilityPage,
-} from './pages/OperationsPages';
+} from '@/pages/OperationsPages';
 import {
   AccessReviewsPage,
   AuditsPage,
@@ -74,11 +75,11 @@ import {
   RotationsPage,
   SecurityOverviewPage,
   VulnerabilitiesPage,
-} from './pages/SecurityPages';
-import { IntegrationsPage } from './pages/IntegrationsPage';
-import { ObjectivesPage } from './pages/ObjectivesPage';
-import { PipelinePage, RolesMatrixPage } from './pages/CommercialPages';
-import { KnowledgePage } from './pages/OrchestrationPages';
+} from '@/pages/SecurityPages';
+import { IntegrationsPage } from '@/pages/IntegrationsPage';
+import { ObjectivesPage } from '@/pages/ObjectivesPage';
+import { PipelinePage, RolesMatrixPage } from '@/pages/CommercialPages';
+import { KnowledgePage } from '@/pages/OrchestrationPages';
 import {
   AiCostPage,
   ChecklistPage,
@@ -91,28 +92,28 @@ import {
   ResourcesPage,
   SecurityAlertsPage,
   SubscriptionsPage,
-} from './pages/PlatformPages';
-import { CompanySettingsPage, DepartmentsPage, OfficeLivePage } from './pages/OfficePages';
-import { OfficeFloorPage } from './pages/OfficeFloorPage';
-import { InvitationsPage } from './pages/InvitationsPage';
-import { LeadsPage } from './pages/LeadsPage';
-import { OpportunitiesPage } from './pages/OpportunitiesPage';
-import { PeoplePage } from './pages/PeoplePage';
-import { ProcessesPage } from './pages/ProcessesPage';
-import { ProductsPage } from './pages/ProductsPage';
-import { BacklogPage, ProjectsPage, ProjectTeamPage, SprintsPage } from './pages/ProjectPages';
-import { PublicCatalogPage } from './pages/PublicCatalogPage';
+} from '@/pages/PlatformPages';
+import { CompanySettingsPage, DepartmentsPage, OfficeLivePage } from '@/pages/OfficePages';
+import { OfficeFloorPage } from '@/pages/OfficeFloorPage';
+import { InvitationsPage } from '@/pages/InvitationsPage';
+import { LeadsPage } from '@/pages/LeadsPage';
+import { OpportunitiesPage } from '@/pages/OpportunitiesPage';
+import { PeoplePage } from '@/pages/PeoplePage';
+import { ProcessesPage } from '@/pages/ProcessesPage';
+import { ProductsPage } from '@/pages/ProductsPage';
+import { BacklogPage, ProjectsPage, ProjectTeamPage, SprintsPage } from '@/pages/ProjectPages';
+import { PublicCatalogPage } from '@/pages/PublicCatalogPage';
 import {
   ContractsPage,
   DemosPage,
   ProposalsPage,
   ProposalTemplatesPage,
   SalesOverviewPage,
-} from './pages/SalesCyclePages';
-import { ServicesPage } from './pages/ServicesPage';
-import { TasksPage } from './pages/TasksPage';
-import { ToolsPage } from './pages/ToolsPage';
-import type { Section, UserSummary } from './types/api';
+} from '@/pages/SalesCyclePages';
+import { ServicesPage } from '@/pages/ServicesPage';
+import { TasksPage } from '@/pages/TasksPage';
+import { ToolsPage } from '@/pages/ToolsPage';
+import type { Section, UserSummary } from '@/types/api';
 
 export type GroupKey = 'direction' | 'technology' | 'business' | 'operations' | 'administration';
 
@@ -190,6 +191,12 @@ export const modules: ModuleDefinition[] = [
         element: <DepartmentsPage />,
       },
       { value: 'runs', path: '/office/runs', icon: 'cpu', element: <RunsPage scope="all" /> },
+      {
+        value: 'attention',
+        path: '/office/attention',
+        icon: 'bell',
+        element: <AttentionPanel />,
+      },
       {
         value: 'executive',
         path: '/office/executive',

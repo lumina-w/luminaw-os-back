@@ -47,10 +47,15 @@ export interface UserSummary {
 }
 
 /** `/api/v1/profile/details/`: read-only facts the profile shows beyond the summary. */
+export type DocumentType = 'cc' | 'ce' | 'ti' | 'pa' | 'ppt';
+
 export interface ProfileDetails {
   job_title: string;
-  department: string;
-  department_label: string;
+  id_document_type: DocumentType | '';
+  id_document: string;
+  phone: string;
+  birth_date: string | null;
+  departments: { key: string; label: string }[];
   all_products: boolean;
   products: { id: number; name: string }[];
   sections: Section[];
@@ -83,6 +88,13 @@ export interface ProfileActivityItem {
   object_label: string;
   note: string;
   at: string;
+}
+
+export interface ProfileActivityPage {
+  count: number;
+  page: number;
+  page_size: number;
+  results: ProfileActivityItem[];
 }
 
 export interface AuthState {
@@ -967,7 +979,7 @@ export interface Person {
   products: number[] | null;
   sections: Section[] | null;
   can_request_changes: boolean;
-  department: string;
+  departments: string[];
   job_title: string;
   mfa_enrolled: boolean;
   last_login: string | null;
@@ -2817,4 +2829,40 @@ export interface WorkflowOverview {
     inputs: Record<string, WorkflowInputSpec>;
   }[];
   runs: WorkflowRunRecord[];
+}
+
+export type AttentionSeverity = 'critical' | 'high' | 'medium' | 'low';
+export type AttentionArea = 'engineering' | 'security' | 'operations' | 'approvals' | 'work';
+
+export interface AttentionReason {
+  severity: AttentionSeverity;
+  action: string;
+  code: string;
+  params: Record<string, string | number | string[]>;
+}
+
+export interface AttentionItem {
+  key: string;
+  area: AttentionArea;
+  kind: string;
+  severity: AttentionSeverity;
+  action: string;
+  title: string;
+  url: string;
+  since: string;
+  product_id: number | null;
+  product_name: string;
+  repository: string;
+  number: number | null;
+  reasons: AttentionReason[];
+  snoozed_until: string | null;
+}
+
+export interface AttentionInbox {
+  generated_at: string;
+  total: number;
+  by_severity: Record<AttentionSeverity, number>;
+  by_area: Record<AttentionArea, number>;
+  by_product: { id: number | null; name: string; count: number }[];
+  items: AttentionItem[];
 }

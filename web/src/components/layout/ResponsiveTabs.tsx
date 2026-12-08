@@ -1,6 +1,6 @@
 import { Select, Tabs, type TabItem } from '@lumina-w/w-ui';
 import { useState } from 'react';
-import { useBreakpoint } from '../../hooks/useBreakpoint';
+import { useBreakpoint } from '@/hooks/useBreakpoint';
 
 interface ResponsiveTabsProps {
   items: TabItem[];

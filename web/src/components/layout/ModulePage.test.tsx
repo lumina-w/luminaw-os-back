@@ -1,12 +1,13 @@
+import { ToastProvider } from '@/contexts/ToastContext';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppRoutes } from '../../App';
-import { AuthProvider } from '../../contexts/AuthContext';
-import { LanguageProvider } from '../../contexts/LanguageContext';
-import { ThemeProvider } from '../../contexts/ThemeContext';
-import { activeTab, moduleByKey, moduleForPath } from '../../navigation';
+import { AppRoutes } from '@/App';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { activeTab, moduleByKey, moduleForPath } from '@/navigation';
 
 const emptyDashboard = {
   kpis: {
@@ -79,9 +80,11 @@ function renderAt(path: string) {
     <ThemeProvider>
       <LanguageProvider>
         <AuthProvider>
-          <MemoryRouter initialEntries={[path]}>
-            <AppRoutes />
-          </MemoryRouter>
+          <ToastProvider>
+            <MemoryRouter initialEntries={[path]}>
+              <AppRoutes />
+            </MemoryRouter>
+          </ToastProvider>
         </AuthProvider>
       </LanguageProvider>
     </ThemeProvider>,

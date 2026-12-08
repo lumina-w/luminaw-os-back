@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { apiRequest } from '../../lib/api';
+import { apiRequest } from '@/lib/api';
 
 /** Loads a profile endpoint again whenever `revision` changes; `failed` stays false while loading. */
 export function useProfileData<T>(path: string, revision: number) {
@@ -31,4 +31,20 @@ export function dateFormatter(locale: string, timeZone?: string) {
   } catch {
     return new Intl.DateTimeFormat(locale, options);
   }
+}
+
+/** Whole years lived on `today`, from an ISO date of birth (YYYY-MM-DD). */
+export function ageOn(birthDate: string, today = new Date()): number {
+  const [year, month, day] = birthDate.split('-').map(Number);
+  const age = today.getFullYear() - year;
+  const before =
+    today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day);
+  return before ? age - 1 : age;
+}
+
+/** A calendar date (no time) as the locale writes it; UTC so it never shifts a day. */
+export function formatBirthDate(birthDate: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(
+    new Date(`${birthDate}T00:00:00Z`),
+  );
 }

@@ -13,8 +13,8 @@ import {
   Text,
   type StatusTone,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RecordCards } from '../components/platform/RecordCards';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RecordCards } from '@/components/platform/RecordCards';
 import {
   AgentButton,
   Moves,
@@ -23,11 +23,11 @@ import {
   useDates,
   useProductChoices,
   type Move,
-} from '../components/platform/shared';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { apiMessage } from '../lib/work';
+} from '@/components/platform/shared';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { apiMessage } from '@/lib/work';
 import type {
   CancellationRecord,
   ChurnRiskRecord,
@@ -41,8 +41,8 @@ import type {
   Ticket,
   TicketMessageRecord,
   TicketPriority,
-} from '../types/api';
-import { useFetch } from './HubPages';
+} from '@/types/api';
+import { useFetch } from '@/pages/HubPages';
 
 const STATUS_TONES: Record<Ticket['status'], StatusTone> = {
   new: 'info',

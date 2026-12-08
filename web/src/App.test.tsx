@@ -2,20 +2,23 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppRoutes } from './App';
-import { AuthProvider } from './contexts/AuthContext';
-import { LanguageProvider } from './contexts/LanguageContext';
-import { ThemeProvider } from './contexts/ThemeContext';
+import { AppRoutes } from '@/App';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
 
 function renderApp(initialEntries: string[] = ['/']) {
   return render(
     <ThemeProvider>
       <LanguageProvider>
-        <AuthProvider>
-          <MemoryRouter initialEntries={initialEntries}>
-            <AppRoutes />
-          </MemoryRouter>
-        </AuthProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <MemoryRouter initialEntries={initialEntries}>
+              <AppRoutes />
+            </MemoryRouter>
+          </AuthProvider>
+        </ToastProvider>
       </LanguageProvider>
     </ThemeProvider>,
   );
@@ -165,6 +168,29 @@ describe('Lúmina W OS frontend', () => {
     await user.click(screen.getByRole('button', { name: /toggle theme/i }));
     expect(await screen.findByText('Loading...')).toBeInTheDocument();
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+  });
+
+  it('sends a two-factor page without a session back to sign in', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            authenticated: false,
+            mfa_verified: false,
+            mfa_enrolled: false,
+            user: null,
+          }),
+      }),
+    );
+
+    renderApp(['/mfa/verify']);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in to Lúmina W OS' }),
+    ).toBeInTheDocument();
   });
 
   it('renders localized WUI navigation without duplicate navbar links', async () => {

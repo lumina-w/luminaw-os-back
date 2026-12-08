@@ -2,12 +2,13 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { ProductCatalog, ProductDetail, ProductProfile } from '../types/api';
-import { ProductDetailPage } from './ProductDetailPage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import type { ProductCatalog, ProductDetail, ProductProfile } from '@/types/api';
+import { ProductDetailPage } from '@/pages/ProductDetailPage';
 
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { role: 'owner', permissions: { can_edit_crm: true } } } }),
 }));
 
@@ -198,11 +199,13 @@ function renderDetail(body: ProductDetail) {
   return render(
     <ThemeProvider>
       <LanguageProvider>
-        <MemoryRouter initialEntries={['/products/example-product']}>
-          <Routes>
-            <Route path="/products/:slug" element={<ProductDetailPage />} />
-          </Routes>
-        </MemoryRouter>
+        <ToastProvider>
+          <MemoryRouter initialEntries={['/products/example-product']}>
+            <Routes>
+              <Route path="/products/:slug" element={<ProductDetailPage />} />
+            </Routes>
+          </MemoryRouter>
+        </ToastProvider>
       </LanguageProvider>
     </ThemeProvider>,
   );
@@ -362,11 +365,13 @@ describe('ProductDetailPage links', () => {
     render(
       <ThemeProvider>
         <LanguageProvider>
-          <MemoryRouter initialEntries={['/products/example-product']}>
-            <Routes>
-              <Route path="/products/:slug" element={<ProductDetailPage />} />
-            </Routes>
-          </MemoryRouter>
+          <ToastProvider>
+            <MemoryRouter initialEntries={['/products/example-product']}>
+              <Routes>
+                <Route path="/products/:slug" element={<ProductDetailPage />} />
+              </Routes>
+            </MemoryRouter>
+          </ToastProvider>
         </LanguageProvider>
       </ThemeProvider>,
     );

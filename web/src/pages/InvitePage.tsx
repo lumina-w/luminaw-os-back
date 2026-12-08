@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Button, Field, Input, Notice, Text } from '@lumina-w/w-ui';
-import { AuthLayout } from '../components/layout/AuthLayout';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import type { AuthState, InvitableRole } from '../types/api';
+import { Button, Field, Input, Notice, PasswordInput, Text } from '@lumina-w/w-ui';
+import { Actions } from '@/components/auth/PasswordRecovery';
+import { AuthLayout } from '@/components/layout/AuthLayout';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import type { AuthState, InvitableRole } from '@/types/api';
 
 type InvitationPreview = { email: string; role: InvitableRole; expires_at: string };
 
@@ -88,7 +89,7 @@ export function InvitePage() {
       <form onSubmit={handleSubmit} className="grid gap-(--w-space-6)">
         {error && <Notice tone="danger">{error}</Notice>}
         <div className="grid gap-(--w-space-4) sm:grid-cols-2">
-          <Field label={i.firstName} required>
+          <Field label={i.firstName} placeholder={t.auth.placeholders.firstName} required>
             {(control) => (
               <Input
                 {...control}
@@ -100,7 +101,7 @@ export function InvitePage() {
               />
             )}
           </Field>
-          <Field label={i.lastName} required>
+          <Field label={i.lastName} placeholder={t.auth.placeholders.lastName} required>
             {(control) => (
               <Input
                 {...control}
@@ -113,29 +114,35 @@ export function InvitePage() {
             )}
           </Field>
         </div>
-        <Field label={t.auth.password} helper={i.passwordHint} required>
+        <Field
+          label={t.auth.password}
+          helper={i.passwordHint}
+          placeholder={t.auth.recovery.placeholders.password}
+          required
+        >
           {(control) => (
-            <Input
+            <PasswordInput
               {...control}
               name="password"
-              type="password"
+              revealLabel={t.auth.showPassword}
               autoComplete="new-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
           )}
         </Field>
-        <Button
-          type="submit"
-          icon="arrow-right"
-          disabled={!canSubmit}
-          disabledReason={t.common.completeFields}
-          loading={submitting}
-          loadingLabel={i.creating}
-          className="w-full"
-        >
-          {i.create}
-        </Button>
+        <Actions>
+          <Button
+            type="submit"
+            icon="arrow-right"
+            disabled={!canSubmit}
+            disabledReason={t.common.completeFields}
+            loading={submitting}
+            loadingLabel={i.creating}
+          >
+            {i.create}
+          </Button>
+        </Actions>
       </form>
     </AuthLayout>
   );

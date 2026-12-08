@@ -1,5 +1,5 @@
-import { localizeSeededText } from '../i18n/translations';
-import { LoadingPage } from '../components/layout/LoadingPage';
+import { localizeSeededText } from '@/i18n/translations';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 import { useEffect, useState } from 'react';
 import {
   Badge,
@@ -13,9 +13,9 @@ import {
   StatusBadge,
   Text,
 } from '@lumina-w/w-ui';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import type { IntegrationsOverview } from '../types/api';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import type { IntegrationsOverview } from '@/types/api';
 
 export function IntegrationsPage() {
   const { locale, t } = useLanguage();

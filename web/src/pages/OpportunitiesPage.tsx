@@ -1,5 +1,5 @@
-import { localizeSeededText } from '../i18n/translations';
-import { LoadingPage } from '../components/layout/LoadingPage';
+import { localizeSeededText } from '@/i18n/translations';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   Button,
@@ -15,13 +15,13 @@ import {
   StatusBadge,
   Text,
 } from '@lumina-w/w-ui';
-import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import { isPendingApproval, writeAccess } from '../lib/approvals';
-import { useWorkOptions } from '../lib/work';
-import type { Opportunity, Product, Service } from '../types/api';
+import { DeleteRecordDialog } from '@/components/records/DeleteRecordDialog';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import { isPendingApproval, writeAccess } from '@/lib/approvals';
+import { useWorkOptions } from '@/lib/work';
+import type { Opportunity, Product, Service } from '@/types/api';
 
 function today() {
   const date = new Date();

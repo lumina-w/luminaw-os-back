@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { apiRequest, clearCsrfToken } from './api';
+import { apiRequest, clearCsrfToken } from '@/lib/api';
 
 describe('apiRequest CSRF recovery', () => {
   afterEach(() => {

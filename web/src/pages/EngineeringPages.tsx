@@ -13,8 +13,8 @@ import {
   TextLink,
   type StatusTone,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RecordCards } from '../components/platform/RecordCards';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RecordCards } from '@/components/platform/RecordCards';
 import {
   AgentButton,
   Moves,
@@ -23,11 +23,11 @@ import {
   useDates,
   useProductChoices,
   useRepositoryChoices,
-} from '../components/platform/shared';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { apiMessage } from '../lib/work';
+} from '@/components/platform/shared';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { apiMessage } from '@/lib/work';
 import type {
   ArchitectureProposal,
   DeploymentRecord,
@@ -36,8 +36,8 @@ import type {
   StandardsResult,
   StandardsRule,
   TechDebtItem,
-} from '../types/api';
-import { CI_TONES, useFetch } from './HubPages';
+} from '@/types/api';
+import { CI_TONES, useFetch } from '@/pages/HubPages';
 
 export const DEPLOY_TONES: Record<string, StatusTone> = {
   success: 'success',

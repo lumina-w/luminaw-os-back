@@ -15,14 +15,14 @@ import {
   Text,
   Textarea,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { OBJECTIVE_TONES, apiMessage, useWorkOptions } from '../lib/work';
-import type { Objective, ObjectiveStatus } from '../types/api';
-import { ObjectivePlanPanel } from './OrchestrationPages';
-import { TasksPage } from './TasksPage';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { OBJECTIVE_TONES, apiMessage, useWorkOptions } from '@/lib/work';
+import type { Objective, ObjectiveStatus } from '@/types/api';
+import { ObjectivePlanPanel } from '@/pages/OrchestrationPages';
+import { TasksPage } from '@/pages/TasksPage';
 
 const STATUSES: ObjectiveStatus[] = [
   'draft',

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import {
   AvatarUpload,
   Button,
@@ -9,39 +9,64 @@ import {
   Figure,
   Heading,
   Input,
-  Notice,
   Select,
   Tabs,
   Text,
 } from '@lumina-w/w-ui';
-import { useAuth } from '../../contexts/AuthContext';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { apiRequest } from '../../lib/api';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useToast } from '@/contexts/ToastContext';
+import { apiRequest } from '@/lib/api';
 import type {
   AuthState,
+  DocumentType,
   MfaSetupPayload,
   ProfileDetails,
   ProfileSession,
   UserSummary,
-} from '../../types/api';
+} from '@/types/api';
 import {
   CODE_PATTERN,
   COMPANY_EMAIL_DOMAIN,
   CodeField,
-  failure,
-  fieldError,
-  type Outcome,
-} from './profileFields';
-import { dateFormatter, useProfileData } from './useProfileData';
+  DOCUMENT_TYPES,
+  EMAIL_PATTERN,
+  PHONE_PATTERN,
+  PHOTO_ACCEPT,
+  errorMessage,
+  onlyDocumentCharacters,
+  onlyNameCharacters,
+  onlyPhoneCharacters,
+  usernameOf,
+} from '@/components/profile/profileFields';
+import { ageOn, dateFormatter, useProfileData } from '@/components/profile/useProfileData';
 
 type ProfileEditDialogProps = {
   open: boolean;
-  /** Read-only facts already loaded by the page; the job title starts from here. */
+  /** Read-only facts already loaded by the page; the job title and document start from here. */
   details: ProfileDetails | null;
   onClose: () => void;
 };
 
 type Language = '' | 'en' | 'es';
+
+/** Every value the editor saves, across all of its tabs. */
+type ProfileForm = {
+  fullName: string;
+  jobTitle: string;
+  documentType: DocumentType | '';
+  documentNumber: string;
+  phone: string;
+  birthDate: string;
+  email: string;
+  emailCode: string;
+  language: Language;
+  timezone: string;
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+  passwordCode: string;
+};
 
 const TIME_ZONES: string[] =
   typeof Intl.supportedValuesOf === 'function'
@@ -51,6 +76,26 @@ const TIME_ZONES: string[] =
 /** Inputs sit in two columns, one on small screens. */
 const COLUMNS = 'grid gap-(--w-space-4) sm:grid-cols-2';
 const DIALOG = 'm-auto w-full max-w-(--w-breakpoint-md)';
+const PANEL = 'grid gap-(--w-space-6) pt-(--w-space-4)';
+
+function initialForm(user: UserSummary, details: ProfileDetails | null): ProfileForm {
+  return {
+    fullName: [user.first_name, user.last_name].filter(Boolean).join(' '),
+    jobTitle: details?.job_title ?? '',
+    documentType: details?.id_document_type ?? '',
+    documentNumber: details?.id_document ?? '',
+    phone: details?.phone ?? '',
+    birthDate: details?.birth_date ?? '',
+    email: user.email,
+    emailCode: '',
+    language: user.language ?? '',
+    timezone: user.timezone ?? 'America/Bogota',
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+    passwordCode: '',
+  };
+}
 
 function SectionTitle({ title, description }: { title: string; description?: string }) {
   return (
@@ -67,55 +112,31 @@ function SectionTitle({ title, description }: { title: string; description?: str
   );
 }
 
-function SaveButton({
-  loading,
-  disabled,
-  disabledReason,
-}: {
-  loading: boolean;
-  disabled: boolean;
-  disabledReason: string;
-}) {
-  const { t } = useLanguage();
-  return (
-    <Button
-      type="submit"
-      icon="check"
-      loading={loading}
-      loadingLabel={t.profile.saving}
-      disabled={disabled}
-      disabledReason={disabledReason}
-    >
-      {t.profile.save}
-    </Button>
-  );
-}
-
 /** Buttons of a dialog always sit on the right. */
 function Actions({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap justify-end gap-(--w-space-3)">{children}</div>;
 }
 
-/** The person as the navbar shows them, with the upload button on the avatar. */
-function PhotoSection({ user }: { user: UserSummary }) {
+/** The person as the navbar shows them, centred, with the upload button on the avatar. */
+function PhotoSection({ user, jobTitle }: { user: UserSummary; jobTitle: string }) {
   const { setAuthState } = useAuth();
   const { t } = useLanguage();
+  const { notify } = useToast();
   const p = t.profile;
   const [busy, setBusy] = useState<'upload' | 'remove' | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const name = user.full_name || user.username;
 
   async function upload(files: File[]) {
     const file = files[0];
     if (!file || busy) return;
-    setError(null);
     setBusy('upload');
     const body = new FormData();
     body.append('photo', file);
     try {
       setAuthState(await apiRequest<AuthState>('/api/v1/profile/photo/', { method: 'PUT', body }));
+      notify('success', p.savedTitle, p.photoSaved);
     } catch (err) {
-      setError(fieldError(err, 'photo') ?? p.photoError);
+      notify('danger', p.errorTitle, errorMessage(err, p.photoError));
     } finally {
       setBusy(null);
     }
@@ -123,12 +144,12 @@ function PhotoSection({ user }: { user: UserSummary }) {
 
   async function remove() {
     if (busy) return;
-    setError(null);
     setBusy('remove');
     try {
       setAuthState(await apiRequest<AuthState>('/api/v1/profile/photo/', { method: 'DELETE' }));
+      notify('success', p.savedTitle, p.photoRemoved);
     } catch {
-      setError(p.photoError);
+      notify('danger', p.errorTitle, p.photoError);
     } finally {
       setBusy(null);
     }
@@ -137,394 +158,315 @@ function PhotoSection({ user }: { user: UserSummary }) {
   const uploadProps = {
     size: 'xl' as const,
     uploadLabel: busy === 'upload' ? p.uploadingPhoto : p.changePhoto,
-    accept: 'image/jpeg,image/png,image/webp',
+    accept: PHOTO_ACCEPT,
     inputName: 'photo',
     busy: busy === 'upload',
     onFiles: upload,
+    onReject: () => notify('danger', p.fileTypeTitle, p.fileTypeError),
   };
 
   return (
-    <div className="grid gap-(--w-space-4)">
-      <div className="flex min-w-0 flex-wrap items-center gap-(--w-space-4)">
-        {user.photo_url ? (
-          <AvatarUpload src={user.photo_url} alt={name} name={name} {...uploadProps} />
-        ) : (
-          <AvatarUpload name={name} {...uploadProps} />
-        )}
-        <div className="grid min-w-0 flex-1">
-          <Text as="span" variant="label-md">
-            {name}
-          </Text>
-          <Text as="span" variant="caption" tone="secondary">
-            {p.roles[user.role ?? 'user']}
-          </Text>
-        </div>
-        {user.photo_url && (
-          <Button
-            type="button"
-            variant="tertiary"
-            loading={busy === 'remove'}
-            loadingLabel={p.removingPhoto}
-            onClick={remove}
-          >
-            {p.removePhoto}
-          </Button>
-        )}
-      </div>
-      {error && <Notice tone="danger">{error}</Notice>}
+    <div className="grid justify-items-center gap-(--w-space-2) text-center">
+      {user.photo_url ? (
+        <AvatarUpload src={user.photo_url} alt={name} name={name} {...uploadProps} />
+      ) : (
+        <AvatarUpload name={name} {...uploadProps} />
+      )}
+      <Text as="span" variant="label-md">
+        {name}
+      </Text>
+      {jobTitle && (
+        <Text as="span" variant="caption" tone="secondary">
+          {jobTitle}
+        </Text>
+      )}
+      <Text as="span" variant="caption-sm" tone="secondary">
+        {p.allowedFormats}
+      </Text>
+      {user.photo_url && (
+        <Button
+          type="button"
+          variant="tertiary"
+          loading={busy === 'remove'}
+          loadingLabel={p.removingPhoto}
+          onClick={remove}
+        >
+          {p.removePhoto}
+        </Button>
+      )}
     </div>
   );
 }
 
-function PersonalDataTab({ user, details }: { user: UserSummary; details: ProfileDetails | null }) {
-  const { setAuthState } = useAuth();
-  const { t, setLocale } = useLanguage();
-  const p = t.profile;
-  // Names, username, email and job title are company data: only the owner changes them.
-  const editable = user.role === 'owner';
-  const savedJobTitle = details?.job_title ?? '';
-  const savedLanguage: Language = user.language ?? '';
-  const savedTimezone = user.timezone ?? 'America/Bogota';
+type Locked = Record<string, never> | { disabled: true; disabledReason: string; readOnly: true };
 
-  const [firstName, setFirstName] = useState(user.first_name);
-  const [lastName, setLastName] = useState(user.last_name);
-  const [username, setUsername] = useState(user.username);
-  const [email, setEmail] = useState(user.email);
-  const [jobTitle, setJobTitle] = useState(savedJobTitle);
-  const [language, setLanguage] = useState<Language>(savedLanguage);
-  const [timezone, setTimezone] = useState(savedTimezone);
-  const [code, setCode] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const [outcome, setOutcome] = useState<Outcome>(null);
+type TabProps = {
+  form: ProfileForm;
+  set: (patch: Partial<ProfileForm>) => void;
+  /** Company and personal data: only the owner changes them. */
+  locked: Locked;
+};
 
-  const emailChanged = email.trim().toLowerCase() !== user.email.toLowerCase();
-  const emailInvalid =
-    emailChanged && !email.trim().toLowerCase().endsWith(`@${COMPANY_EMAIL_DOMAIN}`);
-  const usernameInvalid = username.trim().toLowerCase() === email.trim().toLowerCase();
-  const identityChanged =
-    emailChanged ||
-    firstName.trim() !== user.first_name ||
-    lastName.trim() !== user.last_name ||
-    username.trim() !== user.username ||
-    jobTitle.trim() !== savedJobTitle;
-  const preferencesChanged = language !== savedLanguage || timezone !== savedTimezone;
-  const changed = (editable && identityChanged) || preferencesChanged;
-  const complete =
-    !editable ||
-    (Boolean(firstName.trim() && username.trim() && email.trim()) &&
-      !emailInvalid &&
-      !usernameInvalid &&
-      (!emailChanged || CODE_PATTERN.test(code)));
-
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    if (!changed || !complete || saving) return;
-    setError(null);
-    setOutcome(null);
-    setSaving(true);
-    try {
-      const next = await apiRequest<AuthState>('/api/v1/profile/', {
-        method: 'PATCH',
-        body: JSON.stringify({
-          language,
-          timezone,
-          ...(editable && {
-            first_name: firstName.trim(),
-            last_name: lastName.trim(),
-            username: username.trim(),
-            job_title: jobTitle.trim(),
-          }),
-          ...(editable && emailChanged && { email: email.trim(), token: code }),
-        }),
-      });
-      setAuthState(next);
-      if (language) setLocale(language);
-      setOutcome({ tone: 'success', message: p.saved });
-    } catch (err) {
-      setError(err);
-      setOutcome(
-        failure(err, p.saveError, [
-          'first_name',
-          'last_name',
-          'username',
-          'email',
-          'job_title',
-          'language',
-          'timezone',
-        ]),
-      );
-    } finally {
-      setCode('');
-      setSaving(false);
-    }
-  }
-
-  const locked = editable ? {} : { disabled: true, disabledReason: p.ownerOnly, readOnly: true };
-
-  return (
-    <div className="grid gap-(--w-space-6) pt-(--w-space-4)">
-      <PhotoSection user={user} />
-
-      <Divider />
-
-      <form className="grid gap-(--w-space-6)" onSubmit={save}>
-        <div className="grid gap-(--w-space-4)">
-          <SectionTitle title={p.nameGroup} />
-          <div className={COLUMNS}>
-            <Field label={p.firstName} error={fieldError(error, 'first_name')} required>
-              {(control) => (
-                <Input
-                  {...control}
-                  {...locked}
-                  name="first_name"
-                  autoComplete="given-name"
-                  maxLength={150}
-                  value={firstName}
-                  onChange={(event) => setFirstName(event.target.value)}
-                />
-              )}
-            </Field>
-            <Field label={p.lastName} error={fieldError(error, 'last_name')}>
-              {(control) => (
-                <Input
-                  {...control}
-                  {...locked}
-                  name="last_name"
-                  autoComplete="family-name"
-                  maxLength={150}
-                  value={lastName}
-                  onChange={(event) => setLastName(event.target.value)}
-                />
-              )}
-            </Field>
-          </div>
-        </div>
-
-        <div className="grid gap-(--w-space-4)">
-          <SectionTitle title={p.accountGroup} />
-          <div className={COLUMNS}>
-            <Field
-              label={p.email}
-              error={emailInvalid ? p.emailDomain : fieldError(error, 'email')}
-              required
-            >
-              {(control) => (
-                <Input
-                  {...control}
-                  {...locked}
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-              )}
-            </Field>
-            <Field
-              label={p.username}
-              error={usernameInvalid ? p.usernameNotEmail : fieldError(error, 'username')}
-              required
-            >
-              {(control) => (
-                <Input
-                  {...control}
-                  {...locked}
-                  name="username"
-                  autoComplete="username"
-                  maxLength={150}
-                  value={username}
-                  onChange={(event) => setUsername(event.target.value)}
-                />
-              )}
-            </Field>
-            <Field label={p.jobTitle} error={fieldError(error, 'job_title')}>
-              {(control) => (
-                <Input
-                  {...control}
-                  {...locked}
-                  name="job_title"
-                  autoComplete="organization-title"
-                  maxLength={120}
-                  value={jobTitle}
-                  onChange={(event) => setJobTitle(event.target.value)}
-                />
-              )}
-            </Field>
-            <Field label={p.role}>
-              {(control) => (
-                <Input
-                  {...control}
-                  name="role"
-                  value={p.roles[user.role ?? 'user']}
-                  disabled
-                  disabledReason={p.roleHint}
-                  readOnly
-                />
-              )}
-            </Field>
-            {editable && emailChanged && (
-              <CodeField
-                value={code}
-                onChange={setCode}
-                error={fieldError(error, 'token') ? p.invalidCode : undefined}
-              />
-            )}
-          </div>
-        </div>
-
-        <div className="grid gap-(--w-space-4)">
-          <SectionTitle title={p.preferencesGroup} />
-          <div className={COLUMNS}>
-            <Field label={p.language} error={fieldError(error, 'language')}>
-              {(control) => (
-                <Select
-                  {...control}
-                  name="language"
-                  options={[
-                    { value: '', label: p.languageBrowser },
-                    { value: 'es', label: p.languages.es },
-                    { value: 'en', label: p.languages.en },
-                  ]}
-                  emptyText={t.common.noOptions}
-                  value={language}
-                  onValueChange={(next) => setLanguage(next as Language)}
-                />
-              )}
-            </Field>
-            <Field label={p.timezone} error={fieldError(error, 'timezone')}>
-              {(control) => (
-                <Select
-                  {...control}
-                  name="timezone"
-                  options={TIME_ZONES.map((zone) => ({ value: zone, label: zone }))}
-                  emptyText={t.common.noOptions}
-                  value={timezone}
-                  onValueChange={setTimezone}
-                />
-              )}
-            </Field>
-          </div>
-        </div>
-
-        {outcome && <Notice tone={outcome.tone}>{outcome.message}</Notice>}
-        <Actions>
-          <SaveButton
-            loading={saving}
-            disabled={!changed || !complete}
-            disabledReason={changed ? t.common.completeFields : p.noChanges}
-          />
-        </Actions>
-      </form>
-    </div>
-  );
-}
-
-function PasswordSection() {
-  const { setAuthState } = useAuth();
+function PersonalDataTab({ user, form, set, locked }: TabProps & { user: UserSummary }) {
   const { t } = useLanguage();
   const p = t.profile;
-  const [current, setCurrent] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmation, setConfirmation] = useState('');
-  const [code, setCode] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const [outcome, setOutcome] = useState<Outcome>(null);
-  const mismatch = confirmation !== '' && password !== confirmation;
-  const complete =
-    Boolean(current && password) && password === confirmation && CODE_PATTERN.test(code);
-
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    if (!complete || saving) return;
-    setError(null);
-    setOutcome(null);
-    setSaving(true);
-    try {
-      const next = await apiRequest<AuthState>('/api/v1/profile/password/', {
-        method: 'POST',
-        body: JSON.stringify({ current_password: current, new_password: password, token: code }),
-      });
-      setAuthState(next);
-      setCurrent('');
-      setPassword('');
-      setConfirmation('');
-      setOutcome({ tone: 'success', message: p.passwordUpdated });
-    } catch (err) {
-      setError(err);
-      setOutcome(failure(err, p.saveError, ['current_password', 'new_password']));
-    } finally {
-      setCode('');
-      setSaving(false);
-    }
-  }
-
+  const passport = form.documentType === 'pa';
   return (
-    <form className="grid gap-(--w-space-4)" onSubmit={save}>
+    <div className={PANEL}>
+      <PhotoSection user={user} jobTitle={form.jobTitle} />
+      <Divider />
+      <SectionTitle title={p.personalGroup} />
+      <div className={COLUMNS}>
+        <Field label={p.fullName} required>
+          {(control) => (
+            <Input
+              {...control}
+              {...locked}
+              name="full_name"
+              autoComplete="name"
+              maxLength={301}
+              value={form.fullName}
+              onChange={(event) => set({ fullName: onlyNameCharacters(event.target.value) })}
+            />
+          )}
+        </Field>
+        <Field label={p.documentType} required>
+          {(control) => (
+            <Select
+              {...control}
+              {...locked}
+              name="id_document_type"
+              options={DOCUMENT_TYPES.map((value) => ({ value, label: p.documentTypes[value] }))}
+              emptyText={t.common.noOptions}
+              value={form.documentType}
+              onValueChange={(next) =>
+                set({
+                  documentType: next as DocumentType,
+                  documentNumber: onlyDocumentCharacters(form.documentNumber, next === 'pa'),
+                })
+              }
+            />
+          )}
+        </Field>
+        <Field label={p.idDocument} required>
+          {(control) => (
+            <Input
+              {...control}
+              {...locked}
+              name="id_document"
+              inputMode={passport ? 'text' : 'numeric'}
+              maxLength={passport ? 20 : 15}
+              value={form.documentNumber}
+              onChange={(event) =>
+                set({ documentNumber: onlyDocumentCharacters(event.target.value, passport) })
+              }
+            />
+          )}
+        </Field>
+        <Field label={p.birthDate} required>
+          {(control) => (
+            <Input
+              {...control}
+              {...locked}
+              type="date"
+              name="birth_date"
+              autoComplete="bday"
+              max={new Date().toISOString().slice(0, 10)}
+              value={form.birthDate}
+              onChange={(event) => set({ birthDate: event.target.value })}
+            />
+          )}
+        </Field>
+        <Field label={p.age} required>
+          {(control) => (
+            <Input
+              {...control}
+              name="age"
+              value={
+                form.birthDate ? p.ageYears.replace('{years}', String(ageOn(form.birthDate))) : ''
+              }
+              disabled
+              disabledReason={p.ageFromBirthDate}
+              readOnly
+            />
+          )}
+        </Field>
+      </div>
+    </div>
+  );
+}
+
+function AccountTab({
+  user,
+  form,
+  set,
+  locked,
+  emailChanged,
+}: TabProps & { user: UserSummary; emailChanged: boolean }) {
+  const { t } = useLanguage();
+  const p = t.profile;
+  return (
+    <div className={PANEL}>
+      <SectionTitle title={p.accountGroup} />
+      <div className={COLUMNS}>
+        <Field label={p.email} required>
+          {(control) => (
+            <Input
+              {...control}
+              {...locked}
+              type="email"
+              name="email"
+              autoComplete="email"
+              maxLength={254}
+              value={form.email}
+              onChange={(event) => set({ email: event.target.value.replace(/\s/g, '') })}
+            />
+          )}
+        </Field>
+        <Field label={p.username} required>
+          {(control) => (
+            <Input
+              {...control}
+              name="username"
+              value={usernameOf(form.email)}
+              disabled
+              disabledReason={p.usernameFromEmail}
+              readOnly
+            />
+          )}
+        </Field>
+        <Field label={p.jobTitle} required>
+          {(control) => (
+            <Input
+              {...control}
+              {...locked}
+              name="job_title"
+              autoComplete="organization-title"
+              maxLength={120}
+              value={form.jobTitle}
+              onChange={(event) => set({ jobTitle: event.target.value })}
+            />
+          )}
+        </Field>
+        <Field label={p.phone} required>
+          {(control) => (
+            <Input
+              {...control}
+              {...locked}
+              type="tel"
+              name="phone"
+              autoComplete="tel"
+              inputMode="tel"
+              maxLength={20}
+              value={form.phone}
+              onChange={(event) => set({ phone: onlyPhoneCharacters(event.target.value) })}
+            />
+          )}
+        </Field>
+        <Field label={p.role} required>
+          {(control) => (
+            <Input
+              {...control}
+              name="role"
+              value={p.roles[user.role ?? 'user']}
+              disabled
+              disabledReason={p.roleHint}
+              readOnly
+            />
+          )}
+        </Field>
+        {emailChanged && (
+          <CodeField value={form.emailCode} onChange={(emailCode) => set({ emailCode })} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PreferencesTab({ form, set }: Omit<TabProps, 'locked'>) {
+  const { t } = useLanguage();
+  const p = t.profile;
+  return (
+    <div className={PANEL}>
+      <SectionTitle title={p.preferencesGroup} />
+      <div className={COLUMNS}>
+        <Field label={p.language} required>
+          {(control) => (
+            <Select
+              {...control}
+              name="language"
+              options={[
+                { value: '', label: p.languageBrowser },
+                { value: 'es', label: p.languages.es },
+                { value: 'en', label: p.languages.en },
+              ]}
+              emptyText={t.common.noOptions}
+              value={form.language}
+              onValueChange={(next) => set({ language: next as Language })}
+            />
+          )}
+        </Field>
+        <Field label={p.timezone} required>
+          {(control) => (
+            <Select
+              {...control}
+              name="timezone"
+              options={TIME_ZONES.map((zone) => ({ value: zone, label: zone }))}
+              emptyText={t.common.noOptions}
+              value={form.timezone}
+              onValueChange={(timezone) => set({ timezone })}
+            />
+          )}
+        </Field>
+      </div>
+    </div>
+  );
+}
+
+function PasswordSection({ form, set }: Omit<TabProps, 'locked'>) {
+  const { t } = useLanguage();
+  const p = t.profile;
+  const field = (
+    key: 'currentPassword' | 'newPassword' | 'confirmPassword',
+    label: string,
+    name: string,
+    autoComplete: string,
+  ) => (
+    <Field label={label}>
+      {(control) => (
+        <Input
+          {...control}
+          type="password"
+          name={name}
+          autoComplete={autoComplete}
+          value={form[key]}
+          onChange={(event) => set({ [key]: event.target.value })}
+        />
+      )}
+    </Field>
+  );
+  return (
+    <div className="grid gap-(--w-space-4)">
       <SectionTitle title={p.changePassword} description={p.changePasswordDesc} />
       <div className={COLUMNS}>
-        <Field label={p.currentPassword} error={fieldError(error, 'current_password')} required>
-          {(control) => (
-            <Input
-              {...control}
-              type="password"
-              name="current_password"
-              autoComplete="current-password"
-              value={current}
-              onChange={(event) => setCurrent(event.target.value)}
-            />
-          )}
-        </Field>
-        <Field label={p.newPassword} error={fieldError(error, 'new_password')} required>
-          {(control) => (
-            <Input
-              {...control}
-              type="password"
-              name="new_password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          )}
-        </Field>
-        <Field label={p.confirmPassword} error={mismatch ? p.passwordMismatch : undefined} required>
-          {(control) => (
-            <Input
-              {...control}
-              type="password"
-              name="confirm_password"
-              autoComplete="new-password"
-              value={confirmation}
-              onChange={(event) => setConfirmation(event.target.value)}
-            />
-          )}
-        </Field>
+        {field('currentPassword', p.currentPassword, 'current_password', 'current-password')}
+        {field('newPassword', p.newPassword, 'new_password', 'new-password')}
+        {field('confirmPassword', p.confirmPassword, 'confirm_password', 'new-password')}
         <CodeField
-          value={code}
-          onChange={setCode}
-          error={fieldError(error, 'token') ? p.invalidCode : undefined}
+          value={form.passwordCode}
+          onChange={(passwordCode) => set({ passwordCode })}
+          name="password_token"
         />
       </div>
-      {outcome && <Notice tone={outcome.tone}>{outcome.message}</Notice>}
-      <Actions>
-        <SaveButton
-          loading={saving}
-          disabled={!complete}
-          disabledReason={t.common.completeFields}
-        />
-      </Actions>
-    </form>
+    </div>
   );
 }
 
 function AuthenticatorSummary({
   enrolled,
-  notice,
   onChangeApp,
 }: {
   enrolled: boolean;
-  notice: Outcome;
   onChangeApp: () => void;
 }) {
   const { t } = useLanguage();
@@ -535,7 +477,6 @@ function AuthenticatorSummary({
       <Text variant="body-sm">
         {p.status}: {enrolled ? p.twoFactorOn : '-'}
       </Text>
-      {notice && <Notice tone={notice.tone}>{notice.message}</Notice>}
       <Actions>
         <Button type="button" variant="secondary" icon="shield-check" onClick={onChangeApp}>
           {p.replaceAuthenticator}
@@ -545,37 +486,125 @@ function AuthenticatorSummary({
   );
 }
 
-function SessionsSection() {
+function AuthenticatorForm({ onBack, onReplaced }: { onBack: () => void; onReplaced: () => void }) {
+  const { setAuthState } = useAuth();
+  const { t } = useLanguage();
+  const { notify } = useToast();
+  const p = t.profile;
+  const [setup, setSetup] = useState<MfaSetupPayload | null>(null);
+  const [code, setCode] = useState('');
+  const [newCode, setNewCode] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const request = new AbortController();
+    apiRequest<MfaSetupPayload>('/api/v1/profile/authenticator/', { signal: request.signal })
+      .then((data) => {
+        if (!request.signal.aborted) setSetup(data);
+      })
+      .catch(() => {
+        if (!request.signal.aborted) notify('danger', p.errorTitle, p.authenticatorLoadError);
+      });
+    return () => request.abort();
+  }, [notify, p.errorTitle, p.authenticatorLoadError]);
+
+  async function confirm(event: FormEvent) {
+    event.preventDefault();
+    if (!CODE_PATTERN.test(code) || !CODE_PATTERN.test(newCode) || saving) return;
+    setSaving(true);
+    try {
+      const next = await apiRequest<AuthState>('/api/v1/profile/authenticator/', {
+        method: 'POST',
+        body: JSON.stringify({ token: code, new_token: newCode }),
+      });
+      setAuthState(next);
+      notify('success', p.savedTitle, p.authenticatorReplaced);
+      onReplaced();
+    } catch (err) {
+      notify('danger', p.errorTitle, errorMessage(err, p.saveError));
+      setCode('');
+      setNewCode('');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className="grid gap-(--w-space-4) pt-(--w-space-4)" onSubmit={confirm}>
+      <Text variant="body-sm" tone="secondary">
+        {p.authenticatorDesc}
+      </Text>
+      {setup && (
+        <div className="grid justify-items-center gap-(--w-space-3)">
+          <Figure
+            className="w-full bg-(--w-palette-white) sm:w-1/2"
+            src={`data:image/svg+xml,${encodeURIComponent(setup.qr_svg)}`}
+            alt={t.auth.mfaQrAlt}
+            ratio="1/1"
+            loading="eager"
+          />
+          <Text className="min-w-0 break-all">
+            {t.auth.mfaManualKey} <Code>{setup.secret}</Code>
+          </Text>
+        </div>
+      )}
+      <div className={COLUMNS}>
+        <CodeField value={code} onChange={setCode} label={p.currentAppCode} />
+        <CodeField value={newCode} onChange={setNewCode} name="new_token" label={p.newAppCode} />
+      </div>
+      <Actions>
+        <Button type="button" variant="secondary" icon="x" onClick={onBack}>
+          {t.common.cancel}
+        </Button>
+        <Button
+          type="submit"
+          icon="check"
+          loading={saving}
+          loadingLabel={p.saving}
+          disabled={!setup || !CODE_PATTERN.test(code) || !CODE_PATTERN.test(newCode)}
+          disabledReason={t.common.completeFields}
+        >
+          {p.save}
+        </Button>
+      </Actions>
+    </form>
+  );
+}
+
+function SessionsTab() {
   const { auth } = useAuth();
   const { locale, t } = useLanguage();
+  const { notify } = useToast();
   const p = t.profile;
   const [revision, setRevision] = useState(0);
   const [ending, setEnding] = useState<number | null>(null);
-  const [endFailed, setEndFailed] = useState(false);
   const sessions = useProfileData<ProfileSession[]>('/api/v1/profile/sessions/', revision);
   const dates = dateFormatter(locale, auth.user?.timezone);
+  const rows = Array.isArray(sessions.data) ? sessions.data : [];
+
+  useEffect(() => {
+    if (sessions.failed) notify('danger', p.errorTitle, p.sessionsLoadError);
+  }, [sessions.failed, notify, p.errorTitle, p.sessionsLoadError]);
 
   async function end(session: ProfileSession) {
     if (ending !== null) return;
-    setEndFailed(false);
     setEnding(session.id);
     try {
       await apiRequest(`/api/v1/profile/sessions/${session.id}/`, { method: 'DELETE' });
+      notify('success', p.savedTitle, p.sessionEnded);
       setRevision((value) => value + 1);
-    } catch {
-      setEndFailed(true);
+    } catch (err) {
+      notify('danger', p.errorTitle, errorMessage(err, p.endSessionError));
     } finally {
       setEnding(null);
     }
   }
 
   return (
-    <div className="grid gap-(--w-space-4)">
+    <div className={PANEL}>
       <SectionTitle title={p.sessions} description={p.sessionsDesc} />
-      {sessions.failed && <Notice tone="danger">{p.sessionsLoadError}</Notice>}
-      {endFailed && <Notice tone="danger">{p.endSessionError}</Notice>}
       <ul className="grid gap-(--w-space-3)">
-        {(Array.isArray(sessions.data) ? sessions.data : []).map((session) => (
+        {rows.map((session) => (
           <li key={session.id} className="flex flex-wrap items-center gap-(--w-space-3)">
             <div className="grid min-w-0 flex-1">
               <Text as="span" variant="label-md" className="wrap-anywhere">
@@ -592,13 +621,12 @@ function SessionsSection() {
             ) : (
               <Button
                 type="button"
-                variant="secondary"
-                icon="sign-out"
+                variant="tertiary"
                 loading={ending === session.id}
                 loadingLabel={p.endingSession}
                 onClick={() => void end(session)}
               >
-                {p.endSession}
+                {p.endOnDevice}
               </Button>
             )}
           </li>
@@ -608,126 +636,128 @@ function SessionsSection() {
   );
 }
 
-function AuthenticatorForm({ onBack, onReplaced }: { onBack: () => void; onReplaced: () => void }) {
-  const { setAuthState } = useAuth();
-  const { t } = useLanguage();
+/**
+ * Edits the signed-in person's own account in short tabs, so the dialog hugs its content instead
+ * of scrolling. One "Save changes" button under the tabs saves every tab at once. The photo
+ * uploads on its own and sessions end on their own. Changing the authenticator app opens a dialog
+ * in its place; closing that one goes back to the editor. Every outcome is a toast.
+ */
+export function ProfileEditDialog({ open, details, onClose }: ProfileEditDialogProps) {
+  const { auth, setAuthState } = useAuth();
+  const { t, setLocale } = useLanguage();
+  const { notify } = useToast();
   const p = t.profile;
-  const [setup, setSetup] = useState<MfaSetupPayload | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [code, setCode] = useState('');
-  const [newCode, setNewCode] = useState('');
+  const user = auth.user;
+  const [tab, setTab] = useState('personal');
+  const [view, setView] = useState<'editor' | 'authenticator'>('editor');
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const [outcome, setOutcome] = useState<Outcome>(null);
+  const saved = useMemo(() => (user ? initialForm(user, details) : null), [user, details]);
+  const [form, setForm] = useState<ProfileForm | null>(saved);
 
   useEffect(() => {
-    const request = new AbortController();
-    apiRequest<MfaSetupPayload>('/api/v1/profile/authenticator/', { signal: request.signal })
-      .then((data) => {
-        if (!request.signal.aborted) setSetup(data);
-      })
-      .catch(() => {
-        if (!request.signal.aborted) setLoadFailed(true);
-      });
-    return () => request.abort();
-  }, []);
+    if (open) {
+      setForm(saved);
+    } else {
+      setTab('personal');
+      setView('editor');
+    }
+    // Start from the saved values each time the editor opens, not on every save.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
-  async function confirm(event: FormEvent) {
+  if (!user || !form || !saved) return null;
+  const owner = user.role === 'owner';
+  const locked: Locked = owner
+    ? {}
+    : { disabled: true, disabledReason: p.ownerOnly, readOnly: true };
+  const set = (patch: Partial<ProfileForm>) =>
+    setForm((current) => current && { ...current, ...patch });
+  const emailChanged = form.email.trim().toLowerCase() !== user.email.toLowerCase();
+  const passwordStarted = Boolean(
+    form.currentPassword || form.newPassword || form.confirmPassword || form.passwordCode,
+  );
+  const changed = (Object.keys(form) as (keyof ProfileForm)[]).some(
+    (key) => form[key] !== saved[key],
+  );
+
+  /** The first reason the form cannot be saved, or null. */
+  function problem(values: ProfileForm): string | null {
+    if (owner) {
+      if (values.fullName.trim().split(/\s+/).length < 2) return p.incompleteName;
+      if (
+        !values.jobTitle.trim() ||
+        !values.documentType ||
+        !values.documentNumber ||
+        !values.birthDate
+      )
+        return t.common.completeFields;
+      if (!PHONE_PATTERN.test(values.phone.trim())) return p.invalidPhone;
+      if (!EMAIL_PATTERN.test(values.email.trim())) return p.invalidEmail;
+      if (!values.email.trim().toLowerCase().endsWith(`@${COMPANY_EMAIL_DOMAIN}`))
+        return p.emailDomain;
+      if (emailChanged && !CODE_PATTERN.test(values.emailCode)) return t.common.completeCode;
+    }
+    if (passwordStarted) {
+      if (!values.currentPassword || !values.newPassword) return t.common.completeFields;
+      if (values.newPassword !== values.confirmPassword) return p.passwordMismatch;
+      if (!CODE_PATTERN.test(values.passwordCode)) return t.common.completeCode;
+    }
+    return null;
+  }
+
+  async function save(event: FormEvent) {
     event.preventDefault();
-    if (!CODE_PATTERN.test(code) || !CODE_PATTERN.test(newCode) || saving) return;
-    setError(null);
-    setOutcome(null);
+    if (!form || saving || !changed) return;
+    const reason = problem(form);
+    if (reason) {
+      notify('danger', p.errorTitle, reason);
+      return;
+    }
     setSaving(true);
     try {
-      const next = await apiRequest<AuthState>('/api/v1/profile/authenticator/', {
-        method: 'POST',
-        body: JSON.stringify({ token: code, new_token: newCode }),
+      const body: Record<string, unknown> = { language: form.language, timezone: form.timezone };
+      if (owner) {
+        Object.assign(body, {
+          full_name: form.fullName.trim().replace(/\s+/g, ' '),
+          job_title: form.jobTitle.trim(),
+          id_document_type: form.documentType,
+          id_document: form.documentNumber,
+          phone: form.phone.trim(),
+          birth_date: form.birthDate,
+          email: form.email.trim(),
+        });
+        if (emailChanged) body.token = form.emailCode;
+      }
+      let next = await apiRequest<AuthState>('/api/v1/profile/', {
+        method: 'PATCH',
+        body: JSON.stringify(body),
       });
+      if (passwordStarted) {
+        next = await apiRequest<AuthState>('/api/v1/profile/password/', {
+          method: 'POST',
+          body: JSON.stringify({
+            current_password: form.currentPassword,
+            new_password: form.newPassword,
+            token: form.passwordCode,
+          }),
+        });
+      }
       setAuthState(next);
-      onReplaced();
+      if (form.language) setLocale(form.language);
+      set({
+        emailCode: '',
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: '',
+        passwordCode: '',
+      });
+      notify('success', p.savedTitle, passwordStarted ? p.passwordUpdated : p.saved);
     } catch (err) {
-      setError(err);
-      setOutcome(failure(err, p.saveError, ['new_token']));
-      setCode('');
-      setNewCode('');
+      notify('danger', p.errorTitle, errorMessage(err, p.saveError));
     } finally {
       setSaving(false);
     }
   }
-
-  return (
-    <form className="grid gap-(--w-space-4) pt-(--w-space-4)" onSubmit={confirm}>
-      <Text variant="body-sm" tone="secondary">
-        {p.authenticatorDesc}
-      </Text>
-      {loadFailed && <Notice tone="danger">{p.authenticatorLoadError}</Notice>}
-      {setup && (
-        <div className="grid justify-items-center gap-(--w-space-3)">
-          <Figure
-            className="w-full bg-(--w-palette-white) sm:w-1/2"
-            src={`data:image/svg+xml,${encodeURIComponent(setup.qr_svg)}`}
-            alt={t.auth.mfaQrAlt}
-            ratio="1/1"
-            loading="eager"
-          />
-          <Text className="min-w-0 break-all">
-            {t.auth.mfaManualKey} <Code>{setup.secret}</Code>
-          </Text>
-        </div>
-      )}
-      <div className={COLUMNS}>
-        <CodeField
-          value={code}
-          onChange={setCode}
-          label={p.currentAppCode}
-          error={fieldError(error, 'token') ? p.invalidCode : undefined}
-        />
-        <CodeField
-          value={newCode}
-          onChange={setNewCode}
-          name="new_token"
-          label={p.newAppCode}
-          error={fieldError(error, 'new_token') ? p.invalidNewCode : undefined}
-        />
-      </div>
-      {outcome && <Notice tone={outcome.tone}>{outcome.message}</Notice>}
-      <Actions>
-        <Button type="button" variant="secondary" icon="x" onClick={onBack}>
-          {t.common.cancel}
-        </Button>
-        <SaveButton
-          loading={saving}
-          disabled={!setup || !CODE_PATTERN.test(code) || !CODE_PATTERN.test(newCode)}
-          disabledReason={t.common.completeFields}
-        />
-      </Actions>
-    </form>
-  );
-}
-
-/**
- * Edits the signed-in person's own account: personal data in one tab, sign-in security in the
- * other. Changing the authenticator app opens a dialog stacked in its place; closing that one
- * goes back to the editor.
- */
-export function ProfileEditDialog({ open, details, onClose }: ProfileEditDialogProps) {
-  const { auth } = useAuth();
-  const { t } = useLanguage();
-  const p = t.profile;
-  const [tab, setTab] = useState('personal');
-  const [view, setView] = useState<'editor' | 'authenticator'>('editor');
-  const [authNotice, setAuthNotice] = useState<Outcome>(null);
-
-  useEffect(() => {
-    if (!open) {
-      setTab('personal');
-      setView('editor');
-      setAuthNotice(null);
-    }
-  }, [open]);
-
-  const user = auth.user;
-  if (!user) return null;
 
   return (
     <>
@@ -744,40 +774,74 @@ export function ProfileEditDialog({ open, details, onClose }: ProfileEditDialogP
         {/* Mounted while the editor is open, also behind the authenticator dialog, so typed
             values survive that detour but never a close. */}
         {open && (
-          <Tabs
-            label={p.editProfile}
-            value={tab}
-            onValueChange={setTab}
-            items={[
-              {
-                value: 'personal',
-                label: p.personalTab,
-                icon: 'user-check',
-                content: <PersonalDataTab user={user} details={details} />,
-              },
-              {
-                value: 'security',
-                label: p.securityTab,
-                icon: 'shield-check',
-                content: (
-                  <div className="grid gap-(--w-space-6) pt-(--w-space-4)">
-                    <PasswordSection />
-                    <Divider />
-                    <AuthenticatorSummary
-                      enrolled={auth.mfa_enrolled}
-                      notice={authNotice}
-                      onChangeApp={() => {
-                        setAuthNotice(null);
-                        setView('authenticator');
-                      }}
+          <form className="grid gap-(--w-space-6)" onSubmit={save} noValidate>
+            <Tabs
+              label={p.editProfile}
+              value={tab}
+              onValueChange={setTab}
+              items={[
+                {
+                  value: 'personal',
+                  label: p.personalTab,
+                  icon: 'user-check',
+                  content: <PersonalDataTab user={user} form={form} set={set} locked={locked} />,
+                },
+                {
+                  value: 'account',
+                  label: p.accountTab,
+                  icon: 'user',
+                  content: (
+                    <AccountTab
+                      user={user}
+                      form={form}
+                      set={set}
+                      locked={locked}
+                      emailChanged={emailChanged}
                     />
-                    <Divider />
-                    <SessionsSection />
-                  </div>
-                ),
-              },
-            ]}
-          />
+                  ),
+                },
+                {
+                  value: 'preferences',
+                  label: p.preferencesTab,
+                  icon: 'globe',
+                  content: <PreferencesTab form={form} set={set} />,
+                },
+                {
+                  value: 'security',
+                  label: p.securityTab,
+                  icon: 'shield-check',
+                  content: (
+                    <div className={PANEL}>
+                      <PasswordSection form={form} set={set} />
+                      <Divider />
+                      <AuthenticatorSummary
+                        enrolled={auth.mfa_enrolled}
+                        onChangeApp={() => setView('authenticator')}
+                      />
+                    </div>
+                  ),
+                },
+                {
+                  value: 'sessions',
+                  label: p.sessionsTab,
+                  icon: 'list',
+                  content: <SessionsTab />,
+                },
+              ]}
+            />
+            <Actions>
+              <Button
+                type="submit"
+                icon="check"
+                loading={saving}
+                loadingLabel={p.saving}
+                disabled={!changed}
+                disabledReason={p.noChanges}
+              >
+                {p.save}
+              </Button>
+            </Actions>
+          </form>
         )}
       </Dialog>
       <Dialog
@@ -794,7 +858,7 @@ export function ProfileEditDialog({ open, details, onClose }: ProfileEditDialogP
           <AuthenticatorForm
             onBack={() => setView('editor')}
             onReplaced={() => {
-              setAuthNotice({ tone: 'success', message: p.authenticatorReplaced });
+              setTab('security');
               setView('editor');
             }}
           />

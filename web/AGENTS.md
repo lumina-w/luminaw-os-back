@@ -11,7 +11,7 @@ machine or in CI, follows [`.agents/agent-standard.md`](.agents/agent-standard.m
 the Lúmina W agent standard (branches, commits, verification, collision
 checks, PRs, merge limits, docs, developing inside the container). It is a
 byte-for-byte copy of `docs/agent-standard.md` in
-`lumina-w/engineering-standards` (`v0.23.0`): never edit it here; change it
+`lumina-w/engineering-standards` (`v1.4.0`): never edit it here; change it
 there and recopy it. This file and `CLAUDE.md` add only what is specific to
 this repo and win where they overlap.
 
@@ -27,7 +27,7 @@ v4, and `@lumina-w/w-ui`.
 2. Branch from `dev` using `<type>/<short-kebab-case-description>`.
 3. Implement, then run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
    `pnpm test`, and `pnpm build` in the dev image
-   (`docker compose run --rm web <command>`).
+   (`docker compose --env-file .env.local run --rm web <command>`).
 4. Commit using Conventional Commits with a mandatory scope (<= 72 chars, no
    em dashes), push the task branch, and open a PR against `dev`.
 

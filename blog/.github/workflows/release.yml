@@ -23,7 +23,7 @@ permissions: {}
 
 jobs:
   release:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-release.yml@v1.15.5
+    uses: lumina-w/engineering-standards/.github/workflows/shared-release.yml@v1.15.6
     permissions:
       contents: write
     with:

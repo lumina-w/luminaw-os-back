@@ -4,6 +4,36 @@ The phased plan of the business operating system (governance, virtual office, AI
 
 - [ ] Implement the [roles, permissions, invitations and approvals](roles-and-permissions.md).
 
+## Contents
+
+<!-- toc -->
+- [Product data synchronization](#product-data-synchronization)
+  - [Done](#done)
+  - [Next](#next)
+  - [Constraints](#constraints)
+- [Open work](#open-work)
+  - [Promotion to production](#promotion-to-production)
+  - [Environments and sample data](#environments-and-sample-data)
+  - [Offline sync](#offline-sync)
+  - [Notifications](#notifications)
+  - [WhatsApp sales agent (Bird)](#whatsapp-sales-agent-bird)
+  - [Email sales agent](#email-sales-agent)
+  - [Orchestrator and agent hierarchy](#orchestrator-and-agent-hierarchy)
+  - [Knowledge (RAG)](#knowledge-rag)
+- [Engineering standards adoption (audit 2026-12-07)](#engineering-standards-adoption-audit-2026-12-07)
+  - [2. Enforcement layers](#2-enforcement-layers)
+  - [3. Path standard](#3-path-standard)
+  - [4. Pull request flow into dev](#4-pull-request-flow-into-dev)
+  - [5. Promotion and release](#5-promotion-and-release)
+  - [6. Delivery](#6-delivery)
+  - [7. Container dependencies](#7-container-dependencies)
+  - [8. AI agents](#8-ai-agents)
+  - [10. Environment and API reference](#10-environment-and-api-reference)
+  - [Documentation standard](#documentation-standard)
+  - [Security testing](#security-testing)
+  - [React design system](#react-design-system)
+<!-- tocstop -->
+
 ## Product data synchronization
 
 Design: pulled transactional outbox plus reconciliation, as fixed by the Lúmina W integration standard (LW-STD-IPI 1.0.2) and its contract. Lúmina OS pulls; products never call it and Lúmina OS never connects to a product database.
@@ -85,3 +115,61 @@ Phases in [rag-roadmap.md](/docs/rag-roadmap.md); phases 0 and 1 merged in `dev`
 - [ ] Load them in production and run the baseline: `python manage.py load_eval_cases <csv>` and `python manage.py evaluate_knowledge --full`. Waits on: the questions and production deploy.
 - [ ] Classify the entries the sync does not label (`?unclassified=true`, alert `knowledge-unclassified`). Waits on: the owner.
 - [ ] Phases 2 to 6 (live data tools, router, verified answers, hybrid search with Voyage `voyage-4`, operation). Waits on: Claude, after the baseline.
+
+## Engineering standards adoption (audit 2026-12-07)
+
+Read-only audit of this repository against engineering-standards v1.14.1, taken on 2026-12-08 (UTC). Each item is a gap to close, normally through the repository's `Adopt engineering-standards` issue. Branch protection details (reviews, admins, push allowlist) could not be read and are not listed.
+
+### 2. Enforcement layers
+
+- [ ] Layer 1 has two sources: `.devcontainer/install-standards.sh` `STANDARDS_REF=v1.14.0` (OK, #224 moves it to v1.14.1) but `package.json` still pins `"@lumina-w/dev-standards": "github:lumina-w/engineering-standards#v0.31.0"`; Renovate PRs #208 (v0.36.0) and #209 (v1) are open and not merging. Fix: bump or drop the `package.json` dependency so only the devcontainer installs hooks. Hook behaviour not run locally.
+
+### 3. Path standard
+
+- [ ] No `shared-no-parent-paths.yml` caller (`paths` job). Agent PR #219 `refactor(core): adopt the path standard` open. Fix: merge #219 and make `paths` required.
+- [ ] ruff `TID252` / `ban-relative-imports = "all"` not configured (`pyproject.toml` has no `[tool.ruff]`). Today 0 relative Python imports (`git grep '^\s*from \.'`). Fix: add the ruff setting.
+
+### 4. Pull request flow into dev
+
+- [ ] `validate-pr-base.yml` missing `auto_merge_enabled`.
+- [ ] `ci / gate` comes from local `product-ci.yml` (Django checks and tests inside the `dev` image, then runtime build) instead of `shared-ci-django.yml` with `test-image-target: dev`. Works (runs green) but is a local copy of a released shared workflow. Fix: call `shared-ci-django.yml`.
+- [ ] gitleaks only on `pull_request`.
+- [ ] No `update-behind-prs.yml` (0.36.0 Adoption). Fix: add the caller from `docs/shared-workflows.md`.
+- [ ] No Claude Code Review caller (`lumina-w/agents` `shared-claude-code-review.yml`). Fix: add the caller.
+
+### 5. Promotion and release
+
+- [ ] No `release.yml` with `shared-release-flow.yml` + `shared-release-image-tags.yml`; no tags or releases. Fix: add the caller of 1.12.0/1.13.0.
+
+### 6. Delivery
+
+- [ ] `cd.yml` is a local build/Trivy/push job (`actions/checkout@v4`, `docker/build-push-action@v6`, `docker/login-action@v3`) instead of `shared-cd-docker-publish.yml`. Trivy step is equivalent (CRITICAL,HIGH, ignore-unfixed, exit 1). Fix: call the shared workflow.
+
+### 7. Container dependencies
+
+- [ ] Two lockfiles: `uv.lock` and `pnpm-lock.yaml` (the latter for the Tailwind `assets` stage); the standard says one lockfile. Fix: record the exception or move CSS to the library.
+
+### 8. AI agents
+
+- [ ] Adoption issue #211: 8 sections pending. The dev agent run `47931283503` finished without a PR (comment on #211); agent PR #217 `complete the engineering-standards v1.12.0 baseline` open. Fix: land #217 and the remaining sections.
+
+### 10. Environment and API reference
+
+- [ ] Local hostnames do not follow `{role}.{product}.localhost`: `compose.yml` alias `luminaw-os-back.localhost`, `.env.example` `DJANGO_ALLOWED_HOSTS=...luminaw-os-back.localhost`, `DJANGO_CSRF_TRUSTED_ORIGINS=http://luminaw-os-front.localhost:5173` (expected `api.os.localhost`, `app.os.localhost`). Port 8001 OK. Agent PR #204 open. Fix: merge #204.
+- [ ] No committed `openapi.yaml` at the root (only `contract/*/v1/openapi.yaml` for integrations) and `SPECTACULAR_SETTINGS["VERSION"] = "1.0.0"` is hard-coded (standard: from the release tag); `SERVE_AUTHENTICATION` not set. Fix: commit the generated contract and derive the version.
+
+### Documentation standard
+
+- [ ] Table of contents missing in 87 Markdown files, including `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/architecture.md`, `docs/operations.md` (74 of them under `docs/products/`, `docs/ipi-program/`, `docs/lumina-w/`). Fix: `docs_toc.py --fix`.
+- [ ] `README.md` sections (`Local setup`, `Deployment`, `Application structure`, `Verification`, `Documentation`) do not follow the template: no Contents, badges, Overview, Environments, Stack, Configuration, API, Contributing, Security, License. Fix: restructure from `templates/docs/README.md`.
+- [ ] `AGENTS.md` is 19 lines with only "agent standard" and "This repository" sections (no Commands, Architecture map, Conventions, Testing, Constraints, Related repositories); the commands live in `CLAUDE.md`. Fix: move commands and map into `AGENTS.md`.
+- [ ] `CLAUDE.md` holds Commands, Architecture and Conventions, does not import `@.agents/agent-standard.md`, and names the copy as `v1.9.0` (line 9). Fix: reduce to Critical/Claude Code per template.
+- [ ] No `shared-docs-check.yml` caller. `docs_check.py --offline` reports 27 errors (5 from `.agents/`, 22 undocumented `npm`/`pnpm` scripts in `docs/lumina-w/*` and `docs/products/*`).
+
+### Security testing
+
+- [ ] No DAST. Lúmina OS has no staging, so the standard asks for the passive baseline against production, unauthenticated until a test account exists. Fix: add `shared-dast-zap.yml` `mode: baseline`.
+
+### React design system
+
+- [ ] Server-rendered templates (`os_ui`) use their own Tailwind build (`package.json` `css:build`, `tailwind.config.js`), not `@lumina-w/w-ui`; the standard covers "backend templates and emails". Fix: source tokens/styles from w-ui.

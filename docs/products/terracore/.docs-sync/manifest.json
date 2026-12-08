@@ -1,0 +1,17 @@
+{
+  "terracore-back": {
+    "branch": "dev",
+    "sha": "fcc2e336b478cd8ea45956eaa21af33ed803cbf1",
+    "previous_sha": "f4e85bc482113fb3824331e5c2010ee0175f4bae"
+  },
+  "terracore-front": {
+    "branch": "dev",
+    "sha": "6454b7973bcfed05b613aa590d58a7e625899bc3",
+    "previous_sha": "928c3551ce4da945c4f21457a1d9852cf21a5363"
+  },
+  "terracore-page": {
+    "branch": "dev",
+    "sha": "a6d95ccf1885664df7735080effa5dbc3716e739",
+    "previous_sha": "a7d5a71f6731a664aaf59c86d15bd051723aaa00"
+  }
+}

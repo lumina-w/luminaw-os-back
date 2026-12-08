@@ -14,6 +14,17 @@ What is pending. Items marked "decision" need the owner (product or legal) befor
 - [Tooling](#tooling)
 - [Security and SEO](#security-and-seo)
 - [Code](#code)
+- [Engineering standards adoption (audit 2026-12-07)](#engineering-standards-adoption-audit-2026-12-07)
+  - [2. Enforcement layers](#2-enforcement-layers)
+  - [3. Path standard](#3-path-standard)
+  - [4. Pull request flow into dev](#4-pull-request-flow-into-dev)
+  - [5. Promotion and release](#5-promotion-and-release)
+  - [7. Container dependencies](#7-container-dependencies)
+  - [8. AI agents](#8-ai-agents)
+  - [10. Environment and API reference](#10-environment-and-api-reference)
+  - [Documentation standard](#documentation-standard)
+  - [Security testing](#security-testing)
+  - [React design system](#react-design-system)
 
 <!-- tocstop -->
 
@@ -65,3 +76,54 @@ What is pending. Items marked "decision" need the owner (product or legal) befor
 
 - [ ] React is a dependency (`@astrojs/react`, `react`, `react-dom`) but `react()` is not registered and nothing renders React. Drop the packages or register the integration when the first island appears.
 - [ ] `global.css` still has `box-shadow` on a few focus rings and states (the rule says no shadows). Decide whether the rule or the code changes.
+
+## Engineering standards adoption (audit 2026-12-07)
+
+Read-only audit of this repository against engineering-standards v1.14.1, taken on 2026-12-08 (UTC). Each item is a gap to close, normally through the repository's `Adopt engineering-standards` issue. Branch protection details (reviews, admins, push allowlist) could not be read and are not listed.
+
+### 2. Enforcement layers
+
+- [ ] Layer 1 not installable: root `package.json` has no `@lumina-w/dev-standards` dependency and there is no `.devcontainer/install-standards.sh`. Fix: add the dependency or the devcontainer installer.
+
+### 3. Path standard
+
+- [ ] ESLint (`.eslintrc.mjs`) has no `no-restricted-imports` rule and `package.json` has no `lint` script.
+
+### 4. Pull request flow into dev
+
+- [ ] `pr-title.yml` and `commit-lint.yml` pass `dev-standards-ref: v0.6.0`, whose `rules/commit-format.env` lacks the `release` scope (present since v0.31.0), so a `chore(release): vX.Y.Z` PR from the release flow would fail pr-title. Fix: point to a current tag.
+- [ ] `validate-pr-base.yml` missing `auto_merge_enabled`.
+- [ ] CI is local (`ci.yml` job `Format & build`: `npm ci`, `format:check`, `build` on the host); no lint, no tests, not `shared-ci-astro.yml`, not in a `dev` image.
+- [ ] gitleaks only on PR.
+- [ ] Claude Code Review fails on bot-opened PRs: 6/6 failures on head `dev`; it blocks promotion.
+
+### 5. Promotion and release
+
+- [ ] No release flow; no tags.
+
+### 7. Container dependencies
+
+- [ ] No `Dockerfile` (`dev`/`build`/`runtime`), no `.dockerignore`, no devcontainer; lockfile is `package-lock.json` (standard: `pnpm-lock.yaml`); Vercel builds itself instead of `vercel deploy --prebuilt` from the `build` stage (container standard rule 7).
+
+### 8. AI agents
+
+- [ ] Adoption issue #129: 8 sections pending, no agent PR in flight.
+
+### 10. Environment and API reference
+
+- [ ] Local port 4320 and hostname `page.luminaw.localhost` not configured: `astro.config.mjs` sets no `server.port`, so `astro dev` uses 4321 (reserved for `mikairo-page` in `rules/environments.json`).
+
+### Documentation standard
+
+- [ ] `LICENSE` missing (README line 260 links `./LICENSE`, broken).
+- [ ] TOC out of date in `SECURITY.md`, missing in `.claude/CHECKPOINT.md`.
+- [ ] `README.md` title and description OK, but sections differ from the template: no badges, Overview, Environments, Getting started, Documentation; extra Troubleshooting/Roadmap/Contact.
+- [ ] No `shared-docs-check.yml` caller; `docs_check.py` 8 errors (5 from `.agents/`, LICENSE, broken link, `lint` script in `docs/ROADMAP.md`).
+
+### Security testing
+
+- [ ] No DAST passive baseline after deploy and weekly against `https://luminaw.co`.
+
+### React design system
+
+- [ ] No `@lumina-w/w-ui` dependency or import; own `src/styles/global.css` (4238 lines). Fix: build the page from w-ui.

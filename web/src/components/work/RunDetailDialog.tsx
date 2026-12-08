@@ -13,11 +13,11 @@ import {
   TextLink,
   Textarea,
 } from '@lumina-w/w-ui';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { apiRequest } from '../../lib/api';
-import { RUN_TONES, apiMessage } from '../../lib/work';
-import type { Run } from '../../types/api';
-import { LoadingPage } from '../layout/LoadingPage';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { RUN_TONES, apiMessage } from '@/lib/work';
+import type { Run } from '@/types/api';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 
 const FINISHED = ['succeeded', 'failed', 'cancelled'];
 

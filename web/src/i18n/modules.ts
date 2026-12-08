@@ -1,4 +1,4 @@
-import type { GroupKey, ModuleKey } from '../navigation';
+import type { GroupKey, ModuleKey } from '@/navigation';
 
 export interface ModuleCopy {
   label: string;

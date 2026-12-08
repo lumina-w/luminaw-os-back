@@ -15,12 +15,12 @@ import {
   TextLink,
   type StatusTone,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RecordCards, type FieldSpec } from '../components/platform/RecordCards';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { apiMessage, useWorkOptions } from '../lib/work';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RecordCards, type FieldSpec } from '@/components/platform/RecordCards';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { apiMessage, useWorkOptions } from '@/lib/work';
 import type {
   ChecklistRow,
   CostSummary,
@@ -33,9 +33,9 @@ import type {
   ProductPlatform,
   SecurityAlert,
   SubscriptionRecord,
-} from '../types/api';
-import { CI_TONES, SEVERITY_TONES, useFetch } from './HubPages';
-import { IncidentTimeline } from './SecurityPages';
+} from '@/types/api';
+import { CI_TONES, SEVERITY_TONES, useFetch } from '@/pages/HubPages';
+import { IncidentTimeline } from '@/pages/SecurityPages';
 
 const RESOURCE_TONES: Record<InfraResource['status'], StatusTone> = {
   unknown: 'neutral',

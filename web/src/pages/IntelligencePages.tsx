@@ -13,20 +13,20 @@ import {
   Text,
   type StatusTone,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RecordCards } from '../components/platform/RecordCards';
-import { Moves, choices, useDates } from '../components/platform/shared';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { apiMessage } from '../lib/work';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RecordCards } from '@/components/platform/RecordCards';
+import { Moves, choices, useDates } from '@/components/platform/shared';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { apiMessage } from '@/lib/work';
 import type {
   ProductIntelligence,
   ProductPortfolioRow,
   ReleaseRecord,
   RoadmapItem,
-} from '../types/api';
-import { useFetch } from './HubPages';
+} from '@/types/api';
+import { useFetch } from '@/pages/HubPages';
 
 function usePercent() {
   const { locale } = useLanguage();

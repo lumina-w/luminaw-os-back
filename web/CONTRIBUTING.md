@@ -25,8 +25,8 @@ adds what is specific here.
 
 Docker, git and a token with `read:packages` exported as `NPM_TOKEN`, so the
 image can install `@lumina-w/w-ui` from GitHub Packages. The API runs from
-`lumina-w/luminaw-os-back` with its own `docker compose up`; this project joins
-its network. The steps are in the
+`lumina-w/luminaw-os-back` (Compose project `os-api`), which creates the
+`os-net` network this project joins. The steps are in the
 [README, Local development](/README.md#local-development).
 
 ## Branches and commits
@@ -114,7 +114,7 @@ message.
 
 The exact commands are in [`AGENTS.md`, Task workflow](/AGENTS.md#task-workflow)
 and the [README, Scripts](/README.md#scripts); run them in the dev image
-(`docker compose run --rm web <command>`).
+(`docker compose --env-file .env.local run --rm web <command>`).
 
 ## Checks a pull request needs
 

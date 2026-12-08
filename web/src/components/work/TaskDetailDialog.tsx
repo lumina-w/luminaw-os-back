@@ -14,12 +14,12 @@ import {
   TextLink,
   Textarea,
 } from '@lumina-w/w-ui';
-import { useAuth } from '../../contexts/AuthContext';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { apiRequest } from '../../lib/api';
-import { RUN_TONES, TASK_TONES, apiMessage } from '../../lib/work';
-import type { TaskDetail } from '../../types/api';
-import { LoadingPage } from '../layout/LoadingPage';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { RUN_TONES, TASK_TONES, apiMessage } from '@/lib/work';
+import type { TaskDetail } from '@/types/api';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 
 type Move = 'start' | 'block' | 'cancel' | 'retry';
 

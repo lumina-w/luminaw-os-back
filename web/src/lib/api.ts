@@ -6,7 +6,7 @@ import {
   offlineUser,
   readOffline,
   saveOffline,
-} from './offline';
+} from '@/lib/offline';
 import {
   bodyObject,
   enqueue,
@@ -21,7 +21,7 @@ import {
   setSyncing,
   settle,
   type OutboxItem,
-} from './outbox';
+} from '@/lib/outbox';
 
 export class ApiError extends Error {
   status: number;

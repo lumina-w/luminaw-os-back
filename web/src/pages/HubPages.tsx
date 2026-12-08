@@ -17,11 +17,11 @@ import {
   Textarea,
   type StatusTone,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { useSyncState } from '../lib/outbox';
-import { apiMessage, useWorkOptions } from '../lib/work';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { useSyncState } from '@/lib/outbox';
+import { apiMessage, useWorkOptions } from '@/lib/work';
 import type {
   AlertSeverity,
   HubIntegration,
@@ -30,7 +30,7 @@ import type {
   IntegrationKind,
   Repository,
   RepositoryDetail,
-} from '../types/api';
+} from '@/types/api';
 
 export const HEALTH_TONES: Record<IntegrationHealth, StatusTone> = {
   unknown: 'neutral',

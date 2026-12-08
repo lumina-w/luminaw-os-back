@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Text } from '@lumina-w/w-ui';
-import type { AgentMessage, FloorAgent } from '../../types/api';
+import type { AgentMessage, FloorAgent } from '@/types/api';
 
 /**
  * The office floor drawn as an SVG scene. Every colour is a w-ui token, so the scene follows the

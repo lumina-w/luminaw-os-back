@@ -14,11 +14,11 @@ import {
   StatusBadge,
   Text,
 } from '@lumina-w/w-ui';
-import { DEFAULT_SECTIONS, GrantsFields } from '../components/people/GrantsFields';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import type { Grants, Invitation, IssuedInvitation, Product } from '../types/api';
+import { DEFAULT_SECTIONS, GrantsFields } from '@/components/people/GrantsFields';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import type { Grants, Invitation, IssuedInvitation, Product } from '@/types/api';
 
 const STATE_TONES = {
   pending: 'warning',

@@ -2,15 +2,15 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import { ToastProvider } from '../contexts/ToastContext';
-import { RESEND_SECONDS } from '../components/auth/PasswordRecovery';
-import { ApiError } from '../lib/api';
-import { LoginPage } from './LoginPage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import { RESEND_SECONDS } from '@/components/auth/PasswordRecovery';
+import { ApiError } from '@/lib/api';
+import { LoginPage } from '@/pages/LoginPage';
 
 const login = vi.hoisted(() => vi.fn());
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ login }),
 }));
 
@@ -111,7 +111,8 @@ describe('Password recovery from the sign-in page', () => {
     renderLogin();
     const form = await openRecovery();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(form.getByLabelText(/^new password/i)).toBeDisabled();
+    expect(form.getByRole('progressbar', { name: 'Step 1 of 2' })).toBeInTheDocument();
+    expect(form.queryByRole('button', { name: 'Update password' })).not.toBeInTheDocument();
     await userEvent.type(form.getByRole('textbox', { name: /^email/i }), 'dana@luminaw.co');
     await choose(form, /verification/i, 'Authenticator app (OTP)');
     await userEvent.type(form.getByRole('textbox', { name: /authenticator app/i }), '123456');
@@ -122,9 +123,14 @@ describe('Password recovery from the sign-in page', () => {
       email: 'dana@luminaw.co',
       token: '123456',
     });
-    expect(form.getByRole('textbox', { name: /^email/i })).toBeDisabled();
-    expect(form.getByRole('textbox', { name: /authenticator app/i })).toBeDisabled();
-    expect(form.getByRole('button', { name: 'Verify' })).toHaveAttribute('aria-disabled', 'true');
+    // Step one closes and step two, the new password, takes its place.
+    expect(form.queryByRole('textbox', { name: /^email/i })).not.toBeInTheDocument();
+    expect(form.queryByRole('button', { name: 'Verify' })).not.toBeInTheDocument();
+    expect(form.getByText('New password', { selector: 'li span' }).closest('li')).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
+    expect(form.getByRole('progressbar', { name: 'Step 2 of 2' })).toBeInTheDocument();
     await userEvent.type(form.getByLabelText(/^new password/i), 'Another-Valid-Pass-987');
     await userEvent.type(form.getByLabelText(/confirm new password/i), 'Another-Valid-Pass-987');
     await userEvent.click(form.getByRole('button', { name: 'Update password' }));

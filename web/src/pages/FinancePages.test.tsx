@@ -1,13 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { Expense, FinanceOverview, MoneyTotals } from '../types/api';
-import { ExpensesPage, FinanceOverviewPage } from './FinancePages';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { Expense, FinanceOverview, MoneyTotals } from '@/types/api';
+import { ExpensesPage, FinanceOverviewPage } from '@/pages/FinancePages';
 
 const role = { current: 'owner' };
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { id: 1, role: role.current } } }),
 }));
 

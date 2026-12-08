@@ -14,12 +14,12 @@ import {
   Text,
   type StatusTone,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RecordCards, type FieldSpec } from '../components/platform/RecordCards';
-import { Moves, choices, useDates, useProductChoices } from '../components/platform/shared';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { apiMessage } from '../lib/work';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RecordCards, type FieldSpec } from '@/components/platform/RecordCards';
+import { Moves, choices, useDates, useProductChoices } from '@/components/platform/shared';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { apiMessage } from '@/lib/work';
 import type {
   AICostReport,
   AutonomyAgent,
@@ -30,8 +30,8 @@ import type {
   ReviewableRun,
   Scorecard,
   WorkflowOverview,
-} from '../types/api';
-import { useFetch } from './HubPages';
+} from '@/types/api';
+import { useFetch } from '@/pages/HubPages';
 
 const PROMOTION_TONES: Record<PromotionRecord['status'], StatusTone> = {
   requested: 'warning',

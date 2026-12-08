@@ -1,10 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../../contexts/LanguageContext';
-import { ThemeProvider } from '../../contexts/ThemeContext';
-import { ToastProvider } from '../../contexts/ToastContext';
-import type { AttentionInbox } from '../../types/api';
-import { AttentionPanel } from './AttentionPanel';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import type { AttentionInbox } from '@/types/api';
+import { AttentionPanel } from '@/components/attention/AttentionPanel';
 
 const inbox: AttentionInbox = {
   generated_at: '2026-12-06T20:00:00Z',

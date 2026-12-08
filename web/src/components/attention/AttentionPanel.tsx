@@ -12,11 +12,11 @@ import {
   Switch,
   Text,
 } from '@lumina-w/w-ui';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { useToast } from '../../contexts/ToastContext';
-import { apiRequest } from '../../lib/api';
-import type { AttentionInbox, AttentionItem, AttentionReason } from '../../types/api';
-import { SEVERITY, useDates } from '../platform/shared';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useToast } from '@/contexts/ToastContext';
+import { apiRequest } from '@/lib/api';
+import type { AttentionInbox, AttentionItem, AttentionReason } from '@/types/api';
+import { SEVERITY, useDates } from '@/components/platform/shared';
 
 /** Where an item without a GitHub link is resolved inside the OS. */
 const IN_APP: Record<string, string> = {

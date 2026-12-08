@@ -1,4 +1,4 @@
-import { LoadingPage } from '../components/layout/LoadingPage';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   Badge,
@@ -13,12 +13,12 @@ import {
   Row,
   Text,
 } from '@lumina-w/w-ui';
-import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import { isPendingApproval, writeAccess } from '../lib/approvals';
-import type { Client } from '../types/api';
+import { DeleteRecordDialog } from '@/components/records/DeleteRecordDialog';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import { isPendingApproval, writeAccess } from '@/lib/approvals';
+import type { Client } from '@/types/api';
 
 export function ClientsPage() {
   const { auth } = useAuth();

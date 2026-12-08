@@ -9,11 +9,11 @@ import {
   StatusBadge,
   Text,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { useDates } from '../components/platform/shared';
-import { useLanguage } from '../contexts/LanguageContext';
-import type { IntegrationCatalogRow } from '../types/api';
-import { useFetch } from './HubPages';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { useDates } from '@/components/platform/shared';
+import { useLanguage } from '@/contexts/LanguageContext';
+import type { IntegrationCatalogRow } from '@/types/api';
+import { useFetch } from '@/pages/HubPages';
 
 /** Every integration with its scopes, health, rate and consumption limits, and its credential's rotation. */
 export function IntegrationLimitsPage() {

@@ -18,8 +18,8 @@ import {
   Textarea,
   type StatusTone,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { RecordCards } from '../components/platform/RecordCards';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { RecordCards } from '@/components/platform/RecordCards';
 import {
   Moves,
   SEVERITY,
@@ -27,11 +27,11 @@ import {
   useDates,
   useProductChoices,
   useRepositoryChoices,
-} from '../components/platform/shared';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { apiMessage } from '../lib/work';
+} from '@/components/platform/shared';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { apiMessage } from '@/lib/work';
 import type {
   AccessReview,
   CredentialRecord,
@@ -46,8 +46,8 @@ import type {
   SecurityOverview,
   SecurityPolicy,
   Vulnerability,
-} from '../types/api';
-import { useFetch } from './HubPages';
+} from '@/types/api';
+import { useFetch } from '@/pages/HubPages';
 
 const POLICY_FIELDS = [
   'critical_days',

@@ -10,9 +10,9 @@ import {
 } from '@lumina-w/w-ui';
 import brandMark from '@lumina-w/w-ui/brands/lumina-w/icon-192.png';
 import { useEffect, useRef, useState } from 'react';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { useTheme } from '../../contexts/ThemeContext';
-import { LoadingPage } from './LoadingPage';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useTheme } from '@/contexts/ThemeContext';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 
 interface AuthLayoutProps {
   title: ReactNode;
@@ -53,7 +53,7 @@ export function AuthLayout({ title, description, children, width = 'regular' }: 
         padding="spacious"
         className={`grid ${
           width === 'compact'
-            ? 'w-[min(calc(var(--w-layout-panel-narrow)*1.25),100%)]'
+            ? 'w-[min(calc(var(--w-layout-panel-narrow)*1.375),100%)]'
             : 'w-fit min-w-[min(var(--w-layout-panel-narrow),100%)] max-w-full'
         } gap-(--w-space-6)`}
       >

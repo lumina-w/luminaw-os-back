@@ -13,11 +13,11 @@ import {
   Text,
   Textarea,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import type { Approval, ApprovalStatus } from '../types/api';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import type { Approval, ApprovalStatus } from '@/types/api';
 
 export type ApprovalsView = 'pending' | 'mine' | 'history';
 

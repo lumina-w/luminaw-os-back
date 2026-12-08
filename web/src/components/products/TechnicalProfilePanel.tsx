@@ -16,16 +16,16 @@ import {
   Text,
   TextLink,
 } from '@lumina-w/w-ui';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../../lib/api';
-import { ResponsiveTabs } from '../layout/ResponsiveTabs';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import { ResponsiveTabs } from '@/components/layout/ResponsiveTabs';
 import type {
   CatalogTechnical,
   TechnicalEnvironment,
   TechnicalRepository,
   TechnicalStackItem,
   TechnicalSurface,
-} from '../../types/api';
+} from '@/types/api';
 
 type ListKey = 'surfaces' | 'repositories' | 'stack';
 type Rows = {

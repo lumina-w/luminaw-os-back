@@ -19,6 +19,18 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       'react-hooks/set-state-in-effect': 'off',
+      // Path standard: code imports through the @/ alias of src/, never a relative path.
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^\\.{1,2}/',
+              message: 'Import through the @/ alias (path standard), never a relative path.',
+            },
+          ],
+        },
+      ],
     },
   },
 );

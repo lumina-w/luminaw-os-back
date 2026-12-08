@@ -1,10 +1,10 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { AuthProvider, useAuth } from '../../contexts/AuthContext';
-import { LanguageProvider } from '../../contexts/LanguageContext';
-import { clearOfflineData, markOnline, offlineUser, readOffline } from '../../lib/offline';
-import { installFakeCaches, setNavigatorOnline } from '../../test/fakeCaches';
-import type { AuthState } from '../../types/api';
-import { ConnectionNotice } from './ConnectionNotice';
+import { AuthProvider, useAuth } from '@/contexts/AuthContext';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { clearOfflineData, markOnline, offlineUser, readOffline } from '@/lib/offline';
+import { installFakeCaches, setNavigatorOnline } from '@/test/fakeCaches';
+import type { AuthState } from '@/types/api';
+import { ConnectionNotice } from '@/components/layout/ConnectionNotice';
 
 const needRefresh = { value: false };
 const updateServiceWorker = vi.fn();

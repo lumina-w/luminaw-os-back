@@ -1,13 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button, Field, Input, Notice, PasswordInput, Text } from '@lumina-w/w-ui';
-import { Actions } from '../components/auth/PasswordRecovery';
-import { AuthLayout } from '../components/layout/AuthLayout';
-import { LoadingPage } from '../components/layout/LoadingPage';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import type { AuthState, InvitableRole } from '../types/api';
+import { Actions } from '@/components/auth/PasswordRecovery';
+import { AuthLayout } from '@/components/layout/AuthLayout';
+import { LoadingPage } from '@/components/layout/LoadingPage';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import type { AuthState, InvitableRole } from '@/types/api';
 
 type InvitationPreview = { email: string; role: InvitableRole; expires_at: string };
 

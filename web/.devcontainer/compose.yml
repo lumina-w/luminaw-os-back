@@ -1,8 +1,8 @@
-# Dev container entry point: the repository's compose.yml, with NODE_VERSION
-# from .nvmrc (initializeCommand writes .env here). NPM_TOKEN comes from the
-# environment the editor was started in.
-name: luminaw-os-front
+# Dev container entry point: the repository's compose.yml in `local`, with
+# every value from the repository's .env.local (environment standard).
+# NPM_TOKEN comes from the environment the editor was started in.
+name: os-app
 
 include:
-  - path: ../compose.yml
-    env_file: .env
+  - path: ../compose.yml # allow-parent-path: Compose resolves include paths from this file, which must live in .devcontainer
+    env_file: ../.env.local # allow-parent-path: the env file lives at the repository root, outside .devcontainer

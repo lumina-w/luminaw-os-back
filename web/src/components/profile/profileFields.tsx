@@ -1,6 +1,7 @@
 import { Field, Input } from '@lumina-w/w-ui';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { ApiError } from '../../lib/api';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError } from '@/lib/api';
+import { otpDigits } from '@/lib/otp';
 
 export const CODE_PATTERN = /^[0-9]{6}$/;
 
@@ -48,9 +49,8 @@ export function CodeField({
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern="[0-9]{6}"
-          maxLength={6}
           value={value}
-          onChange={(event) => onChange(event.target.value.replace(/[^0-9]/g, ''))}
+          onChange={(event) => onChange(otpDigits(event.target.value))}
         />
       )}
     </Field>

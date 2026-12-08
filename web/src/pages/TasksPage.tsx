@@ -13,19 +13,19 @@ import {
   StatusBadge,
   Text,
 } from '@lumina-w/w-ui';
-import { LoadingPage } from '../components/layout/LoadingPage';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 import {
   TaskFields,
   emptyTaskFields,
   paramsComplete,
   type TaskFieldsValue,
-} from '../components/work/TaskFields';
-import { TaskDetailDialog } from '../components/work/TaskDetailDialog';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { apiRequest } from '../lib/api';
-import { TASK_TONES, apiMessage, useWorkOptions } from '../lib/work';
-import type { Objective, Task, TaskStatus } from '../types/api';
+} from '@/components/work/TaskFields';
+import { TaskDetailDialog } from '@/components/work/TaskDetailDialog';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { TASK_TONES, apiMessage, useWorkOptions } from '@/lib/work';
+import type { Objective, Task, TaskStatus } from '@/types/api';
 
 const STATUSES: TaskStatus[] = [
   'todo',

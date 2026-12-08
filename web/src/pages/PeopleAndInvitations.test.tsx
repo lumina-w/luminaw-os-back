@@ -2,16 +2,16 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ToastProvider } from '../contexts/ToastContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { Invitation, Person } from '../types/api';
-import { InvitationsPage } from './InvitationsPage';
-import { InvitePage } from './InvitePage';
-import { PeoplePage } from './PeoplePage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ToastProvider } from '@/contexts/ToastContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { Invitation, Person } from '@/types/api';
+import { InvitationsPage } from '@/pages/InvitationsPage';
+import { InvitePage } from '@/pages/InvitePage';
+import { PeoplePage } from '@/pages/PeoplePage';
 
 const setAuthState = vi.fn();
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { id: 1, role: 'owner' } }, setAuthState }),
 }));
 
@@ -107,7 +107,12 @@ describe('People and invitations', () => {
       'GET /api/v1/products/': [200, [product]],
       'POST /api/v1/invitations/': [
         201,
-        { ...invitation, id: 5, invite_url: 'http://localhost:5173/invite/abc', qr_svg: '<svg/>' },
+        {
+          ...invitation,
+          id: 5,
+          invite_url: 'http://app.os.localhost:5173/invite/abc',
+          qr_svg: '<svg/>',
+        },
       ],
     });
     const user = userEvent.setup();
@@ -118,7 +123,7 @@ describe('People and invitations', () => {
     await user.type(within(dialog).getByRole('textbox', { name: /Email/ }), 'sam@example.com');
     await user.click(within(dialog).getByRole('checkbox', { name: 'TerraCore' }));
     await user.click(within(dialog).getByRole('button', { name: 'Invite' }));
-    expect(await screen.findByText('http://localhost:5173/invite/abc')).toBeInTheDocument();
+    expect(await screen.findByText('http://app.os.localhost:5173/invite/abc')).toBeInTheDocument();
     const post = calls.find(
       (call) => call.method === 'POST' && call.url === '/api/v1/invitations/',
     );

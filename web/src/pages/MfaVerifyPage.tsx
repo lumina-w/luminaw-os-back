@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Field, Input, Notice } from '@lumina-w/w-ui';
-import { AuthLayout } from '../components/layout/AuthLayout';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import type { AuthState } from '../types/api';
+import { AuthLayout } from '@/components/layout/AuthLayout';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import type { AuthState } from '@/types/api';
+import { otpDigits } from '@/lib/otp';
 
 export function MfaVerifyPage() {
   const { logout, setAuthState } = useAuth();
@@ -68,9 +69,8 @@ export function MfaVerifyPage() {
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 pattern="[0-9]{6}"
-                maxLength={6}
                 value={token}
-                onChange={(event) => setToken(event.target.value.replace(/[^0-9]/g, ''))}
+                onChange={(event) => setToken(otpDigits(event.target.value))}
               />
               <Button
                 type="submit"

@@ -1,11 +1,11 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { Agent } from '../types/api';
-import { emptySpec } from '../components/agents/AgentSpecFields';
-import { AgentsPage } from './AgentsPage';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { Agent } from '@/types/api';
+import { emptySpec } from '@/components/agents/AgentSpecFields';
+import { AgentsPage } from '@/pages/AgentsPage';
 
 const agent: Agent = {
   id: 3,

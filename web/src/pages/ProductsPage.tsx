@@ -1,5 +1,5 @@
-import { localizeSeededText } from '../i18n/translations';
-import { LoadingPage } from '../components/layout/LoadingPage';
+import { localizeSeededText } from '@/i18n/translations';
+import { LoadingPage } from '@/components/layout/LoadingPage';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -17,11 +17,11 @@ import {
   Text,
   Textarea,
 } from '@lumina-w/w-ui';
-import { DeleteRecordDialog } from '../components/records/DeleteRecordDialog';
-import { useAuth } from '../contexts/AuthContext';
-import { useLanguage } from '../contexts/LanguageContext';
-import { ApiError, apiRequest } from '../lib/api';
-import type { Product } from '../types/api';
+import { DeleteRecordDialog } from '@/components/records/DeleteRecordDialog';
+import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { ApiError, apiRequest } from '@/lib/api';
+import type { Product } from '@/types/api';
 
 export function ProductsPage() {
   const { auth } = useAuth();

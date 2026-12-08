@@ -1,8 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
 import type {
   CancellationRecord,
   ContentItem,
@@ -10,12 +10,12 @@ import type {
   MarketingOverview,
   OnboardingRecord,
   Ticket,
-} from '../types/api';
-import { CancellationsPage, OnboardingPage, TicketsPage } from './CustomerSuccessPages';
-import { ContentCalendarPage, MarketingOverviewPage } from './MarketingPages';
+} from '@/types/api';
+import { CancellationsPage, OnboardingPage, TicketsPage } from '@/pages/CustomerSuccessPages';
+import { ContentCalendarPage, MarketingOverviewPage } from '@/pages/MarketingPages';
 
 const role = { current: 'owner' };
-vi.mock('../contexts/AuthContext', () => ({
+vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ auth: { user: { id: 1, role: role.current } } }),
 }));
 

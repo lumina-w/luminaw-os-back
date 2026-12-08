@@ -1,11 +1,11 @@
-import { moduleCopy } from './modules';
-import { offlineCopy } from './offline';
-import { phase3Copy } from './phase3';
-import { phase4Copy } from './phase4';
-import { phase5Copy } from './phase5';
-import { phase6Copy } from './phase6';
-import { attentionCopy } from './attention';
-import { technicalCopy } from './technical';
+import { moduleCopy } from '@/i18n/modules';
+import { offlineCopy } from '@/i18n/offline';
+import { phase3Copy } from '@/i18n/phase3';
+import { phase4Copy } from '@/i18n/phase4';
+import { phase5Copy } from '@/i18n/phase5';
+import { phase6Copy } from '@/i18n/phase6';
+import { attentionCopy } from '@/i18n/attention';
+import { technicalCopy } from '@/i18n/technical';
 
 export type Locale = 'en' | 'es';
 
@@ -99,6 +99,11 @@ export const translations = {
         description:
           'Verify it is you with a code by email or from your authenticator app, then choose a new password.',
         method: 'Verification',
+        steps: {
+          verify: 'Verify it is you',
+          password: 'New password',
+          progress: 'Step {step} of 2',
+        },
         methods: {
           email: 'Code by email',
           authenticator: 'Authenticator app (OTP)',
@@ -713,6 +718,9 @@ export const translations = {
         repository: 'Repository',
         repositoryEmpty: 'No repositories synced yet.',
         repositoryPlaceholder: 'Choose a repository',
+        repositoryCurrent: 'Current task ({repository})',
+        repositoryHelper:
+          'Keep the current task to give it an instruction, or choose a repository to start a new task there.',
         send: 'Send',
         sending: 'Sending',
         sendError: 'The message could not be delivered.',
@@ -1805,6 +1813,11 @@ export const translations = {
         description:
           'Verifica que eres tú con un código por correo o de tu app de autenticación, y elige una contraseña nueva.',
         method: 'Verificación',
+        steps: {
+          verify: 'Verifica que eres tú',
+          password: 'Contraseña nueva',
+          progress: 'Paso {step} de 2',
+        },
         methods: {
           email: 'Código por correo',
           authenticator: 'App de autenticación (OTP)',
@@ -2425,6 +2438,9 @@ export const translations = {
         repository: 'Repositorio',
         repositoryEmpty: 'Todavía no hay repositorios sincronizados.',
         repositoryPlaceholder: 'Elige un repositorio',
+        repositoryCurrent: 'Tarea actual ({repository})',
+        repositoryHelper:
+          'Deja la tarea actual para darle una instrucción, o elige un repositorio para empezar una tarea nueva allí.',
         send: 'Enviar',
         sending: 'Enviando',
         sendError: 'No se pudo entregar el mensaje.',

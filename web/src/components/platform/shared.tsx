@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Button, Notice, type IconName, type StatusTone } from '@lumina-w/w-ui';
-import { useLanguage } from '../../contexts/LanguageContext';
-import { apiRequest } from '../../lib/api';
-import { isPending } from '../../lib/outbox';
-import { apiMessage, useWorkOptions } from '../../lib/work';
-import type { Repository } from '../../types/api';
-import { RecordForm, type FieldSpec } from './RecordCards';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { apiRequest } from '@/lib/api';
+import { isPending } from '@/lib/outbox';
+import { apiMessage, useWorkOptions } from '@/lib/work';
+import type { Repository } from '@/types/api';
+import { RecordForm, type FieldSpec } from '@/components/platform/RecordCards';
 
 export const SEVERITY: Record<string, StatusTone> = {
   critical: 'danger',

@@ -1,11 +1,11 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { RunDetailDialog } from '../components/work/RunDetailDialog';
-import { LanguageProvider } from '../contexts/LanguageContext';
-import { ThemeProvider } from '../contexts/ThemeContext';
-import type { HubIntegration, Run } from '../types/api';
-import { HubIntegrationsPage } from './HubPages';
+import { RunDetailDialog } from '@/components/work/RunDetailDialog';
+import { LanguageProvider } from '@/contexts/LanguageContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
+import type { HubIntegration, Run } from '@/types/api';
+import { HubIntegrationsPage } from '@/pages/HubPages';
 
 const github: HubIntegration = {
   id: 1,

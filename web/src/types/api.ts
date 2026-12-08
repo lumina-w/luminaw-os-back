@@ -1455,7 +1455,14 @@ export interface FloorAgent {
   hands_off_to: number | null;
   default_repository: string;
   state: FloorAgentState;
-  run: { id: number; title: string; url: string; status: string; started_at: string } | null;
+  run: {
+    id: number;
+    title: string;
+    url: string;
+    status: string;
+    started_at: string;
+    repository?: string;
+  } | null;
 }
 
 export type AgentMessageKind =

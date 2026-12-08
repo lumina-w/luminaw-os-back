@@ -407,9 +407,7 @@ describe('Text and Heading', () => {
   });
 
   it('lists every text style of the tokens', () => {
-    const tokens = JSON.parse(
-      readFileSync(resolve(__dirname, '../src/tokens/tokens.json'), 'utf8'),
-    );
+    const tokens = JSON.parse(readFileSync(resolve('src/tokens/tokens.json'), 'utf8'));
     expect([...textStyles]).toEqual(Object.keys(tokens.font.style));
   });
 });
@@ -751,7 +749,7 @@ describe('Icon', () => {
   });
 
   it('documents every icon in docs/icons.md', () => {
-    const catalog = readFileSync(resolve(__dirname, '../docs/icons.md'), 'utf8');
+    const catalog = readFileSync(resolve('docs/icons.md'), 'utf8');
     for (const name of iconNames) expect(catalog, name).toContain(`\`${name}\``);
   });
 
@@ -768,7 +766,7 @@ describe('brand files', () => {
   it('exist for every brand', () => {
     for (const brand of brands) {
       for (const file of brandFiles) {
-        expect(existsSync(resolve(__dirname, '../src/assets/brands', brand, file))).toBe(true);
+        expect(existsSync(resolve('src/assets/brands', brand, file))).toBe(true);
       }
     }
   });
@@ -832,7 +830,7 @@ describe('Card padding', () => {
 
 describe('Dialog', () => {
   it('centres itself and lets a narrow one grow with its content', () => {
-    const css = readFileSync(resolve(__dirname, '../src/styles/components.css'), 'utf8');
+    const css = readFileSync(resolve('src/styles/components.css'), 'utf8');
     expect(css).toMatch(/\.w-dialog \{[^}]*margin: auto;/);
     expect(css).toMatch(/\.w-dialog--narrow \{[^}]*width: fit-content;/);
   });

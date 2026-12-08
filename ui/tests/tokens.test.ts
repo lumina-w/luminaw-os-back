@@ -17,7 +17,7 @@ const resolveColor = (value: string): string => {
 const luminance = (hex: string) => {
   const channels = hex
     .replace('#', '')
-    .match(/../g)!
+    .match(/../g)! // allow-parent-path: regex matching two hex digits, not a path
     .map((part) => parseInt(part, 16) / 255)
     .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;

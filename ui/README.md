@@ -35,7 +35,7 @@ pnpm add @lumina-w/w-ui
 @import '@lumina-w/w-ui/fonts.css';
 @import '@lumina-w/w-ui/tokens.css' layer(base);
 @import '@lumina-w/w-ui/theme.css';
-@source '../node_modules/@lumina-w/w-ui/dist';
+@source '../node_modules/@lumina-w/w-ui/dist'; /* allow-parent-path: path in the consumer project, relative to its CSS file */
 ```
 
 Theme is set on `<html>` (or any subtree): no attribute is light; `.dark` or

@@ -68,8 +68,8 @@ CMD ["python", "manage.py", "runserver", "0.0.0.0:8001"]
 FROM deps AS build
 COPY . .
 COPY --from=assets /app/os_ui/static/os_ui/css/app.css ./os_ui/static/os_ui/css/app.css
-# collectstatic needs no secret or database, so only this build step uses the development fallback.
-RUN DJANGO_DEBUG=true /opt/venv/bin/python manage.py collectstatic --noinput \
+# collectstatic needs no secret or database, so only this build step runs as `local`.
+RUN APP_ENV=local /opt/venv/bin/python manage.py collectstatic --noinput \
     && chmod +x entrypoint.sh
 
 FROM python:${PYTHON_VERSION}-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS runtime

@@ -1,7 +1,15 @@
 # OKroot - Changelog
 
-> Última actualización: 2026-11-28
+> Última actualización: 2026-12-07
 > Generado por el sync desde `git log` de la rama de cada repo fuente.
+
+## 2026-12-07
+
+| Repo | PR | Cambio |
+|---|---|---|
+| okroot-back | - | Primer sync: estado base en `97730a4` |
+| okroot-front | - | Primer sync: estado base en `5e744ce` |
+| okroot-page | - | Primer sync: estado base en `8226b77` |
 
 ## 2026-11-28
 

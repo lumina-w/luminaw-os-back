@@ -1,8 +1,8 @@
 # Data model: OKroot
 
-Última actualización: 2026-11-28
+Última actualización: 2026-12-07
 
-Fuente: `okroot-back/apps/*/models.py`, `okroot-front/src/shared/db/db.ts`, `okroot-page/supabase/leads.sql`. Cambios desde el 2026-11-10: `SocialAccount`, campos nuevos en `User` y `ScanEntry`, y proveedor de pago único; el esquema Dexie no cambió (versión 5).
+Fuente: `okroot-back/apps/*/models.py`, `okroot-front/src/shared/db/db.ts`, `okroot-page/src/components/Waitlist.astro`, `okroot-page/supabase/leads.sql`. Auditoría del 2026-12-07: sin cambios en modelos, migraciones ni esquema Dexie (versión 5) desde el 2026-11-28; cambia solo el destino de la waitlist de la landing.
 
 ## Backend (PostgreSQL, Django)
 
@@ -100,9 +100,25 @@ Base `root`, versión 5 (`src/shared/db/db.ts`):
 | shopping_items | `++id, category, bought, isRotative, rotationGroup, idempotencyKey, synced` | legado, solo se limpia al cerrar sesión |
 | pending_ops | `++id, idempotencyKey, status, type, [status+createdAt]` | cola offline, se drena con `POST /api/sync/batch/` |
 
-## Landing (Supabase)
+## Landing (waitlist)
 
-Tabla compartida `public.leads` (`supabase/leads.sql`, proyecto de producción, misma tabla para TerraCore, OKroot y Lúmina W):
+Desde el 2026-12-04 (`25b4489`) el formulario de waitlist ya no escribe en Supabase: hace `POST` (JSON, `credentials: "omit"`) a la API pública de leads de Lumina OS (`PUBLIC_LEAD_API_URL`, HTTPS, ruta `/api/public/v1/leads/`). Solo se habilita en builds de producción de Vercel con las cuatro variables `PUBLIC_LEAD_*` y `PUBLIC_TURNSTILE_*`; si falta alguna, el botón queda deshabilitado con el aviso "El formulario no está disponible en este entorno."
+
+| Campo enviado | Notas |
+|---|---|
+| name, email | requeridos en el cliente |
+| message | nuevo, opcional (hasta 5000 caracteres) |
+| consent | `true`; el texto pasó a "Autorizo el tratamiento de mis datos personales conforme a la Política de privacidad" (se quitó el enlace a Habeas Data del consentimiento) |
+| source | `window.location.pathname` |
+| locale | `es` fijo |
+| submission_id | UUID por envío, el mismo mientras los datos no cambien (reintentos idempotentes) |
+| bot_token | respuesta de Cloudflare Turnstile |
+
+El honeypot `website` ya no se envía: si está lleno, el cliente no envía nada. Cómo guarda Lumina OS el lead: fuera de los repos fuente, No verificado en este sync.
+
+### Tabla Supabase anterior (sin uso en el código)
+
+`supabase/leads.sql` sigue en el repo, pero ningún código de `okroot-page` escribe ya en `public.leads`. Descripción histórica de la tabla compartida (proyecto de producción, misma tabla para TerraCore, OKroot y Lúmina W):
 
 | Campo | Tipo | Notas |
 |---|---|---|
@@ -114,7 +130,7 @@ Tabla compartida `public.leads` (`supabase/leads.sql`, proyecto de producción, 
 | consent_at | timestamptz | hora del servidor al aceptar el consentimiento |
 | phone, company, message, source, locale, user_agent, region, operation_size, need, stage | text, null | opcionales; cada API exige los de su formulario |
 
-RLS activo sin políticas y `revoke all` para `anon` y `authenticated`: solo escribe `api/lead.ts` con la llave `service_role`. No guarda IP ni datos de salud. No hay base de staging.
+RLS activo sin políticas y `revoke all` para `anon` y `authenticated`: escribía solo `api/lead.ts` (borrado en `25b4489`) con la llave `service_role`. No guarda IP ni datos de salud. No hay base de staging.
 
 Esquema real según `okroot-page/README.md` (Pendientes): el 2026-11-08 se aplicó la migración `wavival_quote_leads` en el proyecto compartido y `supabase/leads.sql` ya no describe la tabla real. La migración en la base: No verificado.
 
@@ -128,4 +144,4 @@ Esquema real según `okroot-page/README.md` (Pendientes): el 2026-11-08 se aplic
 
 Colección de contenido `recetas` (Astro, `src/content.config.ts`): 16 archivos `.md`, validados con Zod (categoría, tiempos, porciones, dificultad, restricciones, ingredientes, beneficios con fuente, `destacada`, `ancho`).
 
-*Sincronizado: 2026-11-28 | Commits revisados: okroot-back a4d0070, okroot-front 28918c7, okroot-page 6e567d2*
+*Sincronizado: 2026-12-07 | Commits revisados: okroot-back 97730a4, okroot-front 5e744ce, okroot-page 8226b77*

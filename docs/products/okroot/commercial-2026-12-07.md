@@ -1,6 +1,6 @@
 # Commercial: OKroot
 
-Última actualización: 2026-10-02
+Última actualización: 2026-12-07
 
 Fuente: documentación existente en este repo (`product`, `context`, `roadmap`, `status`, `data-model`) más las decisiones de la fundadora del 2026-09-29 y del 2026-10-02 (ver `decisions-2026-10-02.md`), marcadas como [DECISIÓN]. Lo no documentado va como [PENDIENTE]. Lo que puede leerse como consejo médico, diagnóstico, tratamiento o garantía de seguridad va como [REQUIERE_REVISIÓN]. Reglas de voz en `brand-2026-09-29.md`.
 
@@ -26,14 +26,14 @@ Funcionalidades disponibles (`product`), descritas por lo que hacen:
 - [DECISIÓN] 2026-10-02: OKroot debe funcionar offline, escáner incluido (`decisions-2026-10-02.md`, D1). Hoy el escáner necesita servidor y un escaneo sin red se procesa al volver la señal.
 - Landing con 16 recetas sin gluten y waitlist.
 
-No disponibles, no comunicar como existentes: "qué hay en mi nevera" (fase 2), exclusión de recetas por ingredientes trigger del usuario.
+No disponibles, no comunicar como existentes: "qué hay en mi nevera" (fase 2). La exclusión de recetas por ingredientes trigger confirmados del usuario ya existe en el código (`okroot-back/apps/recipes/services.py`, `get_available_recipes_for_user`); comunicarla: [PENDIENTE].
 
 Funcionalidades experimentales o con contradicciones abiertas: no se convierten en claims.
 - Macros del escáner: el back guarda `kcal`, el front espera `calories` y no se muestran (`status` #1). No comunicar.
-- Cuota de escaneos: valor decidido (30 al mes, D2); el código de la app todavía no lo aplica en todas partes (ver "Bloqueos").
-- Pagos, Pro, checkout y URLs de retorno de email y pagos: URLs del back inconsistentes con el front (`status` #3) y `expire_subscriptions` sin scheduler (`status` #5). No comunicar.
-- Confirmación de email: el front no tiene la ruta `/confirm-email` (`status` #3). No comunicar.
-- Escáner v2 (marca, macros, motivos de ilegibilidad) y fase 3: "integración del deploy del front pendiente" (`roadmap`). Solo comunicar lo verificable en la app en vivo: [PENDIENTE].
+- Cuota de escaneos: valor decidido (30 al mes, D2); el back, la app y la landing ya usan 30 por mes (`FREE_MONTHLY_SCAN_LIMIT = 30`, ver `product`).
+- Pagos, Pro, checkout y URLs de retorno de email y pagos: No comunicar. [PENDIENTE] Evidencia del código: las URLs del back ya apuntan a `https://app.okroot.co/...` y el front tiene esas rutas (`status`, resuelto #3), y `expire_subscriptions` corre por cron a las 02:15 (`ops/install-cron.sh`). Sigue abierta la diferencia de precio (`status` #2).
+- Confirmación de email: No comunicar. [PENDIENTE] Evidencia del código: el front ya tiene la ruta `/confirm-email` (`status`, resuelto #3).
+- Escáner v2 (marca, macros, motivos de ilegibilidad) y fase 3: hechos en código según `roadmap`; la activación del deploy en el VPS sigue sin verificar. Solo comunicar lo verificable en la app en vivo: [PENDIENTE].
 - Insights glucémicos, registro de glucosa y de piel: [REQUIERE_REVISIÓN], no comunicar hasta decidir.
 
 ## Cliente ideal
@@ -66,7 +66,7 @@ Comparación contra alternativas y competidores: [PENDIENTE]. Contenido de `Comp
 
 Embudo documentado:
 1. Landing `okroot.co`: `Hero`, `PainSection`, `HowItWorks`, `Comparison`, `Features`, `Founder`, `Pricing`, `Waitlist`, `FaqSection`.
-2. Waitlist: nombre, email, consentimiento obligatorio y honeypot; se guarda en `public.leads` (`product = 'okroot'`), solo en producción.
+2. Waitlist: nombre, email, mensaje opcional, consentimiento obligatorio, honeypot y reto Cloudflare Turnstile; desde el 2026-12-04 se envía a la API pública de leads de Lumina OS (`/api/public/v1/leads/`), solo en builds de producción con sus variables configuradas (`okroot-page/src/components/Waitlist.astro`, `25b4489`). Ya no se guarda en `public.leads` de Supabase.
 3. Acceso a la app.
 4. Uso. Pago y upgrade: bloqueados en comunicación pública.
 
@@ -84,12 +84,12 @@ Encontradas en la documentación (todas sin verificación en vivo desde esta ses
 |---|---|---|---|
 | Landing | `https://okroot.co` | `context` | No |
 | "Entrar a la app" (CTA de la landing) | `https://app.okroot.co` | `product` | No |
-| API prod (interna, no es CTA) | `https://api.okroot.co/api` | `context` | No |
+| API prod (interna, no es CTA) | `https://app.okroot.co/api` | `context`, `okroot-front/.env.example` | No |
 
 - Único candidato a CTA de acceso: `https://app.okroot.co`. Estado: [PENDIENTE] verificación manual.
-- La app se sirve bajo `/root/` (`BrowserRouter` con basename `/root/`, nginx). Si `https://app.okroot.co` redirige a `/root/` o entrega la app: [PENDIENTE] verificar.
-- Rutas de registro y login de la app: `/root/register` y `/root/login`. Registro abierto al público o solo por invitación durante early access: [PENDIENTE].
-- CTA de waitlist: formulario de la landing con POST a `/api/lead`. Solo guarda en producción.
+- La app se sirve en la raíz `/` (`vite.config.ts` `base: "/"`); nginx redirige `/root` y `/root/*` a `/` con 301 (`okroot-front/nginx.conf`). Si `https://app.okroot.co` entrega la app en vivo: [PENDIENTE] verificar.
+- Rutas de registro y login de la app: `/register` y `/login`. Registro abierto al público o solo por invitación durante early access: [PENDIENTE].
+- CTA de waitlist: formulario de la landing con POST a la API pública de leads de Lumina OS (`/api/public/v1/leads/`). Fuera de producción el botón queda deshabilitado.
 - Texto del CTA (ejemplos de estilo, sin aprobar): "Entrar a la app", "Únete al acceso anticipado". [PENDIENTE]
 - URLs prohibidas en público: `root.wavival.dev` y sus variantes (`root-api.wavival.dev`, `wavival.dev/root`), `/billing/success` y `/billing/cancel` del back. Desactualizadas o inconsistentes.
 
@@ -125,8 +125,8 @@ Métricas de precisión del modelo del escáner: [PENDIENTE].
 
 | Tema | Valor decidido (2026-10-02) | Pendiente de implementar |
 |---|---|---|
-| Límite Free | 30 escaneos por mes | Textos de la app alineados en `fix/align-scan-limit-copy` (el fallback de `PricingCards` decía 10 por día), pendiente de PR |
-| Precio Pro | COP 59.900 al mes o COP 449.000 al año | Back y app cobran en USD o ARS, sin plan anual |
+| Límite Free | 30 escaneos por mes | Implementado en back, app y landing (`392f1db`, `apps/payments/constants.py`) |
+| Precio Pro | COP 59.900 al mes o COP 449.000 al año | Back y app cobran USD 4.99 al mes por Stripe (único proveedor; ARS y MercadoPago retirados), sin plan anual ni COP (`status` #2) |
 | Prueba de 7 días | No hay | Retirada de la landing |
 | Ahorro anual 38 % | Se mantiene, depende del precio anual | Plan anual inexistente en back y app |
 
@@ -151,3 +151,5 @@ Regla mientras dure el bloqueo (hasta que el producto cobre lo decidido): no pub
 15. Descargo "herramienta informativa, no sustituye orientación profesional": decidido en principio, sin redacción ni ubicación aprobadas. [PENDIENTE]
 16. Educación general no médica: cada pieza requiere revisión de que no sea consejo.
 17. Regla "sin claims médicos" vigente sin definición: falta criterio de qué cuenta como claim médico.
+
+*Sincronizado: 2026-12-07 | Commits revisados: okroot-back 97730a4, okroot-front 5e744ce, okroot-page 8226b77*

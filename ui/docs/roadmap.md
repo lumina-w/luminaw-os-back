@@ -2,11 +2,22 @@
 
 Everything w-ui still has to cover, from the inventory of wavival.dev, Lúmina W page, Blog W and
 Lúmina W OS (front and Django templates). wavival.dev and Lúmina W page go first. Done items
-leave this file and get their section in [components.md](components.md).
+leave this file and get their section in [components.md](/docs/components.md).
+
+## Contents
+
+<!-- toc -->
+
+- [Molecules](#molecules)
+- [Organisms](#organisms)
+- [Foundations](#foundations)
+- [Adoption](#adoption)
+
+<!-- tocstop -->
 
 ## Molecules
 
-The molecules listed in [components.md](components.md) are implemented. Interaction and
+The molecules listed in [components.md](/docs/components.md) are implemented. Interaction and
 accessibility verification and review against the products that will use them are still in progress.
 
 ## Organisms
@@ -33,7 +44,7 @@ Next implementation stage:
 
 - Approve the v0.1 tokens with the owner before the products adopt them.
 - Icons the pending pieces need (for example a "more" glyph for row menus), named after
-  Phosphor as in [icons.md](icons.md).
+  Phosphor as in [icons.md](/docs/icons.md).
 
 ## Adoption
 

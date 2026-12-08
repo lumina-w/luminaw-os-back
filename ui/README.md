@@ -1,31 +1,89 @@
-# w-ui
+# Lúmina W UI
 
-`@lumina-w/w-ui`: the shared design system of wavival.dev, Lúmina W, Blog W and Lúmina W OS.
-It owns design tokens, base styles, fonts, icons, brand files and reusable React components.
-It follows the [React Design System Standard](https://github.com/lumina-w/engineering-standards/blob/main/docs/engineering-standard/react-design-system-standard.md).
+Lúmina W UI: shared React design system with tokens, brand assets and components.
 
-Token reference and the decisions behind each value: [docs/tokens.md](docs/tokens.md).
+[![CI](https://github.com/lumina-w/w-ui/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lumina-w/w-ui/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/lumina-w/w-ui)](https://github.com/lumina-w/w-ui/releases)
+[![License](https://img.shields.io/badge/license-Proprietary-blue)](/LICENSE)
 
-## Install
+## Contents
 
-The package is public on the npm registry; it installs without a token.
+<!-- toc -->
+
+- [Overview](#overview)
+- [Stack](#stack)
+- [Getting started](#getting-started)
+- [Architecture](#architecture)
+- [Usage](#usage)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [Security](#security)
+- [License](#license)
+
+<!-- tocstop -->
+
+## Overview
+
+`@lumina-w/w-ui` owns the design tokens, base styles, fonts, icons, brand files and reusable
+React components of every Lúmina W-branded surface. It follows the
+[React Design System Standard](https://github.com/lumina-w/engineering-standards/blob/main/docs/engineering-standard/react-design-system-standard.md).
+
+| Repository                                                         | Relationship                                        |
+| ------------------------------------------------------------------ | --------------------------------------------------- |
+| [`luminaw-os-front`](https://github.com/lumina-w/luminaw-os-front) | Consumes the components, tokens and styles          |
+| [`luminaw-os-back`](https://github.com/lumina-w/luminaw-os-back)   | Django templates mirror the atoms with `styles.css` |
+| [`luminaw-page`](https://github.com/lumina-w/luminaw-page)         | Consumes the package with the `lumina-w` brand      |
+| [`blog-w`](https://github.com/lumina-w/blog-w)                     | Consumes the package with the `lumina-w` brand      |
+| wavival.dev                                                        | Consumes the package with the `wavival` brand       |
+
+## Stack
+
+| Layer      | Technology                  | Version       |
+| ---------- | --------------------------- | ------------- |
+| Language   | TypeScript                  | 6.0           |
+| Components | React (peer dependency)     | 19            |
+| Styles     | Tailwind CSS                | 4.3           |
+| Build      | Vite (library mode)         | 8.3           |
+| Catalog    | Storybook                   | 10.6          |
+| Tests      | Vitest, Playwright with axe | 5.1, 1.63     |
+| Runtime    | Node                        | 24 (`.nvmrc`) |
+
+## Getting started
+
+Prerequisites: Docker and an editor with Dev Containers support.
+
+1. Clone the repository and open it in its devcontainer (or run `docker compose up --build`
+   with `NODE_VERSION=$(cat .nvmrc)`).
+2. Storybook opens at `http://ui.luminaw.localhost:6006`, with light and dark in the toolbar.
+
+Every command (install, tests, lint, build, run) is in
+[`AGENTS.md`, Commands](/AGENTS.md#commands).
+
+## Architecture
+
+Components are layered atoms, molecules and organisms that read only semantic tokens generated
+from `src/tokens/tokens.json`. Vite builds them in library mode with one module per file, `tsc`
+emits the declarations and the build scripts copy the stylesheets, fonts, icons and brand files
+into `dist/`. Details in [docs/architecture.md](/docs/architecture.md).
+
+## Usage
 
 ```sh
 pnpm add @lumina-w/w-ui
 ```
 
-## Use
+The package is public on the npm registry; it installs without a token.
 
-| Export                                 | For                                                                                                                                                                                                            |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@lumina-w/w-ui/tokens.css`            | Any stack (Astro, Next.js, Django). CSS custom properties `--w-*`                                                                                                                                              |
-| `@lumina-w/w-ui/theme.css`             | Tailwind v4 consumers, after `tokens.css`. Utilities such as `bg-canvas`, `text-fg`, `text-heading-xl`                                                                                                         |
-| `@lumina-w/w-ui/styles.css`            | Precompiled component styles when the consumer does not run Tailwind v4 over the library                                                                                                                       |
-| `@lumina-w/w-ui/fonts.css`             | Self-hosted Raleway and Poppins (`fonts/*`)                                                                                                                                                                    |
-| `@lumina-w/w-ui/tokens.json`           | Raw token source for scripts                                                                                                                                                                                   |
-| `@lumina-w/w-ui/icons/<name>.svg`      | 62 `currentColor` icons as files (catalog and product mapping in [docs/icons.md](docs/icons.md))                                                                                                               |
-| `@lumina-w/w-ui/brands/<brand>/<file>` | Logo, favicon and PWA icons for `wavival` and `lumina-w`                                                                                                                                                       |
-| `@lumina-w/w-ui`                       | React 19 atoms and molecules (see [docs/components.md](docs/components.md)), page loader helpers (`internalNavigation`, `pageLoaderTiming`), `useToasts` and typed lists (`iconNames`, `brands`, `brandFiles`) |
+| Export                                 | For                                                                                                                                                                                                             |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@lumina-w/w-ui/tokens.css`            | Any stack (Astro, Next.js, Django). CSS custom properties `--w-*`                                                                                                                                               |
+| `@lumina-w/w-ui/theme.css`             | Tailwind v4 consumers, after `tokens.css`. Utilities such as `bg-canvas`, `text-fg`, `text-heading-xl`                                                                                                          |
+| `@lumina-w/w-ui/styles.css`            | Precompiled component styles when the consumer does not run Tailwind v4 over the library                                                                                                                        |
+| `@lumina-w/w-ui/fonts.css`             | Self-hosted Raleway and Poppins (`fonts/*`)                                                                                                                                                                     |
+| `@lumina-w/w-ui/tokens.json`           | Raw token source for scripts                                                                                                                                                                                    |
+| `@lumina-w/w-ui/icons/<name>.svg`      | 62 `currentColor` icons as files (catalog and product mapping in [docs/icons.md](/docs/icons.md))                                                                                                               |
+| `@lumina-w/w-ui/brands/<brand>/<file>` | Logo, favicon and PWA icons for `wavival` and `lumina-w`                                                                                                                                                        |
+| `@lumina-w/w-ui`                       | React 19 atoms and molecules (see [docs/components.md](/docs/components.md)), page loader helpers (`internalNavigation`, `pageLoaderTiming`), `useToasts` and typed lists (`iconNames`, `brands`, `brandFiles`) |
 
 ```css
 @import 'tailwindcss';
@@ -44,33 +102,27 @@ Brand files are not bundled into JavaScript. Import them through your bundler
 (`import logo from '@lumina-w/w-ui/brands/lumina-w/logo.webp'`) or copy them to `public/` or
 Django `static/`.
 
-## Develop
+## Documentation
 
-Node 24 and pnpm 11.10.0 (`corepack enable`).
+- [docs/architecture.md](/docs/architecture.md): components, build and release flow.
+- [docs/tokens.md](/docs/tokens.md): token catalog and the decisions behind each value.
+- [docs/components.md](/docs/components.md): when to use each component.
+- [docs/icons.md](/docs/icons.md): icon catalog and product mapping.
+- [docs/roadmap.md](/docs/roadmap.md): everything still pending.
+- Releases and their Storybook builds: [GitHub releases](https://github.com/lumina-w/w-ui/releases).
 
-```sh
-pnpm install
-pnpm run tokens:build     # regenerate tokens.css and icon data after editing sources
-pnpm run storybook        # http://localhost:6006, light/dark in the toolbar
-pnpm run format:check && pnpm run lint && pnpm run typecheck
-pnpm run test:coverage    # unit, SSR, generated-file sync and WCAG contrast checks
-pnpm run build && pnpm run build-storybook && pnpm run test:a11y
-pnpm pack --dry-run
-```
+## Contributing
 
-Edit `src/tokens/tokens.json`, never `src/styles/tokens.css` or `src/icons/icon-data.ts`; a test
-fails when the generated files drift from their sources. New icons go to `src/assets/icons/` as
-24px SVGs with `currentColor` fills.
+See [CONTRIBUTING.md](/CONTRIBUTING.md).
 
-## Release
+## Security
 
-The first public release of `@lumina-w/w-ui` will be created after a change is merged to `main`.
-GitHub Actions runs `semantic-release`, which derives the version and release notes from
-Conventional Commits since the previous release, creates a `vX.Y.Z` tag and publishes the package
-to the public npm registry through npm trusted publishing (OIDC), so no npm token is stored. The release workflow runs only in the canonical `lumina-w/w-ui` repo.
+Report vulnerabilities privately as [SECURITY.md](/SECURITY.md) explains, never in a public issue.
 
-## Licenses
+## License
 
-Raleway and Poppins are under the SIL Open Font License 1.1. Icons come from Phosphor
-(MIT, Copyright (c) 2023 Phosphor Icons). Brand marks belong to their owners
-and are not licensed for reuse.
+Proprietary: all rights reserved by Lúmina W. See [LICENSE](/LICENSE).
+
+Raleway and Poppins are under the SIL Open Font License 1.1. Icons come from Phosphor (MIT,
+Copyright (c) 2023 Phosphor Icons). Brand marks belong to their owners and are not licensed for
+reuse.

@@ -3,9 +3,9 @@ import { redirect } from 'next/navigation';
 
 import { SITE_URL } from '@/lib/site';
 
-import { isLocale, LOCALE_COOKIE, LOCALE_HEADER, PATH_HEADER, pickLocale, type Locale } from './config';
-import { messages, type Messages } from './messages';
-import { toPublicPath } from './paths';
+import { isLocale, LOCALE_COOKIE, LOCALE_HEADER, PATH_HEADER, pickLocale, type Locale } from '@/i18n/config';
+import { messages, type Messages } from '@/i18n/messages';
+import { toPublicPath } from '@/i18n/paths';
 
 /**
  * Idioma del request. Las páginas lo reciben del middleware (cabecera); las

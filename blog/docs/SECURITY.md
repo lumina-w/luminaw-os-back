@@ -4,7 +4,7 @@
 
 Mecanismos de seguridad del blog, dónde viven en el código y qué riesgos están
 aceptados o pendientes. Las reglas cortas que debe respetar un agente están en
-la sección *Seguridad* de [`CLAUDE.md`](../CLAUDE.md).
+la sección *Seguridad* de [`CLAUDE.md`](/CLAUDE.md).
 
 ## Permisos y sesión
 

@@ -1,6 +1,6 @@
 {
   "slug": "offline-first-en-tres-productos",
-  "art": "../art/offline-first-en-tres-productos.svg",
+  "art": "scripts/banners/art/offline-first-en-tres-productos.svg",
   "es": { "chip": "DESARROLLO", "title": "Offline-first en tres productos" },
   "en": { "chip": "DEVELOPMENT", "title": "Offline-first in three products" }
 }

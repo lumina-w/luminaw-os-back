@@ -4,13 +4,13 @@
 
 El blog se despliega en [Vercel](https://vercel.com), con la base en Supabase y
 el correo en Brevo. Las reglas que debe respetar un agente (rama de cada
-entorno, proceso de PR) están en la sección *Git* de [`CLAUDE.md`](../CLAUDE.md#git).
+entorno, proceso de PR) están en la sección *Git* de [`CLAUDE.md`](/CLAUDE.md#git).
 
 ## Ramas y entornos
 
 Flujo `dev -> stg -> main`. `main` es producción: cada push ahí despliega, y el
 PR `stg -> main` lo mergea solo Valentina. La tabla de rama a destino está en
-[`CLAUDE.md`](../CLAUDE.md#deploy). Vercel genera además un preview automático
+[`CLAUDE.md`](/CLAUDE.md#deploy). Vercel genera además un preview automático
 por cada PR abierto; no hace falta configurarlo a mano salvo que cambie la
 integración del repo.
 
@@ -68,8 +68,8 @@ nombres de `public/` no llevan hash. Las rutas `/api/*` llevan
 
 Los jobs corren en `ubuntu-latest`, los runners de GitHub. Por qué y qué
 workflow usa cada uno están en
-[`CLAUDE.md`](../CLAUDE.md#runner-de-ci). Cómo se mergea, promueve y limpia
-ramas: [`.claude/shared-git-flow.md`](../.claude/shared-git-flow.md). Los
+[`CLAUDE.md`](/CLAUDE.md#runner-de-ci). Cómo se mergea, promueve y limpia
+ramas: [`.claude/shared-git-flow.md`](/.claude/shared-git-flow.md). Los
 secretos de Actions que usan los workflows se listan en
 [`ENVIRONMENT.md`](ENVIRONMENT.md#secretos-de-github-actions).
 

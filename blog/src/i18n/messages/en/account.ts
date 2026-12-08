@@ -1,4 +1,4 @@
-import type { account as es } from '../es/account';
+import type { account as es } from '@/i18n/messages/es/account';
 
 export const account: typeof es = {
   meta: { title: 'My account' },

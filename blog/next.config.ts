@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 
-import { API_DOCS_CSP, LOCKED_CSP, STATIC_SECURITY_HEADERS } from './src/lib/security-headers';
+import { API_DOCS_CSP, LOCKED_CSP, STATIC_SECURITY_HEADERS } from '@/lib/security-headers';
 
 const supabaseHost = process.env.SUPABASE_URL
   ? new URL(process.env.SUPABASE_URL).hostname

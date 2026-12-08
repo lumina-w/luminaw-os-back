@@ -17,13 +17,12 @@
 
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { PrismaClient } from '@prisma/client';
 
-import { changesFor, LANGS, parsePostFile, validatePostSet } from './post-file.mjs';
+import { changesFor, LANGS, parsePostFile, validatePostSet } from './post-file.mjs'; // allow-parent-path: plain Node script outside src, no alias resolver
 
-const POSTS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'content', 'posts');
+const POSTS_DIR = path.join(process.cwd(), 'content', 'posts');
 
 const ADMIN_PROFILE = {
   name: 'Valentina Ramírez',

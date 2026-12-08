@@ -95,7 +95,7 @@ Los encabezados `##` y `###` arman la tabla de contenidos.
 - Formato: WebP de 1200 x 630, hasta unos 150 KB. Cada archivo apunta al suyo en
   su `cover`.
 - Los banners los genera Claude con `scripts/banners/generate.mjs` (ver
-  [`scripts/banners/README.md`](../scripts/banners/README.md)): dibuja el arte geométrico del post, escribe el
+  [`scripts/banners/README.md`](/scripts/banners/README.md)): dibuja el arte geométrico del post, escribe el
   titular en los dos idiomas y deja `cover-es.webp` y `cover-en.webp` en la
   carpeta del post, con el `cover` de los dos archivos, todo en el mismo PR.
 - Las demás imágenes del post (capturas, diagramas) las pone Valentina en la

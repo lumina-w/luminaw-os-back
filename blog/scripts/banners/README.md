@@ -30,7 +30,7 @@ un Chromium (`CHROME_PATH`, o `/opt/pw-browsers/chromium-*`) con `playwright-cor
 ```json
 {
   "slug": "mi-post",
-  "art": "../art/mi-post.svg",
+  "art": "scripts/banners/art/mi-post.svg",
   "es": { "chip": "PRODUCTO", "title": "Titular corto en español" },
   "en": { "chip": "PRODUCT", "title": "Short headline in English" }
 }

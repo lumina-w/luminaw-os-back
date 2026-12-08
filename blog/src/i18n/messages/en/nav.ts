@@ -1,4 +1,4 @@
-import type { nav as es } from '../es/nav';
+import type { nav as es } from '@/i18n/messages/es/nav';
 
 export const nav: typeof es = {
   brandAria: 'Lúmina W, main site (opens in a new tab)',

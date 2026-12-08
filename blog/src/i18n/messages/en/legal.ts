@@ -1,4 +1,4 @@
-import type { legal as es, LegalDoc } from '../es/legal';
+import type { legal as es, LegalDoc } from '@/i18n/messages/es/legal';
 
 const privacy: LegalDoc = {
   title: { before: '', em: 'Privacy', after: ' policy.' },

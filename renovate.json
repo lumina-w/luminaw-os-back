@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>lumina-w/engineering-standards//configs/renovate/default.json#v1.14.1"],
+  "extends": ["github>lumina-w/engineering-standards//configs/renovate/default.json#v1.15.5"],
   "customManagers": [
     {
       "customType": "regex",
@@ -19,6 +19,13 @@
       "depNameTemplate": "node",
       "currentValueTemplate": "20-bookworm-slim",
       "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Django 6 needs Python 3.12 or newer and this project runs 3.11 (.python-version). Remove this rule in the same change that moves the project to Python 3.12.",
+      "matchPackageNames": ["django"],
+      "allowedVersions": "<6"
     }
   ]
 }

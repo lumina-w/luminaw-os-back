@@ -1,8 +1,8 @@
 # Data model: OKroot
 
-Última actualización: 2026-11-28
+Última actualización: 2026-12-06
 
-Fuente: `okroot-back/apps/*/models.py`, `okroot-front/src/shared/db/db.ts`, `okroot-page/supabase/leads.sql`. Cambios desde el 2026-11-10: `SocialAccount`, campos nuevos en `User` y `ScanEntry`, y proveedor de pago único; el esquema Dexie no cambió (versión 5).
+Fuente: `okroot-back/apps/*/models.py`, `okroot-front/src/shared/db/db.ts`, `okroot-page/supabase/leads.sql`. Sin cambios de modelos, migraciones ni esquema Dexie desde el 2026-11-28. Cambio desde entonces: la landing ya no escribe en Supabase (`25b4489`, ver "Landing").
 
 ## Backend (PostgreSQL, Django)
 
@@ -102,6 +102,8 @@ Base `root`, versión 5 (`src/shared/db/db.ts`):
 
 ## Landing (Supabase)
 
+Desde el 2026-12-04 (`25b4489`) la waitlist de OKroot no escribe en esta tabla: `api/lead.ts` se eliminó y el formulario postea a la API pública de leads de Lúmina OS (`/api/public/v1/leads/`); el modelo de datos de ese destino vive en Lúmina OS y no se documenta aquí. Lo que sigue describe `supabase/leads.sql`, que sigue en el repo, y la tabla compartida tal como estaba documentada.
+
 Tabla compartida `public.leads` (`supabase/leads.sql`, proyecto de producción, misma tabla para TerraCore, OKroot y Lúmina W):
 
 | Campo | Tipo | Notas |
@@ -114,7 +116,7 @@ Tabla compartida `public.leads` (`supabase/leads.sql`, proyecto de producción, 
 | consent_at | timestamptz | hora del servidor al aceptar el consentimiento |
 | phone, company, message, source, locale, user_agent, region, operation_size, need, stage | text, null | opcionales; cada API exige los de su formulario |
 
-RLS activo sin políticas y `revoke all` para `anon` y `authenticated`: solo escribe `api/lead.ts` con la llave `service_role`. No guarda IP ni datos de salud. No hay base de staging.
+RLS activo sin políticas y `revoke all` para `anon` y `authenticated`: escribía solo `api/lead.ts` con la llave `service_role` (eliminado en `25b4489`). No guarda IP ni datos de salud. No hay base de staging.
 
 Esquema real según `okroot-page/README.md` (Pendientes): el 2026-11-08 se aplicó la migración `wavival_quote_leads` en el proyecto compartido y `supabase/leads.sql` ya no describe la tabla real. La migración en la base: No verificado.
 
@@ -128,4 +130,4 @@ Esquema real según `okroot-page/README.md` (Pendientes): el 2026-11-08 se aplic
 
 Colección de contenido `recetas` (Astro, `src/content.config.ts`): 16 archivos `.md`, validados con Zod (categoría, tiempos, porciones, dificultad, restricciones, ingredientes, beneficios con fuente, `destacada`, `ancho`).
 
-*Sincronizado: 2026-11-28 | Commits revisados: okroot-back a4d0070, okroot-front 28918c7, okroot-page 6e567d2*
+*Sincronizado: 2026-12-06 | Commits revisados: okroot-back bebc428, okroot-front d8e6a7d, okroot-page 1027c04*

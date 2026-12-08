@@ -8,18 +8,20 @@ Cómo devolver producción a una versión estable anterior cuando un release a
 > una persona desde la UI de GitHub. Lo único automático es el deploy que
 > dispara cualquier push a `main` (ver "Qué pasa en el VPS").
 
-> Última actualización: 2026-09-26. Procedimiento verificado el 2026-09-18 contra `origin/main`; referencias (workflows, checks requeridos, `deploy.sh`, host del VPS) re-verificadas el 2026-09-26 contra `origin/dev` (back `a51ef5e`, front `1171c65`).
+> Última actualización: 2026-12-06. Procedimiento verificado el 2026-09-18 contra `origin/main`; referencias (workflows, checks requeridos, `deploy.sh`, host del VPS) re-verificadas el 2026-09-26 contra `origin/dev` (back `a51ef5e`, front `1171c65`) y de nuevo el 2026-12-06 contra `dev` (back `f4e85bc`, front `928c355`). Lo que cambió en `dev` (deploy por digest desde el runner `terracore-vps`, nginx detrás del edge compartido) no está verificado en `stg` ni en `main`: hasta que llegue ahí, `main` puede seguir con el procedimiento anterior.
 
-> **Bloqueo posiblemente parcial al 2026-09-26.** `automerge-dev.yml` arma el
-> auto-merge con el secret `PROMOTE_TOKEN`. Según el `.claude/CHECKPOINT.md`
-> interno del back (fechado 2026-09-23, previo al rango revisado hoy), ese
+> **Bloqueo posiblemente parcial.** `automerge-dev.yml` arma el
+> auto-merge con el secret `PROMOTE_TOKEN` (según `CLAUDE.md` del back).
+> Según el `.claude/CHECKPOINT.md`
+> interno del back (fechado 2026-09-23), ese
 > secret ya existiría ahí; **no hay evidencia directa** (sin acceso a la API de
 > GitHub en este sync) y sigue sin confirmarse en front y page. Mientras no se
 > confirme en los tres repos, cuenta con que el paso 1 de "Los PRs y los
 > merges" puede no ocurrir solo, y que el merge del PR `revert/* -> dev` lo
 > tendrá que hacer una persona una vez los checks requeridos estén en verde.
-> Los nombres de esos checks cambiaron: varios workflows ahora son llamadores
-> de `lumina-w/agents@v4` y el check se reporta como `"<job llamador> /
+> Los nombres de esos checks cambiaron: varios workflows son llamadores
+> de workflows compartidos (hoy `lumina-w/engineering-standards`, `@v0.32.0` en
+> el back y `@v0.33.0` en el front) y el check se reporta como `"<job llamador> /
 > <nombre del job>"` (ver "Los PRs y los merges").
 
 ## Resumen
@@ -31,9 +33,8 @@ Cómo devolver producción a una versión estable anterior cuando un release a
 | 3. Después del rollback | Comprueba que nada reintroduce el release malo y vuelve a publicar lo revertido ya corregido | Siguiente ciclo | Sí |
 
 El nivel 1 detiene el daño pero **no es permanente**: el siguiente push a
-`main` vuelve a desplegar `HEAD` de `main`, porque `deploy.sh` hace
-`git reset --hard origin/main`. El nivel 2 es lo que hace el rollback
-duradero.
+`main` vuelve a desplegar `HEAD` de `main` (CD construye su imagen y la
+despliega por digest). El nivel 2 es lo que hace el rollback duradero.
 
 **Antes de cualquier nivel, lee "Base de datos".** Revertir código no revierte
 migraciones.
@@ -44,16 +45,20 @@ migraciones.
 - `VPS`: por SSH en el servidor de Hostinger.
 - `GITHUB`: en la UI de github.com.
 
-Datos del VPS usados abajo (de los workflows de `terracore-back`):
-host `77.37.49.224`, usuario `deploy`. La ruta del repo sale de la variable
-`vars.TERRACORE_REPO_PATH` (repo/Environment de GitHub), **sin valor por
-defecto** en el workflow (`${TERRACORE_REPO_PATH:?}`). Los ejemplos de abajo
-usan `/home/terracore`: confirma el valor real de la variable antes de
-ejecutarlos. Compose en `<TERRACORE_REPO_PATH>/backend/docker-compose.prod.yml`.
+Datos del VPS usados abajo (de `docs/DEPLOYMENT.md` y `deploy/runner/terracore-deploy`
+de `terracore-back`): host `77.37.49.224`, usuario `deploy` (`ssh deploy@77.37.49.224`).
+El checkout de producción es `/opt/terracore/production` (rama `main`) y el de
+staging `/opt/terracore/staging` (rama `stg`): `terracore-deploy` usa esas rutas
+fijas y `DEPLOYMENT.md` pide `TERRACORE_REPO_PATH=/opt/terracore/production` y
+`TERRACORE_STG_REPO_PATH=/opt/terracore/staging` como variables de GitHub (las
+usa `deploy-on-dispatch.yml`, sin valor por defecto). El valor real de esas
+variables en GitHub **No verificado**. Compose en
+`/opt/terracore/production/backend/docker-compose.prod.yml` (proyecto
+`terracore-prod`).
 
-> `terracore-back/docs/DEPLOYMENT.md` todavía dice `root@2.24.66.223`. Los
-> workflows que despliegan hoy usan `deploy@77.37.49.224`. Confírmalo antes de
-> una emergencia, no durante.
+> Resuelto en `dev`: `terracore-back/docs/DEPLOYMENT.md` ya dice
+> `77.37.49.224` (antes `root@2.24.66.223`). Ningún workflow entra por SSH:
+> los deploys corren en el runner `terracore-vps`, en el propio VPS.
 
 ---
 
@@ -64,9 +69,12 @@ Buscas el último commit de `main` que estuvo en producción y funcionaba.
 ### Backend (`terracore-back`)
 
 `GITHUB`: Actions, workflow **CD Production**, filtrar por branch `main`. La
-última ejecución con los dos jobs (`pytest` y `Deploy to Production`) en
+última ejecución con los dos jobs (`Build, scan and push image to GHCR` y
+`Deploy to Production`; en `dev` ya no hay job `pytest` en CD) en
 verde **antes** del release malo: su commit es el estable. Una ejecución
-verde significa que `deploy.sh` pasó el health check.
+verde significa que `deploy.sh` pasó el health check. El resumen del job de
+imagen muestra la imagen `ghcr.io/lumina-w/terracore-back@sha256:...` y el tag
+`main-<sha>`: ese digest es el que usa el nivel 1.
 
 Lo mismo desde `LOCAL`:
 
@@ -114,52 +122,86 @@ El front no tiene tags de git.
 
 ### Backend
 
-Before building, `deploy.sh` points `terracore-web:previous` at the image
-`terracore-web` is running (`tag_rollback_image` in `ops/deploy-lib.sh`).
-`web`, `scheduler`, `celery` and `celery-beat` all run one image,
-`terracore-web:latest` (`image:` in `docker-compose.prod.yml`), so rolling back
-that tag rolls back all four. Only tags are used as sources, never an image ID
-read off a container: on 2026-09-23 the ID prod was running had been pruned
-and `docker tag <id>` aborted the deploy with `No such image`. If there is no
-rollback image the deploy fails before touching anything, unless it is re-run
-with `ALLOW_NO_ROLLBACK=1`. If the deploy fails its health check it prints
-these same commands. Going back:
+En `dev` (back #322 y anteriores, sin verificar en `main`) la imagen del back
+(`web`, `scheduler`, `celery` y `celery-beat` corren la misma,
+`ghcr.io/lumina-w/terracore-back@${BACK_IMAGE_TAG}` en `docker-compose.prod.yml`)
+la construye CD y el VPS la descarga por digest; nada se construye en el VPS.
+`backend/.env` guarda en `BACK_IMAGE_TAG` el digest que sirve tráfico, así que
+volver atrás es desplegar el digest anterior:
 
 ```bash
-# VPS, as deploy
-docker image inspect terracore-web:previous --format '{{.Id}} {{.Created}}'   # must exist
-docker tag terracore-web:previous terracore-web:latest
-docker compose -f /home/terracore/backend/docker-compose.prod.yml \
-  up -d --no-deps --force-recreate web scheduler celery celery-beat
-curl -fsS -k -H "Host: terracoreapp.co" https://127.0.0.1/api/v1/health/
+# VPS, como deploy
+cd /opt/terracore/production
+grep '^BACK_IMAGE_TAG=' backend/.env              # digest actual, anótalo por si hay que volver
+bash deploy.sh sha256:<digest estable>
 ```
 
-`--force-recreate` is required: a plain `up -d` left every container
-"Running" on the old image on 2026-09-21.
-
-> **Requires `fix/deploy-rollback-image-tags` on `main`.** Until then, `main`'s
-> `deploy.sh` tags `backend-web:previous` from the running image ID, which
-> fails when that ID was pruned, and never recreates the containers.
-
-Limits:
-
-- `previous` is only the image **of the immediately preceding deploy**. If
-  there were two deploys since the stable version, this does not reach it: go
-  to level 2.
-- The nightly `docker image prune -af` on the VPS deletes `:previous`, since
-  no container uses it. The cron must run without `-a` for this level to work.
-- Si el release malo aplicó migraciones, la imagen vieja corre contra el
-  esquema nuevo. Ver "Base de datos".
-
-### Frontend
+`deploy.sh` con un digest como argumento: descarga la imagen con el stack viejo
+todavía sirviendo (si falla la descarga, no toca nada), hace el `pg_dump` previo,
+corre `migrate`, escribe el digest en `BACK_IMAGE_TAG`, recrea `web`,
+`scheduler`, `celery` y `celery-beat`, aplica y recarga `nginx` y espera el
+health check. Si un deploy falla el health check, imprime él mismo el comando
+de vuelta (`bash deploy.sh <digest anterior>`). Comprobar a mano:
 
 ```bash
 # VPS
-cd /home/terracore/backend
-grep '^FRONT_IMAGE_TAG=' .env            # anota el valor actual por si hay que volver
-sed -i "s|^FRONT_IMAGE_TAG=.*|FRONT_IMAGE_TAG=sha256:<digest estable>|" .env
-docker compose -f docker-compose.prod.yml up -d front
+cd /opt/terracore/production/backend
+docker compose -f docker-compose.prod.yml exec -T nginx \
+  wget -q -O - --header "Host: app.terracoreapp.co" http://127.0.0.1/api/v1/health/
 ```
+
+El health check va dentro del contenedor `nginx` por su `:80`: desde el
+2026-12-01 nginx ya no publica 80/443 (los tiene el edge compartido,
+`/opt/shared-edge`), así que el `curl -k https://127.0.0.1/...` anterior ya no
+llega a TerraCore.
+
+Límites:
+
+- Sin `DEPLOY_SHA`, `deploy.sh` hace `git reset --hard origin/main`: el
+  checkout (configuración de nginx, compose, scripts) queda en el commit del
+  release malo aunque la imagen sea la estable. Si el release malo cambió esos
+  archivos, la mitigación no los deshace.
+- El digest estable tiene que existir todavía en GHCR y el usuario `deploy`
+  tiene que poder descargarlo (`deploy.sh` lo advierte: "not logged in to GHCR
+  as this user"). La retención de imágenes en GHCR **No verificado**.
+- El primer deploy por digest no tiene digest anterior registrado ("nothing
+  to roll back to"): en ese caso, ve al nivel 2.
+- Si el release malo aplicó migraciones, la imagen vieja corre contra el
+  esquema nuevo. Ver "Base de datos".
+
+> Lo que este nivel decía antes (`terracore-web:previous`, `tag_rollback_image`
+> en `ops/deploy-lib.sh`, `ALLOW_NO_ROLLBACK=1`, el `docker image prune -af`
+> nocturno) ya no está en `dev`: `ops/deploy-lib.sh` no existe y `deploy.sh` no
+> etiqueta imágenes. Sigue valiendo para `main` solo si `main` aún no tiene el
+> deploy por digest (**No verificado**).
+
+### Frontend
+
+La forma preferida es volver a correr el deploy del front con el digest
+estable, sin tocar archivos a mano: `GITHUB` > Actions de `terracore-back` >
+**Deploy on Front Image Update** > Run workflow, con `environment: main` e
+`image_digest: sha256:<digest estable>` (`workflow_dispatch`). Corre en el runner
+`terracore-vps`, entra a GHCR con un login de solo lectura que se borra al
+terminar, reescribe `FRONT_IMAGE_TAG` en el mismo archivo (conserva dueño,
+modo y ACL), hace `docker compose -f docker-compose.prod.yml up -d` y recarga
+nginx.
+
+Equivalente manual, si Actions no está disponible:
+
+```bash
+# VPS, como deploy
+cd /opt/terracore/production/backend
+grep '^FRONT_IMAGE_TAG=' .env            # anota el valor actual por si hay que volver
+# editar FRONT_IMAGE_TAG en el sitio, sin sed -i (ver abajo)
+docker compose -f docker-compose.prod.yml up -d front
+docker compose -f docker-compose.prod.yml exec -T nginx sh -c 'nginx -t && nginx -s reload'
+```
+
+No uses `sed -i`: escribe un archivo nuevo y cambia el dueño y la ACL de
+`.env`, que el usuario del runner necesita para el siguiente deploy del front
+(comentario de `deploy-on-dispatch.yml`). El método exacto de edición en el
+sitio queda a criterio de quien opera (el workflow usa una función
+`set_env_var` que copia el contenido sobre el mismo archivo).
 
 El compose referencia la imagen como
 `ghcr.io/lumina-w/terracore-front@${FRONT_IMAGE_TAG}`, por eso el valor es el
@@ -168,7 +210,7 @@ digest `sha256:...` y no el tag `main-<sha>`.
 Límites:
 
 - El próximo push a `main` del front sobrescribe `FRONT_IMAGE_TAG` vía
-  `repository_dispatch`.
+  `repository_dispatch` (evento `front-image-updated`).
 - El front es una PWA (`vite-plugin-pwa`): los navegadores que ya tienen el
   service worker del release malo pueden tardar en tomar la versión vieja
   hasta que el SW se actualice o el usuario recargue.
@@ -228,7 +270,7 @@ máquina: súmale el tiempo de revisar y mergear cada PR a mano.
 | CI del PR `revert/* -> dev` | ~7 min | ~2 min |
 | CI del PR `dev -> stg` | ~7 min | ~2 min |
 | CI del PR `stg -> main` | ~7 min | ~2 min |
-| `cd-production.yml` tras el merge a `main` | ~8 min | ~3 min, más el deploy por `repository_dispatch` en el back |
+| `cd-production.yml` tras el merge a `main` | ~8 min (medido con el CD anterior, `pytest` + deploy por SSH; con el de `dev`, imagen + Trivy + deploy por digest, **No verificado**) | ~3 min, más el deploy por `repository_dispatch` en el back |
 | **Total de máquina** | **~35 min** | **~15 min** |
 
 Cuenta con **45-60 min** para el backend de punta a punta, frente a los
@@ -279,12 +321,13 @@ resuélvelos a mano, `git add` y sigue con el commit.
 
 Son tres PRs, en este orden:
 
-1. **`revert/* -> dev`.** Se mergea **solo** por `automerge-dev.yml` (squash)
+1. **`revert/* -> dev`.** Se mergea **solo** por `automerge-dev.yml` (merge commit, nunca squash)
    cuando los checks requeridos están en verde y la rama está al día; nadie
    lo mergea a mano. Si alguien mergeó a `dev` mientras tanto, trae
    `origin/dev` a la rama `revert/*`, vuelve a hacer push y espera otra ronda
    de CI. `automerge-dev.yml` es hoy un llamador de
-   `lumina-w/agents/.github/workflows/automerge-dev.yml@v4` y arma el merge con
+   `lumina-w/engineering-standards/.github/workflows/automerge-dev.yml`
+   (`@v0.32.0` en el back, `@v0.33.0` en el front) y arma el merge con
    `PROMOTE_TOKEN`: si el secret falta, el job falla y el PR queda abierto (ver
    el bloqueo al inicio del documento).
 2. **`dev -> stg`.** `promote-dev-to-stg.yml` lo abre y mergea solo a las
@@ -301,19 +344,25 @@ Los tres exigen en verde los mismos checks requeridos:
 `Docker build (backend)` o `Docker build (frontend)`, y
 `Secret scan (gitleaks)`. Con `enforce_admins` no se pueden saltar. Los
 informativos (CodeQL, bandit, pip-audit, npm audit, Claude Code Review) no
-bloquean.
+bloquean. En `dev`, el `ci.yml` del back suma el job `Deploy runner entry
+point (shellcheck, tests)`; si es requerido en branch protection **No
+verificado** (es configuración de GitHub).
 
 > Desde el 2026-09-25, `commit-lint.yml`, `pr-title.yml`, `validate-pr-base.yml`,
 > `promote-dev-to-stg.yml`, el job de gitleaks de `ci.yml`/`security.yml` y
-> CodeQL pasaron a ser llamadores delgados de `lumina-w/agents/.github/workflows/*@v4`.
+> CodeQL pasaron a ser llamadores delgados de workflows compartidos (entonces
+> `lumina-w/agents/.github/workflows/*@v4`; en `dev`, de
+> `lumina-w/engineering-standards/.github/workflows/*`, `@v0.32.0` en el back y
+> `@v0.33.0` en el front).
 > El nombre de check que reporta GitHub cambió a `"<job llamador> / <nombre del
 > job>"` (por ejemplo `gitleaks / Secret scan (gitleaks)`). Si branch protection
 > todavía apunta a los nombres viejos, el check requerido nunca se satisface y
 > el PR queda bloqueado aunque el job pase; confírmalo antes de depender de
-> este flujo en una emergencia. La mayoría de estos jobs, además, ya corre en
-> un runner self-hosted efímero de la org (no `ubuntu-latest`); el job de
-> lint/test con Postgres y el build de Docker del back siguen en
-> `ubuntu-latest`, igual que los pasos de deploy por SSH de `cd-*.yml`.
+> este flujo en una emergencia. Desde el 2026-12-01 (back #299, front #267)
+> los workflows de la app corren en runners alojados por GitHub; el runner de
+> los jobs compartidos se elige en `lumina-w/engineering-standards` (**No
+> verificado**). Los jobs `deploy` de `cd-*.yml` ya no usan SSH: corren en el
+> runner `terracore-vps` (ver "Qué pasa en el VPS").
 
 Si un check requerido falla por algo ajeno al revert (un test intermitente,
 un fallo de infraestructura), la única salida es re-ejecutarlo o arreglarlo.
@@ -322,17 +371,25 @@ un fallo de infraestructura), la única salida es re-ejecutarlo o arreglarlo.
 
 Al mergear el PR `stg -> main`, el push a `main` dispara solo el deploy:
 
-- **Backend:** `cd-production.yml` corre `pytest` y, si pasa, entra por SSH
-  y ejecuta en `/home/terracore`:
-  `git fetch origin main && git reset --hard origin/main && bash deploy.sh`.
-  `deploy.sh` tags the running image as `terracore-web:previous`, rebuilds
-  `web` and `nginx`, **runs a `pg_dump` before migrating**, runs `migrate`,
-  force-recreates `web`, `scheduler`, `celery` and `celery-beat` and checks
-  `/api/v1/health/`.
-- **Frontend:** `cd-production.yml` construye y publica
-  `main-<sha del merge commit en main>` en GHCR y avisa al back, which pulls
-  the digest with a short-lived GHCR login, updates `FRONT_IMAGE_TAG` and
-  recreates only `front`.
+- **Backend** (en `dev`; en `main` **No verificado**): `cd-production.yml`
+  construye la imagen (`main-<sha>`), la escanea con Trivy (CRITICAL con
+  parche bloquea) y la sube a GHCR; luego el job `Deploy to Production` corre
+  en el runner `terracore-vps` (en el VPS) y solo ejecuta
+  `sudo -n -u deploy /usr/local/sbin/terracore-deploy prod <sha> <digest>`
+  (`deploy/runner/terracore-deploy`, permitido por `deploy/runner/sudoers`).
+  Ese script se niega si el commit no está en `origin/main`, deja
+  `/opt/terracore/production` en ese commit y corre `deploy.sh <digest>`:
+  descarga la imagen, **hace un `pg_dump` antes de migrar** (salvo
+  `SKIP_PRE_MIGRATION_BACKUP=1`), corre `migrate`, guarda el digest en
+  `BACK_IMAGE_TAG`, recrea `web`, `scheduler`, `celery` y `celery-beat`,
+  aplica y recarga `nginx` y comprueba `/api/v1/health/` dentro de nginx.
+- **Frontend:** `cd-production.yml` (llamador de
+  `shared-cd-docker-publish.yml`) construye y publica
+  `main-<sha del merge commit en main>` en GHCR y avisa al back
+  (`front-image-updated`). `deploy-on-dispatch.yml` corre en `terracore-vps`,
+  descarga el digest con un login de GHCR de solo lectura que borra al
+  terminar, actualiza `FRONT_IMAGE_TAG`, hace `up -d` del compose de
+  producción y recarga nginx.
 
 Sin GitHub Actions no se puede mergear ningún PR, porque los checks
 requeridos nunca llegan a reportar: en ese caso la única opción es el nivel 1.
@@ -340,14 +397,14 @@ El equivalente manual de abajo solo sirve si el merge a `main` ya ocurrió y el
 deploy de Actions no corrió o falló. Si `main` todavía no tiene el revert,
 esto vuelve a desplegar el release malo.
 
-Equivalente manual del backend:
+Equivalente manual del backend (necesita el digest de la imagen del commit
+de `main`, que publica el job de imagen de CD; sin argumento, `deploy.sh`
+vuelve a desplegar el digest que ya está en `BACK_IMAGE_TAG`):
 
 ```bash
-# VPS
-cd /home/terracore
-git fetch origin main
-git reset --hard origin/main
-bash deploy.sh
+# VPS, como deploy
+cd /opt/terracore/production
+bash deploy.sh sha256:<digest de la imagen de main>
 ```
 
 El front no se construye en el VPS: sin Actions, la única opción es el
@@ -357,8 +414,10 @@ Verificación en ambos casos:
 
 ```bash
 # VPS
-cd /home/terracore && git log --oneline -1          # debe ser el merge del PR stg -> main
-curl -fsS -k -H "Host: terracoreapp.co" https://127.0.0.1/api/v1/health/
+cd /opt/terracore/production && git log --oneline -1   # debe ser el merge del PR stg -> main
+grep -E '^(BACK|FRONT)_IMAGE_TAG=' backend/.env
+docker compose -f backend/docker-compose.prod.yml exec -T nginx \
+  wget -q -O - --header "Host: app.terracoreapp.co" http://127.0.0.1/api/v1/health/
 docker inspect --format '{{.Config.Image}}' terracore-front
 ```
 
@@ -404,7 +463,7 @@ viajaron con el rollback (los viste en "Comandos").
 
 ## Base de datos
 
-> ⚠️ **Un rollback de código no revierte migraciones.** `deploy.sh` solo migra
+> **Un rollback de código no revierte migraciones.** `deploy.sh` solo migra
 > hacia adelante. Si el release malo aplicó migraciones, el código viejo
 > queda corriendo contra el esquema nuevo.
 
@@ -421,6 +480,33 @@ git diff --name-only --diff-filter=A "$STABLE" origin/main -- 'backend/**/migrat
 - **Cualquier otra cosa** (columnas `NOT NULL` sin default, renames, borrados,
   cambios de tipo, `RunPython`): hay que decidir antes del rollback de código.
 
+> **Ojo con "con default".** Django no deja el default en la base: una columna
+> nueva `NOT NULL` con `default=` en el modelo queda sin default en Postgres
+> (salvo `db_default`, que estas migraciones no usan), así que el código viejo
+> falla al insertar filas en esa tabla. Las migraciones de `dev` que aún no
+> constan en `main` (ver `data-model`) agregan muchas así: entre otras
+> `accounts` `0028_user_created_at` y `0029_user_notes`; `animals` `0013`,
+> `0014`, `0016` (`sex`), `0018` y `0020_animal_age`; `crops` `0004` y `0006`;
+> `finance` `0008_semilla_money_records`, `0011_purchase_created_at` y
+> `0012_lossrecord_notes`; `health` `0014`, `0015_health_events` y `0019`;
+> `inventory` `0015`, `0016`, `0019`, `0021_tool_created_at` y
+> `0023_supply_and_tool_sales`; `notifications` `0009` y `0010`; `production`
+> `0011` a `0013`. Tras promoverlas, un nivel 1 a una imagen anterior a ellas
+> deja de poder crear animales, cultivos, insumos, lotes, eventos de salud,
+> compras, pérdidas, herramientas o notificaciones hasta deshacerlas o
+> corregir hacia adelante.
+>
+> **Rellenos que deshacer no devuelve.** Todas tienen reversa, pero varias
+> con `RunPython.noop`: deshacerlas quita el esquema y no restaura los datos que
+> reescribieron. `inventory` `0020_tool_tenant_code_live_uniq` renombra códigos
+> de herramienta duplicados (sufijos `-2`, `-3`); `finance`
+> `0012_worker_profile_per_user` (no atómica) deja un solo trabajador por
+> usuario, quita el usuario a los demás y crea o actualiza uno por cada
+> usuario; `core` `0014_tenant_trial_has_end_date` fecha las pruebas abiertas;
+> `finance` `0009_paid_purchases_payment` crea pagos; `animals` `0017` y
+> `0020`, `health` `0015`, `inventory` `0022_toolmaintenance` y `production`
+> `0012` rellenan datos. `crops` `0005` y `0007` sí tienen reversa con datos.
+
 ### 2. Deshacer migraciones (antes de revertir el código)
 
 Tiene que correrse **mientras `web` todavía tiene el código nuevo**, porque es
@@ -429,7 +515,7 @@ de código ya no existen en el contenedor.
 
 ```bash
 # VPS
-cd /home/terracore
+cd /opt/terracore/production
 bash ops/backup-pg.sh                                   # dump fresco primero
 docker compose -f backend/docker-compose.prod.yml exec web python manage.py showmigrations <app>
 docker compose -f backend/docker-compose.prod.yml exec web \
@@ -441,15 +527,15 @@ un `AddField` borra los datos que ya se escribieron en esa columna.
 
 ### 3. Último recurso: restaurar el dump previo al deploy
 
-`deploy.sh` hace un `pg_dump` justo antes de migrar, en
-`/opt/backups/postgres/daily/terracore_<YYYYMMDD_HHMMSS>.sql.gz`. El del
+`deploy.sh` hace un `pg_dump` justo antes de migrar (`ops/backup-pg.sh`), en
+`/opt/backups/terracore/postgres/daily/terracore_<YYYYMMDD_HHMMSS>.sql.gz`. El del
 deploy malo es el de timestamp inmediatamente anterior a ese deploy.
 
 ```bash
 # VPS
-cd /home/terracore
-ls -lt /opt/backups/postgres/daily/ | head
-./ops/restore-pg.sh /opt/backups/postgres/daily/terracore_<timestamp>.sql.gz
+cd /opt/terracore/production
+ls -lt /opt/backups/terracore/postgres/daily/ | head
+./ops/restore-pg.sh /opt/backups/terracore/postgres/daily/terracore_<timestamp>.sql.gz
 ```
 
 - `restore-pg.sh` pide confirmación y **borra y recrea** la base: se pierde
@@ -458,7 +544,7 @@ ls -lt /opt/backups/postgres/daily/ | head
   ya no existir.
 - Según `DEPLOYMENT.md`, nunca se ha verificado una restauración en este
   servidor, y los backups solo viven en el disco del VPS (el offsite está
-  desactivado).
+  desactivado por defecto, `BACKUP_OFFSITE_ENABLED=false` en `ops/backup-all.sh`).
 
 ### Staging
 
@@ -473,9 +559,9 @@ migraciones que el release malo ya aplicó ahí.
 
   ```bash
   # VPS
-  cd <ruta del repo de staging>   # valor de TERRACORE_STG_REPO_PATH en GitHub, sin default
-  docker compose -f backend/docker-compose.stg.yml exec web python manage.py showmigrations <app>
-  docker compose -f backend/docker-compose.stg.yml exec web \
+  cd /opt/terracore/staging       # TERRACORE_STG_REPO_PATH según DEPLOYMENT.md
+  docker compose --env-file backend/.env.stg -f backend/docker-compose.stg.yml exec web python manage.py showmigrations <app>
+  docker compose --env-file backend/.env.stg -f backend/docker-compose.stg.yml exec web \
     python manage.py migrate <app> <última migración presente en STABLE>
   ```
 
@@ -486,8 +572,8 @@ migraciones que el release malo ya aplicó ahí.
 
 ### Frontend: IndexedDB
 
-El front guarda datos offline en IndexedDB con Dexie (`src/lib/db.ts`, hoy
-`version(1)`). Si el release malo subió esa versión, volver a código con una
+El front guarda datos offline en IndexedDB con Dexie (`src/lib/db.ts`, en
+`dev` `version(9)`; las versiones 8 y 9 piden un pull completo al subir). Si el release malo subió esa versión, volver a código con una
 versión menor hace que Dexie falle al abrir la base en los navegadores que ya
 la actualizaron (`VersionError`), y el outbox de cambios sin sincronizar queda
 inaccesible. Antes de revertir el front, revisa:
@@ -501,4 +587,4 @@ Si la versión cambió, no hagas rollback de código del front: corrige hacia
 adelante.
 
 ---
-*Sincronizado: 2026-09-26 | Commits revisados: back `a51ef5e`, front `1171c65`*
+*Sincronizado: 2026-12-06 | Commits revisados: terracore-back f4e85bc, terracore-front 928c355, terracore-page a7d5a71*

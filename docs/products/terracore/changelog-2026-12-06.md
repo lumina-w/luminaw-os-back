@@ -1,9 +1,17 @@
 # TerraCore - Changelog
 
-> Última actualización: 2026-11-13
+> Última actualización: 2026-12-06
 > Reemplaza a `changelog-2026-09-29.md`.
 > Fuente: `git log origin/dev` de cada repo. El job diario agrega arriba una entrada por día con cambios.
 > Esta primera versión cubre desde 2026-08-04 (último doc previo) hasta 2026-09-29; las entradas del 2026-10-04, 2026-10-06, 2026-10-09, 2026-10-19, 2026-11-09, 2026-11-12 y 2026-11-13 se agregaron a mano. Fecha = fecha del commit en `dev`.
+
+## 2026-12-06
+
+| Repo | PR | Cambio |
+|---|---|---|
+| terracore-back | - | Primer sync: estado base en `f4e85bc` |
+| terracore-front | - | Primer sync: estado base en `928c355` |
+| terracore-page | - | Primer sync: estado base en `a7d5a71` |
 
 ## 2026-11-13
 

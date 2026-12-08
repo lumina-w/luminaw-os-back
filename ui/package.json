@@ -36,7 +36,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "node scripts/generate-tokens.mjs && node scripts/generate-icons.mjs && vite build && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs && node scripts/rewrite-dist-aliases.mjs",
+    "build": "node scripts/generate-tokens.mjs && node scripts/generate-icons.mjs && vite build && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/copy-styles.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
@@ -79,9 +79,10 @@
     "prettier": "3.9.10",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "semantic-release": "25.0.9",
+    "semantic-release": "26.0.1",
     "storybook": "10.6.10",
     "tailwindcss": "4.3.5",
+    "tsc-alias": "1.9.12",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2",
     "vite": "8.3.7",

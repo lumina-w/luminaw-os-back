@@ -235,6 +235,8 @@ SPECTACULAR_SETTINGS = {
         "SecurityAuditStatusEnum": "security.models.SecurityAudit.Status",
         "KnowledgeEntryKindEnum": "knowledgebase.models.Entry.Kind",
         "KnowledgeEntrySourceEnum": "knowledgebase.models.Entry.Source",
+        "KnowledgeEvalCaseKindEnum": "knowledgebase.models.EvalCase.Kind",
+        "KnowledgeEvalRunModeEnum": "knowledgebase.models.EvalRun.Mode",
         "ProjectMemberRoleEnum": "projects.models.Member.Role",
         "InvitableRoleEnum": "governance.models.Invitation.INVITABLE_CHOICES",
         "ImpactEnum": "engineering.models.TechDebt.Impact",

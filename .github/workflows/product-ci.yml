@@ -36,13 +36,13 @@ jobs:
           cache-to: type=gha,mode=max,scope=ci-dev
       - name: Django checks and tests in the dev image
         run: |
-          docker run --rm -e DJANGO_DEBUG=true \
+          docker run --rm -e APP_ENV=local \
             -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
             --entrypoint bash "os-back-dev:${{ github.sha }}" -euo pipefail -c '
             python manage.py check
             python manage.py makemigrations --check --dry-run
             python manage.py test -v 2
-            DJANGO_DEBUG=false \
+            APP_ENV=prod \
             DJANGO_ALLOWED_HOSTS=os.example.test \
             DJANGO_TRUST_X_FORWARDED_PROTO=true \
             DJANGO_SECURE_SSL_REDIRECT=true \

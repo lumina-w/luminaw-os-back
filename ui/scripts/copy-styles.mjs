@@ -9,7 +9,7 @@ for (const file of ['tokens.css', 'theme.css']) {
 }
 copyFileSync(resolve('src/tokens/tokens.json'), resolve(distDir, 'tokens.json'));
 const fontsCss = readFileSync(resolve('src/styles/fonts.css'), 'utf8').replaceAll(
-  '../assets/fonts/',
+  '@/assets/fonts/',
   './fonts/',
 );
 writeFileSync(resolve(distDir, 'fonts.css'), fontsCss);

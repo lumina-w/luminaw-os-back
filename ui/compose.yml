@@ -1,0 +1,38 @@
+# w-ui in `local` and `dev` (environment and container dependencies standards,
+# engineering-standards). Start it with
+#   NODE_VERSION=$(cat .nvmrc) docker compose up --build
+# The registry (rules/environments.json, product `luminaw`, role `ui`) gives
+# Storybook ui.luminaw.localhost:6006, published on loopback only. The ui
+# service runs the `dev` stage of Dockerfile with the source bind-mounted for
+# hot reload; node_modules is an anonymous volume renewed on every rebuild, so
+# a package.json or pnpm-lock.yaml change needs
+# `up --build --renew-anon-volumes`. Checks run in the same image:
+#   NODE_VERSION=$(cat .nvmrc) docker compose run --rm ui pnpm test
+name: luminaw-ui
+
+services:
+  ui:
+    build:
+      context: .
+      target: dev
+      args:
+        NODE_VERSION: ${NODE_VERSION:?set NODE_VERSION from .nvmrc}
+    environment:
+      TZ: America/Bogota
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - '127.0.0.1:6006:6006'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:6006/', { headers: { host: 'ui.luminaw.localhost:6006' } }).then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s

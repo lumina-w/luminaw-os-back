@@ -32,7 +32,7 @@ jobs:
 
       # BuildKit with the GitHub Actions cache: a push that leaves the lockfiles
       # alone reuses the dependency layers instead of reinstalling them.
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - name: Read the language versions
         run: |
           echo "PYTHON_VERSION=$(cat .python-version)" >> "$GITHUB_ENV"

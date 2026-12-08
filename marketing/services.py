@@ -26,7 +26,7 @@ from work.engine import TaskStateError
 from work.events import publish
 from work.models import Department, Task
 
-from .models import Campaign, ChannelMetric, ContentItem, SocialAccount
+from marketing.models import Campaign, ChannelMetric, ContentItem, SocialAccount
 
 logger = logging.getLogger(__name__)
 

@@ -1,6 +1,6 @@
 from django import forms
 from django.db import transaction
-from .models import Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, ProcessStep, Product, Service, ToolLink
+from os_ui.models import Client, CommercialRelationship, ExternalLink, Opportunity, ProcessGuide, ProcessStep, Product, Service, ToolLink
 
 
 class TokenForm(forms.Form):

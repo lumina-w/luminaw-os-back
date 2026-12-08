@@ -19,7 +19,7 @@ from rest_framework import serializers
 
 from os_ui.models import Lead, Product, PublishState, Service
 
-from .serializers import SUPPORTED_LANGS, serialize_product, serialize_service
+from public_api.serializers import SUPPORTED_LANGS, serialize_product, serialize_service
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +33,18 @@ def _queue_lead_notification(lead_id):
         notify_lead.defer(lead_id=lead_id)
     except Exception:
         logger.error("lead.notification_enqueue_failed lead_id=%s", lead_id)
+
+
+def _queue_lead_outreach(lead_id):
+    from commercial.outreach import agent
+    from commercial.tasks import lead_first_touch
+
+    if agent() is None:
+        return
+    try:
+        lead_first_touch.defer(lead_id=lead_id)
+    except Exception:
+        logger.error("lead.outreach_enqueue_failed lead_id=%s", lead_id)
 
 
 class LeadSubmissionSerializer(serializers.Serializer):
@@ -158,6 +170,7 @@ def public_lead(request):
         with transaction.atomic():
             lead = Lead.objects.create(submission_id=submission_id, submission_hash=digest, product=product, form_type=form_type, origin=origin, consent_at=timezone.now(), consent_version=consent_version, **cleaned)
             transaction.on_commit(lambda: _queue_lead_notification(lead.pk))
+            transaction.on_commit(lambda: _queue_lead_outreach(lead.pk))
     except IntegrityError:
         existing = Lead.objects.filter(submission_id=submission_id).first()
         if not existing or not hmac.compare_digest(existing.submission_hash, digest):
@@ -166,6 +179,56 @@ def public_lead(request):
 
 
 public_lead.is_public_api = True
+
+UNSUBSCRIBE_PAGE = """<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Lúmina W</title></head><body style="font-family:system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem;line-height:1.5">{body}</body></html>"""
+
+
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
+def public_lead_unsubscribe(request):
+    """Stops the sales emails to a lead. GET only asks, so a link scanner that opens it changes nothing; the button
+    and one-click unsubscribe (RFC 8058) POST the signed token."""
+    from django.http import HttpResponse
+
+    from commercial import outreach
+
+    token = request.GET.get("t", "")
+    lead = outreach.lead_from_token(token)
+    if lead is None:
+        return HttpResponse(UNSUBSCRIBE_PAGE.format(body="<p>Este enlace no es válido.</p>"), status=404)
+    if request.method == "POST":
+        outreach.stop(lead, "unsubscribed")
+        return HttpResponse(UNSUBSCRIBE_PAGE.format(body="<p>Listo. No volverás a recibir correos de seguimiento.</p>"))
+    return HttpResponse(UNSUBSCRIBE_PAGE.format(body='<p>¿Prefieres no recibir más correos de seguimiento?</p><form method="post"><button type="submit">Sí, no escribirme más</button></form>'))
+
+
+public_lead_unsubscribe.is_public_api = True
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def whatsapp_webhook(request):
+    """Bird's WhatsApp webhook: one signed event per call (Standard Webhooks headers). Unsigned or unconfigured calls
+    change nothing; Bird retries anything that is not a 2xx."""
+    from django.http import HttpResponse
+
+    from commercial import whatsapp
+    from commercial.tasks import queue_whatsapp_reply
+
+    if not whatsapp.configured() or not whatsapp.valid_signature(request.body, request.headers):
+        return HttpResponse(status=403)
+    try:
+        payload = json.loads(request.body)
+    except ValueError:
+        return HttpResponse(status=400)
+    contact = whatsapp.receive(payload)
+    if contact is not None:
+        contact_id = contact.pk
+        transaction.on_commit(lambda: queue_whatsapp_reply(contact_id))
+    return HttpResponse(status=200)
+
+
+whatsapp_webhook.is_public_api = True
 
 
 def public_catalog_endpoint(view):

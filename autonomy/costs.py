@@ -12,7 +12,7 @@ from infra.alerts import raise_alert, resolve_alert
 from orchestration import claude
 from work.models import Run
 
-from .models import ModelRoute, RunReview
+from autonomy.models import ModelRoute, RunReview
 
 ALERT_SHARE = Decimal("0.8")
 CENT = Decimal("0.01")

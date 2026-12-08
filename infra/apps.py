@@ -9,4 +9,4 @@ class InfraConfig(AppConfig):
     name = "infra"
 
     def ready(self):
-        from . import devops  # noqa: F401  registers the DevOps actions
+        from infra import devops  # noqa: F401  registers the DevOps actions

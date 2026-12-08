@@ -100,6 +100,6 @@ class DeployTests(PlatformBase):
         self.staging.active = False
         self.staging.save()
         self.assertEqual(self.request(self.staging).status_code, 409)
-        self.assertEqual(self.post("/api/v1/platform/deploy-workflows/", {"repository": self.repo.pk, "name": "x", "workflow_file": "../cd.yml", "environment": "staging"}).status_code, 400)
+        self.assertEqual(self.post("/api/v1/platform/deploy-workflows/", {"repository": self.repo.pk, "name": "x", "workflow_file": "../cd.yml", "environment": "staging"}).status_code, 400)  # allow-parent-path: a traversal the API must reject
         self.assertEqual(DeployRequest.objects.filter(status="dispatched").count(), 0)
         self.assertFalse(Task.objects.filter(action="devops.dispatch").exists())

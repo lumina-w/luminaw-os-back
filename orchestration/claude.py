@@ -1,6 +1,7 @@
 """Run a business agent on the Claude API. Every call is a Run with model, tokens, cost and outcome, and is
 refused when the agent is paused, over its monthly budget or the API key is missing."""
 
+import json
 import logging
 from decimal import Decimal
 
@@ -92,17 +93,7 @@ def system_prompt(agent, context):
 
 def ask(agent, prompt, schema, *, title, context="", task=None, action="", client=None):
     """Ask the agent for a structured answer (a pydantic model). Returns (answer, run)."""
-    if agent is None:
-        raise AgentRunError("No worker agent has this capability yet. Register one in AI agents.")
-    blocked = agent.dispatch_block()
-    if blocked:
-        raise AgentRunError(blocked)
-    if not settings.ANTHROPIC_API_KEY and client is None:
-        raise AgentRunError("ANTHROPIC_API_KEY is not set.")
-    if agent.budget_per_month_usd is not None and month_spend(agent) >= agent.budget_per_month_usd:
-        raise AgentRunError("The agent reached its monthly budget.")
-    if agent.daily_run_limit is not None and runs_today(agent) >= agent.daily_run_limit:
-        raise AgentRunError("The agent reached its daily run limit.")
+    _check_can_run(agent, client)
     model = model_for(agent, action)
     max_tokens = _max_tokens(agent, model)
     run = Run.objects.create(agent=agent, task=task, source=Run.Source.WORKER, status=Run.Status.RUNNING, model=model, title=title[:200], action=action)
@@ -145,3 +136,96 @@ def _failed(run, message):
     run.status, run.error, run.finished_at = Run.Status.FAILED, message[:300], timezone.now()
     run.save()
     raise AgentRunError(message)
+
+
+def _check_can_run(agent, client):
+    if agent is None:
+        raise AgentRunError("No worker agent has this capability yet. Register one in AI agents.")
+    blocked = agent.dispatch_block()
+    if blocked:
+        raise AgentRunError(blocked)
+    if not settings.ANTHROPIC_API_KEY and client is None:
+        raise AgentRunError("ANTHROPIC_API_KEY is not set.")
+    if agent.budget_per_month_usd is not None and month_spend(agent) >= agent.budget_per_month_usd:
+        raise AgentRunError("The agent reached its monthly budget.")
+    if agent.daily_run_limit is not None and runs_today(agent) >= agent.daily_run_limit:
+        raise AgentRunError("The agent reached its daily run limit.")
+
+
+MAX_TOOL_ROUNDS = 6
+CONVERSE_MAX_TOKENS = 4096
+
+
+def converse(agent, messages, tools, run_tool, *, title, context="", action="", client=None):
+    """Let the agent answer a conversation, calling tools as it needs them.
+
+    `tools` are Messages API tool definitions and `run_tool(name, input)` runs one and returns its text. The whole
+    answer, every round of tool calls included, is one run, so cost, tokens and budgets cover all of it.
+    Returns (text, run).
+    """
+    _check_can_run(agent, client)
+    model = model_for(agent, action)
+    max_tokens = min(CONVERSE_MAX_TOKENS, _max_tokens(agent, model))
+    run = Run.objects.create(
+        agent=agent, source=Run.Source.WORKER, status=Run.Status.RUNNING, model=model, title=title[:200], action=action,
+        input_tokens=0, output_tokens=0, cache_read_tokens=0, cache_write_tokens=0, cost_usd=Decimal(0),
+    )
+    client = client or anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+    messages, calls = list(messages), []
+    for _ in range(MAX_TOOL_ROUNDS):
+        try:
+            response = client.beta.messages.create(
+                model=model,
+                max_tokens=max_tokens,
+                system=[{"type": "text", "text": system_prompt(agent, context), "cache_control": {"type": "ephemeral"}}],
+                tools=tools,
+                messages=messages,
+                output_config={"effort": "medium"},
+                betas=[FALLBACK_BETA],
+                fallbacks="default",
+            )
+        except anthropic.APIStatusError as exc:
+            return _failed(run, f"Claude API answered {exc.status_code}.")
+        except anthropic.APIConnectionError:
+            return _failed(run, "The Claude API could not be reached.")
+        usage = response.usage
+        read = getattr(usage, "cache_read_input_tokens", 0) or 0
+        written = getattr(usage, "cache_creation_input_tokens", 0) or 0
+        run.model = response.model or model
+        run.input_tokens += usage.input_tokens
+        run.output_tokens += usage.output_tokens
+        run.cache_read_tokens += read
+        run.cache_write_tokens += written
+        run.cost_usd += cost(run.model, usage.input_tokens, usage.output_tokens, read, written)
+        if response.stop_reason == "refusal":
+            return _failed(run, "Claude declined the request.")
+        if response.stop_reason == "max_tokens":
+            return _failed(run, "The answer was cut off.")
+        # Thinking blocks must go back unchanged, so the assistant turn is appended whole.
+        messages.append({"role": "assistant", "content": response.content})
+        if response.stop_reason == "pause_turn":
+            continue
+        uses = [block for block in response.content if block.type == "tool_use"]
+        if not uses:
+            text = "\n\n".join(block.text for block in response.content if block.type == "text").strip()
+            if not text:
+                return _failed(run, "The agent gave no answer.")
+            run.status, run.finished_at = Run.Status.SUCCEEDED, timezone.now()
+            run.logs = json.dumps({"tools": calls, "answer": text}, ensure_ascii=False, indent=2, default=str)[:20000]
+            if agent.budget_per_run_usd is not None and run.cost_usd > agent.budget_per_run_usd:
+                run.error = "This run cost more than the per-run budget."
+            run.save()
+            return text, run
+        results = []
+        for use in uses:
+            try:
+                output, failed = str(run_tool(use.name, dict(use.input or {}))), False
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("claude.converse tool failed tool=%s error=%s", use.name, type(exc).__name__)
+                output, failed = "The tool failed. Answer without it or hand the conversation to a person.", True
+            calls.append({"tool": use.name, "input": use.input, "failed": failed})
+            results.append({"type": "tool_result", "tool_use_id": use.id, "content": output[:20000], "is_error": failed})
+        messages.append({"role": "user", "content": results})
+        if agent.budget_per_run_usd is not None and run.cost_usd > agent.budget_per_run_usd:
+            return _failed(run, "The answer went over the per-run budget.")
+    return _failed(run, "The agent used too many tool calls for one answer.")

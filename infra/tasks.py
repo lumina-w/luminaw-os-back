@@ -2,7 +2,7 @@ from procrastinate.contrib.django import app
 
 from work.tasks import WORK_QUEUE
 
-from . import checks
+from infra import checks
 
 
 @app.periodic(cron="*/10 * * * *", periodic_id="infra-frequent")

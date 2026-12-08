@@ -13,7 +13,7 @@ from infra.models import Alert
 from work.engine import TaskStateError, spawn
 from work.models import Department, Priority
 
-from .models import AccessReview, AccessReviewItem, DependencyRule, LegalNotice, SecretRotation, SecurityAudit, SecurityPolicy, Vulnerability
+from security.models import AccessReview, AccessReviewItem, DependencyRule, LegalNotice, SecretRotation, SecurityAudit, SecurityPolicy, Vulnerability
 
 PRIORITY = {"critical": Priority.CRITICAL, "high": Priority.HIGH, "medium": Priority.MEDIUM, "low": Priority.LOW}
 

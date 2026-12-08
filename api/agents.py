@@ -21,8 +21,8 @@ from os_ui.models import Product
 from work.actions import REGISTRY
 from work.models import Department, Run
 
-from .people import _validate_grants
-from .permissions import IsOwner
+from api.people import _validate_grants
+from api.permissions import IsOwner
 
 User = get_user_model()
 
@@ -31,6 +31,7 @@ SPEC_FIELDS = [
     "job_title",
     "avatar",
     "hands_off_to",
+    "reports_to",
     "department",
     "runtime",
     "capability",
@@ -151,6 +152,11 @@ class AgentSerializer(serializers.ModelSerializer):
         successor = attrs.get("hands_off_to")
         if successor is not None and self.instance is not None and successor.pk == self.instance.pk:
             raise serializers.ValidationError({"hands_off_to": "An agent cannot hand off to itself."})
+        manager = attrs.get("reports_to")
+        while manager is not None and self.instance is not None:
+            if manager.pk == self.instance.pk:
+                raise serializers.ValidationError({"reports_to": "An agent cannot report to itself or to an agent that reports to it."})
+            manager = manager.reports_to
         level, current = attrs.get("autonomy_level"), getattr(self.instance, "autonomy_level", Agent.Autonomy.OBSERVATION)
         if level is not None and level >= Agent.Autonomy.LIMITED and level > current:
             raise serializers.ValidationError({"autonomy_level": "Levels 3 and 4 are granted through a promotion in Autonomy, with its limits."})
@@ -164,6 +170,8 @@ class AgentSerializer(serializers.ModelSerializer):
         products = validated_data.pop("products", [])
         sections = validated_data.pop("sections")
         can_request = validated_data.pop("can_request_changes", False)
+        if "reports_to" not in validated_data and validated_data.get("capability") != Agent.Capability.ORCHESTRATOR:
+            validated_data["reports_to"] = Agent.objects.filter(capability=Agent.Capability.ORCHESTRATOR).first()
         base = f"agent-{slugify(validated_data['name'])[:100] or 'unnamed'}"
         username, suffix = base, 2
         while User.objects.filter(username=username).exists():

@@ -16,8 +16,8 @@ from governance.roles import Section
 from os_ui.models import Client, Contact, ExternalLink, Opportunity, ProcessGuide, Product, Service, ToolLink
 from work.events import publish
 
-from .permissions import IsOwner, IsVerifiedOSUser
-from .serializers import (
+from api.permissions import IsOwner, IsVerifiedOSUser
+from api.serializers import (
     ClientSerializer,
     ContactSerializer,
     ExternalLinkSerializer,

@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import posixpath
 import re
+from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
@@ -14,8 +15,8 @@ from work import engine
 from work.events import publish
 from work.models import AgentMessage, Run, Task
 
-from . import github, office
-from .sync import github_integration, log
+from hub import github, office
+from hub.sync import github_integration, log
 
 CLOSING = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", re.IGNORECASE)
 RUN_STATUS = {"queued": Run.Status.QUEUED, "requested": Run.Status.QUEUED, "waiting": Run.Status.QUEUED, "pending": Run.Status.QUEUED, "in_progress": Run.Status.RUNNING}
@@ -45,17 +46,41 @@ def _agent_for(repo, workflow_file):
     return next((agent for agent in candidates if agent.github_repository in ("", repo)), None)
 
 
+STARTED = ("in_progress", "completed")
+
+
 def workflow_run(payload):
     data = payload.get("workflow_run") or {}
     repo = (payload.get("repository") or {}).get("full_name", "")
+    result = apply_workflow_run(repo, data)
+    if "run" in result:
+        log(github_integration(), "webhook workflow_run", detail=f"{repo} {result['agent']} {result['status']}")
+    return {key: value for key, value in result.items() if key != "agent"}
+
+
+def apply_workflow_run(repo, data):
+    """Bring the run of a registered agent's workflow up to date with GitHub's view of it.
+
+    GitHub may deliver `requested` after `completed`, and every caller fires its workflow for comments and CI
+    runs the agent skips. So a run is only created or matched to a dispatch once the workflow really started,
+    and a skipped one is forgotten whatever order its events arrived in.
+    """
     agent = _agent_for(repo, posixpath.basename(data.get("path", "")))
     if agent is None:
         return {"ignored": "workflow of no registered agent"}
     external_id = str(data.get("id", ""))
-    status = CONCLUSION.get(data.get("conclusion"), Run.Status.FAILED) if data.get("status") == "completed" else RUN_STATUS.get(data.get("status"), Run.Status.RUNNING)
+    completed = data.get("status") == "completed"
+    status = CONCLUSION.get(data.get("conclusion"), Run.Status.FAILED) if completed else RUN_STATUS.get(data.get("status"), Run.Status.RUNNING)
     with transaction.atomic():
         run = Run.objects.select_for_update().filter(source=Run.Source.GITHUB, external_id=external_id).first()
+        if completed and data.get("conclusion") == "skipped":
+            # The caller's job filter skipped it (a comment or label not meant for the agent): no work happened.
+            if run is not None:
+                _forget(run)
+            return {"ignored": "skipped workflow run"}
         if run is None:
+            if data.get("status") not in STARTED:
+                return {"ignored": "workflow run not started"}
             # The oldest dispatch still waiting for its workflow is the one this run serves.
             run = (
                 Run.objects.select_for_update()
@@ -63,9 +88,6 @@ def workflow_run(payload):
                 .order_by("started_at")
                 .first()
             ) or Run(source=Run.Source.GITHUB, agent=agent, output={"repository": repo})
-        if run.pk is None and data.get("conclusion") == "skipped":
-            # The caller's job filter skipped it (a comment or label not meant for the agent): no work happened.
-            return {"ignored": "skipped workflow run"}
         previous = run.status if run.pk else None
         was_finished = run.status in Run.FINISHED
         run.external_id = external_id
@@ -81,8 +103,47 @@ def workflow_run(payload):
             _announce(agent, run, status)
         if status in Run.FINISHED and not was_finished:
             publish("agent.run_finished", source="github", instance=run, object_type="run", payload={"agent": agent.name, "status": status, "url": run.url})
-    log(github_integration(), "webhook workflow_run", detail=f"{repo} {agent.name} {status}")
-    return {"run": run.pk, "status": status}
+    return {"run": run.pk, "status": status, "agent": agent.name}
+
+
+def _forget(run):
+    """Undo what a skipped workflow run left: a dispatch waits again for its workflow, anything else goes."""
+    AgentMessage.objects.filter(run=run, kind__in=ANNOUNCE.values()).delete()
+    if run.task_id is None:
+        run.delete()
+        return
+    output = run.output or {}
+    run.external_id, run.status, run.finished_at = "", Run.Status.QUEUED, None
+    if output.get("issue"):
+        run.url = f"https://github.com/{output.get('repository', '')}/issues/{output['issue']}"
+    run.output = {key: value for key, value in output.items() if key not in ("workflow", "conclusion")}
+    run.save()
+
+
+def reconcile_runs(now=None, client_factory=github.GitHubClient, grace=timedelta(minutes=10)):
+    """Ask GitHub for the state of agent runs still in flight, for webhook deliveries that were lost or reordered."""
+    now = now or timezone.now()
+    stale = list(
+        Run.objects.filter(source=Run.Source.GITHUB, status__in=(Run.Status.QUEUED, Run.Status.RUNNING), started_at__lt=now - grace)
+        .exclude(external_id="")
+        .values_list("external_id", "output")
+    )
+    if not stale or not github.configured():
+        return 0
+    updated = 0
+    with client_factory() as client:
+        for external_id, output in stale:
+            repo = (output or {}).get("repository", "")
+            if not repo:
+                continue
+            try:
+                data = client.workflow_run(repo, external_id)
+            except github.GitHubError as exc:
+                log(github_integration(), f"reconcile run {external_id}", ok=False, detail=str(exc))
+                continue
+            apply_workflow_run(repo, data)
+            updated += 1
+    return updated
 
 
 ANNOUNCE = {

@@ -13,7 +13,7 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.utils import timezone
 
-from .models import AlertNotice
+from integrations.models import AlertNotice
 
 logger = logging.getLogger(__name__)
 

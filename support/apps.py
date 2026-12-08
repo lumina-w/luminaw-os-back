@@ -9,4 +9,4 @@ class SupportConfig(AppConfig):
     name = "support"
 
     def ready(self):
-        from . import actions  # noqa: F401  registers the customer success agent actions
+        from support import actions  # noqa: F401  registers the customer success agent actions

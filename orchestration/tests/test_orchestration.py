@@ -93,6 +93,7 @@ class OrchestratorTests(TestCase):
         self.dev = Agent.objects.create(
             user=dev_user, name="Dev agent", runtime="github", autonomy_level=2, github_repository="lumina-w/okroot-back",
             github_workflow="dev-agent.yml", github_label="dev-ft-ready", department="engineering", created_by=self.owner,
+            reports_to=self.orchestrator,
         )
         self.objective = Objective.objects.create(title="Export invoices as CSV", product=self.product, created_by=self.owner)
 
@@ -143,6 +144,27 @@ class OrchestratorTests(TestCase):
         self.objective.refresh_from_db()
         self.assertEqual(self.objective.status, "done")
         self.assertIn("Write docs: done by", self.objective.report)
+
+    def test_plan_only_assigns_agents_that_report_to_the_orchestrator(self):
+        outsider = worker(self.owner, "Freelancer", "")
+        fake = FakeClaude(orchestrator.Plan(summary="s", tasks=[
+            orchestrator.PlannedTask(key="t1", title="Build", description="", department="engineering", agent="Dev agent", acceptance_criteria=["ok"], depends_on=[]),
+            orchestrator.PlannedTask(key="t2", title="Write", description="", department="marketing", agent=outsider.name, acceptance_criteria=["ok"], depends_on=[]),
+        ]))
+        orchestrator.propose(self.objective, self.owner, client=fake)
+        self.objective.refresh_from_db()
+        self.assertEqual([task["agent"] for task in self.objective.plan["tasks"]], ["Dev agent", None])
+        context = json.dumps(fake.calls[0], default=str)
+        self.assertIn("Dev agent", context)
+        self.assertNotIn("Freelancer", context)
+
+    def test_finished_objective_is_reported_to_the_owner(self):
+        orchestrator.propose(self.objective, self.owner, client=FakeClaude(orchestrator.Plan(summary="One", tasks=[orchestrator.PlannedTask(key="t1", title="Write docs", description="", department="product", agent=None, acceptance_criteria=["Done"], depends_on=[])])))
+        created, _ = orchestrator.approve(self.objective, self.owner)
+        with self.captureOnCommitCallbacks(execute=True):
+            engine.complete(created["t1"], self.owner)
+        event = Event.objects.get(name="objective.reported")
+        self.assertIn("Write docs: done by", event.payload["report"])
 
     def test_no_orchestrator_agent_is_reported(self):
         self.orchestrator.delete()

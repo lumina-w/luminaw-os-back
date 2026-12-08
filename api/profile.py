@@ -1,13 +1,14 @@
 """Self-service profile: a person edits their own name, username, email, password, authenticator and photo.
 
 The email, the password and the authenticator app are what sign someone in, so changing any of them needs
-a fresh code from the authenticator app the session was verified with. The username only names the
-account (sign-in is by email). Names, username and email are company data: only the owner changes
-them here, and every email is on the company domain. Roles stay with the owner (People module).
+a fresh code from the authenticator app the session was verified with. The username is always the
+part of the email before "@", so it follows the email and is never edited on its own. Names, email
+and job title are company data: only the owner changes them here, and every email is on the company
+domain. Every identity field is required. Roles stay with the owner (People module).
 """
 
-import logging
 import re
+import logging
 from zoneinfo import available_timezones
 from base64 import b32encode
 from io import BytesIO
@@ -33,13 +34,13 @@ from rest_framework.response import Response
 from governance import sessions
 from governance.access import access_for, account_status
 from governance.audit import record
-from governance.identity import COMPANY_EMAIL_DOMAIN
+from governance.identity import COMPANY_EMAIL_DOMAIN, is_person_name, split_full_name
 from governance.models import AgentToken, ChangeRecord, Invitation, Membership, PersonProfile, ProfilePhoto, SignInSession
 from os_ui.models import AuditEvent, Product
 from work.models import Department
 from os_ui.security import qr_code_svg
 
-from .permissions import IsVerifiedOSUser
+from api.permissions import IsVerifiedOSUser
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -49,11 +50,24 @@ PHOTO_MAX_PIXELS = 40_000_000
 PHOTO_SIZE = 512
 PHOTO_FORMATS = {"JPEG", "PNG", "WEBP"}
 NAME_FIELDS = ("first_name", "last_name", "username", "email")
-# No "@": an email-shaped username could take the username an invitation for that email will need.
-USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9._-]{3,150}$")
 PENDING_DEVICE_NAME = "Authenticator app (pending replacement)"
-PROFILE_FIELDS = ("job_title", "language", "timezone")
-ACTIVITY_LIMIT = 20
+PROFILE_FIELDS = ("job_title", "id_document_type", "id_document", "phone", "birth_date", "language", "timezone")
+# Company and personal data only the owner changes; language and time zone are everyone's.
+OWNER_PROFILE_FIELDS = ("job_title", "id_document_type", "id_document", "phone", "birth_date")
+ACTIVITY_PAGE_SIZE = 20
+
+
+def _clean(value):
+    return value.strip() if isinstance(value, str) else value
+
+
+def _plain(value):
+    """A value as the change record stores it (JSON)."""
+    return value.isoformat() if hasattr(value, "isoformat") else value
+
+
+def username_of(email):
+    return email.strip().split("@", 1)[0]
 
 
 def profile_of(user):
@@ -89,20 +103,65 @@ def _invalid_code():
 
 
 def _payload(request):
-    from .views import _auth_payload
+    from api.views import _auth_payload
 
     return Response(_auth_payload(request))
 
 
+DOCUMENT_NUMBER = re.compile(r"^[0-9]{4,15}$")
+# Passports carry letters too.
+PASSPORT_NUMBER = re.compile(r"^[A-Z0-9]{5,20}$")
+# Digits, an optional leading "+", and spaces or hyphens between groups.
+PHONE_NUMBER = re.compile(r"^\+?[0-9](?:[ -]?[0-9]){6,14}$")
+
+
 class ProfileUpdateSerializer(serializers.Serializer):
+    full_name = serializers.CharField(max_length=301, required=False, write_only=True)
     first_name = serializers.CharField(max_length=150, required=False)
-    last_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
-    username = serializers.CharField(max_length=150, required=False)
+    last_name = serializers.CharField(max_length=150, required=False)
     email = serializers.EmailField(max_length=254, required=False)
-    job_title = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    job_title = serializers.CharField(max_length=120, required=False)
+    id_document_type = serializers.ChoiceField(choices=PersonProfile.DocumentType.choices, required=False)
+    id_document = serializers.CharField(max_length=40, required=False)
+    phone = serializers.CharField(max_length=20, required=False)
+    birth_date = serializers.DateField(required=False)
     language = serializers.ChoiceField(choices=[("", "Browser"), *PersonProfile.Language.choices], required=False)
     timezone = serializers.CharField(max_length=64, required=False)
     token = serializers.CharField(required=False, allow_blank=True, write_only=True)
+
+    def validate_first_name(self, value):
+        if not is_person_name(value):
+            raise serializers.ValidationError("Use letters only.")
+        return value
+
+    validate_last_name = validate_first_name
+
+    def validate(self, attrs):
+        if "full_name" in attrs:
+            split = split_full_name(attrs.pop("full_name"))
+            if split is None:
+                raise serializers.ValidationError({"full_name": ["Enter a first name and a last name, with letters only."]})
+            attrs["first_name"], attrs["last_name"] = split
+        if "id_document" in attrs:
+            kind = attrs.get("id_document_type") or profile_of(self.context["request"].user).id_document_type
+            number = attrs["id_document"].strip().upper()
+            pattern = PASSPORT_NUMBER if kind == PersonProfile.DocumentType.PASSPORT else DOCUMENT_NUMBER
+            if not pattern.match(number):
+                message = "Use 5 to 20 letters and digits." if pattern is PASSPORT_NUMBER else "Use digits only."
+                raise serializers.ValidationError({"id_document": [message]})
+            attrs["id_document"] = number
+        return attrs
+
+    def validate_phone(self, value):
+        value = value.strip()
+        if not PHONE_NUMBER.match(value):
+            raise serializers.ValidationError("Use digits, with an optional leading +.")
+        return value
+
+    def validate_birth_date(self, value):
+        if value > timezone.localdate() or value.year < 1900:
+            raise serializers.ValidationError("Enter a real date of birth.")
+        return value
 
     def validate_timezone(self, value):
         if value not in available_timezones():
@@ -116,15 +175,8 @@ class ProfileUpdateSerializer(serializers.Serializer):
         user = self.context["request"].user
         if User.objects.filter(email__iexact=value).exclude(pk=user.pk).exists():
             raise serializers.ValidationError("Another account already uses this email.")
-        return value
-
-    def validate_username(self, value):
-        value = value.strip()
-        if not USERNAME_PATTERN.match(value):
-            raise serializers.ValidationError("Use 3 to 150 letters, digits, dots, hyphens or underscores.")
-        user = self.context["request"].user
-        if User.objects.filter(username__iexact=value).exclude(pk=user.pk).exists():
-            raise serializers.ValidationError("Another account already uses this username.")
+        if User.objects.filter(username__iexact=username_of(value)).exclude(pk=user.pk).exists():
+            raise serializers.ValidationError("Another account already uses the username of this email.")
         return value
 
 
@@ -153,15 +205,16 @@ def profile_update(request):
     user = request.user
     serializer = ProfileUpdateSerializer(data=request.data, context={"request": request})
     serializer.is_valid(raise_exception=True)
-    data = serializer.validated_data
+    data = dict(serializer.validated_data)
+    if "email" in data:
+        data["username"] = username_of(data["email"])
     profile = profile_of(user)
     changes = [field for field in NAME_FIELDS if field in data and data[field].strip() != getattr(user, field)]
-    if "job_title" in data and data["job_title"].strip() != profile.job_title:
-        changes.append("job_title")
+    changes += [field for field in OWNER_PROFILE_FIELDS if field in data and _clean(data[field]) != getattr(profile, field)]
     access = access_for(user)
     if changes and not (access and access.is_owner):
         return Response(
-            {"detail": "Only the owner changes names, username, email and job title.", "code": "owner_only"},
+            {"detail": "Only the owner changes names, email, job title, ID document and date of birth.", "code": "owner_only"},
             status=status.HTTP_403_FORBIDDEN,
         )
     before = {field: getattr(user, field) for field in NAME_FIELDS}
@@ -177,11 +230,11 @@ def profile_update(request):
         user.save(update_fields=list(NAME_FIELDS))
         if email_changes:
             logger.info("profile.email_changed user=%s", user.pk)
-    profile_before = {field: getattr(profile, field) for field in PROFILE_FIELDS}
+    profile_before = {field: _plain(getattr(profile, field)) for field in PROFILE_FIELDS}
     for field in PROFILE_FIELDS:
         if field in data:
-            setattr(profile, field, data[field].strip())
-    profile_after = {field: getattr(profile, field) for field in PROFILE_FIELDS}
+            setattr(profile, field, _clean(data[field]))
+    profile_after = {field: _plain(getattr(profile, field)) for field in PROFILE_FIELDS}
     if profile_after != profile_before:
         profile.save()
     if after != before or profile_after != profile_before:
@@ -348,12 +401,15 @@ def profile_details(request):
     device = TOTPDevice.objects.filter(user=user, confirmed=True).order_by("created_at").first()
     product_ids = None if access is None else access.product_ids
     products = Product.objects.all() if product_ids is None else Product.objects.filter(pk__in=product_ids)
-    department = membership.department if membership else ""
+    departments = membership.departments if membership else []
     return Response(
         {
             "job_title": profile.job_title,
-            "department": department,
-            "department_label": Department(department).label if department else "",
+            "id_document_type": profile.id_document_type,
+            "id_document": profile.id_document,
+            "phone": profile.phone,
+            "birth_date": _plain(profile.birth_date),
+            "departments": [{"key": key, "label": Department(key).label} for key in departments if key in Department.values],
             "all_products": product_ids is None,
             "products": [{"id": product.pk, "name": product.name} for product in products.order_by("name")],
             "sections": sorted(access.sections) if access is not None else [],
@@ -402,14 +458,24 @@ def profile_session_end(request, pk):
 @api_view(["GET"])
 @permission_classes(SELF_SERVICE)
 def profile_activity(request):
-    """The person's own latest changes and sign-ins."""
+    """The person's whole history of changes and sign-ins, newest first, a page at a time (`?page=`)."""
     user = request.user
+    try:
+        page = max(1, int(request.query_params.get("page", 1)))
+    except ValueError:
+        page = 1
+    changes_qs = ChangeRecord.objects.filter(actor=user).order_by("-created_at")
+    sign_ins_qs = AuditEvent.objects.filter(user=user, action=AuditEvent.Action.LOGIN).order_by("-created_at")
+    count = changes_qs.count() + sign_ins_qs.count()
+    # The newest `end` rows of the merged history are among the newest `end` of each source.
+    end = page * ACTIVITY_PAGE_SIZE
     changes = [
         {"kind": "change", "action": item.action, "object_type": item.object_type, "object_label": item.object_label, "note": item.note, "at": _iso(item.created_at)}
-        for item in ChangeRecord.objects.filter(actor=user).order_by("-created_at")[:ACTIVITY_LIMIT]
+        for item in changes_qs[:end]
     ]
     sign_ins = [
         {"kind": "sign_in", "action": "login", "object_type": "", "object_label": "", "note": "", "at": _iso(at)}
-        for at in AuditEvent.objects.filter(user=user, action=AuditEvent.Action.LOGIN).order_by("-created_at").values_list("created_at", flat=True)[:ACTIVITY_LIMIT]
+        for at in sign_ins_qs.values_list("created_at", flat=True)[:end]
     ]
-    return Response(sorted(changes + sign_ins, key=lambda item: item["at"], reverse=True)[:ACTIVITY_LIMIT])
+    merged = sorted(changes + sign_ins, key=lambda item: item["at"], reverse=True)
+    return Response({"count": count, "page": page, "page_size": ACTIVITY_PAGE_SIZE, "results": merged[end - ACTIVITY_PAGE_SIZE : end]})

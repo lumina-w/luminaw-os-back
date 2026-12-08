@@ -6,7 +6,7 @@ from procrastinate import RetryStrategy
 from django.conf import settings
 from django.core.mail import send_mail
 
-from . import engine
+from work import engine
 
 logger = logging.getLogger(__name__)
 

@@ -70,7 +70,7 @@ class TaskTemplate(models.Model):
         abstract = True
 
     def clean(self):
-        from .actions import validate_action
+        from work.actions import validate_action
 
         super().clean()
         validate_action(self.action, self.params)
@@ -101,6 +101,7 @@ class Schedule(TaskTemplate):
     last_run_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_schedules")
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["name"]
@@ -135,6 +136,7 @@ class Trigger(TaskTemplate):
     last_fired_at = models.DateTimeField(null=True, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_triggers")
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["name"]
@@ -143,7 +145,7 @@ class Trigger(TaskTemplate):
         return self.name
 
     def clean(self):
-        from .events import CATALOG
+        from work.events import CATALOG
 
         super().clean()
         if self.event_name not in CATALOG:
@@ -225,7 +227,7 @@ class Task(models.Model):
         return bool(self.action)
 
     def clean(self):
-        from .actions import validate_action
+        from work.actions import validate_action
 
         super().clean()
         validate_action(self.action, self.params)

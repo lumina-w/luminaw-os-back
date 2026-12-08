@@ -7,8 +7,8 @@ from django.utils import timezone
 from orchestration import claude
 from work.actions import ActionError, register
 
-from . import services
-from .models import FinanceReport
+from finance import services
+from finance.models import FinanceReport
 
 
 class FinanceText(BaseModel):

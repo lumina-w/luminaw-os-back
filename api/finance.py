@@ -20,9 +20,9 @@ from governance.models import ChangeRecord
 from governance.roles import OSRole
 from work.engine import TaskStateError
 
-from .errors import conflict
-from .office import OfficeReader
-from .permissions import IsOwner, IsVerifiedOSUser
+from api.errors import conflict
+from api.office import OfficeReader
+from api.permissions import IsOwner, IsVerifiedOSUser
 
 logger = logging.getLogger(__name__)
 SAFE = ("GET", "HEAD", "OPTIONS")

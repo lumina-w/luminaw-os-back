@@ -137,8 +137,12 @@ Report vulnerabilities privately as [SECURITY.md](https://github.com/lumina-w/w-
 
 ## License
 
-Proprietary: all rights reserved by Lúmina W. See [LICENSE](https://github.com/lumina-w/w-ui/blob/main/LICENSE).
+The code is under the [Apache License 2.0](https://github.com/lumina-w/w-ui/blob/main/LICENSE):
+you can use it in any project, commercial or not.
+
+The Lúmina W and wavival brand assets (names, logos and icons in `brands/`) are not part of that
+license: all rights reserved. Using the library does not let a product carry those marks. See
+[NOTICE](https://github.com/lumina-w/w-ui/blob/main/NOTICE).
 
 Raleway and Poppins are under the SIL Open Font License 1.1. Icons come from Phosphor (MIT,
-Copyright (c) 2023 Phosphor Icons). Brand marks belong to their owners and are not licensed for
-reuse.
+Copyright (c) 2023 Phosphor Icons).

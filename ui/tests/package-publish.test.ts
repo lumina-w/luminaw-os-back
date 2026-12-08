@@ -2,7 +2,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const pkg = JSON.parse(readFileSync(resolve(__dirname, '..', 'package.json'), 'utf8')) as {
+const read = (file: string) => readFileSync(resolve(__dirname, '..', file), 'utf8');
+
+const pkg = JSON.parse(read('package.json')) as {
+  license: string;
+  files: string[];
   publishConfig: { registry: string; access: string };
 };
 
@@ -16,5 +20,13 @@ describe('package publish config', () => {
 
   it('publishes as a public package', () => {
     expect(pkg.publishConfig.access).toBe('public');
+  });
+
+  it('licenses the code under Apache-2.0 and ships the NOTICE that reserves the brand assets', () => {
+    expect(pkg.license).toBe('Apache-2.0');
+    expect(read('LICENSE')).toContain('Apache License\n                           Version 2.0');
+    expect(pkg.files).toContain('NOTICE');
+    expect(read('NOTICE')).toMatch(/Brand assets, all rights reserved/);
+    expect(read('NOTICE')).toContain('dist/brands/');
   });
 });

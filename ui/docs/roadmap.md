@@ -48,14 +48,10 @@ Next implementation stage:
 
 ## Adoption
 
-- Release from CI to the public npm registry. `0.1.0` was published by hand on 2026-12-08
-  and the npm trusted publisher (`release.yml`) is configured, but the first OIDC release
-  still has to run. Pending:
-  - The next release is cut from the `v3.9.0` tag, so npm goes from `0.1.0` to 3.x.
-    Deprecate `0.1.0` once the first 3.x is out. `0.0.0-stage` is npm's staged publishing
-    placeholder and stays in the version list.
-  - `LICENSE` grants no right of use, which contradicts a public package. The owner
-    decides whether to add a usage grant for consumers.
+- Public npm registry. `3.9.1`, the first release from CI with npm trusted publishing
+  (OIDC), went out on 2026-12-08. Pending:
+  - Deprecate the hand-published `0.1.0` (owner, with an npm login). `0.0.0-stage` is npm's
+    staged publishing placeholder and stays in the version list.
   - Repository visibility: if this repository goes private, the README and `repository`
     links break on npmjs.com, npm stops generating provenance, and Actions on private
     repositories is blocked by billing, so `release.yml` would stop releasing.

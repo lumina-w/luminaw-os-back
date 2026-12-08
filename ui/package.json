@@ -24,7 +24,7 @@
     "url": "https://luminaw.co"
   },
   "private": false,
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lumina-w/w-ui.git"
@@ -56,7 +56,8 @@
     "./brands/*": "./dist/brands/*"
   },
   "files": [
-    "dist"
+    "dist",
+    "NOTICE"
   ],
   "scripts": {
     "build": "node scripts/generate-tokens.mjs && node scripts/generate-icons.mjs && vite build && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/copy-styles.mjs",

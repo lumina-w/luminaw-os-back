@@ -75,6 +75,7 @@ from api.engineering import (
 )
 from api.hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook, integrations_catalog
 from api.handbook import HandbookArticleViewSet, HandbookSectionViewSet
+from api import notifications
 from api.people import InvitationViewSet, PersonViewSet, accept_invitation
 from api.work import EventViewSet, ObjectiveViewSet, RunViewSet, ScheduleViewSet, TaskViewSet, TriggerViewSet, work_catalog
 
@@ -191,6 +192,12 @@ urlpatterns = [
     path("profile/sessions/<int:pk>/", profile.profile_session_end, name="api-profile-session-end"),
     path("profile/activity/", profile.profile_activity, name="api-profile-activity"),
     path("users/<int:pk>/photo/", profile.user_photo, name="api-user-photo"),
+    path("notifications/", notifications.notification_list, name="api-notifications"),
+    path("notifications/<int:pk>/read/", notifications.notification_read, name="api-notification-read"),
+    path("notifications/read-all/", notifications.notification_read_all, name="api-notifications-read-all"),
+    path("notifications/push/", notifications.push_settings, name="api-notifications-push"),
+    path("notifications/push/subscribe/", notifications.push_subscribe, name="api-notifications-push-subscribe"),
+    path("notifications/push/unsubscribe/", notifications.push_unsubscribe, name="api-notifications-push-unsubscribe"),
     path("platform/costs/", cost_summary, name="api-platform-costs"),
     path("security/policy/", policy, name="api-security-policy"),
     path("security/overview/", security_overview, name="api-security-overview"),

@@ -3,5 +3,12 @@
   "extends": ["github>lumina-w/engineering-standards//configs/renovate/default.json#v1.15.0"],
   "ignoreUnstable": true,
   "ignoreTests": false,
-  "automerge": false
+  "automerge": false,
+  "packageRules": [
+    {
+      "description": "semantic-release 26 requires Node 26; w-ui runs on Node 24 (.nvmrc). Lift this when .nvmrc moves to 26.",
+      "matchPackageNames": ["semantic-release"],
+      "allowedVersions": "<26"
+    }
+  ]
 }

@@ -18,4 +18,4 @@ holds public documentation.
   code does not contradict and never changes `[DECISIÓN]` lines, prices or editorial rules.
   `commercial` is bounded (only features per plan, limits, verified URLs and code contradictions
   change); protected docs are never edited, only reported.
-- Product documentation is in `../products/<product>/`.
+- Product documentation is in `/docs/products/<product>/`.

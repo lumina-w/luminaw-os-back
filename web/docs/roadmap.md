@@ -6,6 +6,11 @@ Open work in `luminaw-os-front`, as of 2026-12-07. Each item says what is missin
 
 - [ ] #157 (`dev -> stg`), then the `stg -> main` pull request. Waits on: CI and the owner, who merges `stg -> main` by hand.
 
+## Waiting on the owner's review
+
+- [ ] Code owner approval (they touch workflows): #155 (engineering-standards v1.12.0 baseline) and #158 (path standard).
+- [ ] Major dependency updates Renovate does not merge by itself: jsdom 31 (#159), `@vitejs/plugin-react` 6 (#151), `@testing-library/jest-dom` 8 (#142), `@lumina-w/dev-standards` v1 and v0.36 (#147, #146), pnpm 12.26 (#132), and GitHub Actions majors that also need code owner approval: checkout 7 (#133), build-push 7 (#136), login 4 (#137), setup-buildx 4 (#141).
+
 ## Offline
 
 - [ ] #104: about 35 screens do not refresh after a sync, and records created offline ignore list filters. Labelled for the dev agent.

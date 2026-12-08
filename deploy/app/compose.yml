@@ -12,6 +12,10 @@ x-app: &app
   init: true
   env_file: ${LUMINAW_OS_ENV_FILE:?set LUMINAW_OS_ENV_FILE}
   environment:
+    APP_ENV: ${APP_ENV:?set APP_ENV (deploy-app.sh exports stg or prod)}
+    # The image digest is the release identity in every log line.
+    APP_VERSION: ${IMAGE_DIGEST}
+    TZ: America/Bogota
     DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
   restart: unless-stopped
   depends_on:
@@ -25,6 +29,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      TZ: America/Bogota
     volumes:
       # PostgreSQL 18 images keep data in a versioned subdirectory of this path.
       - postgres_data:/var/lib/postgresql

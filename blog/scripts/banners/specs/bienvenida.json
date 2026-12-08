@@ -1,6 +1,6 @@
 {
   "slug": "bienvenida",
-  "art": "../art/bienvenida.svg",
+  "art": "scripts/banners/art/bienvenida.svg",
   "es": {
     "chip": "PRODUCTO",
     "title": "Lo que aprendemos, por escrito"

@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 
 import { DEFAULT_OG_IMAGE, SITE } from '@/lib/site';
 
-import { LOCALES, OG_LOCALE, type Locale } from './config';
-import { absoluteUrl } from './server';
+import { LOCALES, OG_LOCALE, type Locale } from '@/i18n/config';
+import { absoluteUrl } from '@/i18n/server';
 
 type Image = { url: string; width?: number; height?: number; alt?: string };
 

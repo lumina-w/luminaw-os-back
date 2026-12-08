@@ -9,7 +9,7 @@ describe('githubProfileUrl', () => {
   });
 
   it('rejects anything that is not a valid login', () => {
-    for (const login of ['', '-a', 'a-', 'a/b', 'a b', '../x', 'a'.repeat(40), 42, undefined, null]) {
+    for (const login of ['', '-a', 'a-', 'a/b', 'a b', '../x', 'a'.repeat(40), 42, undefined, null]) {  // allow-parent-path: test input
       expect(githubProfileUrl({ login })).toBeNull();
     }
     expect(githubProfileUrl(undefined)).toBeNull();

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { openApiDocument, type PathItem } from '@/lib/openapi/document';
 
-const API_DIR = path.resolve(__dirname, '../../app/api');
+const API_DIR = path.resolve('src/app/api');
 const HTTP_METHODS = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'] as const;
 
 type Handler = { file: string; path: string; catchAll: boolean; methods: string[] };

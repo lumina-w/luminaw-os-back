@@ -12,7 +12,7 @@ import {
   truncateDescription,
   wasUpdated,
   websiteJsonLd,
-} from './seo';
+} from '@/lib/seo';
 
 describe('truncateDescription', () => {
   it('deja intacto un texto corto y colapsa espacios', () => {

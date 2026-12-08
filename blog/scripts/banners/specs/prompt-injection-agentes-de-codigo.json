@@ -1,6 +1,6 @@
 {
   "slug": "prompt-injection-agentes-de-codigo",
-  "art": "../art/prompt-injection-agentes-de-codigo.svg",
+  "art": "scripts/banners/art/prompt-injection-agentes-de-codigo.svg",
   "es": { "chip": "SEGURIDAD", "title": "Tu agente de código lee todo" },
   "en": { "chip": "SECURITY", "title": "Your coding agent reads everything" }
 }

@@ -1,4 +1,4 @@
-import type { admin as es } from '../es/admin';
+import type { admin as es } from '@/i18n/messages/es/admin';
 
 export const admin: typeof es = {
   onlyAdmin: 'Only the admin can do this.',

@@ -1,4 +1,4 @@
-import type { notifications as es } from '../es/notifications';
+import type { notifications as es } from '@/i18n/messages/es/notifications';
 
 export const notifications: typeof es = {
   postPending: '{name} submitted “{title}” for review.',

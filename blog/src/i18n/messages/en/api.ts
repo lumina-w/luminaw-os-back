@@ -1,4 +1,4 @@
-import type { api as es } from '../es/api';
+import type { api as es } from '@/i18n/messages/es/api';
 
 export const api: typeof es = {
   unauthorized: 'Sign in to continue.',

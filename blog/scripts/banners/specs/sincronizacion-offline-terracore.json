@@ -1,6 +1,6 @@
 {
   "slug": "sincronizacion-offline-terracore",
-  "art": "../art/sincronizacion-offline-terracore.svg",
+  "art": "scripts/banners/art/sincronizacion-offline-terracore.svg",
   "es": {
     "chip": "DESARROLLO",
     "title": "Sincronizar sin señal en el campo"

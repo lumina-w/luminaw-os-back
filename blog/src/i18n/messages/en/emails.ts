@@ -1,4 +1,4 @@
-import type { emails as es } from '../es/emails';
+import type { emails as es } from '@/i18n/messages/es/emails';
 
 export const emails: typeof es = {
   layout: {

@@ -63,7 +63,7 @@ describe('API reference access', () => {
 
   it('serves only allow-listed asset names, even to the admin', async () => {
     getCurrentUser.mockResolvedValue(user(true));
-    for (const file of ['package.json', '../../package.json', 'index.html', 'toString', '__proto__']) {
+    for (const file of ['package.json', '../../package.json', 'index.html', 'toString', '__proto__']) {  // allow-parent-path: test input
       expect((await asset(file)).status).toBe(404);
     }
   });

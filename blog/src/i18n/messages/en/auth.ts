@@ -1,4 +1,4 @@
-import type { auth as es } from '../es/auth';
+import type { auth as es } from '@/i18n/messages/es/auth';
 
 export const auth: typeof es = {
   kicker: 'Account',

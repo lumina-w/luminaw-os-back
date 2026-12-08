@@ -34,7 +34,7 @@ describe('parseImageKind y límites', () => {
     expect(parseImageKind('cover')).toBe('cover');
     expect(parseImageKind('avatar')).toBe('avatar');
     expect(parseImageKind('inline')).toBe('inline');
-    expect(parseImageKind('../etc')).toBeNull();
+    expect(parseImageKind('../etc')).toBeNull(); // allow-parent-path: test input
     expect(parseImageKind(undefined)).toBeNull();
   });
 

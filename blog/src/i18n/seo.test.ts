@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { localizedMetadata } from './seo';
+import { localizedMetadata } from '@/i18n/seo';
 
 describe('localizedMetadata', () => {
   it('canonical absoluto, hreflang es/en/x-default y og:locale para una página estática', () => {

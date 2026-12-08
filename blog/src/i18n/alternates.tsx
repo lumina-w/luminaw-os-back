@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from 'react';
 
-import type { Locale } from './config';
+import type { Locale } from '@/i18n/config';
 
 type Links = Partial<Record<Locale, string>>;
 

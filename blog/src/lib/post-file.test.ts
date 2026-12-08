@@ -6,11 +6,11 @@ import { describe, expect, it } from 'vitest';
 import { LOCALES } from '@/i18n/config';
 import { CATEGORY_IDS } from '@/lib/categories';
 
-import * as postFile from '../../prisma/post-file.mjs';
+import * as postFile from '../../prisma/post-file.mjs'; // allow-parent-path: the module lives in prisma/, outside the @/ alias
 
 const { changesFor, localAssets, parsePostFile, splitFrontmatter, validatePostSet } = postFile;
 
-const ROOT = path.resolve(__dirname, '../..');
+const ROOT = process.cwd();
 const POSTS_DIR = path.join(ROOT, 'content', 'posts');
 
 const VALID = `---

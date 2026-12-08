@@ -1,7 +1,7 @@
-import type { Locale } from '../config';
+import type { Locale } from '@/i18n/config';
 
-import { en } from './en';
-import { es } from './es';
+import { en } from '@/i18n/messages/en';
+import { es } from '@/i18n/messages/es';
 
 export type Messages = typeof es;
 

@@ -1,6 +1,6 @@
 {
   "slug": "terracore",
-  "art": "../art/terracore.svg",
+  "art": "scripts/banners/art/terracore.svg",
   "es": {
     "chip": "PRODUCTO",
     "title": "TerraCore: ver lo que nadie medía"

@@ -33,7 +33,7 @@ Design: pulled transactional outbox plus reconciliation, as fixed by the Lúmina
 
 ## Open work
 
-What is still open in `luminaw-os-back`, as of 2026-12-07. Each item says what is missing and who it waits on. Front work lives in the same path of `luminaw-os-front` (`docs/roadmap.md`). Remove an item when it closes; the history stays in git and the pull requests.
+What is still open in `luminaw-os-back`, as of 2026-12-08. Each item says what is missing and who it waits on. Front work lives in the same path of `luminaw-os-front` (`docs/roadmap.md`). Remove an item when it closes; the history stays in git and the pull requests.
 
 ### Promotion to production
 
@@ -54,7 +54,8 @@ What is still open in `luminaw-os-back`, as of 2026-12-07. Each item says what i
 
 ### Notifications
 
-- [ ] In-app notifications and Web Push (VAPID) from the PWA service worker, with an immediate notice to the owner when someone asks for help. Branch `feature/notifications` holds only the `pywebpush` dependency, uncommitted. Waits on: Claude; production VAPID keys from the owner.
+- [ ] Web Push in production: run `python manage.py generate_vapid_keys`, put the pair, `WEBPUSH_VAPID_SUBJECT` and `WEBPUSH_ENABLED=true` in `deploy/.env.prod` and restart (`docs/operations.md`, "Web Push"). Until then notifications are in-app only. Waits on: the owner.
+- [ ] Front: the bell, the device switch and the service worker push handler on `/api/v1/notifications/` (luminaw-os-front `docs/roadmap.md`). Waits on: Claude.
 - [ ] Native Android and iOS apps (Capacitor, FCM/APNs): later. iOS needs an Apple Developer account and a Mac. Waits on: the owner.
 
 ### WhatsApp sales agent (Bird)
@@ -73,7 +74,6 @@ The number is connected in Bird with coexistence; `BIRD_API_KEY`, `BIRD_API_URL`
 
 ### Orchestrator and agent hierarchy
 
-- [ ] Deliver `objective.reported` to the owner (a trigger that emails it or opens a task). Waits on: Claude.
 - [ ] Roadmap agents the seed does not create yet: AppSec (level 1), Architecture (1), DevOps (2), Knowledge. Waits on: the owner's decision.
 - [ ] First real run in production: an objective, the orchestrator's plan, approval and the cycle up to the report. Waits on: production deploy.
 

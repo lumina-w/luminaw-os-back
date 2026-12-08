@@ -20,5 +20,12 @@
       "currentValueTemplate": "20-bookworm-slim",
       "datasourceTemplate": "docker"
     }
+  ],
+  "packageRules": [
+    {
+      "description": "Django 6 needs Python 3.12 or newer and this project runs 3.11 (.python-version). Remove this rule in the same change that moves the project to Python 3.12.",
+      "matchPackageNames": ["django"],
+      "allowedVersions": "<6"
+    }
   ]
 }

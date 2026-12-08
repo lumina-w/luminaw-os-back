@@ -2,6 +2,7 @@ import logging
 from base64 import b32encode
 from datetime import date
 
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -201,6 +202,14 @@ def auth_login(request):
     matches = list(get_user_model().objects.filter(email__iexact=email)[:2])
     username = matches[0].get_username() if len(matches) == 1 else email
     user = authenticate(request=request, username=username, password=password)
+    if getattr(request, "axes_locked_out", False):
+        # Locks are per address, known or not, so saying so does not reveal whether an account exists.
+        minutes = int(settings.AXES_COOLOFF_TIME.total_seconds() // 60)
+        return Response(
+            {"detail": f"Too many failed sign-ins. Try again in {minutes} minutes.", "code": "locked_out"},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+            headers={"Retry-After": str(minutes * 60)},
+        )
     if user is None or len(matches) != 1:
         return Response({"detail": "Invalid credentials."}, status=status.HTTP_400_BAD_REQUEST)
 

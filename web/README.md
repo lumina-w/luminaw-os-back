@@ -1,6 +1,22 @@
 # Lúmina W OS Frontend
 
+Lúmina W OS Frontend: offline-first React app for operating Lúmina W.
+
 Private React SPA for **Lúmina W OS**, consuming the Django REST Framework API (`/api/v1/`) from `lumina-w/luminaw-os-back`.
+
+## Contents
+
+<!-- toc -->
+- [Stack](#stack)
+- [Local development](#local-development)
+- [CI](#ci)
+- [Architecture](#architecture)
+- [Deployment](#deployment)
+- [Scripts](#scripts)
+- [Contributing](#contributing)
+- [Security](#security)
+- [License](#license)
+<!-- tocstop -->
 
 ## Stack
 
@@ -35,6 +51,13 @@ The frontend workflow installs WUI with the repository's `GITHUB_TOKEN`. In the
 `@lumina-w/w-ui` package settings, grant `lumina-w/luminaw-os-front` **Read**
 access under **Manage Actions access**.
 
+## Architecture
+
+The app reads and writes only through `/api/v1/` of `luminaw-os-back`, on the
+same origin in production. It works offline: reads are kept on the device and
+writes queue until the connection returns. Components, data flow and storage
+are in [docs/architecture.md](/docs/architecture.md).
+
 ## Deployment
 
 Production only (`os.luminaw.co`; Lúmina OS has no staging). `Dockerfile` (stages `deps`, `dev`, `build`, `runtime`, `NODE_VERSION` from `.nvmrc`) builds the SPA and serves `dist/` from an unprivileged nginx on 8080 with a `HEALTHCHECK` on `/healthz` (`deploy/nginx.conf`: client-side routes fall back to `index.html`, fingerprinted `assets/` are cached for a year). CD (`.github/workflows/cd.yml`), on push to `main`, builds the image with a GitHub Packages read token as a build secret (for `@lumina-w/w-ui`), scans it with Trivy (fixable CRITICAL and HIGH fail it), pushes it to `ghcr.io/lumina-w/luminaw-os-front` and deploys it by digest from the `lumina-os-vps` runner through the entry point of `lumina-w/luminaw-os-back` (`deploy/front`, `deploy/scripts/deploy-front.sh`; `docs/operations.md` there). The shared edge sends `/api/`, `/admin/` and `/static/` to Django and everything else to this image.
@@ -49,3 +72,15 @@ Run every command in the dev image, `docker compose --env-file .env.local run --
 - `pnpm lint`: ESLint (`--max-warnings=0`)
 - `pnpm format:check`: Prettier check
 - `pnpm test`: Vitest unit tests
+
+## Contributing
+
+See [CONTRIBUTING.md](/CONTRIBUTING.md).
+
+## Security
+
+Report vulnerabilities privately as [SECURITY.md](/SECURITY.md) explains.
+
+## License
+
+Proprietary, all rights reserved: see [LICENSE](/LICENSE).

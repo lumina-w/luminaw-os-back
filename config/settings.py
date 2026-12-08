@@ -30,7 +30,10 @@ INSTALLED_APPS = [
     "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "infra", "orchestration", "commercial", "projects", "finance", "engineering", "security", "design", "product_intel", "executive", "attention", "knowledgebase", "marketing", "support", "autonomy", "integrations", "public_api", "handbook", "api",
 ]
 MIDDLEWARE = [
+    # First, so every answer (errors included) carries the request id of its log lines.
     "config.observability.RequestIdMiddleware",
+    # Next, so every answer under /api/ is JSON whatever inner layer failed (api/middleware.py).
+    "api.middleware.ApiErrorMiddleware",
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -234,6 +237,8 @@ SPECTACULAR_SETTINGS = {
         "SecurityAuditStatusEnum": "security.models.SecurityAudit.Status",
         "KnowledgeEntryKindEnum": "knowledgebase.models.Entry.Kind",
         "KnowledgeEntrySourceEnum": "knowledgebase.models.Entry.Source",
+        "KnowledgeEvalCaseKindEnum": "knowledgebase.models.EvalCase.Kind",
+        "KnowledgeEvalRunModeEnum": "knowledgebase.models.EvalRun.Mode",
         "ProjectMemberRoleEnum": "projects.models.Member.Role",
         "InvitableRoleEnum": "governance.models.Invitation.INVITABLE_CHOICES",
         "ImpactEnum": "engineering.models.TechDebt.Impact",

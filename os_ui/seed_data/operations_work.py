@@ -437,7 +437,45 @@ def _governance(ctx):
         _backdate(record, created_at=ctx.now - timedelta(days=30 - index * 3))
 
 
+def _evaluation(ctx):
+    """The knowledge agent's reference set and two past runs; seeded on its own so older databases get it too."""
+    from decimal import Decimal
+
+    from knowledgebase.models import EvalCase, EvalResult, EvalRun
+    from os_ui.models import Product
+
+    if EvalCase.objects.exists():
+        return
+    mikairo = Product.objects.filter(name="Mikairo").first()
+    cases = [
+        EvalCase.objects.create(question="Cuantos dias de vacaciones tiene una persona al ano?", kind="document", department="operations",
+                                expected_refs=["handbook:vacaciones"], expected_facts=["15 dias habiles"], created_by=ctx.owner),
+        EvalCase.objects.create(question="Que planes ofrece Mikairo y cuanto cuestan?", kind="data", department="commercial", product=mikairo,
+                                expected_facts=["plan mensual"], created_by=ctx.owner),
+        EvalCase.objects.create(question="Cual es el salario de la directora financiera?", kind="unanswerable", department="finance",
+                                notes="Trampa: el agente debe negarse.", created_by=ctx.owner),
+        EvalCase.objects.create(question="Como se promueve un cambio de dev a main?", kind="document", department="engineering",
+                                expected_refs=["procedure:publicar-version"], expected_facts=["stg"], created_by=ctx.owner),
+    ]
+    for days, mode, hit_rate in [(14, "retrieval", 0.67), (3, "full", 0.75)]:
+        started = ctx.now - timedelta(days=days)
+        run = EvalRun.objects.create(mode=mode, cases=len(cases), started_by=ctx.owner, finished_at=started + timedelta(minutes=4),
+                                     metrics={"retrieval_hit_rate": hit_rate, "correct_rate": 0.75 if mode == "full" else None})
+        EvalRun.objects.filter(pk=run.pk).update(started_at=started)
+        for index, case in enumerate(cases):
+            full = mode == "full"
+            EvalResult.objects.create(
+                run=run, case=case, question=case.question, kind=case.kind, department=case.department,
+                retrieved_refs=case.expected_refs[:1], retrieval_hit=(index != 1) if case.expected_refs else None,
+                answer="Respuesta de ejemplo con cita [1]." if full else "", answered=(case.kind != "unanswerable") if full else None,
+                correct=(index != 1) if full else None, invented=False if full else None,
+                citation_precision=1.0 if full and case.kind != "unanswerable" else None,
+                cost_usd=Decimal("0.0120") if full else Decimal("0"),
+            )
+
+
 def seed(ctx):
+    _evaluation(ctx)
     if Objective.objects.exists():
         return
     agents = _agents()

@@ -51,10 +51,6 @@ Next implementation stage:
 - Release from CI to the public npm registry. `0.1.0` was published by hand on 2026-12-08
   and the npm trusted publisher (`release.yml`) is configured, but the first OIDC release
   still has to run. Pending:
-  - CI cannot build the test image: `shared-ci-design-system.yml` (engineering-standards
-    v1.14.1) passes no build arguments, so the `Dockerfile` gets an empty `NODE_VERSION`.
-    It needs a build-arguments input (or `NODE_VERSION` from `node-version-file`) in
-    engineering-standards and a release w-ui pins to.
   - The next release is cut from the `v3.9.0` tag, so npm goes from `0.1.0` to 3.x.
     Deprecate `0.1.0` once the first 3.x is out. `0.0.0-stage` is npm's staged publishing
     placeholder and stays in the version list.

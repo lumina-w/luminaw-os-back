@@ -22,8 +22,9 @@ from work.actions import REGISTRY
 from work.events import CATALOG
 from work.models import Department, Event, Objective, Priority, Run, Schedule, Task, Trigger
 
-from .errors import conflict, github_failed
-from .permissions import IsOwner, IsVerifiedOSUser
+from api.errors import conflict, github_failed
+from api.offline import StaleVersionMixin
+from api.permissions import IsOwner, IsVerifiedOSUser
 
 User = get_user_model()
 MAX_RESULTS = 500
@@ -292,7 +293,7 @@ def _snapshot(task):
         OpenApiParameter("department", str, enum=Department.values),
     ],
 )
-class TaskViewSet(viewsets.ModelViewSet):
+class TaskViewSet(StaleVersionMixin, viewsets.ModelViewSet):
     """Every verified user reads the tasks assigned to them; read-only also reads the tasks of their products.
     Only the owner creates, edits and deletes tasks. The assignee or the owner moves a task for a person."""
 
@@ -455,7 +456,7 @@ class DirectionReader(IsVerifiedOSUser):
 
 
 @extend_schema(tags=["work"], parameters=[OpenApiParameter("status", str, enum=Objective.Status.values)])
-class ObjectiveViewSet(viewsets.ModelViewSet):
+class ObjectiveViewSet(StaleVersionMixin, viewsets.ModelViewSet):
     serializer_class = ObjectiveSerializer
     permission_classes = [DirectionReader]
 
@@ -512,7 +513,7 @@ class ScheduleSerializer(TemplateSerializer):
     class Meta:
         model = Schedule
         probe = ["name", "cron", *TEMPLATE_FIELDS]
-        fields = ["id", "name", "cron", "enabled", "next_run_at", "last_run_at", "created_at", *TEMPLATE_FIELDS, "product_name", "assignee_name"]
+        fields = ["id", "name", "cron", "enabled", "next_run_at", "last_run_at", "created_at", "updated_at", *TEMPLATE_FIELDS, "product_name", "assignee_name"]
         read_only_fields = ["next_run_at", "last_run_at", "created_at"]
 
 
@@ -531,6 +532,7 @@ class TriggerSerializer(TemplateSerializer):
             "enabled",
             "last_fired_at",
             "created_at",
+            "updated_at",
             *TEMPLATE_FIELDS,
             "product_name",
             "assignee_name",
@@ -538,7 +540,7 @@ class TriggerSerializer(TemplateSerializer):
         read_only_fields = ["last_fired_at", "created_at"]
 
 
-class AuditedOwnerViewSet(viewsets.ModelViewSet):
+class AuditedOwnerViewSet(StaleVersionMixin, viewsets.ModelViewSet):
     permission_classes = [IsOwner]
     resource = ""
 

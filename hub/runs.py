@@ -5,7 +5,7 @@ from django.utils import timezone
 from work import engine
 from work.models import Run, Task
 
-from . import github
+from hub import github
 
 
 def cancel(run, user, client_factory=github.GitHubClient):

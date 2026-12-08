@@ -12,8 +12,8 @@ from integrations.tasks import refresh_source
 from os_ui.models import Product
 from os_ui.tests import make_user, sign_in_verified
 
-from .fakes import ProducerTestCase
-from .test_contract_and_views import load_contract, mismatches
+from integrations.tests.fakes import ProducerTestCase
+from integrations.tests.test_contract_and_views import load_contract, mismatches
 
 
 class ProfileSyncTests(ProducerTestCase):

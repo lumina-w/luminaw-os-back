@@ -4,7 +4,7 @@ from procrastinate.contrib.django import app
 from finance.services import month_start, shift_month
 from work.tasks import WORK_QUEUE
 
-from . import services
+from executive import services
 
 
 @app.periodic(cron="45 12 * * *", periodic_id="executive-kpis")

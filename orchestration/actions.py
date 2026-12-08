@@ -19,8 +19,8 @@ from work.actions import ActionError, Param, register
 from work.events import publish
 from work.models import Objective, Run, Task
 
-from . import claude, knowledge
-from .models import Briefing
+from orchestration import claude, knowledge
+from orchestration.models import Briefing
 
 
 class IssueDraft(BaseModel):

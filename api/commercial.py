@@ -27,9 +27,9 @@ from work import engine
 from work.engine import TaskStateError
 from work.models import Department
 
-from .errors import AGENT_FALLBACK, conflict, public_detail
-from .permissions import IsOwner, IsVerifiedOSUser
-from .views import scoped_clients, scoped_opportunities
+from api.errors import AGENT_FALLBACK, conflict, public_detail
+from api.permissions import IsOwner, IsVerifiedOSUser
+from api.views import scoped_clients, scoped_opportunities
 
 SAFE = ("GET", "HEAD", "OPTIONS")
 

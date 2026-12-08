@@ -18,8 +18,8 @@ from hub import catalog, webhooks
 from hub.models import Integration, IntegrationActivity, PullRequest, Repository, SecurityAlert
 from hub.tasks import refresh
 
-from .office import OfficeReader
-from .permissions import IsOwner
+from api.office import OfficeReader
+from api.permissions import IsOwner
 
 
 class IntegrationSerializer(serializers.ModelSerializer):

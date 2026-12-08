@@ -13,7 +13,7 @@ from integrations.scheduler import run_due
 from integrations.sync import source_today
 from os_ui.tests import make_user, sign_in_verified
 
-from .fakes import ProducerTestCase, account, stamp
+from integrations.tests.fakes import ProducerTestCase, account, stamp
 
 CONTRACT_DIR = Path(settings.BASE_DIR) / "contract" / "internal-commercial" / "v1"
 

@@ -1,4 +1,6 @@
-# Lúmina W OS
+# Lúmina W OS Backend
+
+Lúmina W OS Backend: Django API that runs Lúmina W's clients, sales, services and AI agents.
 
 Private Django panel for managing Lúmina W products, services, clients, sales, tools, and internal processes. It uses PostgreSQL, Django templates, and Tailwind CSS.
 
@@ -37,7 +39,9 @@ Variables (in `deploy/.env.<env>` on the VPS, never committed):
 - Product integrations: `INTEGRATIONS_ENVIRONMENT` (`dev`, `stg` or `prod`; default `dev`), `INTEGRATIONS_SIGNING_KEY` (Ed25519 private key, PEM), `INTEGRATIONS_SIGNING_KEY_ID`, `INTEGRATIONS_ALLOWED_HOSTS` (hosts a producer base URL may use; empty allows none), `INTEGRATIONS_ALERT_EMAILS`; production only, see `docs/operations.md`.
 - Public catalog API: `PUBLIC_CATALOG_TOKEN` (optional bearer token for `/api/public/v1/`; empty serves published catalog records read-only).
 - Agents and integrations hub: `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_WEBHOOK_SECRET` (GitHub App for repositories, PRs, security alerts and agent dispatch), `ANTHROPIC_API_KEY` (orchestrator and Claude agents), `OS_BRIEFING_EMAILS` (daily briefing recipients). Client project repositories: `GITHUB_PROJECT_TEMPLATES` (dev-standards template repositories, owner/name, comma separated) and `GITHUB_PROJECT_OWNER`. Finance: `TRM_SOURCE_URL` (official TRM on datos.gov.co; empty disables the daily fetch). Platform status: `VERCEL_TOKEN`, `VERCEL_TEAM_ID`, `CLOUDFLARE_API_TOKEN`, `HOSTINGER_API_TOKEN`. Each is optional: without it the feature reports itself as not configured.
+- Sales WhatsApp through Bird (optional): `BIRD_API_KEY`, `BIRD_API_URL`, `BIRD_WEBHOOK_SECRET`, `WHATSAPP_FROM_NUMBER`. Bird sends `whatsapp.*` events to `/api/public/v1/whatsapp/webhook/`; without the key, the number and the secret the webhook refuses every call and nothing is sent.
 - Public catalog API: `PUBLIC_CATALOG_TOKEN` (optional bearer token for the read-only catalog endpoints). The separate lead submission endpoint is disabled until its origin and Turnstile settings are configured; see [operations](docs/operations.md#lead-intake-configuration).
+- Sales emails to inbound leads (optional): `SALES_FROM_EMAIL` (sender, `Name <ventas@luminaw.co>`; empty keeps every email a draft for the owner), `SALES_REPLY_TO`, `SALES_SIGNATURE` (name and role that close each email, one per line) and `OS_PUBLIC_URL` (public base URL of this API, for the unsubscribe link).
 - Email (alerts): `EMAIL_HOST` (Brevo SMTP relay in production; empty prints to the console), `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`.
 - Backups (`deploy/.env.<env>` only): `BACKUP_GPG_RECIPIENT_FILE`, `BACKUP_RCLONE_REMOTE`, `BACKUP_RCLONE_CONFIG`.
 - Optional: `DJANGO_SESSION_COOKIE_AGE` (seconds, default 28800), `DJANGO_LOG_LEVEL` (default `INFO`), `DJANGO_CONN_MAX_AGE` (seconds, default 60), `DJANGO_LOGIN_FAILURE_LIMIT` (default 5), `DJANGO_LOGIN_COOLOFF_MINUTES` (default 15).
@@ -73,7 +77,7 @@ os_ui/
   templates/pages/              Module pages and reference screens
   static/os_ui/css/             Tailwind source and generated stylesheet
 integrations/                   Product data replica, signed pulls, sync jobs and their status page
-public_api/                     Read-only public catalog and separate lead intake (/api/public/v1/)
+public_api/                     Read-only public catalog, lead intake and the WhatsApp webhook (/api/public/v1/)
 contract/internal-commercial/   Vendored internal commercial API contract (OpenAPI, checksum)
 docs/                           Design system, architecture, and operations guides; ipi-program/ holds the product-integration program records; products/terracore/ holds TerraCore internal and commercial product documentation
 ```
@@ -99,6 +103,7 @@ The test flow signs in, creates a TerraCore opportunity, verifies its same-day v
 - `docs/components.md`: Atomic Design component contracts and accessibility.
 - `docs/architecture.md`: application architecture, data model, access control, and workflows.
 - `docs/operations.md`: deployment, PostgreSQL backup, and restore procedures.
+- `docs/runbooks/`: one operational procedure per file, starting with [restoring the database](docs/runbooks/restore-database.md).
 - `docs/integrations.md`: product integrations reference (data dictionary, flows, rollback, limitations).
 - `docs/roadmap.md`: product data synchronization status and what remains.
 - `docs/products/terracore/`: internal and commercial product documentation for TerraCore (moved from `terracore-docs`), including `roadmap-2026-12-03.md` and the protected `business-model-2026-10-04.md`.

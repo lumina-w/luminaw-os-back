@@ -16,17 +16,38 @@ from os_ui.models import (
     ToolLink,
 )
 
-from .profile import photo_url
+from api.profile import photo_url
 
 
 class LeadSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source="product.name", read_only=True, default=None)
+    outreach = serializers.SerializerMethodField()
     service_name = serializers.CharField(source="service.name", read_only=True, default=None)
 
     class Meta:
         model = Lead
-        fields = ["id", "name", "email", "company", "phone", "region", "operation_type", "site_count", "person_count", "records_system", "plan_interest", "product", "product_name", "service", "service_name", "interest", "declared_stage", "form_type", "origin", "source", "locale", "message", "consent_at", "consent_version", "stage", "client", "opportunity", "created_at", "updated_at"]
+        fields = ["id", "name", "email", "company", "phone", "region", "operation_type", "site_count", "person_count", "records_system", "plan_interest", "product", "product_name", "service", "service_name", "interest", "declared_stage", "form_type", "origin", "source", "locale", "message", "consent_at", "consent_version", "stage", "client", "opportunity", "outreach", "created_at", "updated_at"]
         read_only_fields = fields
+
+    def get_outreach(self, lead) -> dict | None:
+        """The sales agent's qualification and the emails it sent or drafted, or null before it saw the lead."""
+        state = getattr(lead, "outreach", None)
+        if state is None:
+            return None
+        return {
+            "score": state.score,
+            "fit": state.fit,
+            "summary": state.summary,
+            "recommended_plan": state.recommended_plan,
+            "emails_sent": state.emails_sent,
+            "next_email_at": state.next_email_at,
+            "stopped_at": state.stopped_at,
+            "stop_reason": state.stop_reason,
+            "emails": [
+                {"step": email.step, "subject": email.subject, "body": email.body, "status": email.status, "sent_at": email.sent_at}
+                for email in lead.emails.all()
+            ],
+        }
 
 
 class LeadStageSerializer(serializers.Serializer):

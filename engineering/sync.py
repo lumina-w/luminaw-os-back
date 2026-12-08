@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from hub import github
 
-from .models import Deployment, Release, TestSnapshot
+from engineering.models import Deployment, Release, TestSnapshot
 
 FAILED = {"failure", "timed_out", "cancelled", "action_required", "startup_failure"}
 STATES = {choice for choice, _ in Deployment.Status.choices}

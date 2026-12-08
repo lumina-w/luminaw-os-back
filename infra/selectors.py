@@ -9,8 +9,8 @@ from django.utils import timezone
 from hub.models import Dependency, Repository
 from work.models import Run
 
-from .checks import behind
-from .models import Alert, DesignSystem, Subscription
+from infra.checks import behind
+from infra.models import Alert, DesignSystem, Subscription
 
 
 def open_alert_counts():

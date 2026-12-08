@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import ActivityDaily, CommercialEvent, ExternalAccount, MetricSnapshot, ProductSource, SyncRun
+from integrations.models import ActivityDaily, CommercialEvent, ExternalAccount, MetricSnapshot, ProductSource, SyncRun
 
 
 @admin.register(ProductSource)

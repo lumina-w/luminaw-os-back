@@ -9,6 +9,7 @@ from django.utils import timezone
 from commercial.models import Contract
 from commercial.services import owner_user
 from governance.audit import record
+from governance.clock import action_time
 from governance.models import ChangeRecord
 from integrations.models import CommercialEvent, ExternalAccount
 from os_ui.models import Client, CommercialRelationship, Opportunity
@@ -18,7 +19,7 @@ from work.engine import TaskStateError
 from work.events import publish
 from work.models import Department, Priority, Task
 
-from .models import Cancellation, ChurnRisk, Onboarding, SatisfactionResponse, SupportPolicy, Ticket, TicketMessage
+from support.models import Cancellation, ChurnRisk, Onboarding, SatisfactionResponse, SupportPolicy, Ticket, TicketMessage
 
 CANCEL_EVENTS = ("subscription.cancellation_scheduled", "subscription.canceled")
 RISK_WINDOW_DAYS = 90
@@ -31,7 +32,7 @@ def due_dates(priority, start):
 
 
 def open_ticket(*, user=None, **fields):
-    now = timezone.now()
+    now = action_time()
     ticket = Ticket(created_by=user if getattr(user, "is_authenticated", False) else None, **fields)
     ticket.first_response_due, ticket.resolution_due = due_dates(ticket.priority, now)
     if ticket.account_id and not ticket.client_id:
@@ -59,7 +60,7 @@ def add_message(ticket, user, body, *, internal=False, from_customer=False):
         fields.append("status")
     elif not internal:
         if ticket.first_responded_at is None:
-            ticket.first_responded_at = message.created_at
+            ticket.first_responded_at = action_time()
             fields.append("first_responded_at")
         ticket.status = Ticket.Status.WAITING
         fields.append("status")
@@ -73,7 +74,7 @@ def add_message(ticket, user, body, *, internal=False, from_customer=False):
 def resolve(ticket, user):
     if ticket.status not in Ticket.OPEN_STATUSES:
         raise TaskStateError("Only an open ticket can be resolved.")
-    ticket.status, ticket.resolved_at = Ticket.Status.RESOLVED, timezone.now()
+    ticket.status, ticket.resolved_at = Ticket.Status.RESOLVED, action_time()
     ticket.save(update_fields=["status", "resolved_at", "updated_at"])
     if ticket.breach_task_id and ticket.breach_task.status in Task.OPEN:
         engine.complete(ticket.breach_task, user)
@@ -314,7 +315,7 @@ def close_cancellation(cancellation, outcome, note=""):
         raise TaskStateError("This cancellation is already closed.")
     if outcome not in Cancellation.CLOSED:
         raise TaskStateError("A cancellation closes as recovered or lost.")
-    cancellation.status, cancellation.result_note, cancellation.closed_at = outcome, note, timezone.now()
+    cancellation.status, cancellation.result_note, cancellation.closed_at = outcome, note, action_time()
     cancellation.save(update_fields=["status", "result_note", "closed_at"])
     if cancellation.opportunity_id and cancellation.opportunity.is_open:
         cancellation.opportunity.stage = Opportunity.Stage.WON if outcome == Cancellation.Status.RECOVERED else Opportunity.Stage.LOST

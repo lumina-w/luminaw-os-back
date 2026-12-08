@@ -4,10 +4,10 @@ is refused. Without the agent, search still works for people."""
 from pydantic import BaseModel, ConfigDict
 
 from orchestration import claude
-from work.actions import register
+from work.actions import ActionError, Param, register
 
-from . import services
-from .models import Question
+from knowledgebase import services
+from knowledgebase.models import Question
 
 PASSAGES = 8
 MIN_HITS = 1  # expand only when the question finds nothing, often a different language
@@ -65,3 +65,19 @@ def sync(task, params):
 @register("knowledgebase.check_freshness", label="Check knowledge freshness", description="Raises an alert listing knowledge entries past their review date.")
 def check_freshness(task, params):
     return {"stale": services.check_freshness()}
+
+
+@register(
+    "knowledgebase.evaluate", label="Evaluate the knowledge agent",
+    description="Runs the reference set: retrieval only, or full to also ask the agent (Claude API cost).",
+    params={"mode": Param("str", "retrieval or full", required=False)},
+)
+def evaluate(task, params):
+    from knowledgebase import evaluation
+    from knowledgebase.models import EvalRun
+
+    mode = params.get("mode") or EvalRun.Mode.RETRIEVAL
+    if mode not in EvalRun.Mode.values:
+        raise ActionError("mode must be retrieval or full.")
+    run = evaluation.run(mode, user=task.created_by)
+    return {"run": run.pk, **run.metrics}

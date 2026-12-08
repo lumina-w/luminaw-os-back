@@ -23,9 +23,9 @@ from os_ui.models import Product, PublishState
 from work.engine import TaskStateError
 from work.models import Department, Event, Objective, Run, Task
 
-from .errors import conflict, github_failed
-from .permissions import IsOwner, IsVerifiedOSUser
-from .work import RunSerializer, person_name
+from api.errors import conflict, github_failed
+from api.permissions import IsOwner, IsVerifiedOSUser
+from api.work import RunSerializer, person_name
 
 User = get_user_model()
 FEED_SIZE = 40

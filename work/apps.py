@@ -8,4 +8,4 @@ class WorkConfig(AppConfig):
     name = "work"
 
     def ready(self):
-        from . import actions  # noqa: F401  registers the built-in actions
+        from work import actions  # noqa: F401  registers the built-in actions

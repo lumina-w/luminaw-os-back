@@ -26,7 +26,7 @@ from os_ui.models import Product
 from work.models import Department
 from os_ui.security import qr_code_svg
 
-from .permissions import IsOwner
+from api.permissions import IsOwner
 
 User = get_user_model()
 
@@ -178,7 +178,7 @@ def accept_invitation(request, token):
         record(candidate, ChangeRecord.Action.ACCEPT, "invitations", instance=invitation)
 
     login(request, candidate, backend="django.contrib.auth.backends.ModelBackend")
-    from .views import _auth_payload
+    from api.views import _auth_payload
 
     return Response(_auth_payload(request), status=status.HTTP_201_CREATED)
 

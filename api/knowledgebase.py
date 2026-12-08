@@ -17,6 +17,7 @@ from work import engine
 from work.models import Department
 
 from api.errors import AGENT_FALLBACK, public_detail
+from api.offline import StaleVersionMixin
 from api.permissions import IsOwner, IsVerifiedOSUser
 
 SAFE = ("GET", "HEAD", "OPTIONS")
@@ -201,7 +202,7 @@ class EvalCaseSerializer(serializers.ModelSerializer):
 
 
 @extend_schema(tags=["knowledge"])
-class EvalCaseViewSet(viewsets.ModelViewSet):
+class EvalCaseViewSet(StaleVersionMixin, viewsets.ModelViewSet):
     """The reference set, owner only: it holds business facts."""
 
     permission_classes = [IsOwner]

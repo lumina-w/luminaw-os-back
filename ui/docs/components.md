@@ -3,6 +3,64 @@
 When to use each atom and molecule. Storybook (`pnpm run storybook`) shows every component on a
 light and a dark surface side by side, with the same guidance.
 
+## Contents
+
+<!-- toc -->
+
+- [Rules for every component](#rules-for-every-component)
+- [Buttons](#buttons)
+  - [Tone](#tone)
+- [Icon button](#icon-button)
+- [Floating button](#floating-button)
+- [Spinner](#spinner)
+- [Text and Heading](#text-and-heading)
+- [Text link](#text-link)
+- [Eyebrow and Index](#eyebrow-and-index)
+- [Chips, badges and status](#chips-badges-and-status)
+- [Divider](#divider)
+- [Form controls](#form-controls)
+- [Avatar](#avatar)
+- [Utilities](#utilities)
+- [Links and toggles](#links-and-toggles)
+- [Tags and choice chips](#tags-and-choice-chips)
+- [Markers, lists and code](#markers-lists-and-code)
+- [Price and numeral](#price-and-numeral)
+- [Switch and slider](#switch-and-slider)
+- [Tooltip](#tooltip)
+- [Skeleton](#skeleton)
+- [Logo](#logo)
+- [Meta](#meta)
+- [Quote](#quote)
+- [Figure](#figure)
+- [Code block](#code-block)
+- [Notice](#notice)
+- [Stat](#stat)
+- [Stepper](#stepper)
+- [Breadcrumbs](#breadcrumbs)
+- [Tabs](#tabs)
+- [Page loader](#page-loader)
+- [Field](#field)
+- [Dropdown menu](#dropdown-menu)
+- [Segmented filter](#segmented-filter)
+- [Toast](#toast)
+- [Date input](#date-input)
+- [Search field](#search-field)
+- [Disclosure and accordion](#disclosure-and-accordion)
+- [Section header and page intro](#section-header-and-page-intro)
+- [Social links](#social-links)
+- [Chip list and filter bar](#chip-list-and-filter-bar)
+- [Card, row and empty state](#card-row-and-empty-state)
+- [Byline](#byline)
+- [Dialog and pagination](#dialog-and-pagination)
+- [Floating actions and upload](#floating-actions-and-upload)
+- [Project brief and bento](#project-brief-and-bento)
+- [Marquee](#marquee)
+- [Cookie consent](#cookie-consent)
+- [Navbar](#navbar)
+- [Module search](#module-search)
+
+<!-- tocstop -->
+
 ## Rules for every component
 
 - In consuming products, compose with existing w-ui components; do not create product-specific
@@ -171,13 +229,14 @@ grows vertically as text is entered. Its empty height is the responsive minimum 
 and error messages sit outside the field and do not change its size. Checkbox, radio, switch,
 choice chip and slider targets are at least 44px on desktop and 48px on mobile.
 
-`Select` is a styled list (ARIA select-only combobox), not the native picker: it opens with a
-fade and slide, rotates its caret, marks the selected option with a check, skips disabled
-options and works with arrows, Home, End, Enter, Space, Escape and Tab. `name` submits the
-value through a hidden input. Pass localized `emptyText` for when no option can be selected.
-When all options are disabled, the open menu shows that text; invalid fields show `ErrorText`
-below the control. Checkboxes and radios draw their own box and circle in the brand
-blue; the check and the dot scale in.
+`Select` is a styled list (ARIA select-only combobox), not the native picker: it opens with a fade
+and slide, rotates its caret, marks the selected option with a check, skips disabled options and
+works with arrows, Home, End, Enter, Space, Escape and Tab. `name` submits the value through a
+hidden input. Pass localized `emptyText` for when no option can be selected. When all options are
+disabled, the open menu shows that text; invalid fields show `ErrorText` below the control.
+
+Checkboxes and radios draw their own box and circle in the brand blue; the check and the dot scale
+in.
 
 `Input`, `Textarea`, `Select` and `Slider` need an accessible name: associate a visible `Label`
 using `id` and `htmlFor`, or provide `aria-label` or `aria-labelledby`. A placeholder is not a
@@ -188,11 +247,13 @@ technology, but its value must also be validated on form submission.
 
 Accessible names and content come from props: `IconButton`, `FloatingButton`, `ThemeToggle` and
 `ProgressBar` require `label`; `LanguageToggle` requires `code`, `language` and `lang`. An
-informative `Icon` needs `label`; omit it for a decorative icon. Links need an `href` and
-meaningful children, and `Heading` needs the level appropriate to the page. `Spinner` takes a
-label when it is responsible for announcing loading; decorative markers and skeletons are hidden
-from assistive technology. These component contracts do not guarantee page-level SEO or
-accessibility, which also depend on the content and context in which they are used.
+informative `Icon` needs `label`; omit it for a decorative icon. Links need an `href` and meaningful
+children, and `Heading` needs the level appropriate to the page. `Spinner` takes a label when it is
+responsible for announcing loading; decorative markers and skeletons are hidden from assistive
+technology.
+
+These component contracts do not guarantee page-level SEO or accessibility, which also depend on the
+content and context in which they are used.
 
 ## Avatar
 
@@ -367,13 +428,14 @@ again; Field hands it to the control.
 
 ## Dropdown menu
 
-Button that opens a short list of actions (ARIA menu button): post actions, the account menu,
-row actions in the OS. The trigger follows the button rules (icon first) and rotates its caret;
-the list fades and slides in and out. Arrows, Home and End move, Enter runs an item, Escape
-closes and returns to the button, Tab closes. Destructive items are red (`danger`) and go last.
-`align="end"` opens it against the right edge. For choosing a value, use `Select`.
-`iconOnly` turns the trigger into an `IconButton` named by `label` (the navbar account menu). With
-`identity` the trigger is the signed-in person (avatar, name, detail and caret) instead.
+Button that opens a short list of actions (ARIA menu button): post actions, the account menu, row
+actions in the OS. The trigger follows the button rules (icon first) and rotates its caret; the list
+fades and slides in and out. Arrows, Home and End move, Enter runs an item, Escape closes and
+returns to the button, Tab closes. Destructive items are red (`danger`) and go last. `align="end"`
+opens it against the right edge. For choosing a value, use `Select`. `iconOnly` turns the trigger
+into an `IconButton` named by `label` (the navbar account menu).
+
+With `identity` the trigger is the signed-in person (avatar, name, detail and caret) instead.
 
 ## Segmented filter
 
@@ -384,13 +446,14 @@ several at once use filter chips.
 
 ## Toast
 
-Short message about something that just happened: saved, copied, published, failed. The title
-names the state. Toasts slide in at the bottom right inside `ToastRegion` (render it once,
-polite announcements), pause while hovered or focused and leave after five seconds; `danger`
-toasts are announced at once and stay until closed. `useToasts()` keeps the list (`show`,
-`dismiss`). `placement="top-end"` moves the stack to the top right. While a modal `Dialog` is
-open, the region renders inside it, so toasts stay above the backdrop and can be closed. For
-messages that belong to the page flow, use `Notice`.
+Short message about something that just happened: saved, copied, published, failed. The title names
+the state. Toasts slide in at the bottom right inside `ToastRegion` (render it once, polite
+announcements), pause while hovered or focused and leave after five seconds; `danger` toasts are
+announced at once and stay until closed. `useToasts()` keeps the list (`show`, `dismiss`).
+`placement="top-end"` moves the stack to the top right. While a modal `Dialog` is open, the region
+renders inside it, so toasts stay above the backdrop and can be closed.
+
+For messages that belong to the page flow, use `Notice`.
 
 Disabled controls require `disabledReason`, which explains why the action is unavailable.
 The reason appears in a tooltip and contributes to the accessible description. Disabled buttons,
@@ -403,14 +466,15 @@ For an IconButton wrapped in a label Tooltip, the disabled reason replaces the v
 `DateInput` is the date field: never `<Input type="date">`, whose picker is the browser's own and
 cannot take the brand. The trigger reads like an input with the chosen date (formatted with
 `locale`, `dateStyle: 'medium'`) and a `calendar-blank` icon in the icon blue. It opens a calendar
-below it that fades and slides: the month title between previous and next buttons, weekday
-headers and six weeks. Today has a blue outline, the chosen day is filled blue, days outside
-`min` and `max` are dimmed and cannot be chosen. Keys: arrows move a day or a week, Page Up and
-Page Down a month, Home and End to the start and end of the week, Enter or Space choose, Escape
-closes and returns focus to the trigger. The value is `YYYY-MM-DD` (`onValueChange`), `name`
-submits it through a hidden input, and it takes the `Field` control props like `Select`.
-Pass translated `labels` (`open`, `previousMonth`, `nextMonth`) and `weekStartsOn` (1, Monday, by
-default).
+below it that fades and slides: the month title between previous and next buttons, weekday headers
+and six weeks. Today has a blue outline, the chosen day is filled blue, days outside `min` and `max`
+are dimmed and cannot be chosen.
+
+Keys: arrows move a day or a week, Page Up and Page Down a month, Home and End to the start and end
+of the week, Enter or Space choose, Escape closes and returns focus to the trigger. The value is
+`YYYY-MM-DD` (`onValueChange`), `name` submits it through a hidden input, and it takes the `Field`
+control props like `Select`. Pass translated `labels` (`open`, `previousMonth`, `nextMonth`) and
+`weekStartsOn` (1, Monday, by default).
 
 ```tsx
 <Field label="Due date" placeholder="Choose a date">
@@ -514,7 +578,7 @@ reduced motion is requested. Keep it decorative: never put information or links 
 `preferencesLabel` and `onPreferences` to show the preferences action. `CookiePreferences`
 reopens the product's settings elsewhere. The consuming product owns consent storage and tracking.
 
-Everything still pending is in [roadmap.md](roadmap.md).
+Everything still pending is in [roadmap.md](/docs/roadmap.md).
 
 # Organisms
 
@@ -533,13 +597,15 @@ JavaScript is dropped). Controls are icon buttons: menu toggle, theme toggle, se
 
 Signed-in apps (OS, dashboards) pass `account` instead of `cta`: an icon button (`user`) named with
 the account label (the person's name) opens a `DropdownMenu` aligned to the end, with the account
-actions. Use it for the profile link and sign out, in that order, with sign out last and
-`danger`. Do not open a dialog from the CTA to fake a menu. When both are given, `account` wins; in
-the mobile menu, choosing an item also closes the menu. `search` takes a `ModuleSearch`, shown on
-desktop and next to the menu toggle on mobile. On desktop the controls read, left to right, search,
-`status` (the sync indicator), language and theme, with one equal gap between them. Pass `account.identity` (`name`, `detail` such as the role, optional photo `src`) to show the
-person instead of the icon button: a small `Avatar`, the name and the detail under it, and a caret
-that turns when the menu opens.
+actions. Use it for the profile link and sign out, in that order, with sign out last and `danger`.
+Do not open a dialog from the CTA to fake a menu. When both are given, `account` wins; in the mobile
+menu, choosing an item also closes the menu. `search` takes a `ModuleSearch`, shown on desktop and
+next to the menu toggle on mobile.
+
+On desktop the controls read, left to right, search, `status` (the sync indicator), language and
+theme, with one equal gap between them. Pass `account.identity` (`name`, `detail` such as the role,
+optional photo `src`) to show the person instead of the icon button: a small `Avatar`, the name and
+the detail under it, and a caret that turns when the menu opens.
 
 ```tsx
 <Navbar
@@ -558,14 +624,16 @@ that turns when the menu opens.
 ## Module search
 
 `ModuleSearch` is the app-wide search of signed-in apps: a search icon button, and Ctrl+K (⌘K on
-Apple devices), open a modal, horizontally centred, that filters the product's modules, sections and actions as the user
-types. With an empty query it lists the `primary` items (all items when none is primary). Matching
-ignores accents and case and also reads `category` and `keywords` (synonyms, old names, the other
-language). Arrows move, Enter opens the highlighted result, Escape clears the query and then
-closes. Items with `href` render as links, so the product's router intercepts the click; items
-with `onSelect` run an action. The category shows as a subtle badge. Pass translated labels; the
-product builds the item list from what the user may open. Use one per page: the shortcut is
-global, so turn it off (`shortcut={false}`) on any extra instance.
+Apple devices), open a modal, horizontally centred, that filters the product's modules, sections and
+actions as the user types. With an empty query it lists the `primary` items (all items when none is
+primary). Matching ignores accents and case and also reads `category` and `keywords` (synonyms, old
+names, the other language). Arrows move, Enter opens the highlighted result, Escape clears the query
+and then closes.
+
+Items with `href` render as links, so the product's router intercepts the click; items with
+`onSelect` run an action. The category shows as a subtle badge. Pass translated labels; the product
+builds the item list from what the user may open. Use one per page: the shortcut is global, so turn
+it off (`shortcut={false}`) on any extra instance.
 
 ```tsx
 <ModuleSearch

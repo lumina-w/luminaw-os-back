@@ -2,11 +2,22 @@
 
 Everything w-ui still has to cover, from the inventory of wavival.dev, Lúmina W page, Blog W and
 Lúmina W OS (front and Django templates). wavival.dev and Lúmina W page go first. Done items
-leave this file and get their section in [components.md](components.md).
+leave this file and get their section in [components.md](/docs/components.md).
+
+## Contents
+
+<!-- toc -->
+
+- [Molecules](#molecules)
+- [Organisms](#organisms)
+- [Foundations](#foundations)
+- [Adoption](#adoption)
+
+<!-- tocstop -->
 
 ## Molecules
 
-The molecules listed in [components.md](components.md) are implemented. Interaction and
+The molecules listed in [components.md](/docs/components.md) are implemented. Interaction and
 accessibility verification and review against the products that will use them are still in progress.
 
 ## Organisms
@@ -33,11 +44,26 @@ Next implementation stage:
 
 - Approve the v0.1 tokens with the owner before the products adopt them.
 - Icons the pending pieces need (for example a "more" glyph for row menus), named after
-  Phosphor as in [icons.md](icons.md).
+  Phosphor as in [icons.md](/docs/icons.md).
 
 ## Adoption
 
-- Publish `@lumina-w/w-ui` to GitHub Packages with a version and release notes.
+- Release from CI to the public npm registry. `0.1.0` was published by hand on 2026-12-08
+  and the npm trusted publisher (`release.yml`) is configured, but the first OIDC release
+  still has to run. Pending:
+  - The next release is cut from the `v3.9.0` tag, so npm goes from `0.1.0` to 3.x.
+    Deprecate `0.1.0` once the first 3.x is out. `0.0.0-stage` is npm's staged publishing
+    placeholder and stays in the version list.
+  - `LICENSE` grants no right of use, which contradicts a public package. The owner
+    decides whether to add a usage grant for consumers.
+  - Repository visibility: if this repository goes private, the README and `repository`
+    links break on npmjs.com, npm stops generating provenance, and Actions on private
+    repositories is blocked by billing, so `release.yml` would stop releasing.
+  - `review / Claude Code Review` fails on pull requests the `lumina-w-automerge` bot
+    triggers; the bot is not in `allowed_bots`.
+- Switch every consumer from GitHub Packages (`@lumina-w:registry=https://npm.pkg.github.com`
+  and its token) to the public npm registry: wavival.dev, Lúmina W page, Blog W, Lúmina W
+  OS front.
 - Move each product onto w-ui, replacing its local components, in this order: wavival.dev,
   Lúmina W page, Blog W, Lúmina W OS front.
 - Replace each product loader with `PageLoader` (see the table in components.md).

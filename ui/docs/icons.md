@@ -4,6 +4,21 @@
 wavival.dev already used) except the `logo-platzi` mark. Standalone icons use the primary brand
 blue in every theme; icons inside buttons inherit the button's color.
 
+## Contents
+
+<!-- toc -->
+
+- [Naming](#naming)
+- [Catalog](#catalog)
+- [Migration from each product](#migration-from-each-product)
+  - [wavival.dev (`public/icons/ui/`, inline SVG)](#wavivaldev-publiciconsui-inline-svg)
+  - [Lúmina W page (`src/components/ui/Icon.astro`, inline SVG)](#lúmina-w-page-srccomponentsuiiconastro-inline-svg)
+  - [Blog W (`src/components/icons.tsx`, inline SVG)](#blog-w-srccomponentsiconstsx-inline-svg)
+  - [Lúmina W OS (inline SVG in `layouts/panel.html`, `registration/login.html`)](#lúmina-w-os-inline-svg-in-layoutspanelhtml-registrationloginhtml)
+- [Adding an icon](#adding-an-icon)
+
+<!-- tocstop -->
+
 ## Naming
 
 1. English, lowercase, kebab-case, singular.

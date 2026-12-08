@@ -37,5 +37,7 @@ jobs:
         pnpm run typecheck
         pnpm run lint
         pnpm run format:check
-        pnpm run test
+        pnpm run test:coverage
         pnpm run build
+        pnpm run build-storybook
+        pnpm run test:a11y

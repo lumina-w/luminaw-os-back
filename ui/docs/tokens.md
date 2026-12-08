@@ -3,6 +3,21 @@
 Status: first proposal, pending owner approval. Source of truth: `src/tokens/tokens.json`.
 `pnpm run tokens:build` regenerates `src/styles/tokens.css`; never edit the generated file.
 
+## Contents
+
+<!-- toc -->
+
+- [Sources and decisions](#sources-and-decisions)
+- [Naming](#naming)
+- [Color roles](#color-roles)
+- [Typography](#typography)
+- [Space, layout and sizes](#space-layout-and-sizes)
+- [Shape, depth, motion](#shape-depth-motion)
+- [Assets](#assets)
+- [Migration notes per product](#migration-notes-per-product)
+
+<!-- tocstop -->
+
 ## Sources and decisions
 
 | Topic          | wavival.dev      | Lúmina W page   | Blog W          | Lúmina W OS     | w-ui v0.1                                                                         |
@@ -152,7 +167,7 @@ Each set has `logo.webp`, `favicon.ico` (16/32/48), `apple-touch-icon.png`, `ico
 because the existing `logo.ico` was not square (256x162).
 
 Icons: 61 Phosphor glyphs in `icons/`, covering every icon used by the four products. See
-[icons.md](icons.md) for the catalog and the mapping from each product.
+[icons.md](/docs/icons.md) for the catalog and the mapping from each product.
 
 ## Migration notes per product
 

@@ -1,0 +1,15 @@
+.git
+.github
+.claude
+.lumina
+node_modules
+dist
+coverage
+storybook-static
+playwright-report
+test-results
+*.tgz
+*.tsbuildinfo
+.npmrc
+.env*
+!.env.example

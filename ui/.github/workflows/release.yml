@@ -35,6 +35,8 @@ jobs:
       - run: pnpm run build-storybook
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run test:a11y
+      # Versioning standard: each version ships the Storybook of its commit.
+      - run: cd storybook-static && zip -qr "$GITHUB_WORKSPACE/storybook-static.zip" .
       - run: pnpm exec semantic-release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

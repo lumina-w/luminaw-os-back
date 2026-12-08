@@ -1,5 +1,8 @@
 name: CI
 
+# Thin caller. Logic in lumina-w/engineering-standards (shared-ci-design-system.yml,
+# shared-docs-check.yml); the path check is in paths.yml. Every check runs inside the
+# `dev` stage of Dockerfile (container dependencies standard).
 on:
   pull_request:
     branches: [main]
@@ -10,28 +13,23 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   quality:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6.1.1
-        with:
-          version: 11.10.0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run format:check
-      - run: pnpm run lint
-      - run: pnpm run typecheck
-      - run: pnpm test
-      - run: pnpm run build
-      - run: pnpm run build-storybook
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm run test:a11y
-      - run: pnpm pack --dry-run
+    uses: lumina-w/engineering-standards/.github/workflows/shared-ci-design-system.yml@v1.13.0
+    permissions:
+      contents: read
+    with:
+      runner-label: ubuntu-latest
+      test-image-target: dev
+
+  docs:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-docs-check.yml@v1.13.0
+    permissions:
+      contents: read
+    with:
+      runner-label: ubuntu-latest
+      enforce: true
+      # The agent standard copy is verbatim; its links resolve in engineering-standards.
+      exclude: '^\.agents/'

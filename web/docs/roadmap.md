@@ -2,6 +2,27 @@
 
 Open work in `luminaw-os-front`, as of 2026-12-07. Each item says what is missing and who it waits on. Backend work lives in the same path of `luminaw-os-back` (`docs/roadmap.md`). Remove an item when it closes; the history stays in git and the pull requests.
 
+## Contents
+
+<!-- toc -->
+- [Promotion to production](#promotion-to-production)
+- [Offline](#offline)
+- [API errors](#api-errors)
+- [UI rules](#ui-rules)
+- [Virtual office and agents](#virtual-office-and-agents)
+- [WhatsApp](#whatsapp)
+- [Notifications](#notifications)
+- [Engineering standards adoption (audit 2026-12-07)](#engineering-standards-adoption-audit-2026-12-07)
+  - [2. Enforcement layers](#2-enforcement-layers)
+  - [3. Path standard](#3-path-standard)
+  - [4. Pull request flow into dev](#4-pull-request-flow-into-dev)
+  - [5. Promotion and release](#5-promotion-and-release)
+  - [6. Delivery](#6-delivery)
+  - [8. AI agents](#8-ai-agents)
+  - [Documentation standard](#documentation-standard)
+  - [Security testing](#security-testing)
+<!-- tocstop -->
+
 ## Promotion to production
 
 - [ ] #157 (`dev -> stg`), then the `stg -> main` pull request. Waits on: CI and the owner, who merges `stg -> main` by hand.
@@ -38,3 +59,47 @@ Open work in `luminaw-os-front`, as of 2026-12-07. Each item says what is missin
 ## Notifications
 
 - [ ] Bell in the navbar and the browser notification permission, once the backend notifications exist (luminaw-os-back `docs/roadmap.md`). Waits on: Claude.
+
+## Engineering standards adoption (audit 2026-12-07)
+
+Read-only audit of this repository against engineering-standards v1.14.1, taken on 2026-12-08 (UTC). Each item is a gap to close, normally through the repository's `Adopt engineering-standards` issue. Branch protection details (reviews, admins, push allowlist) could not be read and are not listed.
+
+### 2. Enforcement layers
+
+- [ ] `package.json` pins `@lumina-w/dev-standards` to `github:lumina-w/engineering-standards#v0.31.0`; Renovate PRs #146 and #147 BLOCKED. Devcontainer installer is current. Fix: update or remove the dependency.
+
+### 3. Path standard
+
+- [ ] No `paths` caller; agent PR #158 open and BEHIND.
+
+### 4. Pull request flow into dev
+
+- [ ] `validate-pr-base.yml` missing `auto_merge_enabled`.
+- [ ] `ci / gate` from local `product-ci.yml` (format, lint, typecheck, test, build inside the `dev` image) instead of `shared-ci-vite-react.yml` with `test-image-target`. Fix: call the shared workflow.
+- [ ] gitleaks only on PR.
+- [ ] No `update-behind-prs.yml`; evidence: PRs #158, #155, #131 are `BEHIND` and promotion PR #157 waited on a moved head.
+- [ ] No Claude Code Review caller.
+
+### 5. Promotion and release
+
+- [ ] No `release.yml` / `shared-release-flow.yml`; no tags.
+
+### 6. Delivery
+
+- [ ] `cd.yml` local (build, Trivy, push, deploy) instead of `shared-cd-docker-publish.yml`; runs on push to `main` only (no staging for Lúmina OS, documented in the file header). `main` itself has no `cd.yml` yet (promotion lag).
+
+### 8. AI agents
+
+- [ ] Adoption issue #145: 8 sections pending; agent PRs #123 (v1.6.0, DIRTY), #131 (v1.9.0, BEHIND), #155 (v1.12.0 baseline, BEHIND) unmerged since 2026-12-07 17:15 UTC.
+
+### Documentation standard
+
+- [ ] Missing required files: `SECURITY.md`, `LICENSE`, `CHANGELOG.md`, `docs/architecture.md` (`docs_check.py`). Fix: add from `templates/docs/`.
+- [ ] `README.md` line 3 does not repeat the GitHub description; sections (`Stack`, `Local development`, `CI`, `Deployment`, `Scripts`) miss Contents, badges, Overview, Environments, Getting started, Documentation, Contributing, Security, License.
+- [ ] Table of contents missing in `README.md`, `AGENTS.md`, `CLAUDE.md`, `.claude/CHECKPOINT.md`.
+- [ ] `AGENTS.md` lacks the template sections (has Scope, Task workflow, Rules); `CLAUDE.md` holds Commands, Architecture, Deployment, Conventions, names the copy `v1.4.0` (line 9) and does not import `@.agents/agent-standard.md`.
+- [ ] No `shared-docs-check.yml` caller.
+
+### Security testing
+
+- [ ] No DAST.

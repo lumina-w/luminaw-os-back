@@ -37,7 +37,7 @@ Next implementation stage:
 
 ## Adoption
 
-- Publish `@lumina-w/w-ui` to GitHub Packages with a version and release notes.
+- Publish `@lumina-w/w-ui` to the public npm registry with a version and release notes.
 - Move each product onto w-ui, replacing its local components, in this order: wavival.dev,
   Lúmina W page, Blog W, Lúmina W OS front.
 - Replace each product loader with `PageLoader` (see the table in components.md).

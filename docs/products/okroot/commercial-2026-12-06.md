@@ -1,8 +1,8 @@
 # Commercial: OKroot
 
-Última actualización: 2026-10-02
+Última actualización: 2026-12-06
 
-Fuente: documentación existente en este repo (`product`, `context`, `roadmap`, `status`, `data-model`) más las decisiones de la fundadora del 2026-09-29 y del 2026-10-02 (ver `decisions-2026-10-02.md`), marcadas como [DECISIÓN]. Lo no documentado va como [PENDIENTE]. Lo que puede leerse como consejo médico, diagnóstico, tratamiento o garantía de seguridad va como [REQUIERE_REVISIÓN]. Reglas de voz en `brand-2026-09-29.md`.
+Fuente: documentación existente en este repo (`product`, `context`, `roadmap`, `status`, `data-model`) más las decisiones de la fundadora del 2026-09-29 y del 2026-10-02 (ver `decisions`), marcadas como [DECISIÓN]. Lo no documentado va como [PENDIENTE]. Lo que puede leerse como consejo médico, diagnóstico, tratamiento o garantía de seguridad va como [REQUIERE_REVISIÓN]. Reglas de voz en `brand`.
 
 ## Objetivo comercial
 
@@ -26,13 +26,14 @@ Funcionalidades disponibles (`product`), descritas por lo que hacen:
 - [DECISIÓN] 2026-10-02: OKroot debe funcionar offline, escáner incluido (`decisions-2026-10-02.md`, D1). Hoy el escáner necesita servidor y un escaneo sin red se procesa al volver la señal.
 - Landing con 16 recetas sin gluten y waitlist.
 
-No disponibles, no comunicar como existentes: "qué hay en mi nevera" (fase 2), exclusión de recetas por ingredientes trigger del usuario.
+No disponibles, no comunicar como existentes: "qué hay en mi nevera" (fase 2).
+Sincronizado 2026-12-06: la exclusión de recetas por ingredientes trigger confirmados del usuario ya existe en el código (`apps/recipes/services.py`, `get_available_recipes_for_user`). Si se comunica es decisión comercial: [PENDIENTE].
 
 Funcionalidades experimentales o con contradicciones abiertas: no se convierten en claims.
 - Macros del escáner: el back guarda `kcal`, el front espera `calories` y no se muestran (`status` #1). No comunicar.
-- Cuota de escaneos: valor decidido (30 al mes, D2); el código de la app todavía no lo aplica en todas partes (ver "Bloqueos").
-- Pagos, Pro, checkout y URLs de retorno de email y pagos: URLs del back inconsistentes con el front (`status` #3) y `expire_subscriptions` sin scheduler (`status` #5). No comunicar.
-- Confirmación de email: el front no tiene la ruta `/confirm-email` (`status` #3). No comunicar.
+- Cuota de escaneos: valor decidido (30 al mes, D2); el back, la app y la landing ya aplican y muestran 30 al mes (`status` #2, sincronizado 2026-12-06).
+- Pagos, Pro, checkout y URLs de retorno de email y pagos: No comunicar. Sincronizado 2026-12-06: las URLs del back ya apuntan a rutas del front en `app.okroot.co` y `expire_subscriptions` corre por cron a las 02:15 (`ops/install-cron.sh`); la contradicción abierta es el precio Pro (USD 4.99 mensual por Stripe en back y app frente a COP en la landing, `status` #2).
+- Confirmación de email: No comunicar. Sincronizado 2026-12-06: el front ya tiene la ruta `/confirm-email` (`product`).
 - Escáner v2 (marca, macros, motivos de ilegibilidad) y fase 3: "integración del deploy del front pendiente" (`roadmap`). Solo comunicar lo verificable en la app en vivo: [PENDIENTE].
 - Insights glucémicos, registro de glucosa y de piel: [REQUIERE_REVISIÓN], no comunicar hasta decidir.
 
@@ -40,7 +41,7 @@ Funcionalidades experimentales o con contradicciones abiertas: no se convierten 
 
 - Personas con celiaquía, diabetes y/o intolerancia a la lactosa en LATAM, usuarias de celular (PWA).
 - Perfil detallado y país prioritario: [PENDIENTE].
-- Pasarela de pago para COP: necesaria por la decisión D2 (`decisions-2026-10-02.md`). Cuál: [PENDIENTE].
+- Pasarela de pago para COP: necesaria por la decisión D2 (`decisions`). Cuál: [PENDIENTE].
 
 ## Problemas que resuelve
 
@@ -66,7 +67,7 @@ Comparación contra alternativas y competidores: [PENDIENTE]. Contenido de `Comp
 
 Embudo documentado:
 1. Landing `okroot.co`: `Hero`, `PainSection`, `HowItWorks`, `Comparison`, `Features`, `Founder`, `Pricing`, `Waitlist`, `FaqSection`.
-2. Waitlist: nombre, email, consentimiento obligatorio y honeypot; se guarda en `public.leads` (`product = 'okroot'`), solo en producción.
+2. Waitlist: nombre, email, mensaje opcional, consentimiento obligatorio, honeypot y reto Cloudflare Turnstile; se envía a la API pública de leads de Lúmina OS (`/api/public/v1/leads/`), solo en builds de producción con sus variables configuradas (`product`, `25b4489`). Si esas variables están en Vercel: No verificado.
 3. Acceso a la app.
 4. Uso. Pago y upgrade: bloqueados en comunicación pública.
 
@@ -84,12 +85,12 @@ Encontradas en la documentación (todas sin verificación en vivo desde esta ses
 |---|---|---|---|
 | Landing | `https://okroot.co` | `context` | No |
 | "Entrar a la app" (CTA de la landing) | `https://app.okroot.co` | `product` | No |
-| API prod (interna, no es CTA) | `https://api.okroot.co/api` | `context` | No |
+| API prod (interna, no es CTA) | `https://app.okroot.co/api` | `context` | No |
 
 - Único candidato a CTA de acceso: `https://app.okroot.co`. Estado: [PENDIENTE] verificación manual.
-- La app se sirve bajo `/root/` (`BrowserRouter` con basename `/root/`, nginx). Si `https://app.okroot.co` redirige a `/root/` o entrega la app: [PENDIENTE] verificar.
-- Rutas de registro y login de la app: `/root/register` y `/root/login`. Registro abierto al público o solo por invitación durante early access: [PENDIENTE].
-- CTA de waitlist: formulario de la landing con POST a `/api/lead`. Solo guarda en producción.
+- La app se sirve en la raíz (`vite.config` con `base: "/"`, `BrowserRouter` con `basename` igual a `BASE_URL`). Si `https://app.okroot.co` entrega la app: [PENDIENTE] verificar.
+- Rutas de registro y login de la app: `/register` y `/login`. Registro abierto al público o solo por invitación durante early access: [PENDIENTE].
+- CTA de waitlist: formulario de la landing con POST a la API pública de leads de Lúmina OS (`PUBLIC_LEAD_API_URL`). Sin sus variables el botón queda deshabilitado.
 - Texto del CTA (ejemplos de estilo, sin aprobar): "Entrar a la app", "Únete al acceso anticipado". [PENDIENTE]
 - URLs prohibidas en público: `root.wavival.dev` y sus variantes (`root-api.wavival.dev`, `wavival.dev/root`), `/billing/success` y `/billing/cancel` del back. Desactualizadas o inconsistentes.
 
@@ -123,10 +124,12 @@ Métricas de precisión del modelo del escáner: [PENDIENTE].
 
 [DECISIÓN] 2026-10-02: las contradicciones se resuelven con los valores de la landing, sin prueba, y Free con 30 escaneos al mes (`decisions-2026-10-02.md`, D2). Falta implementarlo en el back y en la app. Levantar el bloqueo de publicación antes de eso: [PENDIENTE].
 
+[PENDIENTE] Sincronizado 2026-12-06: el límite Free de 30 al mes y la ausencia de prueba ya están implementados en back, app y landing; lo que falta implementar es el precio Pro en COP y el plan anual (back y app: USD 4.99 mensual por Stripe, `apps/payments/constants.py`, `config/settings/base.py`, `src/features/payments/constants.ts`). La línea anterior no se edita por ser [DECISIÓN].
+
 | Tema | Valor decidido (2026-10-02) | Pendiente de implementar |
 |---|---|---|
-| Límite Free | 30 escaneos por mes | Textos de la app alineados en `fix/align-scan-limit-copy` (el fallback de `PricingCards` decía 10 por día), pendiente de PR |
-| Precio Pro | COP 59.900 al mes o COP 449.000 al año | Back y app cobran en USD o ARS, sin plan anual |
+| Límite Free | 30 escaneos por mes | Implementado: back, app (`/upgrade`, `PricingCards`, `UpgradePrompt`) y landing dicen 30 al mes (sincronizado 2026-12-06) |
+| Precio Pro | COP 59.900 al mes o COP 449.000 al año | Back y app cobran USD 4.99 al mes por Stripe (único proveedor; ARS y MercadoPago se retiraron), sin plan anual |
 | Prueba de 7 días | No hay | Retirada de la landing |
 | Ahorro anual 38 % | Se mantiene, depende del precio anual | Plan anual inexistente en back y app |
 
@@ -151,3 +154,5 @@ Regla mientras dure el bloqueo (hasta que el producto cobre lo decidido): no pub
 15. Descargo "herramienta informativa, no sustituye orientación profesional": decidido en principio, sin redacción ni ubicación aprobadas. [PENDIENTE]
 16. Educación general no médica: cada pieza requiere revisión de que no sea consejo.
 17. Regla "sin claims médicos" vigente sin definición: falta criterio de qué cuenta como claim médico.
+
+*Sincronizado: 2026-12-06 | Commits revisados: okroot-back bebc428, okroot-front d8e6a7d, okroot-page 1027c04*

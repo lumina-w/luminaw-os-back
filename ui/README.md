@@ -8,10 +8,7 @@ Token reference and the decisions behind each value: [docs/tokens.md](docs/token
 
 ## Install
 
-```ini
-# .npmrc (token from NPM_PACKAGES_TOKEN, never committed)
-@lumina-w:registry=https://npm.pkg.github.com
-```
+The package is public on the npm registry; it installs without a token.
 
 ```sh
 pnpm add @lumina-w/w-ui
@@ -70,7 +67,7 @@ fails when the generated files drift from their sources. New icons go to `src/as
 The first public release of `@lumina-w/w-ui` will be created after a change is merged to `main`.
 GitHub Actions runs `semantic-release`, which derives the version and release notes from
 Conventional Commits since the previous release, creates a `vX.Y.Z` tag and publishes the package
-to GitHub Packages. The release workflow runs only in the canonical `lumina-w/w-ui` repo.
+to the public npm registry through npm trusted publishing (OIDC), so no npm token is stored. The release workflow runs only in the canonical `lumina-w/w-ui` repo.
 
 ## Licenses
 

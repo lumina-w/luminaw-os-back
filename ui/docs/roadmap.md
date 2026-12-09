@@ -42,7 +42,6 @@ Next implementation stage:
 
 ## Foundations
 
-- Approve the v0.1 tokens with the owner before the products adopt them.
 - Icons the pending pieces need (for example a "more" glyph for row menus), named after
   Phosphor as in [icons.md](/docs/icons.md).
 

@@ -7,7 +7,7 @@ import { Text } from '@/components/atoms/text/text';
 import {
   CodeVerification,
   type CodeVerificationLabels,
-} from '@/components/organisms/auth/code-verification';
+} from '@/components/organisms/code-verification/code-verification';
 
 export interface TwoFactorSetupLabels extends CodeVerificationLabels {
   /** First instruction: which apps work and what to do with the QR code. */

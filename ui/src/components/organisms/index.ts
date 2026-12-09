@@ -22,41 +22,41 @@ export type {
   ModuleSearchItem,
   ModuleSearchProps,
 } from '@/components/organisms/module-search/module-search';
-export { SignInForm } from '@/components/organisms/auth/sign-in-form';
+export { SignInForm } from '@/components/organisms/sign-in-form/sign-in-form';
 export type {
   SignInFormLabels,
   SignInFormProps,
   SignInValues,
-} from '@/components/organisms/auth/sign-in-form';
-export { SignUpForm } from '@/components/organisms/auth/sign-up-form';
+} from '@/components/organisms/sign-in-form/sign-in-form';
+export { SignUpForm } from '@/components/organisms/sign-up-form/sign-up-form';
 export type {
   SignUpFormLabels,
   SignUpFormProps,
   SignUpValues,
-} from '@/components/organisms/auth/sign-up-form';
-export { CodeVerification } from '@/components/organisms/auth/code-verification';
+} from '@/components/organisms/sign-up-form/sign-up-form';
+export { CodeVerification } from '@/components/organisms/code-verification/code-verification';
 export type {
   CodeVerificationLabels,
   CodeVerificationProps,
-} from '@/components/organisms/auth/code-verification';
-export { TwoFactorSetup } from '@/components/organisms/auth/two-factor-setup';
+} from '@/components/organisms/code-verification/code-verification';
+export { TwoFactorSetup } from '@/components/organisms/two-factor-setup/two-factor-setup';
 export type {
   TwoFactorSetupLabels,
   TwoFactorSetupProps,
-} from '@/components/organisms/auth/two-factor-setup';
-export { PasswordRecovery } from '@/components/organisms/auth/password-recovery';
+} from '@/components/organisms/two-factor-setup/two-factor-setup';
+export { PasswordRecovery } from '@/components/organisms/password-recovery/password-recovery';
 export type {
   PasswordRecoveryLabels,
   PasswordRecoveryProps,
   RecoveryMethod,
   RecoveryVerification,
-} from '@/components/organisms/auth/password-recovery';
-export { SocialSignIn } from '@/components/organisms/auth/social-sign-in';
+} from '@/components/organisms/password-recovery/password-recovery';
+export { SocialSignIn } from '@/components/organisms/social-sign-in/social-sign-in';
 export type {
   SocialProvider,
   SocialSignInLabels,
   SocialSignInProps,
-} from '@/components/organisms/auth/social-sign-in';
+} from '@/components/organisms/social-sign-in/social-sign-in';
 export { PageHeader } from '@/components/organisms/page-header/page-header';
 export type { PageHeaderProps } from '@/components/organisms/page-header/page-header';
 export { StatGrid } from '@/components/organisms/stat-grid/stat-grid';
@@ -110,16 +110,15 @@ export type {
   NotificationItem,
   NotificationListProps,
 } from '@/components/organisms/notification-list/notification-list';
-export { BarChart, CohortGrid, LineChart, Sparkline } from '@/components/organisms/charts/charts';
-export type {
-  BarChartProps,
-  ChartSeries,
-  ChartTone,
-  CohortGridProps,
-  CohortRow,
-  LineChartProps,
-  SparklineProps,
-} from '@/components/organisms/charts/charts';
+export { LineChart } from '@/components/organisms/line-chart/line-chart';
+export type { LineChartProps } from '@/components/organisms/line-chart/line-chart';
+export { BarChart } from '@/components/organisms/bar-chart/bar-chart';
+export type { BarChartProps } from '@/components/organisms/bar-chart/bar-chart';
+export { Sparkline } from '@/components/organisms/sparkline/sparkline';
+export type { SparklineProps } from '@/components/organisms/sparkline/sparkline';
+export { CohortGrid } from '@/components/organisms/cohort-grid/cohort-grid';
+export type { CohortGridProps, CohortRow } from '@/components/organisms/cohort-grid/cohort-grid';
+export type { ChartSeries, ChartTone } from '@/lib/chart';
 export { ArticleHeader } from '@/components/organisms/article-header/article-header';
 export type { ArticleHeaderProps } from '@/components/organisms/article-header/article-header';
 export { FeaturedPost } from '@/components/organisms/featured-post/featured-post';

@@ -4,12 +4,12 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/atoms/button/button';
 import { Input, PasswordInput } from '@/components/atoms/form/form';
 import { Field } from '@/components/molecules/field/field';
-import { isEmail } from '@/components/organisms/auth/auth-utils';
+import { isEmail } from '@/lib/auth';
 import {
   SocialSignIn,
   type SocialProvider,
   type SocialSignInLabels,
-} from '@/components/organisms/auth/social-sign-in';
+} from '@/components/organisms/social-sign-in/social-sign-in';
 
 export interface SignInFormLabels {
   email: string;

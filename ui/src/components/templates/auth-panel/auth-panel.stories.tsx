@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import luminaWIcon from '@/assets/brands/lumina-w/icon-192.png';
 import { Logo } from '@/components/molecules/logo/logo';
-import { authCopy } from '@/components/organisms/auth/auth-example';
-import { SignInForm } from '@/components/organisms/auth/sign-in-form';
+import { authCopy } from '@/components/auth-example';
+import { SignInForm } from '@/components/organisms/sign-in-form/sign-in-form';
 import { AuthPanel } from '@/components/templates/auth-panel/auth-panel';
 
 const meta = {

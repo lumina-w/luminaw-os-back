@@ -9,7 +9,7 @@ import {
   SignUpForm,
   TwoFactorSetup,
 } from '@/.';
-import { authCopy, exampleQrCode, exampleSecret } from '@/components/organisms/auth/auth-example';
+import { authCopy, exampleQrCode, exampleSecret } from '@/components/auth-example';
 
 const copy = authCopy.en;
 

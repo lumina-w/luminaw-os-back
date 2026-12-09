@@ -42,3 +42,21 @@ export function Usage({
     </div>
   );
 }
+
+/** Each screen on a light and a dark surface, centred as a product page would place it. */
+export function CenteredModes({ children }: { children: () => ReactNode }) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)]">
+      {(['light', 'dark'] as const).map((surface) => (
+        <section
+          key={surface}
+          aria-label={`${surface} surface`}
+          data-surface={surface}
+          className="grid min-h-[40rem] grid-cols-[minmax(0,1fr)] place-items-center bg-canvas p-6"
+        >
+          {children()}
+        </section>
+      ))}
+    </div>
+  );
+}

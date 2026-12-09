@@ -4180,7 +4180,7 @@
     max-width: var(--w-layout-reading);
   }
 
-  /* Authentication: AuthPanel template (src/components/templates/auth-panel) and organisms (src/components/organisms/auth). */
+  /* Authentication: AuthPanel template (src/components/templates/auth-panel) and the sign-in, sign-up, code, two-factor and recovery organisms. */
   .w-auth-panel {
     display: grid;
     gap: var(--w-space-6);
@@ -4265,6 +4265,17 @@
   .w-auth-actions .w-button,
   .w-auth-inline .w-button {
     width: 100%;
+  }
+  /* A full-width auth button wraps a long label instead of widening the card on a phone. */
+  .w-auth-actions .w-button {
+    height: auto;
+    min-height: var(--w-size-touch-target);
+    padding-block: var(--w-space-2);
+    white-space: normal;
+    text-align: center;
+  }
+  .w-auth-actions .w-button__icon {
+    flex-shrink: 0;
   }
   .w-auth-code {
     font-variant-numeric: tabular-nums;

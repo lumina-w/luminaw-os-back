@@ -1,9 +1,9 @@
-import type { CodeVerificationLabels } from '@/components/organisms/auth/code-verification';
-import type { PasswordRecoveryLabels } from '@/components/organisms/auth/password-recovery';
-import type { SignInFormLabels } from '@/components/organisms/auth/sign-in-form';
-import type { SignUpFormLabels } from '@/components/organisms/auth/sign-up-form';
-import type { SocialSignInLabels } from '@/components/organisms/auth/social-sign-in';
-import type { TwoFactorSetupLabels } from '@/components/organisms/auth/two-factor-setup';
+import type { CodeVerificationLabels } from '@/components/organisms/code-verification/code-verification';
+import type { PasswordRecoveryLabels } from '@/components/organisms/password-recovery/password-recovery';
+import type { SignInFormLabels } from '@/components/organisms/sign-in-form/sign-in-form';
+import type { SignUpFormLabels } from '@/components/organisms/sign-up-form/sign-up-form';
+import type { SocialSignInLabels } from '@/components/organisms/social-sign-in/social-sign-in';
+import type { TwoFactorSetupLabels } from '@/components/organisms/two-factor-setup/two-factor-setup';
 
 /** Copy of every authentication screen in one language, as a product would pass it. */
 export interface AuthCopy {

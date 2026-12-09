@@ -6,9 +6,9 @@ import { Input, PasswordInput } from '@/components/atoms/form/form';
 import { Select } from '@/components/atoms/select/select';
 import { Field } from '@/components/molecules/field/field';
 import { Stepper } from '@/components/molecules/stepper/stepper';
-import { clock, codeDigits, isCode, isEmail } from '@/components/organisms/auth/auth-utils';
-import { Reveal } from '@/components/organisms/auth/reveal';
-import { useSecondsUntil } from '@/components/organisms/auth/use-seconds-until';
+import { clock, codeDigits, isCode, isEmail } from '@/lib/auth';
+import { Reveal } from '@/lib/reveal';
+import { useSecondsUntil } from '@/lib/use-seconds-until';
 
 /** How the person proves it is them: a code mailed to them or one from their app. */
 export type RecoveryMethod = 'email' | 'authenticator';

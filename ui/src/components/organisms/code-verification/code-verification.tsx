@@ -4,8 +4,8 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/atoms/button/button';
 import { Input } from '@/components/atoms/form/form';
 import { Field } from '@/components/molecules/field/field';
-import { clock, codeDigits, isCode } from '@/components/organisms/auth/auth-utils';
-import { useSecondsUntil } from '@/components/organisms/auth/use-seconds-until';
+import { clock, codeDigits, isCode } from '@/lib/auth';
+import { useSecondsUntil } from '@/lib/use-seconds-until';
 
 export interface CodeVerificationLabels {
   /** Names where the code comes from ("Code from your authenticator app"). */

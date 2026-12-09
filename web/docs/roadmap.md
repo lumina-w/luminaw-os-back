@@ -6,6 +6,7 @@ Open work in `luminaw-os-front`, as of 2026-12-07. Each item says what is missin
 
 <!-- toc -->
 - [Promotion to production](#promotion-to-production)
+- [Waiting on the owner's review](#waiting-on-the-owners-review)
 - [Offline](#offline)
 - [API errors](#api-errors)
 - [UI rules](#ui-rules)
@@ -73,6 +74,7 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 ### 2. Enforcement layers
 
 - [ ] `package.json` pins `@lumina-w/dev-standards` to `github:lumina-w/engineering-standards#v0.31.0`; Renovate PRs #146 and #147 BLOCKED. Devcontainer installer is current. Fix: update or remove the dependency.
+- [ ] **Local git hooks of the owner's clone are dead links**: `.git/hooks/commit-msg`, `pre-commit`, `pre-merge-commit` and `pre-push` point to `~/Projects/luminaw/dev-standards/hooks/`, a folder that no longer exists, so none of them runs (found 2026-12-09). Reinstall them from the current engineering-standards hooks inside the dev container (`.devcontainer` installer), not by hand on the host. Depends on: Claude, on the owner's machine.
 
 ### 3. Path standard
 

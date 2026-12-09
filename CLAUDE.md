@@ -19,6 +19,7 @@ this file is specific to this repo and wins where they overlap.
 # APP_ENV (local|dev|stg|prod) decides DEBUG; missing or unknown stops the app
 python manage.py test -v 2                          # full suite; pass -e DATABASE_URL= so it runs on in-memory SQLite
 python manage.py seed                               # owner account (SEED_OWNER_*), catalogue, office agents and fictitious data for every module (os_ui/seed_data/, one module per area, each skipped once its first table has rows); local and dev only; the compose migrate service runs it on every up
+python manage.py connect_local_producers            # local and dev: point each seeded source at its product stack on os-net (`<slug>-api`) when one is up; the compose migrate service runs it after seed
 python manage.py check                              # system checks
 python manage.py makemigrations --check --dry-run   # no missing migrations
 docker build --target assets ... -o type=local,dest=/tmp/os-assets .   # Tailwind build (pnpm-lock.yaml), then copy app.css back (README, Verification)

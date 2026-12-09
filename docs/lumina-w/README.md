@@ -1,6 +1,6 @@
 # Lúmina W internal documentation
 
-Internal company documentation of Lúmina W (business model, commercial, brand, product, roadmap,
+Internal company documentation of Lúmina W (business model, commercial, brand, product,
 status, git flow, dev agent and the map of organization secrets), moved verbatim (Spanish, as
 written) from the public `lumina-w/luminaw-docs` repository on 2026-12-04. `luminaw-docs` now only
 holds public documentation.

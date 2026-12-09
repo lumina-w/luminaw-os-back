@@ -100,7 +100,7 @@ Step 6 state: luminaw-os branch `feature/integrations-app` (from dev 34c0e5d) ho
 
 Previous notes on step 5:
 
-Step 6: luminaw-os Phase 4 (`integrations` app, signer, sync commands, Railway cron, reconciliation). Repo `lumina-w/luminaw-os`, local clone `~/Projects/luminaw/luminaw-os` (moved from ~/Documents/ChatGPT on 02-12-2026). It now follows dev -> stg -> main with auto-merge to `dev` and has a `CLAUDE.md`.
+Step 6: luminaw-os Phase 4 (`integrations` app, signer, sync commands, Railway cron, reconciliation). Repo `lumina-w/luminaw-os`, local clone `~/Projects/luminaw/company/luminaw-os/luminaw-os-back` (moved from ~/Documents/ChatGPT on 02-12-2026). It now follows dev -> stg -> main with auto-merge to `dev` and has a `CLAUDE.md`.
 
 Step 5 landed on dev as five PRs: #4 `CLAUDE.md`; #5 fail-closed settings (`DJANGO_DEBUG` defaults to false, secret key and `DATABASE_URL` required, `sslmode` kept, password validators, CSP middleware, LOGGING, non-root container, `check --deploy` in CI); #6 TOTP MFA for every account (django-otp) plus django-axes lockout by username and safe `next`; #7 roles `os-viewer` / `os-analyst` / `os-admin` (groups, superuser is admin, no group means 403) plus `AuditEvent`; #8 Mikairo in the seed (no public link: its domain is not final).
 

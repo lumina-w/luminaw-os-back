@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
+import luminaWIcon from '@/assets/brands/lumina-w/icon-192.png';
+import { Logo } from '@/components/molecules/logo/logo';
 import { authCopy, exampleQrCode, exampleSecret } from '@/components/organisms/auth/auth-example';
 import { AuthPanel } from '@/components/templates/auth-panel/auth-panel';
 import { CodeVerification } from '@/components/organisms/auth/code-verification';
@@ -49,7 +51,11 @@ export const SignIn: Story = {
     return (
       <Surfaces>
         {() => (
-          <AuthPanel title={copy.titles.signIn} description={copy.descriptions.signIn}>
+          <AuthPanel
+            header={<Logo brand="lumina-w" src={luminaWIcon} />}
+            title={copy.titles.signIn}
+            description={copy.descriptions.signIn}
+          >
             <SignInForm
               labels={copy.signIn}
               onSubmit={noop}
@@ -71,6 +77,7 @@ export const SignUp: Story = {
       <Surfaces>
         {() => (
           <AuthPanel
+            header={<Logo brand="lumina-w" src={luminaWIcon} />}
             width="compact"
             title={copy.titles.signUp}
             description={copy.descriptions.signUp}
@@ -91,6 +98,7 @@ export const TwoFactorCode: Story = {
       <Surfaces>
         {() => (
           <AuthPanel
+            header={<Logo brand="lumina-w" src={luminaWIcon} />}
             width="compact"
             title={copy.titles.twoFactor}
             description={copy.descriptions.twoFactor}
@@ -112,6 +120,7 @@ export const TwoFactorSetupStory: Story = {
       <Surfaces>
         {() => (
           <AuthPanel
+            header={<Logo brand="lumina-w" src={luminaWIcon} />}
             width="compact"
             title={copy.titles.twoFactorSetup}
             description={copy.descriptions.twoFactorSetup}
@@ -137,6 +146,7 @@ export const EmailCode: Story = {
       <Surfaces>
         {() => (
           <AuthPanel
+            header={<Logo brand="lumina-w" src={luminaWIcon} />}
             width="compact"
             title={copy.titles.emailCode}
             description={copy.descriptions.emailCode}
@@ -163,6 +173,7 @@ export const PasswordRecoveryVerify: Story = {
       <Surfaces>
         {() => (
           <AuthPanel
+            header={<Logo brand="lumina-w" src={luminaWIcon} />}
             width="compact"
             title={copy.titles.recovery}
             description={copy.descriptions.recovery}
@@ -192,6 +203,7 @@ export const PasswordRecoveryReset: Story = {
       <Surfaces>
         {() => (
           <AuthPanel
+            header={<Logo brand="lumina-w" src={luminaWIcon} />}
             width="compact"
             title={copy.titles.recovery}
             description={copy.descriptions.recovery}

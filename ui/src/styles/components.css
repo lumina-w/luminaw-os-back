@@ -3966,7 +3966,7 @@
   }
   .w-auth-panel__footer {
     padding-top: var(--w-space-4);
-    border-top: 1px solid var(--w-color-border-default);
+    border-top: var(--w-border-width-thin) solid var(--w-color-border-default);
   }
   /* Flex columns, not grids: a closed reveal's negative margin can take back the gap. */
   .w-auth-form,
@@ -4028,7 +4028,7 @@
   }
   .w-auth-code {
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.3em;
+    letter-spacing: var(--w-font-code-entry-letter-spacing);
   }
   /* The instruction, the QR code and its key, centred. */
   .w-auth-scan {
@@ -4039,8 +4039,8 @@
   }
   /* Scanners need dark modules on light: the image carries data-surface="light". */
   .w-auth-qr {
-    width: 12rem;
-    height: 12rem;
+    width: var(--w-size-qr);
+    height: var(--w-size-qr);
     padding: var(--w-space-2);
     border-radius: var(--w-radius-surface);
     background-color: var(--w-color-bg-surface);

@@ -36,6 +36,7 @@ export const textStyles = [
   'numeral',
   'nav',
   'meta',
+  'code-entry',
 ] as const;
 export type TextStyle = (typeof textStyles)[number];
 

@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import luminaWIcon from '@/assets/brands/lumina-w/icon-192.png';
+import { Logo } from '@/components/molecules/logo/logo';
 import { authCopy } from '@/components/organisms/auth/auth-example';
 import { SignInForm } from '@/components/organisms/auth/sign-in-form';
 import { AuthPanel } from '@/components/templates/auth-panel/auth-panel';
@@ -31,7 +33,7 @@ export const Default: Story = {
           data-surface={surface}
           className="grid min-h-[40rem] place-items-center bg-canvas p-6"
         >
-          <AuthPanel {...args}>
+          <AuthPanel header={<Logo brand="lumina-w" src={luminaWIcon} />} {...args}>
             <SignInForm
               labels={authCopy.es.signIn}
               onSubmit={noop}

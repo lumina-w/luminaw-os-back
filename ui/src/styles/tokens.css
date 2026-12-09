@@ -242,6 +242,12 @@
   --w-font-meta-line-height: 1.4;
   --w-font-meta-letter-spacing: 0.06em;
   --w-font-meta-text-transform: uppercase;
+  --w-font-code-entry-family: var(--w-font-family-body);
+  --w-font-code-entry-weight: var(--w-font-weight-regular);
+  --w-font-code-entry-size: 16px;
+  --w-font-code-entry-line-height: 1.5;
+  --w-font-code-entry-letter-spacing: 0.3em;
+  --w-font-code-entry-text-transform: none;
   --w-space-0: 0;
   --w-space-1: 4px;
   --w-space-2: 8px;
@@ -300,6 +306,7 @@
   --w-size-slider-track: 4px;
   --w-size-slider-thumb: 20px;
   --w-size-skeleton-line: 12px;
+  --w-size-qr: 12rem;
   --w-radius-none: 0;
   --w-radius-xs: 2px;
   --w-radius-sm: 4px;

@@ -116,6 +116,7 @@ export const fontUsage: Record<string, string> = {
   numeral: 'Large faint decorative numbers behind sections.',
   nav: 'Header navigation links and the language toggle.',
   meta: 'Post metadata, timestamps, trends.',
+  'code-entry': 'One-time code inputs: spaced digits that read one by one.',
 };
 
 export const brandFileUsage: Record<BrandFile, string> = {

@@ -1994,7 +1994,7 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    translate: -50% 0;
+    translate: calc(-50% + var(--_tooltip-shift, 0px)) 0;
     transition:
       opacity var(--w-duration-fast) var(--w-easing-exit),
       translate var(--w-duration-fast) var(--w-easing-exit),
@@ -2002,11 +2002,11 @@
   }
   .w-tooltip__bubble--top {
     bottom: calc(100% + var(--w-space-2));
-    translate: -50% var(--w-space-1);
+    translate: calc(-50% + var(--_tooltip-shift, 0px)) var(--w-space-1);
   }
   .w-tooltip__bubble--bottom {
     top: calc(100% + var(--w-space-2));
-    translate: -50% calc(var(--w-space-1) * -1);
+    translate: calc(-50% + var(--_tooltip-shift, 0px)) calc(var(--w-space-1) * -1);
   }
   .w-tooltip__bubble--right {
     top: 50%;
@@ -2031,7 +2031,7 @@
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    translate: -50% 0;
+    translate: calc(-50% + var(--_tooltip-shift, 0px)) 0;
     transition:
       opacity var(--w-duration-fast) var(--w-easing-enter),
       translate var(--w-duration-fast) var(--w-easing-enter),
@@ -6375,5 +6375,40 @@
   .w-process-guide__step--done .w-process-guide__title {
     color: var(--w-color-text-secondary);
     text-decoration: line-through;
+  }
+
+  /* Pagination on a phone: the page numbers take their own row above previous and next. */
+  @media (max-width: 639.98px) {
+    .w-pagination {
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .w-pagination ol {
+      order: -1;
+      justify-content: center;
+      width: 100%;
+    }
+  }
+  /* Date input on a phone: the calendar takes the field's width and its days share it. */
+  @media (max-width: 639.98px) {
+    .w-date-input__panel {
+      right: 0;
+      width: auto;
+      max-width: none;
+    }
+    .w-date-input__grid {
+      width: 100%;
+      table-layout: fixed;
+    }
+    .w-date-input__grid th,
+    .w-date-input__grid td {
+      padding-inline: 0;
+    }
+    .w-date-input__day {
+      width: 100%;
+      max-width: var(--w-size-form-target);
+      height: auto;
+      aspect-ratio: 1;
+    }
   }
 }

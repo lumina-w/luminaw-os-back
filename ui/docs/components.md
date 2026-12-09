@@ -337,7 +337,8 @@ A short hint on hover and keyboard focus that fades in and out, stays while the 
 it and closes with Escape. `kind="label"` names an icon-only button for sighted users (the
 button already carries the same name, so the bubble is hidden from screen readers);
 `description` (default) adds a hint to a control that has a visible name. Never put links or
-actions inside; use a dropdown menu for those.
+actions inside; use a dropdown menu for those. Near a viewport edge the bubble slides inward and
+keeps 8px of margin, so it is never cut off and never widens the page, even while hidden.
 
 ## Skeleton
 
@@ -477,7 +478,8 @@ cannot take the brand. The trigger reads like an input with the chosen date (for
 `locale`, `dateStyle: 'medium'`) and a `calendar-blank` icon in the icon blue. It opens a calendar
 below it that fades and slides: the month title between previous and next buttons, weekday headers
 and six weeks. Today has a blue outline, the chosen day is filled blue, days outside `min` and `max`
-are dimmed and cannot be chosen.
+are dimmed and cannot be chosen. Below 640px the calendar takes the field's width and its days
+share it.
 
 Keys: arrows move a day or a week, Page Up and Page Down a month, Home and End to the start and end
 of the week, Enter or Space choose, Escape closes and returns focus to the trigger. The value is
@@ -563,7 +565,8 @@ and cancellation actions and closes the same way.
   shows the error inside `children` (a danger `Notice`) when it fails. Use `w-dialog-trigger` on a button that opens a dialog
   for a consistent minimum width and wrapping long labels. `Pagination` is controlled by the caller and
   requires localized labels for navigation, page numbers and the disabled navigation tooltips.
-  Previous and next remain visible even at the first or last page.
+  Previous and next remain visible even at the first or last page. Below 640px the page numbers
+  take their own row, centred, above previous and next.
 
 ## Floating actions and upload
 

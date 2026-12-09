@@ -42,6 +42,21 @@ describe('React Server Components boundaries', () => {
   );
 });
 
+describe('hasClientDirective', () => {
+  it('finds the directive after comments and only as the first statement', () => {
+    expect(hasClientDirective("// a\n/* b */\n'use client';\n")).toBe(true);
+    expect(hasClientDirective('"use client";')).toBe(true);
+    expect(hasClientDirective("import x from 'y';\n'use client';\n")).toBe(false);
+    expect(hasClientDirective('/* never closed')).toBe(false);
+  });
+
+  it('scans a long run of comments in linear time', () => {
+    const started = performance.now();
+    expect(hasClientDirective(`/*${'*//*'.repeat(50_000)}`)).toBe(false);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+});
+
 describe('ensureClientDirectives', () => {
   let tmp = '';
   afterEach(() => rmSync(tmp, { recursive: true, force: true }));

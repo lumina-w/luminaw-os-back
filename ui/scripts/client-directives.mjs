@@ -7,10 +7,29 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DIRECTIVE = /^\s*(?:\/\/[^\n]*\n\s*|\/\*[\s\S]*?\*\/\s*)*['"]use client['"];?/;
-
+/**
+ * Whether the first statement is `'use client'`, after any whitespace and
+ * comments. A linear scan instead of a regular expression, so a long run of
+ * comments cannot make it backtrack.
+ */
 export function hasClientDirective(source) {
-  return DIRECTIVE.test(source);
+  let index = 0;
+  while (index < source.length) {
+    if (/\s/.test(source[index])) {
+      index += 1;
+    } else if (source.startsWith('//', index)) {
+      const end = source.indexOf('\n', index);
+      if (end === -1) return false;
+      index = end + 1;
+    } else if (source.startsWith('/*', index)) {
+      const end = source.indexOf('*/', index + 2);
+      if (end === -1) return false;
+      index = end + 2;
+    } else {
+      break;
+    }
+  }
+  return source.startsWith("'use client'", index) || source.startsWith('"use client"', index);
 }
 
 function sourceFiles(directory) {

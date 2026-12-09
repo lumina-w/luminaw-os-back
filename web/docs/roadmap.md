@@ -9,6 +9,7 @@ Open work in `luminaw-os-front`, as of 2026-12-07. Each item says what is missin
 - [Offline](#offline)
 - [API errors](#api-errors)
 - [UI rules](#ui-rules)
+- [Brand icons](#brand-icons)
 - [Virtual office and agents](#virtual-office-and-agents)
 - [WhatsApp](#whatsapp)
 - [Notifications](#notifications)
@@ -47,6 +48,11 @@ Open work in `luminaw-os-front`, as of 2026-12-07. Each item says what is missin
 - [ ] Date picker: replace the 6 `<Input type="date">` (ProfileEditDialog, Leads, Marketing, Opportunities, Tasks) with the w-ui `DateInput` (already in w-ui 3.9.0, which this app uses). Waits on: Claude.
 - [ ] Auth card width as a w-ui layout token instead of `calc(--w-layout-panel-narrow * 1.5)`. Waits on: Claude, in w-ui first.
 - [ ] Rules sweep across the app, never touching `LoginPage.tsx` or `PasswordRecovery.tsx`: a placeholder in every input (about 177 `Field`s in 46 files, example text in English and Spanish), infinitive verbs on Spanish buttons (imperative in English), fields in two columns except on mobile, request results only as toasts (remove the error or success `Notice`s in dialogs and forms), passwords with `PasswordInput`. Waits on: the owner says when.
+
+## Brand icons
+
+- [ ] Upgrade `@lumina-w/w-ui` to the first release that carries the Lúmina W brand icons regenerated from the brand master (apple-touch 180, PWA 192 and 512, maskable 512 with the mark inside the safe zone, `favicon.ico` with 16, 32 and 48 px). 3.9.0 still ships a 16 px-only `favicon.ico`. Waits on: the w-ui release.
+- [ ] Use `@lumina-w/w-ui/brands/lumina-w/favicon.ico` as the favicon in `src/main.tsx` instead of `icon-192.png`, and drop `type="image/png"` from `<link rel="icon">` in `index.html`. Waits on: Claude, together with the upgrade above.
 
 ## Virtual office and agents
 

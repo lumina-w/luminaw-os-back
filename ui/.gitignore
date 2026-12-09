@@ -10,3 +10,4 @@ test-results/
 .env*
 !.env.example
 storybook-static.zip
+.agents/worktrees/

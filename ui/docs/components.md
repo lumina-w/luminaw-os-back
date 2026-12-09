@@ -58,6 +58,7 @@ light and a dark surface side by side, with the same guidance.
 - [Cookie consent](#cookie-consent)
 - [Navbar](#navbar)
 - [Module search](#module-search)
+- [Authentication](#authentication)
 
 <!-- tocstop -->
 
@@ -653,4 +654,43 @@ it off (`shortcut={false}`) on any extra instance.
     { id: 'profile', label: t.profile, category: t.account, icon: 'user', onSelect: openProfile },
   ]}
 />
+```
+
+## Authentication
+
+Organisms for every signed-out screen. They hold the form state and validation only: the product
+calls its auth service in the callbacks, passes `pending`, `error` and the step it is on, and
+supplies every label (the library has no copy of its own). Each one goes inside `AuthPanel`, the
+centred card with the page heading (`level 1`), an optional description, header (a logo) and
+footer; `width="compact"` fits forms with two columns.
+
+| Organism           | Screen                                   | Calls back with                        |
+| ------------------ | ---------------------------------------- | -------------------------------------- |
+| `SignInForm`       | Email and password                       | `{ email, password }`                  |
+| `SignUpForm`       | Name, email, password twice, consent     | `{ name, email, password }`            |
+| `CodeVerification` | Six-digit code: authenticator or email   | The code; `onResend` after a countdown |
+| `TwoFactorSetup`   | QR code, copyable key and the first code | The code                               |
+| `PasswordRecovery` | Two steps: verify, then a new password   | `onSendCode`, `onVerify`, `onReset`    |
+
+- Errors from the service go in `error`, shown as a danger `Notice` at the top of the form. Field
+  errors appear once the person tries to submit.
+- Passwords need `minPasswordLength` characters (12 by default) and both entries must match.
+- Code inputs keep digits only and submit exactly six.
+- A resend countdown takes an epoch time (`resendAvailableAt`, `codeSentAt`); while it runs the
+  resend button is disabled and its label is the remaining time.
+- `PasswordRecovery` offers the methods in `methods` (email code, authenticator app). With one, the
+  method select is hidden. The email method sends the code first, then opens the code input.
+- The QR image always sits on a light surface, so scanners read it in the dark theme.
+- The Storybook story "Complete flow" wires every screen together with fake answers.
+
+```tsx
+<AuthPanel title={t.signIn} description={t.signInHint}>
+  <SignInForm
+    labels={t.signInForm}
+    pending={pending}
+    error={error}
+    onSubmit={({ email, password }) => signIn(email, password)}
+    onForgotPassword={() => router.push('/recover')}
+  />
+</AuthPanel>
 ```

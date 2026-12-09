@@ -22,3 +22,34 @@ export type {
   ModuleSearchItem,
   ModuleSearchProps,
 } from '@/components/organisms/module-search/module-search';
+export { AuthPanel } from '@/components/organisms/auth/auth-panel';
+export type { AuthPanelProps } from '@/components/organisms/auth/auth-panel';
+export { SignInForm } from '@/components/organisms/auth/sign-in-form';
+export type {
+  SignInFormLabels,
+  SignInFormProps,
+  SignInValues,
+} from '@/components/organisms/auth/sign-in-form';
+export { SignUpForm } from '@/components/organisms/auth/sign-up-form';
+export type {
+  SignUpFormLabels,
+  SignUpFormProps,
+  SignUpValues,
+} from '@/components/organisms/auth/sign-up-form';
+export { CodeVerification } from '@/components/organisms/auth/code-verification';
+export type {
+  CodeVerificationLabels,
+  CodeVerificationProps,
+} from '@/components/organisms/auth/code-verification';
+export { TwoFactorSetup } from '@/components/organisms/auth/two-factor-setup';
+export type {
+  TwoFactorSetupLabels,
+  TwoFactorSetupProps,
+} from '@/components/organisms/auth/two-factor-setup';
+export { PasswordRecovery } from '@/components/organisms/auth/password-recovery';
+export type {
+  PasswordRecoveryLabels,
+  PasswordRecoveryProps,
+  RecoveryMethod,
+  RecoveryVerification,
+} from '@/components/organisms/auth/password-recovery';

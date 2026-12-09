@@ -6,8 +6,8 @@ from rest_framework.permissions import SAFE_METHODS
 from governance.access import access_for
 from handbook.models import HandbookArticle, HandbookSection
 
-from .approvals import ApprovalRequestMixin
-from .permissions import IsVerifiedOSUser
+from api.approvals import ApprovalRequestMixin
+from api.permissions import IsVerifiedOSUser
 
 
 class HandbookPermission(IsVerifiedOSUser):

@@ -81,6 +81,7 @@ class Sprint(models.Model):
     to_improve = models.TextField(blank=True)
     action_items = models.TextField(blank=True)
     closed_at = models.DateTimeField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["project", "number"]
@@ -107,6 +108,7 @@ class Story(models.Model):
     rank = models.PositiveIntegerField(default=0)
     written_by_agent = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["project", "rank", "pk"]
@@ -127,6 +129,7 @@ class Deliverable(models.Model):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     url = models.URLField(blank=True)
     delivered_at = models.DateField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["project", "due_date"]
@@ -140,6 +143,7 @@ class Milestone(models.Model):
     title = models.CharField(max_length=200)
     date = models.DateField()
     reached = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["project", "date"]

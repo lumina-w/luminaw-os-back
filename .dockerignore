@@ -1,4 +1,5 @@
-.env
+.env*
+!.env.example
 .git
 .venv
 __pycache__
@@ -6,3 +7,7 @@ __pycache__
 db.sqlite3
 node_modules
 staticfiles
+.coverage
+htmlcov
+.devcontainer/.env
+deploy/.env.*

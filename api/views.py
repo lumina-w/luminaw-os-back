@@ -2,6 +2,7 @@ import logging
 from base64 import b32encode
 from datetime import date
 
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -46,9 +47,9 @@ from governance.models import ChangeRecord
 from governance.roles import OSRole, Section
 from os_ui.security import qr_code_svg
 
-from .approvals import ApprovalRequestMixin
-from .permissions import IsOwner, IsVerifiedOSUser, SectionPermission
-from .serializers import (
+from api.approvals import ApprovalRequestMixin
+from api.permissions import IsOwner, IsVerifiedOSUser, SectionPermission
+from api.serializers import (
     ClientSerializer,
     ContactSerializer,
     CommercialRelationshipSerializer,
@@ -201,6 +202,14 @@ def auth_login(request):
     matches = list(get_user_model().objects.filter(email__iexact=email)[:2])
     username = matches[0].get_username() if len(matches) == 1 else email
     user = authenticate(request=request, username=username, password=password)
+    if getattr(request, "axes_locked_out", False):
+        # Locks are per address, known or not, so saying so does not reveal whether an account exists.
+        minutes = int(settings.AXES_COOLOFF_TIME.total_seconds() // 60)
+        return Response(
+            {"detail": f"Too many failed sign-ins. Try again in {minutes} minutes.", "code": "locked_out"},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+            headers={"Retry-After": str(minutes * 60)},
+        )
     if user is None or len(matches) != 1:
         return Response({"detail": "Invalid credentials."}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -611,7 +620,7 @@ class LeadViewSet(viewsets.ReadOnlyModelViewSet):
         if getattr(self, "swagger_fake_view", False):
             return Lead.objects.none()
         access = access_for(self.request.user)
-        return access.scope(Lead.objects.all(), field="product", include_unassigned=True).select_related("product", "service", "client", "opportunity")
+        return access.scope(Lead.objects.all(), field="product", include_unassigned=True).select_related("product", "service", "client", "opportunity", "outreach").prefetch_related("emails")
 
     @action(detail=True, methods=["post"], permission_classes=[IsOwner])
     def qualify(self, request, pk=None):
@@ -679,7 +688,7 @@ class OpportunityViewSet(GovernedViewSet):
         record(request.user, ChangeRecord.Action.UPDATE, "opportunities", instance=opportunity, before=before, after=after, product_id=opportunity.product_id, note="Marked won")
         from work.events import publish
 
-        from .projects import win_hook
+        from api.projects import win_hook
 
         project = win_hook(opportunity, request.user)
         publish("opportunity.won", source="commercial", actor=request.user, instance=opportunity, object_type="opportunities", product=opportunity.product, payload={"project": project.pk if project else None})

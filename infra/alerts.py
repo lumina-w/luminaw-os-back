@@ -9,7 +9,7 @@ from work.engine import spawn
 from work.events import publish
 from work.models import Priority, Task
 
-from .models import Alert
+from infra.models import Alert
 
 DEPARTMENT = {
     Alert.Kind.DOWNTIME: "operations",

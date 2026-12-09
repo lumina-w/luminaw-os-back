@@ -9,4 +9,4 @@ class EngineeringConfig(AppConfig):
     name = "engineering"
 
     def ready(self):
-        from . import actions  # noqa: F401  registers the engineering actions
+        from engineering import actions  # noqa: F401  registers the engineering actions

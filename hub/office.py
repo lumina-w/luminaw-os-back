@@ -1,8 +1,10 @@
 """The virtual office floor: who is at their desk, what each agent is doing, and the conversation with them.
 
-People talk to an agent with `send`: while the agent has a run in flight the text reaches that run as an
-intervention, otherwise it becomes a new task dispatched to the agent. Agents talk back through `say`, which
-the dispatch and the GitHub webhooks call as their work moves.
+People talk to an agent with `send`: while the agent has a dispatched task in flight on the chosen repository
+(or on any, when none is chosen) the text reaches that run as an intervention, otherwise it becomes a new task
+dispatched to the agent. A GitHub agent gets an issue; a worker agent (sales, marketing, finance and the other
+business departments) answers from the OS worker through the Claude API in `reply`. Agents talk back through
+`say`, which the dispatch and the GitHub webhooks call as their work moves.
 """
 
 import logging
@@ -10,15 +12,17 @@ import re
 
 from django.db import transaction
 from django.utils import timezone
+from pydantic import BaseModel, Field
 
 from governance.models import Agent, AgentControl
+from orchestration import claude
 from work.engine import TaskStateError
 from work.models import AgentMessage, Run, Task
 
-from . import dispatch as dispatcher
-from . import github
-from . import runs as run_actions
-from .models import Repository
+from hub import dispatch as dispatcher
+from hub import github
+from hub import runs as run_actions
+from hub.models import Repository
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +59,18 @@ def active_run(agent):
     return Run.objects.filter(agent=agent, status__in=IN_FLIGHT).select_related("task").order_by("-started_at").first()
 
 
+def _task_in_flight(agent, repository=""):
+    """The dispatched run a message continues: the latest one, or the one on `repository` when a repository is chosen.
+
+    A GitHub agent works on several repositories at once, so a message for another repository is a new task.
+    """
+    runs = Run.objects.filter(agent=agent, status__in=IN_FLIGHT, task__isnull=False).select_related("task")
+    repository = (repository or "").strip()
+    if repository:
+        runs = runs.filter(output__repository=repository)
+    return runs.order_by("-started_at").first()
+
+
 def state_of(agent, run, all_paused):
     if all_paused or agent.paused or not agent.user.is_active:
         return State.PAUSED
@@ -80,10 +96,18 @@ def floor():
                 "department": agent.department,
                 "runtime": agent.runtime,
                 "hands_off_to": agent.hands_off_to_id,
+                "reports_to": agent.reports_to_id,
                 "default_repository": agent.github_repository,
                 "state": state_of(agent, run, all_paused),
                 "run": (
-                    {"id": run.pk, "title": run.label, "url": run.url, "status": run.status, "started_at": run.started_at}
+                    {
+                        "id": run.pk,
+                        "title": run.label,
+                        "url": run.url,
+                        "status": run.status,
+                        "started_at": run.started_at,
+                        "repository": (run.output or {}).get("repository", ""),
+                    }
                     if run
                     else None
                 ),
@@ -131,7 +155,7 @@ def send(agent, user, text, repository=""):
     blocked = agent.dispatch_block()
     if blocked:
         raise dispatcher.AgentUnavailable(blocked)
-    run = active_run(agent)
+    run = _task_in_flight(agent, repository)
     if run is not None and run.source == Run.Source.GITHUB:
         with transaction.atomic():
             run_actions.intervene(run, user, text)
@@ -150,7 +174,45 @@ def send(agent, user, text, repository=""):
         message = AgentMessage.objects.create(agent=agent, direction=AgentMessage.Direction.TO_AGENT, text=text, author=user, task=task)
         if agent.runtime == Agent.Runtime.GITHUB:
             dispatcher.dispatch(task, user, repository=_repository_for(agent, repository))
+        elif agent.runtime == Agent.Runtime.WORKER:
+            from hub.tasks import answer_message
+
+            transaction.on_commit(lambda: answer_message.defer(message_id=message.pk))
     return message
+
+
+class OfficeReply(BaseModel):
+    reply: str = Field(description="The answer to the person, in the language they wrote in. Plain text, no markdown headings.")
+
+
+REPLY_HISTORY = 12
+
+
+def reply(message_id, client=None):
+    """A worker agent answers a message from the office, with the recent conversation as context."""
+    message = AgentMessage.objects.select_related("agent", "task").filter(pk=message_id).first()
+    if message is None or message.direction != AgentMessage.Direction.TO_AGENT:
+        return None
+    agent, task = message.agent, message.task
+    earlier = AgentMessage.objects.filter(agent=agent, pk__lt=message.pk, kind=AgentMessage.Kind.TEXT).order_by("-pk")[:REPLY_HISTORY]
+    history = "\n".join(
+        f"{'Person' if item.direction == AgentMessage.Direction.TO_AGENT else agent.name}: {item.text}" for item in reversed(earlier)
+    )
+    context = f"Your department: {agent.department}.\nRecent conversation in the virtual office:\n{history}" if history else f"Your department: {agent.department}."
+    if task is not None and task.status in Task.OPEN:
+        task.status = Task.Status.RUNNING
+        task.save(update_fields=["status"])
+    try:
+        answer, run = claude.ask(agent, message.text, OfficeReply, title=(task.title if task else message.text)[:200], context=context, task=task, action="office.reply", client=client)
+    except claude.AgentRunError as exc:
+        if task is not None:
+            task.status = Task.Status.FAILED
+            task.save(update_fields=["status"])
+        return say(agent, AgentMessage.Kind.FAILED, task=task, title=(task.title if task else "")[:200], error=str(exc)[:300])
+    if task is not None:
+        task.status = Task.Status.DONE
+        task.save(update_fields=["status"])
+    return AgentMessage.objects.create(agent=agent, direction=AgentMessage.Direction.FROM_AGENT, text=answer.reply, task=task, run=run)
 
 
 def hand_off(task, agent, pull_request_url, repository):

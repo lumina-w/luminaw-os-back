@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Alert, ChecklistItem, Credential, DesignSystem, Incident, Resource, Subscription
+from infra.models import Alert, ChecklistItem, Credential, DesignSystem, Incident, Resource, Subscription
 
 for model in (Resource, ChecklistItem, Credential, DesignSystem, Incident, Subscription):
     admin.site.register(model)

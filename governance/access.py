@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from .roles import ALLOWED_SECTIONS, REQUESTABLE_SECTIONS, ROLE_GROUPS, OSRole, Section
+from governance.roles import ALLOWED_SECTIONS, REQUESTABLE_SECTIONS, ROLE_GROUPS, OSRole, Section
 
 
 @dataclass(frozen=True)
@@ -85,7 +85,7 @@ def access_for(user):
 
 
 def _membership_of(user):
-    from .models import Membership
+    from governance.models import Membership
 
     try:
         return user.os_membership
@@ -94,7 +94,7 @@ def _membership_of(user):
 
 
 def is_agent(user):
-    from .models import Agent
+    from governance.models import Agent
 
     return bool(user is not None and getattr(user, "is_authenticated", False) and Agent.objects.filter(user=user).exists())
 

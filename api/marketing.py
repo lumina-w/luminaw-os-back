@@ -16,9 +16,9 @@ from marketing.models import SOCIAL_CHANNELS, Campaign, Channel, ChannelMetric, 
 from work.engine import TaskStateError, spawn
 from work.models import Department
 
-from .agent_tasks import run_or_queue
-from .errors import conflict
-from .growth import CommercialPermission, GrowthViewSet, OwnerWritesPermission, require_owner, scoped, user_name
+from api.agent_tasks import run_or_queue
+from api.errors import conflict
+from api.growth import CommercialPermission, GrowthViewSet, OwnerWritesPermission, require_owner, scoped, user_name
 
 
 def _currency(value):

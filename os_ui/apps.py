@@ -5,4 +5,4 @@ class OsUiConfig(AppConfig):
     name = "os_ui"
 
     def ready(self):
-        from . import audit  # noqa: F401  (connects the sign-in signal receivers)
+        from os_ui import audit  # noqa: F401  (connects the sign-in signal receivers)

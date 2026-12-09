@@ -4,7 +4,7 @@ from django.contrib.auth.signals import user_logged_in, user_logged_out, user_lo
 from django.dispatch import receiver
 from django.urls import reverse
 
-from .models import AuditEvent
+from os_ui.models import AuditEvent
 
 logger = logging.getLogger(__name__)
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS", "TRACE"}
@@ -58,6 +58,10 @@ class AuditMiddleware:
 @receiver(user_logged_in)
 def audit_login(sender, request, user, **kwargs):
     record(AuditEvent.Action.LOGIN, request, user)
+    if request is not None and hasattr(request, "session"):
+        from governance.sessions import remember
+
+        remember(request, user)
 
 
 @receiver(user_logged_out)

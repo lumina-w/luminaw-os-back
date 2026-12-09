@@ -1,0 +1,26 @@
+{
+  "name": "os-api",
+  "dockerComposeFile": [
+    "compose.yml"
+  ],
+  "service": "api",
+  "runServices": [
+    "api",
+    "worker",
+    "db",
+    "mailpit"
+  ],
+  "workspaceFolder": "/app",
+  "shutdownAction": "stopCompose",
+  "postCreateCommand": "bash .devcontainer/install-standards.sh",
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/venv/bin/python"
+      },
+      "extensions": [
+        "ms-python.python"
+      ]
+    }
+  }
+}

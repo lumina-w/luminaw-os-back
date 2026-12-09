@@ -14,8 +14,8 @@ from security.models import Vulnerability
 from work.engine import TaskStateError
 from work.models import Objective
 
-from . import metrics
-from .models import KPI, Decision, KPIValue
+from executive import metrics
+from executive.models import KPI, Decision, KPIValue
 
 HISTORY_MONTHS = 6
 

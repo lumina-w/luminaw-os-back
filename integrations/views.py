@@ -5,9 +5,9 @@ from django.utils.translation import gettext as _
 from os_ui.roles import Role, role_required
 from os_ui.views import page_context
 
-from .models import ProductSource, SyncKind, SyncRun
-from .scheduler import last_run
-from .selectors import Health, source_health
+from integrations.models import ProductSource, SyncKind, SyncRun
+from integrations.scheduler import last_run
+from integrations.selectors import Health, source_health
 
 STATUS_KINDS = [SyncKind.EVENTS, SyncKind.INCREMENTAL, SyncKind.FULL, SyncKind.ACTIVITY, SyncKind.METRICS]
 

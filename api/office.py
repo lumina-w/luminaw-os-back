@@ -23,9 +23,9 @@ from os_ui.models import Product, PublishState
 from work.engine import TaskStateError
 from work.models import Department, Event, Objective, Run, Task
 
-from .errors import conflict, github_failed
-from .permissions import IsOwner, IsVerifiedOSUser
-from .work import RunSerializer, person_name
+from api.errors import conflict, github_failed
+from api.permissions import IsOwner, IsVerifiedOSUser
+from api.work import RunSerializer, person_name
 
 User = get_user_model()
 FEED_SIZE = 40
@@ -79,7 +79,7 @@ def _feed():
 def _departments(today):
     agents = list(Agent.objects.select_related("user"))
     running = set(Run.objects.filter(status__in=[Run.Status.QUEUED, Run.Status.RUNNING]).exclude(agent=None).values_list("agent_id", flat=True))
-    people = list(Membership.objects.filter(status=Membership.Status.ACTIVE, user__is_active=True).exclude(department="").select_related("user"))
+    people = list(Membership.objects.filter(status=Membership.Status.ACTIVE, user__is_active=True).exclude(departments=[]).select_related("user"))
     task_counts = {
         row["department"]: row
         for row in Task.objects.values("department").annotate(
@@ -100,7 +100,7 @@ def _departments(today):
                     for agent in agents
                     if agent.department == value
                 ],
-                "people": [{"id": member.user_id, "name": person_name(member.user)} for member in people if member.department == value],
+                "people": [{"id": member.user_id, "name": person_name(member.user)} for member in people if value in member.departments],
                 "tasks_in_progress": counts.get("in_progress", 0),
                 "tasks_open": counts.get("open", 0),
                 "completed_today": counts.get("done_today", 0),

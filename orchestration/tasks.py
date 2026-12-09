@@ -2,8 +2,8 @@ from procrastinate.contrib.django import app
 
 from work.tasks import WORK_QUEUE
 
-from . import actions, knowledge, orchestrator
-from .claude import AgentRunError
+from orchestration import actions, knowledge, orchestrator
+from orchestration.claude import AgentRunError
 from work.models import Objective
 
 

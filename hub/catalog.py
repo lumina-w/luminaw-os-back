@@ -10,7 +10,7 @@ from infra.alerts import raise_alert, resolve_alert
 from infra.models import Alert, Credential
 from work.models import Run
 
-from .models import Integration
+from hub.models import Integration
 
 WARN_SHARE = Decimal("0.8")
 

@@ -27,16 +27,18 @@ Lúmina OS runs on the shared Hostinger VPS (the same machine as TerraCore, Mika
 
 Services: `db` (PostgreSQL 18, the major of the Railway database it replaces; volume `luminaw-os-<staging|production>_postgres_data`), `web` (Gunicorn on 8000; the entrypoint applies migrations; WhiteNoise serves static files) and, in production only, `sync` (the procrastinate job queue worker, which runs the periodic `integrations.sync_due` task every 5 minutes, see "Product integrations", and the `work` queue of the task and automation engine; `deploy/app/compose.production.yml`). Nothing publishes a host port: the edge reaches `web` over the `luminaw-os-edge` network. The VPS never builds the image.
 
+The UI is the React front (`lumina-w/luminaw-os-front`), production only, in its own Compose project `luminaw-os-production-front` (`deploy/front/compose.yml`): service `front`, an unprivileged nginx on 8080 serving the built SPA, read-only, edge alias `luminaw-os-production-front`. Its CD (`cd.yml` in that repo), on push to `main`, builds and scans the image, pushes it to GHCR as `ghcr.io/lumina-w/luminaw-os-front` and calls `/usr/local/sbin/luminaw-os-deploy front <digest>` from the same runner, which runs `deploy/scripts/deploy-front.sh <digest>` in the production checkout: pull by digest, `up -d`, wait for the health check, roll back to `deploy/.deployed-front-digest.prod` if it fails. Rollback by hand: `bash deploy/scripts/deploy-front.sh <older digest>`. The edge sends `/api/`, `/admin/` and `/static/` to `web` and every other path to `front`, so the server-rendered `os_ui` panel is no longer published.
+
 CD (`.github/workflows/cd.yml`), on push to `stg` or `main`: builds the image, scans it with Trivy (critical, fixed vulnerabilities fail the run), pushes it to GHCR, then the `deploy` job runs on the VPS's own runner `lumina-os-vps` (see "Deploy runner") and calls `/usr/local/sbin/luminaw-os-deploy <env> <sha> <digest>` as `deploy`, which checks out the built commit in the environment's checkout and runs `deploy/scripts/deploy-app.sh <env> <digest>`. That script pulls the image by digest, brings the stack up, waits for the `web` health check (`/login/` with the first allowed host) and, if it fails, redeploys the previous digest (`deploy/.deployed-digest.<env>`).
 
 Repository settings (private repo on the Free plan: no GitHub environments, so repository variables and secrets with a suffix):
 
 - Variables: `DEPLOY_ENABLED_STG`, `DEPLOY_ENABLED_PROD` (`false` until the VPS is ready, then `true`; while false, CD pushes the image and deploys nothing).
-- No deploy secret: the deploy job runs on the VPS, so GitHub holds no SSH key to it. The checkouts are fixed at `/opt/luminaw-os/staging` and `/opt/luminaw-os/production` in `deploy/runner/luminaw-os-deploy`. The old `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER` and `LUMINAW_OS_REPO_PATH_*` are unused once this workflow is on `stg` and `main`; delete them then, and remove that key from `~deploy/.ssh/authorized_keys`.
+- No deploy secret: the deploy job runs on the VPS, so GitHub holds no SSH key to it. The checkouts are fixed at `/opt/luminaw-os/staging` and `/opt/luminaw-os/production` in `deploy/runner/luminaw-os-deploy`. The old `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER` and `LUMINAW_OS_REPO_PATH_*` and the `luminaw-os-ci` key in `~deploy/.ssh/authorized_keys` were deleted on 2026-12-06.
 
 ### Deploy runner
 
-`lumina-os-vps` is a persistent self-hosted runner on the VPS, registered at the organization level in the runner group `lumina-os-deploy` (`docs/runner-standard.md` in `lumina-w/engineering-standards`). The group admits only this repo and only `cd.yml` on `stg` and `main`, so no pull request reaches it; `main` is added to the allowlist when `cd.yml` first lands there, otherwise the production deploy job waits for a runner. It runs as the system user `lumina-os-runner`, which is not in the `docker` group and cannot read the checkouts: the only thing it may run is the deploy entry point, as `deploy`.
+`lumina-os-vps` is a persistent self-hosted runner on the VPS, registered at the organization level in the runner group `lumina-os-deploy` (`docs/runner-standard.md` in `lumina-w/engineering-standards`). The group admits only `cd.yml` of this repo on `stg` and `main` and `cd.yml` of `luminaw-os-front` on `main`, so no pull request reaches it; a workflow is added to the allowlist when it first lands on its branch (the API refuses it before), otherwise its deploy job waits for a runner. It runs as the system user `lumina-os-runner`, which is not in the `docker` group and cannot read the checkouts: the only thing it may run is the deploy entry point, as `deploy`.
 
 Setup, as root on the VPS:
 
@@ -45,7 +47,7 @@ Setup, as root on the VPS:
 3. Install the sudoers rule: `visudo -cf deploy/runner/sudoers && install -o root -g root -m 0440 deploy/runner/sudoers /etc/sudoers.d/luminaw-os-deploy`.
 4. Check it as the runner user: `sudo -u lumina-os-runner sudo -n -l` lists only `/usr/local/sbin/luminaw-os-deploy` as `deploy`.
 
-The entry point validates its arguments and refuses a commit that is not on the environment's branch (`stg` or `main`). Reinstall it from this repo after any change to `deploy/runner/`.
+The entry point validates its arguments and refuses a commit that is not on the environment's branch (`stg` or `main`). Its `front <digest>` form runs `deploy-front.sh` from the production checkout without moving it. Reinstall it from this repo after any change to `deploy/runner/`.
 
 First setup of an environment (as `deploy`, staging first):
 
@@ -65,7 +67,7 @@ Rollback: `bash deploy/scripts/deploy-app.sh <env> <older digest>` (every digest
 
 | Hostname | Upstream alias | Network (fixed subnet) | Behind Cloudflare |
 |---|---|---|---|
-| `os.luminaw.co` | `luminaw-os-production-web:8000` | `luminaw-os-edge` (172.30.40.0/24) | yes |
+| `os.luminaw.co` | `luminaw-os-production-front:8080`; `/api/`, `/admin/`, `/static/` to `luminaw-os-production-web:8000` | `luminaw-os-edge` (172.30.40.0/24) | yes |
 | `app.terracoreapp.co` | `terracore-production-nginx:80` | `terracore-edge` (172.30.10.0/24) | yes |
 | `app.okroot.co`, `stg.okroot.co` | `okroot-production-nginx:80`, `okroot-staging-nginx:80` | `okroot-edge` (172.30.20.0/24) | no |
 | `app.mikairo.co` | `mikairo-production-nginx:80` | `mikairo-edge` (172.30.30.0/24) | no |
@@ -139,9 +141,15 @@ Recovery:
 - Re-enable a source disabled by `auth_failed`: fix the cause, then tick "enabled" in admin and run `python manage.py sync_integrations meta --source <slug>`.
 - Roll back: stop the sync service (`docker stop luminaw-os-production-sync-1`) or disable the source. The replica tables stay; no product is affected. Rolling back the image does not need a migration rollback: columns added since the first release carry database defaults (see `docs/integrations.md`).
 
+## Web Push
+
+Notifications (`notifications/`) are always stored in-app; urgent ones (a high or critical task assigned to a person, such as an access request or a WhatsApp handoff, an approval request, an objective report) are also pushed to every device the person subscribed. Nothing is pushed until `WEBPUSH_ENABLED=true` with `WEBPUSH_VAPID_PUBLIC_KEY`, `WEBPUSH_VAPID_PRIVATE_KEY` and `WEBPUSH_VAPID_SUBJECT` (a `mailto:` contact). Generate the pair once with `python manage.py generate_vapid_keys` in the web container, keep the private key in the password manager and `deploy/.env.prod` only, and restart. Rotating the pair invalidates every subscription: devices subscribe again from the front. `WEBPUSH_ALLOWED_HOSTS` lists the push services a subscription may point at; the default covers Chrome, Firefox, Edge and Safari. Pushes run on the `work` queue (`notifications.push`), retried on network errors, 429 and 5xx; an expired subscription (404 or 410) is deleted.
+
 ## Backup
 
 `deploy/scripts/backup-db.sh <env>` runs from cron at 03:15 (prod) and 03:25 (stg) UTC (LW-STD-IPI IPI-LOS-11, IPI-LOS-12): `pg_dump --format=custom` from the environment's `db` container, encrypted with `gpg` to the public key in `BACKUP_GPG_RECIPIENT_FILE` while it streams (no plaintext copy touches the disk), into `/opt/backups/luminaw-os/<env>/daily/` (kept 14 days) plus a Sunday copy in `weekly/` (kept 8 weeks), then copied with `rclone` to Cloudflare R2 (`BACKUP_RCLONE_REMOTE`, `daily/` and `weekly/`). Files are mode 600 and the log is `~deploy/luminaw-os-cron.log`. The script refuses to run without the public key and fails (after the local copy) without the remote, so cron logs the gap. `deploy/tests/backup-db.test.sh` covers it in CI.
+
+State on the VPS since 2026-12-05: Lúmina OS has no staging environment, so only the 03:15 prod backup and the 03:45 prod audit purge are in the `deploy` crontab. `BACKUP_GPG_RECIPIENT_FILE=/home/deploy/luminaw-os-backup-public.asc`, `BACKUP_RCLONE_REMOTE=r2:lumina-w-backups/luminaw-os/prod` and `BACKUP_RCLONE_CONFIG=/home/deploy/.config/rclone/rclone.conf` are set in `deploy/.env.prod`; the bucket `lumina-w-backups` is shared with the other products' backups (`docs/lumina-w/infrastructure-2026-12-05.md`, "Backups"). The private key is in the owner's password manager.
 
 One-time setup (owner, outside the repo):
 
@@ -156,6 +164,8 @@ Audit retention: `purge_audit_events` deletes audit events older than 365 days (
 A backup is not verified until it has been restored into an isolated database: do it after any change to this procedure and at least every 6 months (IPI-LOS-12).
 
 ## Restore
+
+Step by step, with how to verify and roll back: [restore the database](runbooks/restore-database.md).
 
 1. Stop application writes or direct traffic to maintenance mode.
 2. Create an empty target database with the expected owner.

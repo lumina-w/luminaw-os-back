@@ -9,33 +9,37 @@ from config.environment import database_from_url, env_bool, env_int, env_list
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Fail closed: production is the default, and local development opts in with DJANGO_DEBUG=true.
-DEBUG = env_bool("DJANGO_DEBUG", False)
+# Environment standard (engineering-standards): APP_ENV is the only thing that says where the app runs, and
+# every framework switch is derived from it. An unknown or missing value stops the app.
+APP_ENV = os.environ.get("APP_ENV", "").strip()
+if APP_ENV not in {"local", "dev", "stg", "prod"}:
+    raise ImproperlyConfigured("APP_ENV must be local, dev, stg or prod.")
+DEBUG = APP_ENV in {"local", "dev"}
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
 if not SECRET_KEY:
     if not DEBUG:
-        raise ImproperlyConfigured("DJANGO_SECRET_KEY is required when DJANGO_DEBUG is false.")
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY is required in stg and prod.")
     SECRET_KEY = "development-only-insecure-key"
 
-ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost")
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
-if DEBUG:
-    CSRF_TRUSTED_ORIGINS = list(
-        dict.fromkeys([*CSRF_TRUSTED_ORIGINS, "http://localhost:5173", "http://127.0.0.1:5173"])
-    )
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
     "drf_spectacular", "drf_spectacular_sidecar",
-    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "infra", "orchestration", "commercial", "projects", "finance", "engineering", "security", "design", "product_intel", "executive", "knowledgebase", "marketing", "support", "autonomy", "integrations", "public_api", "handbook", "api",
+    "django_otp", "django_otp.plugins.otp_totp", "axes", "rest_framework", "procrastinate.contrib.django", "os_ui", "governance", "work", "hub", "infra", "orchestration", "commercial", "projects", "finance", "engineering", "security", "design", "product_intel", "executive", "attention", "knowledgebase", "marketing", "support", "autonomy", "integrations", "public_api", "handbook", "notifications", "api",
 ]
 MIDDLEWARE = [
+    # First, so every answer (errors included) carries the request id of its log lines.
+    "config.observability.RequestIdMiddleware",
+    # Next, so every answer under /api/ is JSON whatever inner layer failed (api/middleware.py).
+    "api.middleware.ApiErrorMiddleware",
     "django.middleware.security.SecurityMiddleware", "os_ui.middleware.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware", "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware", "django_otp.middleware.OTPMiddleware", "os_ui.middleware.RequireMFAMiddleware",
-    "os_ui.audit.AuditMiddleware", "django.contrib.messages.middleware.MessageMiddleware",
+    "os_ui.audit.AuditMiddleware", "api.offline.OfflineReplayMiddleware", "django.contrib.messages.middleware.MessageMiddleware",
     # django-axes must stay last so it can turn a lockout raised by any view into its lockout response.
     "axes.middleware.AxesMiddleware",
 ]
@@ -48,10 +52,10 @@ database_url = os.environ.get("DATABASE_URL", "").strip()
 if database_url:
     DATABASES = {"default": database_from_url(database_url, conn_max_age=env_int("DJANGO_CONN_MAX_AGE", 60))}
 elif DEBUG:
-    # SQLite is only a local fallback for component development and tests.
+    # SQLite only backs the test runner outside Compose; local and dev run PostgreSQL in Compose.
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 else:
-    raise ImproperlyConfigured("DATABASE_URL is required when DJANGO_DEBUG is false.")
+    raise ImproperlyConfigured("DATABASE_URL is required in stg and prod.")
 if DATABASES["default"]["ENGINE"].endswith("sqlite3"):
     # The job queue schema is PL/pgSQL; on SQLite the queue is only reachable through procrastinate's in-memory connector.
     MIGRATION_MODULES = {"procrastinate": None}
@@ -173,6 +177,27 @@ PUBLIC_LEAD_ORIGINS = json.loads(os.environ.get("PUBLIC_LEAD_ORIGINS", "{}"))
 PUBLIC_LEAD_TURNSTILE_SECRET = os.environ.get("PUBLIC_LEAD_TURNSTILE_SECRET", "").strip()
 PUBLIC_LEAD_TURNSTILE_VERIFY_URL = os.environ.get("PUBLIC_LEAD_TURNSTILE_VERIFY_URL", "").strip()
 PUBLIC_LEAD_NOTIFICATION_EMAILS = env_list("PUBLIC_LEAD_NOTIFICATION_EMAILS")
+# The sales agent writes to inbound leads as this sender; without it every email stays a draft for the owner.
+SALES_FROM_EMAIL = os.environ.get("SALES_FROM_EMAIL", "").strip()
+SALES_REPLY_TO = os.environ.get("SALES_REPLY_TO", "").strip()
+SALES_SIGNATURE = os.environ.get("SALES_SIGNATURE", "").strip()
+# Public base URL of this API, for the unsubscribe link in sales emails (for example https://os.luminaw.co).
+OS_PUBLIC_URL = os.environ.get("OS_PUBLIC_URL", "").strip().rstrip("/")
+# WhatsApp for the sales agent, through Bird (bird.com). The number is connected to Bird with coexistence, so it
+# also stays in the WhatsApp Business app. Without the API key, the sending number and the webhook signing secret
+# the webhook refuses every call and nothing is sent.
+BIRD_API_KEY = os.environ.get("BIRD_API_KEY", "").strip()
+BIRD_API_URL = os.environ.get("BIRD_API_URL", "https://us1.platform.bird.com").strip().rstrip("/")
+BIRD_WEBHOOK_SECRET = os.environ.get("BIRD_WEBHOOK_SECRET", "").strip()
+WHATSAPP_FROM_NUMBER = os.environ.get("WHATSAPP_FROM_NUMBER", "").strip()
+# Web Push to the installed front (VAPID, RFC 8292). Nothing is sent until it is enabled with both keys and a
+# contact subject; `python manage.py generate_vapid_keys` prints a key pair. Devices may only subscribe on these
+# push services, so a subscription can never point the server at another host.
+WEBPUSH_ENABLED = env_bool("WEBPUSH_ENABLED", False)
+WEBPUSH_VAPID_PUBLIC_KEY = os.environ.get("WEBPUSH_VAPID_PUBLIC_KEY", "").strip()
+WEBPUSH_VAPID_PRIVATE_KEY = os.environ.get("WEBPUSH_VAPID_PRIVATE_KEY", "").strip()
+WEBPUSH_VAPID_SUBJECT = os.environ.get("WEBPUSH_VAPID_SUBJECT", "").strip()
+WEBPUSH_ALLOWED_HOSTS = env_list("WEBPUSH_ALLOWED_HOSTS", "fcm.googleapis.com,*.push.services.mozilla.com,*.notify.windows.com,web.push.apple.com,*.push.apple.com")
 
 # Internal panel API (/api/v1/) for luminaw-os-front. Session + CSRF + MFA + role permissions, JSON only.
 REST_FRAMEWORK = {
@@ -190,6 +215,8 @@ REST_FRAMEWORK = {
         "rest_framework.parsers.JSONParser",
     ],
     "EXCEPTION_HANDLER": "api.exceptions.exception_handler",
+    # Signed-out account recovery (api/recovery.py), per client address.
+    "DEFAULT_THROTTLE_RATES": {"recovery": os.environ.get("DJANGO_RECOVERY_RATE", "10/hour")},
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
@@ -206,6 +233,7 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "REDOC_DIST": "SIDECAR",
     "ENUM_NAME_OVERRIDES": {
+        "DepartmentEnum": "work.models.Department",
         "TaskStatusEnum": "work.models.Task.Status",
         "ObjectiveStatusEnum": "work.models.Objective.Status",
         "RunStatusEnum": "work.models.Run.Status",
@@ -217,6 +245,8 @@ SPECTACULAR_SETTINGS = {
         "SecurityAuditStatusEnum": "security.models.SecurityAudit.Status",
         "KnowledgeEntryKindEnum": "knowledgebase.models.Entry.Kind",
         "KnowledgeEntrySourceEnum": "knowledgebase.models.Entry.Source",
+        "KnowledgeEvalCaseKindEnum": "knowledgebase.models.EvalCase.Kind",
+        "KnowledgeEvalRunModeEnum": "knowledgebase.models.EvalRun.Mode",
         "ProjectMemberRoleEnum": "projects.models.Member.Role",
         "InvitableRoleEnum": "governance.models.Invitation.INVITABLE_CHOICES",
         "ImpactEnum": "engineering.models.TechDebt.Impact",
@@ -232,7 +262,7 @@ EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST else
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "").strip()
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "").strip()
-EMAIL_USE_TLS = True
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Lúmina OS <no-reply@luminaw.co>").strip()
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
@@ -240,8 +270,8 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
-    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
+    "formatters": {"json": {"()": "config.observability.JsonFormatter"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json"}},
     "root": {"handlers": ["console"], "level": os.environ.get("DJANGO_LOG_LEVEL", "INFO").upper()},
     "loggers": {
         "django.security": {"handlers": ["console"], "level": "WARNING", "propagate": False},

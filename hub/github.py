@@ -1,4 +1,4 @@
-"""GitHub App client. Reads repositories, pull requests, checks, workflow runs, security alerts and package.json;
+"""GitHub App client. Reads repositories, pull requests (with review and merge state), issues, checks, workflow runs, security alerts and package.json;
 writes only issues, labels and (from the virtual office) workflow run cancellation.
 
 Credentials come from the environment: GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY (PEM) and GITHUB_APP_INSTALLATION_ID.
@@ -173,6 +173,12 @@ class GitHubClient:
         body = self.get(f"/repos/{repo}/git/trees/{ref}", recursive="1")
         return [item["path"] for item in body.get("tree", []) if item.get("type") == "blob"]
 
+    def graphql(self, query, variables):
+        body = self.request("POST", "/graphql", payload={"query": query, "variables": variables})
+        if not isinstance(body, dict) or body.get("data") is None:
+            raise GitHubError("GraphQL query answered without data.")
+        return body["data"]
+
     # Writes
 
     def create_issue(self, repo, title, body, labels=()):
@@ -197,6 +203,9 @@ class GitHubClient:
     def create_comment(self, repo, number, body):
         """A comment on an issue or a pull request (GitHub serves both under /issues)."""
         return self.request("POST", f"/repos/{repo}/issues/{number}/comments", payload={"body": body}, ok=(201,))
+
+    def workflow_run(self, repo, run_id):
+        return self.get(f"/repos/{repo}/actions/runs/{run_id}")
 
     def cancel_workflow_run(self, repo, run_id):
         self.request("POST", f"/repos/{repo}/actions/runs/{run_id}/cancel", ok=(202,))

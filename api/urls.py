@@ -2,11 +2,11 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 
-from . import profile, views
-from .agents import AgentViewSet
-from .approvals import ApprovalViewSet
-from .audit import ChangeRecordViewSet
-from .platform import (
+from api import profile, recovery, views
+from api.agents import AgentViewSet
+from api.approvals import ApprovalViewSet
+from api.audit import ChangeRecordViewSet
+from api.platform import (
     ChecklistViewSet,
     CredentialViewSet,
     DesignSystemViewSet,
@@ -18,8 +18,8 @@ from .platform import (
     engineering_overview,
     product_platform,
 )
-from .operations import DeployRequestViewSet, DeployWorkflowViewSet, ObservabilityLinkViewSet, RestoreDrillViewSet, availability
-from .security import (
+from api.operations import DeployRequestViewSet, DeployWorkflowViewSet, ObservabilityLinkViewSet, RestoreDrillViewSet, availability
+from api.security import (
     AccessReviewItemViewSet,
     AccessReviewViewSet,
     DependencyRuleViewSet,
@@ -31,13 +31,15 @@ from .security import (
     policy,
     security_overview,
 )
-from .executive import DecisionViewSet, KPIViewSet, executive_dashboard, metric_registry, refresh_kpis
-from .knowledgebase import EntryViewSet, knowledge_ask, knowledge_search
-from .product_intel import RoadmapItemViewSet, product_intelligence, product_portfolio
-from .orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
-from .office import agent_messages, company_settings, executive_summary, office_floor, office_overview, roles_matrix
-from .commercial import ContractViewSet, DemoViewSet, ProposalTemplateViewSet, ProposalViewSet, commercial_summary, draft_proposal
-from .projects import (
+from api.attention import attention_inbox, attention_snooze
+from api.executive import DecisionViewSet, KPIViewSet, executive_dashboard, metric_registry, refresh_kpis
+from api.knowledgebase import EntryViewSet, EvalCaseViewSet, EvalRunViewSet, knowledge_ask, knowledge_search
+from api.product_intel import RoadmapItemViewSet, product_intelligence, product_portfolio
+from api.orchestration import approve_plan, briefings, compose_briefing, knowledge_index, propose_plan, publish_issue, refresh_knowledge
+from api.office import agent_messages, company_settings, executive_summary, office_floor, office_overview, roles_matrix
+from api.whatsapp import conversation_messages, conversation_takeover, conversations
+from api.commercial import ContractViewSet, DemoViewSet, ProposalTemplateViewSet, ProposalViewSet, commercial_summary, draft_proposal
+from api.projects import (
     ClientProjectViewSet,
     DeliverableViewSet,
     MemberViewSet,
@@ -48,10 +50,10 @@ from .projects import (
     repository_templates,
     team_candidates,
 )
-from .finance import ExchangeRateViewSet, ExpenseViewSet, FinanceReportViewSet, InvoiceViewSet, cash_flow, overview, profitability, subscriptions
-from .autonomy import ModelRouteViewSet, PromotionViewSet, ReviewableRunViewSet, agent_detail, ai_costs, lower_agent, scorecards, workflow_runs
-from .marketing import CampaignViewSet, ChannelMetricViewSet, ContentViewSet, KeywordViewSet, SocialAccountViewSet, marketing_attribution, marketing_overview
-from .support import (
+from api.finance import ExchangeRateViewSet, ExpenseViewSet, FinanceReportViewSet, InvoiceViewSet, cash_flow, overview, profitability, subscriptions
+from api.autonomy import ModelRouteViewSet, PromotionViewSet, ReviewableRunViewSet, agent_detail, ai_costs, lower_agent, scorecards, workflow_runs
+from api.marketing import CampaignViewSet, ChannelMetricViewSet, ContentViewSet, KeywordViewSet, SocialAccountViewSet, marketing_attribution, marketing_overview
+from api.support import (
     CancellationViewSet,
     ChurnRiskViewSet,
     HelpArticleViewSet,
@@ -61,8 +63,8 @@ from .support import (
     support_overview,
     support_policy,
 )
-from .design import BrandAssetViewSet, DesignReleaseViewSet, DesignReviewViewSet, TokenChangeViewSet, design_catalog
-from .engineering import (
+from api.design import BrandAssetViewSet, DesignReleaseViewSet, DesignReviewViewSet, TokenChangeViewSet, design_catalog
+from api.engineering import (
     ArchitectureProposalViewSet,
     DeploymentViewSet,
     ReleaseViewSet,
@@ -71,10 +73,11 @@ from .engineering import (
     TechDebtViewSet,
     engineering_history,
 )
-from .hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook, integrations_catalog
-from .handbook import HandbookArticleViewSet, HandbookSectionViewSet
-from .people import InvitationViewSet, PersonViewSet, accept_invitation
-from .work import EventViewSet, ObjectiveViewSet, RunViewSet, ScheduleViewSet, TaskViewSet, TriggerViewSet, work_catalog
+from api.hub import IntegrationViewSet, RepositoryViewSet, SecurityAlertViewSet, github_webhook, integrations_catalog
+from api.handbook import HandbookArticleViewSet, HandbookSectionViewSet
+from api import notifications
+from api.people import InvitationViewSet, PersonViewSet, accept_invitation
+from api.work import EventViewSet, ObjectiveViewSet, RunViewSet, ScheduleViewSet, TaskViewSet, TriggerViewSet, work_catalog
 
 router = DefaultRouter()
 router.register("products", views.ProductViewSet, basename="api-product")
@@ -147,6 +150,8 @@ router.register("design/assets", BrandAssetViewSet, basename="api-design-asset")
 router.register("executive/kpis", KPIViewSet, basename="api-executive-kpi")
 router.register("executive/decisions", DecisionViewSet, basename="api-executive-decision")
 router.register("knowledge/entries", EntryViewSet, basename="api-knowledge-entry")
+router.register("knowledge/eval-cases", EvalCaseViewSet, basename="api-knowledge-eval-case")
+router.register("knowledge/eval-runs", EvalRunViewSet, basename="api-knowledge-eval-run")
 router.register("autonomy/runs", ReviewableRunViewSet, basename="api-autonomy-run")
 router.register("autonomy/promotions", PromotionViewSet, basename="api-autonomy-promotion")
 router.register("autonomy/model-routes", ModelRouteViewSet, basename="api-autonomy-model-route")
@@ -172,11 +177,27 @@ urlpatterns = [
     path("auth/logout/", views.auth_logout, name="api-auth-logout"),
     path("auth/mfa/setup/", views.auth_mfa_setup, name="api-auth-mfa-setup"),
     path("auth/mfa/verify/", views.auth_mfa_verify, name="api-auth-mfa-verify"),
+    path("auth/password-reset/", recovery.password_reset, name="api-auth-password-reset"),
+    path("auth/password-reset/code/", recovery.password_reset_code, name="api-auth-password-reset-code"),
+    path("auth/password-reset/verify/", recovery.password_reset_verify, name="api-auth-password-reset-verify"),
+    path("auth/recovery/owners/", recovery.recovery_owners, name="api-auth-recovery-owners"),
+    path("auth/recovery/requests/", recovery.reset_request, name="api-auth-recovery-requests"),
     path("auth/invitations/<str:token>/", accept_invitation, name="api-auth-invitation"),
     path("profile/", profile.profile_update, name="api-profile"),
     path("profile/password/", profile.profile_password, name="api-profile-password"),
+    path("profile/authenticator/", profile.profile_authenticator, name="api-profile-authenticator"),
     path("profile/photo/", profile.profile_photo, name="api-profile-photo"),
+    path("profile/details/", profile.profile_details, name="api-profile-details"),
+    path("profile/sessions/", profile.profile_sessions, name="api-profile-sessions"),
+    path("profile/sessions/<int:pk>/", profile.profile_session_end, name="api-profile-session-end"),
+    path("profile/activity/", profile.profile_activity, name="api-profile-activity"),
     path("users/<int:pk>/photo/", profile.user_photo, name="api-user-photo"),
+    path("notifications/", notifications.notification_list, name="api-notifications"),
+    path("notifications/<int:pk>/read/", notifications.notification_read, name="api-notification-read"),
+    path("notifications/read-all/", notifications.notification_read_all, name="api-notifications-read-all"),
+    path("notifications/push/", notifications.push_settings, name="api-notifications-push"),
+    path("notifications/push/subscribe/", notifications.push_subscribe, name="api-notifications-push-subscribe"),
+    path("notifications/push/unsubscribe/", notifications.push_unsubscribe, name="api-notifications-push-unsubscribe"),
     path("platform/costs/", cost_summary, name="api-platform-costs"),
     path("security/policy/", policy, name="api-security-policy"),
     path("security/overview/", security_overview, name="api-security-overview"),
@@ -194,6 +215,9 @@ urlpatterns = [
     path("office/executive/", executive_summary, name="api-office-executive"),
     path("office/floor/", office_floor, name="api-office-floor"),
     path("office/agents/<int:pk>/messages/", agent_messages, name="api-office-agent-messages"),
+    path("whatsapp/conversations/", conversations, name="api-whatsapp-conversations"),
+    path("whatsapp/conversations/<int:pk>/messages/", conversation_messages, name="api-whatsapp-messages"),
+    path("whatsapp/conversations/<int:pk>/takeover/", conversation_takeover, name="api-whatsapp-takeover"),
     path("settings/company/", company_settings, name="api-settings-company"),
     path("roles/", roles_matrix, name="api-roles"),
     path("hub/catalog/", integrations_catalog, name="api-hub-catalog"),
@@ -209,6 +233,8 @@ urlpatterns = [
     path("commercial/opportunities/<int:pk>/draft-proposal/", draft_proposal, name="api-commercial-draft-proposal"),
     path("design/catalog/", design_catalog, name="api-design-catalog"),
     path("engineering/history/", engineering_history, name="api-engineering-history"),
+    path("attention/", attention_inbox, name="api-attention"),
+    path("attention/snooze/", attention_snooze, name="api-attention-snooze"),
     path("executive/dashboard/", executive_dashboard, name="api-executive-dashboard"),
     path("executive/metrics/", metric_registry, name="api-executive-metrics"),
     path("executive/refresh/", refresh_kpis, name="api-executive-refresh"),

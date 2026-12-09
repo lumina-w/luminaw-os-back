@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from .models import Resource, ResourceCheck, RestoreDrill
+from infra.models import Resource, ResourceCheck, RestoreDrill
 
 WINDOWS = {"day": timedelta(days=1), "week": timedelta(days=7), "month": timedelta(days=30)}
 

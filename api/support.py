@@ -14,6 +14,7 @@ from rest_framework.response import Response
 
 from governance.access import access_for
 from governance.audit import record
+from governance.clock import action_time
 from governance.models import ChangeRecord
 from os_ui.models import ProcessGuide
 from support import services
@@ -21,9 +22,10 @@ from support.models import Cancellation, ChurnRisk, HelpArticle, Onboarding, Onb
 from work.engine import TaskStateError, spawn
 from work.models import Department
 
-from .agent_tasks import run_or_queue
-from .errors import conflict
-from .growth import CommercialPermission, GrowthViewSet, require_owner, scoped, user_name
+from api.agent_tasks import run_or_queue
+from api.errors import conflict
+from api.growth import CommercialPermission, GrowthViewSet, require_owner, scoped, user_name
+from api.offline import StaleVersionMixin
 
 
 def _ask_agent(request, *, title, product, action_name, params):
@@ -91,7 +93,7 @@ class LinkIncidentSerializer(serializers.Serializer):
 
 
 @extend_schema(tags=["support"], parameters=[OpenApiParameter(name, type_) for name, type_ in (("product", int), ("status", str), ("open", bool), ("priority", str), ("assignee", int), ("client", int))])
-class TicketViewSet(GrowthViewSet):
+class TicketViewSet(StaleVersionMixin, GrowthViewSet):
     serializer_class = TicketSerializer
     resource = "tickets"
     label_field = "subject"
@@ -259,7 +261,7 @@ class OnboardingSerializer(serializers.ModelSerializer):
         model = Onboarding
         fields = [
             "id", "product", "product_name", "client", "client_name", "account", "customer", "owner", "owner_name", "status", "started_on", "target_on",
-            "completed_on", "notes", "steps", "progress", "step_titles", "steps_text", "guide", "created_at",
+            "completed_on", "notes", "steps", "progress", "step_titles", "steps_text", "guide", "created_at", "updated_at",
         ]
         read_only_fields = ["completed_on", "created_at"]
 
@@ -294,7 +296,7 @@ class StepInput(serializers.Serializer):
 
 
 @extend_schema(tags=["support"], parameters=[OpenApiParameter("product", int), OpenApiParameter("status", str)])
-class OnboardingViewSet(GrowthViewSet):
+class OnboardingViewSet(StaleVersionMixin, GrowthViewSet):
     serializer_class = OnboardingSerializer
     resource = "onboardings"
     label_field = "customer"
@@ -316,13 +318,13 @@ class OnboardingViewSet(GrowthViewSet):
         if step is None:
             raise serializers.ValidationError({"step": "A step of this onboarding."})
         before = self.get_serializer(onboarding).data
-        step.done_at = timezone.now() if serializer.validated_data["done"] else None
+        step.done_at = action_time() if serializer.validated_data["done"] else None
         step.save(update_fields=["done_at"])
         if not onboarding.steps.filter(done_at=None).exists():
-            onboarding.status, onboarding.completed_on = Onboarding.Status.DONE, timezone.localdate()
+            onboarding.status, onboarding.completed_on = Onboarding.Status.DONE, timezone.localdate(action_time())
         elif onboarding.status == Onboarding.Status.DONE:
             onboarding.status, onboarding.completed_on = Onboarding.Status.ACTIVE, None
-        onboarding.save(update_fields=["status", "completed_on"])
+        onboarding.save(update_fields=["status", "completed_on", "updated_at"])
         onboarding = self.get_queryset().get(pk=onboarding.pk)
         self.audit(onboarding, f"Step {step.position} {'done' if step.done_at else 'reopened'}", before)
         return Response(self.get_serializer(onboarding).data)

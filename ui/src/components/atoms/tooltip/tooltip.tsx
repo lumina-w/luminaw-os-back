@@ -43,6 +43,9 @@ export interface TooltipProps {
   visible?: boolean;
 }
 
+/** Space kept between an absolute bubble and the viewport edge, in pixels. */
+const EDGE = 8;
+
 /**
  * Bubble shown on hover and keyboard focus. It stays while the pointer is over it and closes
  * with Escape (WCAG 1.4.13), fading in and out.
@@ -89,7 +92,25 @@ export function Tooltip({
         placement: nextPlacement,
       });
     };
+    // An absolute bubble is centred on its trigger; near a viewport edge it slides inward, so it
+    // is never cut off and, even while hidden, never widens the page.
+    const fit = () => {
+      const bubble = node.querySelector<HTMLElement>(':scope > .w-tooltip__bubble');
+      if (!bubble || placement === 'right') return;
+      const rect = node.getBoundingClientRect();
+      const width = bubble.offsetWidth;
+      const viewport = document.documentElement.clientWidth;
+      const left = rect.left + rect.width / 2 - width / 2;
+      const shift = Math.max(EDGE - left, Math.min(0, viewport - EDGE - (left + width)));
+      bubble.style.setProperty('--_tooltip-shift', `${Math.round(shift)}px`);
+    };
     if (strategy === 'fixed' && visible) place();
+    if (strategy === 'absolute') {
+      fit();
+      node.addEventListener('pointerenter', fit);
+      node.addEventListener('focusin', fit);
+      window.addEventListener('resize', fit, { passive: true });
+    }
     document.addEventListener('keydown', dismiss);
     node.addEventListener('mouseleave', reset);
     node.addEventListener('focusout', reset);
@@ -104,6 +125,9 @@ export function Tooltip({
       node.removeEventListener('focusout', reset);
       node.removeEventListener('pointerenter', place);
       node.removeEventListener('focusin', place);
+      node.removeEventListener('pointerenter', fit);
+      node.removeEventListener('focusin', fit);
+      window.removeEventListener('resize', fit);
       window.removeEventListener('scroll', place, { capture: true });
     };
   }, [placement, strategy, visible]);

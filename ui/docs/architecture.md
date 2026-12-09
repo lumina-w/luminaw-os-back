@@ -26,7 +26,7 @@ browser globals.
 | Tokens        | `src/tokens/`                     | `tokens.json`, the single source of colours, type, spacing and motion                                       |
 | Styles        | `src/styles/`                     | Generated `tokens.css` and `typography.css`; `theme.css` (Tailwind v4 theme), `components.css`, `fonts.css` |
 | Icons         | `src/icons/`, `src/assets/icons/` | Icon component and the data generated from the SVG files                                                    |
-| Components    | `src/components/`                 | Atoms, molecules and organisms with their stories                                                           |
+| Components    | `src/components/`                 | Atoms, molecules, organisms and templates with their stories                                                |
 | Brand files   | `src/assets/brands/`              | Logos, favicons and PWA icons, shipped as files                                                             |
 | Build scripts | `scripts/`                        | Token, icon and style generation and the copy into `dist/`                                                  |
 | Catalog       | `.storybook/`                     | Storybook, built per release and attached to it                                                             |

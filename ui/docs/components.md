@@ -56,8 +56,17 @@ light and a dark surface side by side, with the same guidance.
 - [Project brief and bento](#project-brief-and-bento)
 - [Marquee](#marquee)
 - [Cookie consent](#cookie-consent)
+- [Responsive tabs and data state](#responsive-tabs-and-data-state)
+- [Action bar, money and tag input](#action-bar-money-and-tag-input)
+- [Composer and approval item](#composer-and-approval-item)
+- [Share actions](#share-actions)
 - [Navbar](#navbar)
 - [Module search](#module-search)
+- [Authentication](#authentication)
+- [Data and workflow](#data-and-workflow)
+- [Publishing](#publishing)
+- [Marketing sites](#marketing-sites)
+- [Templates](#templates)
 
 <!-- tocstop -->
 
@@ -117,6 +126,14 @@ keep naming the state on display ("Guardando", "Saved").
 - `tertiary` has no danger tone (the prop is typed out).
 - A destructive action is always confirmed: the trigger opens a `ConfirmDialog` with
   `tone="danger"`, which names what will be lost.
+
+Order: buttons side by side always sit by variant from right to left: `primary` on the right,
+then `secondary`, `ghost` and `tertiary` on the left. Write them in that visual order, lowest
+first, so the source follows the screen. In a form every button sits on the right in that
+order, and when the row wraps the `primary` keeps the top line (`flex-wrap: wrap-reverse`).
+Stacked in a column, the `primary` goes on top: groups that stack on phones (`Hero`,
+`ContactBand`) reverse the column for it. Components that build
+their own buttons (`ActionBar`, `ApprovalItem`, `Dialog`, `CookieConsent`) already place them.
 
 States: hover, focus (ring), `disabled`, `loading` (`aria-busy`, `loadingLabel` with the state
 in progress). Loading replaces the icon with a spinner; tertiary instead animates its underline
@@ -328,7 +345,8 @@ A short hint on hover and keyboard focus that fades in and out, stays while the 
 it and closes with Escape. `kind="label"` names an icon-only button for sighted users (the
 button already carries the same name, so the bubble is hidden from screen readers);
 `description` (default) adds a hint to a control that has a visible name. Never put links or
-actions inside; use a dropdown menu for those.
+actions inside; use a dropdown menu for those. Near a viewport edge the bubble slides inward and
+keeps 8px of margin, so it is never cut off and never widens the page, even while hidden.
 
 ## Skeleton
 
@@ -468,7 +486,8 @@ cannot take the brand. The trigger reads like an input with the chosen date (for
 `locale`, `dateStyle: 'medium'`) and a `calendar-blank` icon in the icon blue. It opens a calendar
 below it that fades and slides: the month title between previous and next buttons, weekday headers
 and six weeks. Today has a blue outline, the chosen day is filled blue, days outside `min` and `max`
-are dimmed and cannot be chosen.
+are dimmed and cannot be chosen. Below 640px the calendar takes the field's width and its days
+share it.
 
 Keys: arrows move a day or a week, Page Up and Page Down a month, Home and End to the start and end
 of the week, Enter or Space choose, Escape closes and returns focus to the trigger. The value is
@@ -554,7 +573,8 @@ and cancellation actions and closes the same way.
   shows the error inside `children` (a danger `Notice`) when it fails. Use `w-dialog-trigger` on a button that opens a dialog
   for a consistent minimum width and wrapping long labels. `Pagination` is controlled by the caller and
   requires localized labels for navigation, page numbers and the disabled navigation tooltips.
-  Previous and next remain visible even at the first or last page.
+  Previous and next remain visible even at the first or last page. Below 640px the page numbers
+  take their own row, centred, above previous and next.
 
 ## Floating actions and upload
 
@@ -579,6 +599,41 @@ reduced motion is requested. Keep it decorative: never put information or links 
 reopens the product's settings elsewhere. The consuming product owns consent storage and tracking.
 
 Everything still pending is in [roadmap.md](/docs/roadmap.md).
+
+## Responsive tabs and data state
+
+- `ResponsiveTabs`: the same `items` as `Tabs`; from `md` (768px) the tab list shows, below it a
+  `Select` with the same options takes its place. Use it for module tabs bound to the URL.
+- `DataState`: switches between `loading` (a `Spinner` with `loadingLabel`, or the `loading`
+  node), `error` (a danger `Notice`), `empty` (an `EmptyState`) and `ready` (its children). Every
+  screen that fetches uses it instead of its own conditionals.
+
+## Action bar, money and tag input
+
+- `ActionBar`: the moves of a record. The first action is primary, the next ones secondary;
+  past `visible` (3) they go into a `DropdownMenu` named `moreLabel`. The primary sits on the
+  right and the menu on the left. Each action carries its
+  icon, `tone`, `loading` and `disabledReason`.
+- `Money` and `formatMoney`: an amount in its currency (COP, CLP and JPY without decimals), with
+  an optional `equivalent` in another currency and signed tones for income and expense.
+  `convertMoney` applies a rate.
+- `MoneyInput`: types an amount in the locale format, formats on blur, offers a currency
+  `Select` or a fixed code, and shows the `conversion` with its rate ("COP 4.120 per USD").
+- `TagInput`: Enter or comma adds a tag, Backspace removes the last, duplicates are ignored;
+  `max` with `limitText` locks the field at the limit; `suggestions` fill a datalist.
+
+## Composer and approval item
+
+- `Composer`: a message field with a send icon button. Enter sends, Shift+Enter starts a new
+  line; `emptyReason` explains why sending waits, `pending` blocks it.
+- `ApprovalItem`: a pending request in a `Card` with approve (`check`) and reject (secondary
+  danger `x`) buttons, `deciding` while the answer travels and the decided `status` afterwards.
+
+## Share actions
+
+`ShareActions` puts icon buttons for `x`, `linkedin`, `facebook`, `whatsapp` and `email` (each
+with its accessible name), a copy-link button that names the copied state, and the system share
+sheet where the browser offers one (`nativeLabel`). `shareHref` builds the address alone.
 
 # Organisms
 
@@ -654,3 +709,160 @@ it off (`shortcut={false}`) on any extra instance.
   ]}
 />
 ```
+
+## Authentication
+
+Organisms for every signed-out screen. They hold the form state and validation only: the product
+calls its auth service in the callbacks, passes `pending` and the step it is on, reports every
+outcome in a toast outside the form, and supplies every label (the library has no copy of its
+own). Each one goes inside the `AuthPanel` template (`src/components/templates`), the centred card with the page heading (`level 1`), an
+optional description, header and footer; the header carries the base `Logo` molecule of the
+product's brand; `width="compact"` is the standard width for
+forms with two columns and for the code screens (`CodeVerification`, `TwoFactorSetup`), so every
+screen of the flow but sign-in shares one width.
+
+| Organism           | Screen                                                        | Calls back with                        |
+| ------------------ | ------------------------------------------------------------- | -------------------------------------- |
+| `SignInForm`       | Email and password, one column                                | `{ email, password }`                  |
+| `SignUpForm`       | Name, email, password twice, consent                          | `{ name, email, password }`            |
+| `CodeVerification` | Six-digit code: authenticator or email                        | The code; `onResend` after a countdown |
+| `TwoFactorSetup`   | QR code, copyable key and the first code                      | The code                               |
+| `PasswordRecovery` | Two steps: verify, then a new password                        | `onSendCode`, `onVerify`, `onReset`    |
+| `SocialSignIn`     | Google, GitHub or LinkedIn logo and name, logo only on phones | `onProvider` with the provider         |
+
+Layout:
+
+- Fields sit in two columns above the small breakpoint (640px) and one below it (`SignUpForm`,
+  `PasswordRecovery`); `SignInForm` keeps one column.
+- A code input and its submit button share a row, two columns, one below the breakpoint.
+- Every other button sits on the right, by variant from right to left: primary, secondary,
+  tertiary; when the row wraps, the primary keeps the top line. A form never shows two buttons
+  of the same tier side by side; a further action takes `ghost` (resend in the recovery).
+- `SignInForm` and `SignUpForm` take optional identity providers (`providers`, `socialLabels`,
+  `onProvider`): any of Google, GitHub and LinkedIn above the form, one equal column each at
+  every width, with the logo and the brand name, only the logo below the small breakpoint; the
+  accessible name is the full label ("Continue with Google"). Then an "or" divider. They are disabled while the form is
+  pending. The product starts the provider's OAuth flow in `onProvider`.
+- The instruction, QR code and key of `TwoFactorSetup` are centred; the QR image always sits on a
+  light surface, so scanners read it in the dark theme.
+
+Behaviour:
+
+- The submit button stays disabled until every required field is filled (and the consent is
+  ticked, and a code holds six digits); its `disabledReason` is the `fillRequired` label.
+- Format errors (email, password length and match) show under their field after a submit.
+- Code inputs keep digits only.
+- A resend countdown takes an epoch time (`resendAvailableAt`, `codeSentAt`); while it runs the
+  resend button is disabled and its label is the remaining time.
+- `PasswordRecovery` offers the methods in `methods` (email code, authenticator app). With one, the
+  method select is hidden. The email method sends the code first, then opens the code input. Blocks
+  open and close with an eased height and opacity transition (`--w-duration-moderate`,
+  `--w-easing-standard`), off under reduced motion.
+
+```tsx
+<AuthPanel
+  header={<Logo brand="lumina-w" src={logoMark} />}
+  title={t.signIn}
+  description={t.signInHint}
+>
+  <SignInForm
+    labels={t.signInForm}
+    pending={pending}
+    onSubmit={({ email, password }) => signIn(email, password).catch(() => toast(t.wrongPair))}
+    onForgotPassword={() => router.push('/recover')}
+  />
+</AuthPanel>
+```
+
+## Data and workflow
+
+| Organism           | What it shows                                                                                     | Below `sm` (640px)                           |
+| ------------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `FilterToolbar`    | `role="toolbar"` with `search`, `filters`, `view`, `actions`, `summary` and a clear button        | slots wrap                                   |
+| `DataTable`        | typed `columns`, sortable headers (`aria-sort`), selection, row actions, `empty`, `footer`        | rows stack; each cell keeps its label        |
+| `RecordList`       | records with title, link, description, media, badges, meta and actions; `rows` or `cards`         | one column                                   |
+| `DetailDialog`     | a `Dialog` with status, labelled fields, free content and actions                                 | full width                                   |
+| `SchemaForm`       | a `Form` built from field specs: text, email, number, select, checkbox, date, money, tags         | one column                                   |
+| `StageBoard`       | kanban columns with drag and drop and a move menu per card for keyboard and touch                 | columns scroll sideways with snap            |
+| `Timeline`         | events with time, actor, icon and a tone per marker                                               | unchanged                                    |
+| `Conversation`     | a `role="log"` of messages, own ones at the end, with typing state and a `Composer`               | unchanged                                    |
+| `NotificationList` | notifications with unread and urgent marks read to screen readers, opened through `onOpen`        | unchanged                                    |
+| Charts             | `LineChart`, `BarChart` (stacked, negatives), `Sparkline`, `CohortGrid`, colours `chart-1` to `5` | axes keep their labels; a data table is read |
+
+Charts draw in SVG from the `--w-color-chart-*` tokens, which reach 3:1 against the surface in
+both themes, and always carry a hidden table with the same figures.
+
+## Publishing
+
+| Organism          | What it shows                                                                                                                    |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `ArticleHeader`   | category, `h1`, standfirst, `Byline`, `Meta`, actions and cover                                                                  |
+| `FeaturedPost`    | the lead story: a large visual (image or `art`) beside eyebrow, title, standfirst and author; the whole card links               |
+| `TableOfContents` | links to the headings, the one in view marked with `aria-current`, following the scroll unless `activeId` is given               |
+| `ReadingProgress` | a `ProgressBar` fixed to the top that fills as the article (`targetId`) or the page is read                                      |
+| `AuthorCard`      | portrait, name, `headline`, bio, social links and an action                                                                      |
+| `RelatedPosts`    | two or three posts with image, title and facts; renders nothing when empty                                                       |
+| `Comments`        | a `Composer` for a new comment (or `signedOut`), nested threads that indent up to `maxDepth`, a reply field per comment          |
+| `Prose`           | long-form typography from tokens: headings, lists, quotes, code, tables that scroll inside their box, images, rules              |
+| `MarkdownEditor`  | write and preview tabs, a toolbar (headings, bold, italic, link, lists, quote, code); `renderPreview` uses the product's parser  |
+| `Newsletter`      | title, pitch, one email field checked before `onSubmit`, and the success or error outcome; one design that follows its own width |
+| `ContactBand`     | the closing call to action: title, a line, one or two buttons and contact details; `inverse` sets it on the dark surface         |
+| `Invitation`      | who invited, to what and with which role, then the accept form; an expired, used or unknown link shows `unavailable`             |
+
+`Prose` takes React elements only. A product that renders user markdown sanitizes it before
+turning it into elements; w-ui never injects HTML strings.
+
+## Marketing sites
+
+| Organism         | What it shows                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Hero`           | the promise as `h1`, a lead, actions and proof; with `media` it splits in two columns from `lg`                           |
+| `FeatureGrid`    | items with icon, title, copy, points, meta and action, in 2, 3 or 4 columns; `cards` or `plain`; tones for pains or gains |
+| `Pricing`        | plans side by side with price, inclusions and action; the `highlighted` one carries a border and its badge                |
+| `ProductFeature` | one capability: copy and checked points beside a visual; `reverse` alternates                                             |
+| `CaseStudy`      | header, cover, `ProjectBrief`, results as `Stat`s and numbered sections with a sticky index from `lg`                     |
+| `ProjectGrid`    | projects as linked image cards with meta and tags; `featuredFirst` spans the first one                                    |
+| `FaqSection`     | an `Accordion` of questions with an optional aside; `faqJsonLd` returns the schema.org data                               |
+| `Statement`      | a large sentence with its development: manifesto, agitation; `inverse` and `center`                                       |
+| `ProcessSteps`   | numbered steps with duration and copy, in a row from `lg`                                                                 |
+| `Agenda`         | follow-ups grouped by day, each with time, tone, status badge, meta and actions                                           |
+| `ProcessGuide`   | a process as a checklist with the progress on top and instructions per step in a `Disclosure`                             |
+
+Images in `Hero`, `ProductFeature`, `CaseStudy` and `ProjectGrid` show whole (`object-fit:
+contain`), never cropped, on the frame's subtle background.
+
+A landing page is these organisms in the order the product chooses: `Hero`, `FeatureGrid` with
+`tone="danger"` for the problem, `Statement` for the agitation or the manifesto, `ProductFeature`
+for the solution, `ProcessSteps`, `FeatureGrid` for why us, `Pricing`, `FaqSection` and
+`ContactBand`.
+
+## Templates
+
+Templates are page skeletons: they place regions, never decide what goes in them. Every region
+is an optional slot except the main content, so each product chooses which cards, sections and
+actions a screen shows, and in which order, by passing w-ui components into the slots. A region
+that is not passed renders nothing. No template carries copy, data or behaviour of its own.
+
+| Template         | Regions (all optional but `children`)                                         | From `lg` (1024px)                       |
+| ---------------- | ----------------------------------------------------------------------------- | ---------------------------------------- |
+| `AppShell`       | `sidebar`, `header`, `notices`, `breadcrumbs`, `children`, `footer`           | sidebar shown and sticky; below, hidden  |
+| `ModulePage`     | `header`, `notices`, `children`, `footer`                                     | one column                               |
+| `DashboardPage`  | `header`, `stats`, `children` (panels), `columns` 1 or 2                      | panels in two columns when `columns={2}` |
+| `ListDetailPage` | `header`, `toolbar`, `children` (list), `detail`, `detailLabel`, `pagination` | list and sticky detail side by side      |
+| `ArticlePage`    | `progress`, `header`, `cover`, `toc`, `children`, `aside`, `after`            | rails beside the reading column          |
+| `ListingPage`    | `header`, `featured`, `toolbar`, `stickyToolbar`, `children`, `pagination`    | one column                               |
+| `ProfilePage`    | `header`, `children`, `aside`                                                 | aside beside the content                 |
+| `LegalPage`      | `header`, `children`, `footer`                                                | text capped at `--w-layout-reading`      |
+| `AuthPanel`      | see [Authentication](#authentication)                                         | centred card                             |
+
+Below `lg` every region stacks in the order above. The pieces that usually fill them:
+
+- `PageHeader`: title with optional eyebrow, description, meta, actions, media and stats;
+  `size="hero"` for publishing pages.
+- `StatGrid`: a row of `Stat` figures, framed in cards unless `framed={false}`, wrapping from
+  one column on phones.
+- `SectionCard` (molecule): a `Card` with a title, optional badge, description and actions, and
+  a body that stacks whatever it is given.
+
+A screen a product needs that no template fits becomes a new template here, never a local
+layout.

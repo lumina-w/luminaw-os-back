@@ -9,8 +9,7 @@ leave this file and get their section in [components.md](/docs/components.md).
 <!-- toc -->
 
 - [Molecules](#molecules)
-- [Organisms](#organisms)
-- [Foundations](#foundations)
+- [Templates and sections](#templates-and-sections)
 - [Adoption](#adoption)
 
 <!-- tocstop -->
@@ -20,30 +19,16 @@ leave this file and get their section in [components.md](/docs/components.md).
 The molecules listed in [components.md](/docs/components.md) are implemented. Interaction and
 accessibility verification and review against the products that will use them are still in progress.
 
-## Organisms
+## Templates and sections
 
-Next implementation stage:
+From a full review of Blog W, Lúmina W OS front and the Wavival OS plan (2026-12-09), plus the
+earlier inventory of wavival.dev and Lúmina W page. Every phase is built: app screens, data,
+workflow and charts, publishing and marketing sites
+([components](/docs/components.md#data-and-workflow)). Pending: review against each product as
+it adopts them.
 
-| Organism                      | Seen in                                                                              |
-| ----------------------------- | ------------------------------------------------------------------------------------ |
-| App shell and sidebar         | OS `AppShell`, `sidebar`, `layouts/panel.html`                                       |
-| Footer                        | Every product                                                                        |
-| Hero                          | wavival.dev `Hero`; Lúmina W page `Hero`                                             |
-| Contact band and forms        | wavival.dev `ContactBand`, `QuoteForm`; Lúmina W page `Contact`; Blog W `Newsletter` |
-| Services and pricing          | wavival.dev `ServicesCatalog`, `ServicesDetail`; Lúmina W page `ProductsPage`        |
-| Case study and its index      | wavival.dev `CaseStudy`, `CaseSection`, `CaseToc`, `TechnicalDetail`                 |
-| Project listings              | wavival.dev `FeaturedProjects`, `ProjectsIndex`, `ProjectCard`, `ProjectRow`         |
-| FAQ section                   | Lúmina W page `FAQ`                                                                  |
-| Landing sections              | Lúmina W page `Problem`, `Agitation`, `Solution`, `Process`, `WhyUs`, `Manifesto`    |
-| Post feeds                    | Blog W `HomeFeed`, `CategoryFeed`                                                    |
-| Post editor and account forms | Blog W `PostEditor`, `AccountForms`, `AdminForms`                                    |
-| Record list, agenda, guide    | OS `record-list`, `follow-up-agenda`, `process-guide`                                |
-| Not found and legal pages     | wavival.dev `NotFound`, `LegalSection`; Blog W `LegalPage`                           |
-
-## Foundations
-
-- Icons the pending pieces need (for example a "more" glyph for row menus), named after
-  Phosphor as in [icons.md](/docs/icons.md).
+Stays in each product: Blog W `CoverArt` (its generative covers), the OS 3D office and the OS
+attention inbox, which compose w-ui pieces around product data.
 
 ## Adoption
 
@@ -57,6 +42,10 @@ Next implementation stage:
   OS front.
 - Move each product onto w-ui, replacing its local components, in this order: wavival.dev,
   Lúmina W page, Blog W, Lúmina W OS front.
+- Blog W does not depend on w-ui yet: about 30 local components repeat w-ui ones (navbar,
+  footer, cards, rows, pagination, dialogs, select, toast, search, upload, icons, auth forms).
+- Lúmina W OS front: remove the local `.mfa-code-form__row` style, the fixed `28rem` and `36rem`
+  heights and the chat bubble drawn from raw tokens; merge the `Moves` copy in Finance.
 - Replace each product loader with `PageLoader` (see the table in components.md).
 - Publish the Storybook at `ui.luminaw.co`. `rules/repo-metadata.json` in
   engineering-standards already names it as this repository's website and repo-sync lists it

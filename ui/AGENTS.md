@@ -64,17 +64,17 @@ A `package.json` or `pnpm-lock.yaml` change needs `docker compose up --build --r
 
 ## Architecture map
 
-| Folder                                           | What lives there                                                                          |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `src/components/atoms`, `molecules`, `organisms` | React components by atomic layer, with their stories                                      |
-| `src/tokens/tokens.json`                         | Token source; `scripts/generate-tokens.mjs` writes the CSS from it                        |
-| `src/styles/`                                    | `tokens.css` and `typography.css` (generated), `theme.css`, `components.css`, `fonts.css` |
-| `src/icons/`                                     | Icon component and `icon-data.ts` (generated from `src/assets/icons/`)                    |
-| `src/assets/`                                    | Fonts, icon SVGs and brand files shipped as raw files under `dist/`                       |
-| `src/lib/`                                       | Helpers shared by components                                                              |
-| `scripts/`                                       | Token, icon and style build scripts                                                       |
-| `tests/`, `e2e/`                                 | Vitest unit and SSR tests; Playwright and axe accessibility suite                         |
-| `.storybook/`                                    | Storybook configuration                                                                   |
+| Folder                                                        | What lives there                                                                          |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `src/components/atoms`, `molecules`, `organisms`, `templates` | React components by atomic layer, with their stories                                      |
+| `src/tokens/tokens.json`                                      | Token source; `scripts/generate-tokens.mjs` writes the CSS from it                        |
+| `src/styles/`                                                 | `tokens.css` and `typography.css` (generated), `theme.css`, `components.css`, `fonts.css` |
+| `src/icons/`                                                  | Icon component and `icon-data.ts` (generated from `src/assets/icons/`)                    |
+| `src/assets/`                                                 | Fonts, icon SVGs and brand files shipped as raw files under `dist/`                       |
+| `src/lib/`                                                    | Helpers shared by components                                                              |
+| `scripts/`                                                    | Token, icon and style build scripts                                                       |
+| `tests/`, `e2e/`                                              | Vitest unit and SSR tests; Playwright and axe accessibility suite                         |
+| `.storybook/`                                                 | Storybook configuration                                                                   |
 
 Details in [docs/architecture.md](/docs/architecture.md).
 
@@ -89,12 +89,16 @@ Details in [docs/architecture.md](/docs/architecture.md).
   ([icons](/docs/icons.md)). New icons go to `src/assets/icons/` as 24px SVGs with
   `currentColor` fills.
 - Buttons: every tier carries an icon before the label, except `tertiary`, which
-  never has one. Labels start with their verb (infinitive in Spanish, imperative in
-  English). State labels name the state on display. Rules in [components](/docs/components.md).
+  never has one. Side by side they sit by variant from right to left (primary on the right,
+  then secondary, ghost, tertiary); in forms they always sit on the right in that order;
+  stacked, the primary goes on top. Labels start with
+  their verb (infinitive in Spanish, imperative in English). State labels name the state on display. Rules in [components](/docs/components.md).
 - Disabled controls and options require a meaningful `disabledReason`, shown in a tooltip.
 - Selects, checkboxes, radios and menus are always styled by w-ui, fade and slide
   when they open and close; selected or important elements use the action blue.
 - Brand files stay out of the JS bundle and ship as files under `dist/brands/`.
+- One component per folder, with its own stories file titled `<Layer>/<Component>`;
+  never a folder or story file per category (marketing, publishing).
 - Atomic layers: `atoms` -> `molecules` -> `organisms` -> `templates`; no business
   logic, routers, i18n or browser globals during render.
 - React Server Components: a component module that calls a React hook or creates its own

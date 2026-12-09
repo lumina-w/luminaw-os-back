@@ -64,6 +64,8 @@ const preview: Preview = {
           ['*', ['Default', '*']],
           'Organisms',
           ['*', ['Default', '*']],
+          'Templates',
+          ['*', ['Default', '*']],
         ],
       },
     },

@@ -62,7 +62,7 @@ Every command (install, tests, lint, build, run) is in
 
 ## Architecture
 
-Components are layered atoms, molecules and organisms that read only semantic tokens generated
+Components are layered atoms, molecules, organisms and templates that read only semantic tokens generated
 from `src/tokens/tokens.json`. Vite builds them in library mode with one module per file, `tsc`
 emits the declarations and the build scripts copy the stylesheets, fonts, icons and brand files
 into `dist/`. Details in [docs/architecture.md](https://github.com/lumina-w/w-ui/blob/main/docs/architecture.md).

@@ -122,6 +122,57 @@ describe('Tooltip', () => {
   });
 });
 
+describe('Tooltip edge fit', () => {
+  const place = (left: number, width: number) => {
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      left,
+      width,
+      top: 100,
+      right: left + width,
+      bottom: 140,
+      height: 40,
+    } as DOMRect);
+    const offset = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(160);
+    const client = vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(390);
+    return () => {
+      rect.mockRestore();
+      offset.mockRestore();
+      client.mockRestore();
+    };
+  };
+  const shift = () =>
+    document
+      .querySelector<HTMLElement>('.w-tooltip__bubble')!
+      .style.getPropertyValue('--_tooltip-shift');
+
+  it('slides a bubble near the right edge back into the viewport', () => {
+    const restore = place(350, 40);
+    render(
+      <Tooltip content="Write something first">
+        <button type="button">Send</button>
+      </Tooltip>,
+    );
+    // Centre 370, bubble 290..450: 68 px past the 382 px limit.
+    expect(shift()).toBe('-68px');
+    restore();
+  });
+
+  it('slides a bubble near the left edge right and leaves a centred one alone', () => {
+    const restore = place(0, 40);
+    render(
+      <Tooltip content="You are on the first page">
+        <button type="button">Previous</button>
+      </Tooltip>,
+    );
+    expect(shift()).toBe('68px');
+    restore();
+    const again = place(150, 40);
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'Previous' }).parentElement!);
+    expect(shift()).toBe('0px');
+    again();
+  });
+});
+
 describe('Breadcrumbs', () => {
   it('links every step and marks the last one as the current page', () => {
     render(

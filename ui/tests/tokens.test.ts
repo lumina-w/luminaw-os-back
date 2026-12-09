@@ -121,6 +121,18 @@ describe('WCAG 2.2 AA contrast', () => {
     });
   }
 
+  it('chart series reach 3:1 against surfaces', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const colors = colorsFor(mode);
+      for (const series of ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5']) {
+        for (const bg of ['bg-surface', 'bg-canvas']) {
+          const ratio = contrast(colors[series]!, colors[bg]!);
+          expect(ratio, `${series} on ${bg} (${mode})`).toBeGreaterThanOrEqual(3);
+        }
+      }
+    }
+  });
+
   it('focus ring reaches 3:1 against the canvas', () => {
     for (const mode of ['light', 'dark'] as const) {
       const colors = colorsFor(mode);

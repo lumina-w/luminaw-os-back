@@ -264,4 +264,12 @@
     letter-spacing: var(--w-font-meta-letter-spacing);
     text-transform: var(--w-font-meta-text-transform);
   }
+  .w-text--code-entry {
+    font-family: var(--w-font-code-entry-family);
+    font-weight: var(--w-font-code-entry-weight);
+    font-size: var(--w-font-code-entry-size);
+    line-height: var(--w-font-code-entry-line-height);
+    letter-spacing: var(--w-font-code-entry-letter-spacing);
+    text-transform: var(--w-font-code-entry-text-transform);
+  }
 }

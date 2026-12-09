@@ -148,7 +148,7 @@ Archivos de la raíz:
 - [`CLAUDE.md`](CLAUDE.md): reglas para agentes, comandos, flujo de PR y deploy.
 - [`AGENTS.md`](AGENTS.md): guía para agentes distintos de Claude Code.
 - [`DESIGN.md`](DESIGN.md): tokens, componentes y voz del design system.
-- [`ROADMAP.md`](ROADMAP.md): lo hecho y lo pendiente.
+- [`docs/roadmap.md`](docs/roadmap.md): lo pendiente.
 
 Carpeta [`docs/`](docs/):
 

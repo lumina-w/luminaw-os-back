@@ -32,6 +32,11 @@ earlier inventory of wavival.dev and Lúmina W page. Every piece takes its copy 
 reads only semantic tokens, renders on light and dark surfaces and works from 320px up. Each
 phase ships as its own release.
 
+Already built: the `AppShell`, `ModulePage`, `DashboardPage`, `ListDetailPage`, `ArticlePage`,
+`ListingPage`, `ProfilePage` and `LegalPage` templates, with `PageHeader` (which covers the
+page hero variants), `StatGrid` and `SectionCard` ([components](/docs/components.md#templates)).
+`CookieConsent` already existed. The tables below hold only what is still pending.
+
 ### Phase 1: app screens
 
 The frame every back-office screen sits in. Needed first by Wavival OS and already written
@@ -39,26 +44,21 @@ locally, four times or more, in Lúmina W OS.
 
 | Piece            | Kind     | Seen in                                                             |
 | ---------------- | -------- | ------------------------------------------------------------------- |
-| `AppShell`       | Template | OS `AppShell` (Sidebar, Navbar, breadcrumbs, main container)        |
-| `ModulePage`     | Template | OS `ModulePage`: tabs bound to the URL, pending panel, help link    |
 | `ResponsiveTabs` | Molecule | OS `ResponsiveTabs`: tabs from `md`, a select below                 |
-| `SectionCard`    | Molecule | OS: `Card` + heading + badge, 45 copies in 18 files                 |
 | `DataState`      | Molecule | OS: loading, error and empty switch, 34 copies; Blog W `.empty`     |
 | Filter toolbar   | Organism | OS product, project and status pickers; Blog W sort and view toggle |
 
 ### Phase 2: data
 
-| Piece                    | Kind     | Seen in                                                                                                                                                                   |
-| ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DataTable`              | Organism | Wavival OS prospects, creators, transactions; OS audit log; Blog W admin users; Blog W markdown tables. Sort, row actions, selection, pagination, stacked rows below `sm` |
-| `RecordList`             | Organism | OS `RecordCards` (59 uses); Blog W `.panel` + `.item` lists                                                                                                               |
-| `StatGrid` and dashboard | Template | OS Dashboard, Executive, Finance, Marketing, Sales and CS overviews                                                                                                       |
-| List and detail page     | Template | OS products, services, clients, leads, people, handbook                                                                                                                   |
-| `DetailDialog`           | Organism | OS task, run, incident and sync detail                                                                                                                                    |
-| `SchemaForm`             | Organism | OS `RecordForm` from field specs                                                                                                                                          |
-| `ActionBar`              | Molecule | OS `Moves` (27 uses, plus copies in Finance and Sales cycle), `AgentButton`                                                                                               |
-| `MoneyInput`, `Money`    | Molecule | Wavival OS USD and COP with the rate of the day; OS finance                                                                                                               |
-| `TagInput` with a limit  | Molecule | Wavival OS subniches (three at most)                                                                                                                                      |
+| Piece                   | Kind     | Seen in                                                                                                                                                                   |
+| ----------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DataTable`             | Organism | Wavival OS prospects, creators, transactions; OS audit log; Blog W admin users; Blog W markdown tables. Sort, row actions, selection, pagination, stacked rows below `sm` |
+| `RecordList`            | Organism | OS `RecordCards` (59 uses); Blog W `.panel` + `.item` lists                                                                                                               |
+| `DetailDialog`          | Organism | OS task, run, incident and sync detail                                                                                                                                    |
+| `SchemaForm`            | Organism | OS `RecordForm` from field specs                                                                                                                                          |
+| `ActionBar`             | Molecule | OS `Moves` (27 uses, plus copies in Finance and Sales cycle), `AgentButton`                                                                                               |
+| `MoneyInput`, `Money`   | Molecule | Wavival OS USD and COP with the rate of the day; OS finance                                                                                                               |
+| `TagInput` with a limit | Molecule | Wavival OS subniches (three at most)                                                                                                                                      |
 
 ### Phase 3: workflow and charts
 
@@ -73,22 +73,16 @@ locally, four times or more, in Lúmina W OS.
 
 ### Phase 4: publishing
 
-| Piece                                       | Kind     | Seen in                                              |
-| ------------------------------------------- | -------- | ---------------------------------------------------- |
-| Article page                                | Template | Blog W `posts/[slug]`                                |
-| Listing page (home, category, search)       | Template | Blog W `HomeFeed`, `CategoryFeed`, `search`          |
-| Author profile page                         | Template | Blog W `profile/[username]`                          |
-| Legal page                                  | Template | Blog W `LegalPage`; wavival.dev `LegalSection`       |
-| `PageHero` (meta, count and stats variants) | Organism | Blog W `.section-hero`, `.home-hero`, `.author-hero` |
-| `FeaturedPost`, `ArticleHeader`             | Organism | Blog W home and article                              |
-| `TableOfContents`, `ReadingProgress`        | Organism | Blog W article; wavival.dev `CaseToc`                |
-| `AuthorCard`, share actions, related posts  | Organism | Blog W article                                       |
-| `Comments`                                  | Organism | Blog W nested threads                                |
-| `Prose`                                     | Organism | Blog W `MarkdownBody` (typography and tables)        |
-| `MarkdownEditor`                            | Organism | Blog W `PostEditor`                                  |
-| `Newsletter`, contact band                  | Organism | Blog W `Newsletter`; wavival.dev, Lúmina W page      |
-| `CookieConsent`                             | Organism | Blog W                                               |
-| Invitation acceptance                       | Organism | Blog W `auth/invite`; OS `/invite/:token`            |
+| Piece                                      | Kind     | Seen in                                         |
+| ------------------------------------------ | -------- | ----------------------------------------------- |
+| `FeaturedPost`, `ArticleHeader`            | Organism | Blog W home and article                         |
+| `TableOfContents`, `ReadingProgress`       | Organism | Blog W article; wavival.dev `CaseToc`           |
+| `AuthorCard`, share actions, related posts | Organism | Blog W article                                  |
+| `Comments`                                 | Organism | Blog W nested threads                           |
+| `Prose`                                    | Organism | Blog W `MarkdownBody` (typography and tables)   |
+| `MarkdownEditor`                           | Organism | Blog W `PostEditor`                             |
+| `Newsletter`, contact band                 | Organism | Blog W `Newsletter`; wavival.dev, Lúmina W page |
+| Invitation acceptance                      | Organism | Blog W `auth/invite`; OS `/invite/:token`       |
 
 ### Phase 5: marketing sites
 

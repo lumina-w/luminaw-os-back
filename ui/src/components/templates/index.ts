@@ -1,2 +1,18 @@
 export { AuthPanel } from '@/components/templates/auth-panel/auth-panel';
 export type { AuthPanelProps } from '@/components/templates/auth-panel/auth-panel';
+export { AppShell } from '@/components/templates/app-shell/app-shell';
+export type { AppShellProps } from '@/components/templates/app-shell/app-shell';
+export { ModulePage } from '@/components/templates/module-page/module-page';
+export type { ModulePageProps } from '@/components/templates/module-page/module-page';
+export { DashboardPage } from '@/components/templates/dashboard-page/dashboard-page';
+export type { DashboardPageProps } from '@/components/templates/dashboard-page/dashboard-page';
+export { ListDetailPage } from '@/components/templates/list-detail-page/list-detail-page';
+export type { ListDetailPageProps } from '@/components/templates/list-detail-page/list-detail-page';
+export { ArticlePage } from '@/components/templates/article-page/article-page';
+export type { ArticlePageProps } from '@/components/templates/article-page/article-page';
+export { ListingPage } from '@/components/templates/listing-page/listing-page';
+export type { ListingPageProps } from '@/components/templates/listing-page/listing-page';
+export { ProfilePage } from '@/components/templates/profile-page/profile-page';
+export type { ProfilePageProps } from '@/components/templates/profile-page/profile-page';
+export { LegalPage } from '@/components/templates/legal-page/legal-page';
+export type { LegalPageProps } from '@/components/templates/legal-page/legal-page';

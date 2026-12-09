@@ -59,6 +59,7 @@ light and a dark surface side by side, with the same guidance.
 - [Navbar](#navbar)
 - [Module search](#module-search)
 - [Authentication](#authentication)
+- [Templates](#templates)
 
 <!-- tocstop -->
 
@@ -718,3 +719,34 @@ Behaviour:
   />
 </AuthPanel>
 ```
+
+## Templates
+
+Templates are page skeletons: they place regions, never decide what goes in them. Every region
+is an optional slot except the main content, so each product chooses which cards, sections and
+actions a screen shows, and in which order, by passing w-ui components into the slots. A region
+that is not passed renders nothing. No template carries copy, data or behaviour of its own.
+
+| Template         | Regions (all optional but `children`)                                         | From `lg` (1024px)                       |
+| ---------------- | ----------------------------------------------------------------------------- | ---------------------------------------- |
+| `AppShell`       | `sidebar`, `header`, `notices`, `breadcrumbs`, `children`, `footer`           | sidebar shown and sticky; below, hidden  |
+| `ModulePage`     | `header`, `notices`, `children`, `footer`                                     | one column                               |
+| `DashboardPage`  | `header`, `stats`, `children` (panels), `columns` 1 or 2                      | panels in two columns when `columns={2}` |
+| `ListDetailPage` | `header`, `toolbar`, `children` (list), `detail`, `detailLabel`, `pagination` | list and sticky detail side by side      |
+| `ArticlePage`    | `progress`, `header`, `cover`, `toc`, `children`, `aside`, `after`            | rails beside the reading column          |
+| `ListingPage`    | `header`, `featured`, `toolbar`, `stickyToolbar`, `children`, `pagination`    | one column                               |
+| `ProfilePage`    | `header`, `children`, `aside`                                                 | aside beside the content                 |
+| `LegalPage`      | `header`, `children`, `footer`                                                | text capped at `--w-layout-reading`      |
+| `AuthPanel`      | see [Authentication](#authentication)                                         | centred card                             |
+
+Below `lg` every region stacks in the order above. The pieces that usually fill them:
+
+- `PageHeader`: title with optional eyebrow, description, meta, actions, media and stats;
+  `size="hero"` for publishing pages.
+- `StatGrid`: a row of `Stat` figures, framed in cards unless `framed={false}`, wrapping from
+  one column on phones.
+- `SectionCard` (molecule): a `Card` with a title, optional badge, description and actions, and
+  a body that stacks whatever it is given.
+
+A screen a product needs that no template fits becomes a new template here, never a local
+layout.

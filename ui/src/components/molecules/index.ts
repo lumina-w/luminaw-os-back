@@ -115,3 +115,5 @@ export { Marquee } from '@/components/molecules/marquee/marquee';
 export type { MarqueeProps } from '@/components/molecules/marquee/marquee';
 export { AvatarUpload, matchesAccept } from '@/components/molecules/avatar-upload/avatar-upload';
 export type { AvatarUploadProps } from '@/components/molecules/avatar-upload/avatar-upload';
+export { SectionCard } from '@/components/molecules/section-card/section-card';
+export type { SectionCardProps } from '@/components/molecules/section-card/section-card';

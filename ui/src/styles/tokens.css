@@ -278,6 +278,8 @@
   --w-layout-float-offset: 16px;
   --w-layout-float-gap: 12px;
   --w-layout-panel-narrow: 28rem;
+  --w-layout-reading: 47.5rem;
+  --w-layout-rail: 16rem;
   --w-size-touch-target: 44px;
   --w-size-control-sm: 40px;
   --w-size-control-md: 44px;

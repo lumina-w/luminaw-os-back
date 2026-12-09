@@ -57,3 +57,7 @@ export type {
   SocialSignInLabels,
   SocialSignInProps,
 } from '@/components/organisms/auth/social-sign-in';
+export { PageHeader } from '@/components/organisms/page-header/page-header';
+export type { PageHeaderProps } from '@/components/organisms/page-header/page-header';
+export { StatGrid } from '@/components/organisms/stat-grid/stat-grid';
+export type { StatGridItem, StatGridProps } from '@/components/organisms/stat-grid/stat-grid';

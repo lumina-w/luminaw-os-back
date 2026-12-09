@@ -97,6 +97,9 @@ Details in [docs/architecture.md](/docs/architecture.md).
 - Brand files stay out of the JS bundle and ship as files under `dist/brands/`.
 - Atomic layers: `atoms` -> `molecules` -> `organisms` -> `templates`; no business
   logic, routers, i18n or browser globals during render.
+- React Server Components: a component module that calls a React hook or creates its own
+  event handler starts with `'use client'`, and no other module does
+  (`tests/client-directives.test.ts`); the build keeps it in `dist/`.
 - Stories render every atom on a light and a dark surface (`data-surface`).
 - Merging into `main` releases from the commit messages: each commit names its
   change precisely, with `!` when it breaks the API.

@@ -1,3 +1,5 @@
+'use client';
+
 import { useId, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { describedBy, type DisabledState } from '@/lib/disabled';

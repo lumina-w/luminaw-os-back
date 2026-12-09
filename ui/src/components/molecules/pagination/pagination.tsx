@@ -1,3 +1,5 @@
+'use client';
+
 import { cn } from '@/lib/cn';
 import { useId } from 'react';
 import { DisabledReason } from '@/components/atoms/tooltip/tooltip';

@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, type ReactNode } from 'react';
 import { IconButton } from '@/components/atoms/button/button';
 import type { IconName } from '@/icons/icon-data';

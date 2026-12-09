@@ -1,3 +1,5 @@
+'use client';
+
 import { useId, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { ErrorText, HelperText, Label } from '@/components/atoms/form/form';

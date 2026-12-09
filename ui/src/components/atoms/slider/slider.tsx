@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, type ChangeEvent, type CSSProperties, type InputHTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 import type { DisabledState } from '@/lib/disabled';

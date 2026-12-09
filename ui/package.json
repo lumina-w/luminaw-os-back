@@ -60,7 +60,7 @@
     "NOTICE"
   ],
   "scripts": {
-    "build": "node scripts/generate-tokens.mjs && node scripts/generate-icons.mjs && vite build && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/copy-styles.mjs",
+    "build": "node scripts/generate-tokens.mjs && node scripts/generate-icons.mjs && vite build && node scripts/client-directives.mjs && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/copy-styles.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",

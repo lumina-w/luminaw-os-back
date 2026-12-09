@@ -45,11 +45,16 @@ flowchart LR
 ```
 
 1. `pnpm run build` regenerates tokens and icons, builds one ES module per source file,
-   emits the declarations with `tsc` and rewrites their `@/` paths with `tsc-alias`.
+   restores the `'use client'` directive of each client module in its built file
+   (`scripts/client-directives.mjs`, since the bundler drops module directives), emits the
+   declarations with `tsc` and rewrites their `@/` paths with `tsc-alias`.
 2. `scripts/copy-styles.mjs` copies the stylesheets, `tokens.json`, fonts, icons and
    brand files into `dist/`.
-3. A merge into `main` runs `release.yml`: semantic-release computes the version, tags it,
-   publishes to the npm registry through trusted publishing and attaches the Storybook build.
+3. A merge into `main` runs `release.yml`, a caller of `shared-release-design-system.yml`
+   of engineering-standards: it builds the `build` stage of the Dockerfile and runs
+   semantic-release inside the `dev` stage (nothing is installed on the runner), which
+   computes the version, tags it, publishes to the npm registry through trusted publishing
+   and attaches the Storybook build.
 
 ## External services
 

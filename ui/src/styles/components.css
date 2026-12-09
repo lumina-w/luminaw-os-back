@@ -3800,7 +3800,9 @@
 }
 .w-form-layout__actions {
   display: flex;
-  flex-wrap: wrap;
+  /* Right to left by variant: the primary, last in the source, is rightmost and keeps the top line. */
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--w-space-3);
 }
@@ -4255,19 +4257,23 @@
     }
   }
   /*
-   * Buttons stack at full width in a fixed order, top to bottom: primary, secondary, tertiary.
-   * A ghost button sits with the control it acts on.
+   * Like every form, the buttons sit on the right by variant, right to left: primary, secondary,
+   * ghost, tertiary (the source lists them in the reverse order). When they wrap, the primary
+   * keeps the top line. A button that completes a field sits beside it (.w-auth-inline).
    */
   .w-auth-actions {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap-reverse;
+    align-items: center;
+    justify-content: flex-end;
     gap: var(--w-space-3);
   }
-  .w-auth-actions .w-button,
   .w-auth-inline .w-button {
     width: 100%;
   }
-  /* A full-width auth button wraps a long label instead of widening the card on a phone. */
+  /* A long label wraps instead of widening the card on a phone. */
   .w-auth-actions .w-button {
+    max-width: 100%;
     height: auto;
     min-height: var(--w-size-touch-target);
     padding-block: var(--w-space-2);
@@ -4292,9 +4298,22 @@
     grid-auto-flow: column;
     gap: var(--w-space-3);
   }
-  .w-auth-social__providers .w-icon-button {
+  .w-auth-social__provider {
     width: 100%;
-    justify-content: center;
+    min-width: 0;
+    padding-inline: var(--w-space-2);
+  }
+  /* Phones: the logo alone, so three providers keep one row; the name stays for screen readers. */
+  @media (max-width: 639.98px) {
+    .w-auth-social__provider .w-button__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
   /* The instruction, the QR code and its key, centred. */
   .w-auth-scan {

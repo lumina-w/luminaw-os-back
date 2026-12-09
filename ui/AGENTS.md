@@ -90,7 +90,8 @@ Details in [docs/architecture.md](/docs/architecture.md).
   `currentColor` fills.
 - Buttons: every tier carries an icon before the label, except `tertiary`, which
   never has one. Side by side they sit by variant from right to left (primary on the right,
-  then secondary, ghost, tertiary); stacked, the primary goes on top. Labels start with
+  then secondary, ghost, tertiary); in forms they always sit on the right in that order;
+  stacked, the primary goes on top. Labels start with
   their verb (infinitive in Spanish, imperative in English). State labels name the state on display. Rules in [components](/docs/components.md).
 - Disabled controls and options require a meaningful `disabledReason`, shown in a tooltip.
 - Selects, checkboxes, radios and menus are always styled by w-ui, fade and slide

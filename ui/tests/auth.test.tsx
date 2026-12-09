@@ -45,7 +45,7 @@ describe('SignInForm', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('submits and stacks primary, secondary and tertiary in that order', async () => {
+  it('submits and lists tertiary, secondary and primary, so the primary sits rightmost', async () => {
     const onSubmit = vi.fn();
     const onForgotPassword = vi.fn();
     const onCreateAccount = vi.fn();
@@ -59,9 +59,9 @@ describe('SignInForm', () => {
     );
     const order = screen.getAllByRole('button').map((button) => button.className);
     expect(order.filter((name) => name.includes('w-button--'))).toEqual([
-      expect.stringContaining('w-button--primary'),
-      expect.stringContaining('w-button--secondary'),
       expect.stringContaining('w-button--tertiary'),
+      expect.stringContaining('w-button--secondary'),
+      expect.stringContaining('w-button--primary'),
     ]);
     await userEvent.type(screen.getByLabelText(/^Email/), ' ana@example.com ');
     await userEvent.type(screen.getByLabelText(/^Password/), 'secret-value');

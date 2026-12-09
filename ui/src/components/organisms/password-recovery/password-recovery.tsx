@@ -340,14 +340,14 @@ export function PasswordRecovery({
 
       {(lostAccess || cancel) && (
         <div className="w-auth-actions">
-          {lostAccess && (
-            <Button type="button" variant="secondary" icon="user" onClick={onLostAccess}>
-              {labels.lostAccess}
-            </Button>
-          )}
           {cancel && (
             <Button type="button" variant="tertiary" onClick={onCancel}>
               {labels.cancel}
+            </Button>
+          )}
+          {lostAccess && (
+            <Button type="button" variant="secondary" icon="user" onClick={onLostAccess}>
+              {labels.lostAccess}
             </Button>
           )}
         </div>

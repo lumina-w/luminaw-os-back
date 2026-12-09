@@ -187,6 +187,11 @@ export function SignUpForm({
         )}
       </div>
       <div className="w-auth-actions">
+        {onSignIn && labels.signIn && (
+          <Button type="button" variant="tertiary" onClick={onSignIn}>
+            {labels.signIn}
+          </Button>
+        )}
         <Button
           type="submit"
           icon="user-plus"
@@ -197,11 +202,6 @@ export function SignUpForm({
         >
           {labels.submit}
         </Button>
-        {onSignIn && labels.signIn && (
-          <Button type="button" variant="tertiary" onClick={onSignIn}>
-            {labels.signIn}
-          </Button>
-        )}
       </div>
     </form>
   );

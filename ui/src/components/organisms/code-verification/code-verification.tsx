@@ -97,6 +97,11 @@ export function CodeVerification({
       </div>
       {(resend || alternative) && (
         <div className="w-auth-actions">
+          {alternative && (
+            <Button type="button" variant="tertiary" onClick={onAlternative}>
+              {labels.alternative}
+            </Button>
+          )}
           {resend && (
             <Button
               type="button"
@@ -109,11 +114,6 @@ export function CodeVerification({
               onClick={onResend}
             >
               {resendLabel}
-            </Button>
-          )}
-          {alternative && (
-            <Button type="button" variant="tertiary" onClick={onAlternative}>
-              {labels.alternative}
             </Button>
           )}
         </div>

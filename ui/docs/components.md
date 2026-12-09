@@ -129,8 +129,10 @@ keep naming the state on display ("Guardando", "Saved").
 
 Order: buttons side by side always sit by variant from right to left: `primary` on the right,
 then `secondary`, `ghost` and `tertiary` on the left. Write them in that visual order, lowest
-first, so the source follows the screen. Stacked in a column, the `primary` goes on top: groups
-that stack on phones (`Hero`, `ContactBand`) reverse the column for it. Components that build
+first, so the source follows the screen. In a form every button sits on the right in that
+order, and when the row wraps the `primary` keeps the top line (`flex-wrap: wrap-reverse`).
+Stacked in a column, the `primary` goes on top: groups that stack on phones (`Hero`,
+`ContactBand`) reverse the column for it. Components that build
 their own buttons (`ActionBar`, `ApprovalItem`, `Dialog`, `CookieConsent`) already place them.
 
 States: hover, focus (ring), `disabled`, `loading` (`aria-busy`, `loadingLabel` with the state
@@ -719,26 +721,27 @@ product's brand; `width="compact"` is the standard width for
 forms with two columns and for the code screens (`CodeVerification`, `TwoFactorSetup`), so every
 screen of the flow but sign-in shares one width.
 
-| Organism           | Screen                                   | Calls back with                        |
-| ------------------ | ---------------------------------------- | -------------------------------------- |
-| `SignInForm`       | Email and password, one column           | `{ email, password }`                  |
-| `SignUpForm`       | Name, email, password twice, consent     | `{ name, email, password }`            |
-| `CodeVerification` | Six-digit code: authenticator or email   | The code; `onResend` after a countdown |
-| `TwoFactorSetup`   | QR code, copyable key and the first code | The code                               |
-| `PasswordRecovery` | Two steps: verify, then a new password   | `onSendCode`, `onVerify`, `onReset`    |
-| `SocialSignIn`     | Google, GitHub or LinkedIn icon buttons  | `onProvider` with the provider         |
+| Organism           | Screen                                                        | Calls back with                        |
+| ------------------ | ------------------------------------------------------------- | -------------------------------------- |
+| `SignInForm`       | Email and password, one column                                | `{ email, password }`                  |
+| `SignUpForm`       | Name, email, password twice, consent                          | `{ name, email, password }`            |
+| `CodeVerification` | Six-digit code: authenticator or email                        | The code; `onResend` after a countdown |
+| `TwoFactorSetup`   | QR code, copyable key and the first code                      | The code                               |
+| `PasswordRecovery` | Two steps: verify, then a new password                        | `onSendCode`, `onVerify`, `onReset`    |
+| `SocialSignIn`     | Google, GitHub or LinkedIn logo and name, logo only on phones | `onProvider` with the provider         |
 
 Layout:
 
 - Fields sit in two columns above the small breakpoint (640px) and one below it (`SignUpForm`,
   `PasswordRecovery`); `SignInForm` keeps one column.
 - A code input and its submit button share a row, two columns, one below the breakpoint.
-- Every other button spans the full width, stacked in a fixed order from top to bottom: primary,
-  secondary, tertiary. A form never shows two buttons of the same tier side by side; a further
-  action takes `ghost` (resend in the recovery) and sits with the control it acts on.
+- Every other button sits on the right, by variant from right to left: primary, secondary,
+  tertiary; when the row wraps, the primary keeps the top line. A form never shows two buttons
+  of the same tier side by side; a further action takes `ghost` (resend in the recovery).
 - `SignInForm` and `SignUpForm` take optional identity providers (`providers`, `socialLabels`,
-  `onProvider`): any of Google, GitHub and LinkedIn, as centred icon buttons above the form, one
-  equal column each at every width, then an "or" divider. They are disabled while the form is
+  `onProvider`): any of Google, GitHub and LinkedIn above the form, one equal column each at
+  every width, with the logo and the brand name, only the logo below the small breakpoint; the
+  accessible name is the full label ("Continue with Google"). Then an "or" divider. They are disabled while the form is
   pending. The product starts the provider's OAuth flow in `onProvider`.
 - The instruction, QR code and key of `TwoFactorSetup` are centred; the QR image always sits on a
   light surface, so scanners read it in the dark theme.

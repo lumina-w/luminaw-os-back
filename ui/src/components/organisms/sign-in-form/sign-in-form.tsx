@@ -123,6 +123,16 @@ export function SignInForm({
         </Field>
       </div>
       <div className="w-auth-actions">
+        {onForgotPassword && labels.forgotPassword && (
+          <Button type="button" variant="tertiary" onClick={onForgotPassword}>
+            {labels.forgotPassword}
+          </Button>
+        )}
+        {onCreateAccount && labels.createAccount && (
+          <Button type="button" variant="secondary" icon="user-plus" onClick={onCreateAccount}>
+            {labels.createAccount}
+          </Button>
+        )}
         <Button
           type="submit"
           icon="arrow-right"
@@ -133,16 +143,6 @@ export function SignInForm({
         >
           {labels.submit}
         </Button>
-        {onCreateAccount && labels.createAccount && (
-          <Button type="button" variant="secondary" icon="user-plus" onClick={onCreateAccount}>
-            {labels.createAccount}
-          </Button>
-        )}
-        {onForgotPassword && labels.forgotPassword && (
-          <Button type="button" variant="tertiary" onClick={onForgotPassword}>
-            {labels.forgotPassword}
-          </Button>
-        )}
       </div>
     </form>
   );

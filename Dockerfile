@@ -78,7 +78,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH=/opt/venv/bin:$PATH
 # The base image's own pip, setuptools and wheel are not used at runtime (the
 # app runs from /opt/venv) and their vendored packages carry HIGH CVEs.
-RUN python -m pip uninstall --yes --quiet pip setuptools wheel \
+# The pinned base can lag behind Debian security fixes; upgrading its packages
+# here keeps the runtime image clear of fixed CVEs (glibc CVE-2026-136270).
+RUN apt-get update \
+    && apt-get upgrade --yes --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall --yes --quiet pip setuptools wheel \
     && groupadd --system --gid 10001 app \
     && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /app

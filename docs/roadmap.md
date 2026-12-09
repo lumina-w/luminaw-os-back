@@ -192,6 +192,7 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 ### 2. Enforcement layers
 
 - [ ] Layer 1 has two sources: `.devcontainer/install-standards.sh` `STANDARDS_REF=v1.14.0` (OK, #224 moves it to v1.14.1) but `package.json` still pins `"@lumina-w/dev-standards": "github:lumina-w/engineering-standards#v0.31.0"`; Renovate PRs #208 (v0.36.0) and #209 (v1) are open and not merging. Fix: bump or drop the `package.json` dependency so only the devcontainer installs hooks. Hook behaviour not run locally.
+- [ ] **Local git hooks of the owner's clone are dead links**: `.git/hooks/commit-msg`, `pre-commit`, `pre-merge-commit` and `pre-push` point to `~/Projects/luminaw/dev-standards/hooks/`, a folder that no longer exists, so none of them runs (found 2026-12-09). Reinstall them from the current engineering-standards hooks through the devcontainer installer, not by hand on the host. Depends on: Claude, on the owner's machine.
 
 ### 3. Path standard
 

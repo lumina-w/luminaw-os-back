@@ -385,6 +385,11 @@
   --w-color-scrim: rgb(15 17 23 / 0.6);
   --w-color-bg-code: var(--w-palette-slate-900);
   --w-color-text-code: var(--w-palette-slate-100);
+  --w-color-chart-1: var(--w-palette-blue-700);
+  --w-color-chart-2: var(--w-palette-green-700);
+  --w-color-chart-3: var(--w-palette-orange-700);
+  --w-color-chart-4: var(--w-palette-slate-600);
+  --w-color-chart-5: var(--w-palette-red-700);
 }
 
 .dark,
@@ -425,6 +430,11 @@
   --w-color-scrim: rgb(0 0 0 / 0.7);
   --w-color-bg-code: var(--w-palette-slate-925);
   --w-color-text-code: var(--w-palette-slate-100);
+  --w-color-chart-1: var(--w-palette-blue-400);
+  --w-color-chart-2: var(--w-palette-green-400);
+  --w-color-chart-3: var(--w-palette-orange-400);
+  --w-color-chart-4: var(--w-palette-slate-400);
+  --w-color-chart-5: var(--w-palette-red-300);
 }
 
 /* Surfaces that keep one mode inside a page of the other (dark nav, footer, CTA band). */
@@ -465,6 +475,11 @@
   --w-color-scrim: rgb(0 0 0 / 0.7);
   --w-color-bg-code: var(--w-palette-slate-925);
   --w-color-text-code: var(--w-palette-slate-100);
+  --w-color-chart-1: var(--w-palette-blue-400);
+  --w-color-chart-2: var(--w-palette-green-400);
+  --w-color-chart-3: var(--w-palette-orange-400);
+  --w-color-chart-4: var(--w-palette-slate-400);
+  --w-color-chart-5: var(--w-palette-red-300);
 }
 
 [data-surface="light"] {
@@ -504,6 +519,11 @@
   --w-color-scrim: rgb(15 17 23 / 0.6);
   --w-color-bg-code: var(--w-palette-slate-900);
   --w-color-text-code: var(--w-palette-slate-100);
+  --w-color-chart-1: var(--w-palette-blue-700);
+  --w-color-chart-2: var(--w-palette-green-700);
+  --w-color-chart-3: var(--w-palette-orange-700);
+  --w-color-chart-4: var(--w-palette-slate-600);
+  --w-color-chart-5: var(--w-palette-red-700);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -544,6 +564,11 @@
     --w-color-scrim: rgb(0 0 0 / 0.7);
     --w-color-bg-code: var(--w-palette-slate-925);
     --w-color-text-code: var(--w-palette-slate-100);
+    --w-color-chart-1: var(--w-palette-blue-400);
+    --w-color-chart-2: var(--w-palette-green-400);
+    --w-color-chart-3: var(--w-palette-orange-400);
+    --w-color-chart-4: var(--w-palette-slate-400);
+    --w-color-chart-5: var(--w-palette-red-300);
   }
 }
 

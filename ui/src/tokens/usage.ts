@@ -42,6 +42,11 @@ export const colorUsage: Record<string, string> = {
   'status-info-subtle': 'Background of info badges and notices.',
   selection: 'Background of selected text.',
   scrim: 'Overlay behind dialogs, drawers and the mobile menu.',
+  'chart-1': 'First chart series; the brand blue. Also tints cohort cells.',
+  'chart-2': 'Second chart series; green, for income and growth.',
+  'chart-3': 'Third chart series; orange.',
+  'chart-4': 'Fourth chart series; neutral slate.',
+  'chart-5': 'Fifth chart series; red, for expenses and losses.',
   'bg-code': 'Code blocks and terminal cards; dark in both themes.',
   'text-code': 'Text inside code blocks.',
 };

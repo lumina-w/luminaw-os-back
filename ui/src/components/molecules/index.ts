@@ -133,3 +133,7 @@ export { MoneyInput, parseMoney } from '@/components/molecules/money/money-input
 export type { MoneyInputProps } from '@/components/molecules/money/money-input';
 export { TagInput } from '@/components/molecules/tag-input/tag-input';
 export type { TagInputProps } from '@/components/molecules/tag-input/tag-input';
+export { Composer } from '@/components/molecules/composer/composer';
+export type { ComposerProps } from '@/components/molecules/composer/composer';
+export { ApprovalItem } from '@/components/molecules/approval-item/approval-item';
+export type { ApprovalItemProps } from '@/components/molecules/approval-item/approval-item';

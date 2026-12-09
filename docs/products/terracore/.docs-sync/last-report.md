@@ -1,27 +1,22 @@
-# Reporte de sincronización 2026-12-07 (incremental)
+# Reporte de sincronización 2026-12-08 (incremental)
 
-## Docs actualizados
-- `context` (antes `context-2026-12-06`): Django 6.0.11, DRF 3.18.3, Celery 5.7.0 (`backend/requirements/base.txt`); workflows compartidos en `engineering-standards@v1.14.1`.
-- `status`: versión de `engineering-standards` de los workflows compartidos.
-- `rollback-main`: versión de `engineering-standards` citada (`@v1.14.1` en back y front).
-
-## Sin cambios
-`roadmap`, `data-model`, `product`, `design`, `commercial`: el diff son bumps de dependencias, adopción de `engineering-standards` y el estándar de rutas (imports absolutos, sin cambio de modelos ni migraciones).
+## Docs
+- context, status, rollback-main: actualizados (renombrados a 2026-12-08). Único cambio verificado: los tres repos (back, front, page) llaman a `lumina-w/engineering-standards` en `@v1.15.7` (antes `@v1.14.1`).
+- Sin cambios de código de aplicación en el rango; el resto son bumps de dependencias y workflows.
 
 ## Desincronizaciones
 | Doc | Qué decía | Qué dice el repo | Acción |
 |---|---|---|---|
-| context | Django 6.0.8, DRF 3.18.2, Celery 5.6.3 | 6.0.11, 3.18.3, 5.7.0 | Corregido |
-| context, status, rollback-main | `@v0.32.0` back, `@v0.33.0` front/page | `@v1.14.1` en los tres `ci.yml` | Corregido |
+| context, status, rollback-main | `engineering-standards@v1.14.1` | `@v1.15.7` en los workflows de los tres repos | Corregido |
 
 ## Inconsistencias en los repos
-- Ninguna nueva verificada.
+Ninguna detectada.
 
 ## Dudas
-- El texto de `rollback-main` sobre los nombres de checks requeridos puede haber cambiado con las versiones nuevas de los workflows compartidos: No verificado.
+Ninguna.
 
 ## Generado por script
 
 - Modo: incremental
-- Docs asignados a Claude: context, status, roadmap, data-model, product, design, rollback-main, commercial
-- Docs generados por script: docs/products/terracore/changelog-2026-12-07.md, docs/products/terracore/checkpoint-2026-12-07.md
+- Docs asignados a Claude: context, status, rollback-main
+- Docs generados por script: docs/products/terracore/changelog-2026-12-08.md

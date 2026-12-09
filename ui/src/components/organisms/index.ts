@@ -22,8 +22,6 @@ export type {
   ModuleSearchItem,
   ModuleSearchProps,
 } from '@/components/organisms/module-search/module-search';
-export { AuthPanel } from '@/components/organisms/auth/auth-panel';
-export type { AuthPanelProps } from '@/components/organisms/auth/auth-panel';
 export { SignInForm } from '@/components/organisms/auth/sign-in-form';
 export type {
   SignInFormLabels,

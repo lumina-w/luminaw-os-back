@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { authCopy, exampleQrCode, exampleSecret } from '@/components/organisms/auth/auth-example';
-import { AuthPanel } from '@/components/organisms/auth/auth-panel';
+import { AuthPanel } from '@/components/templates/auth-panel/auth-panel';
 import { CodeVerification } from '@/components/organisms/auth/code-verification';
 import { PasswordRecovery } from '@/components/organisms/auth/password-recovery';
 import { SignInForm } from '@/components/organisms/auth/sign-in-form';

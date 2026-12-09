@@ -3940,7 +3940,7 @@
 }
 
 @layer components {
-  /* Authentication organisms (src/components/organisms/auth). */
+  /* Authentication: AuthPanel template (src/components/templates/auth-panel) and organisms (src/components/organisms/auth). */
   .w-auth-panel {
     display: grid;
     gap: var(--w-space-6);

@@ -661,7 +661,7 @@ it off (`shortcut={false}`) on any extra instance.
 Organisms for every signed-out screen. They hold the form state and validation only: the product
 calls its auth service in the callbacks, passes `pending` and the step it is on, reports every
 outcome in a toast outside the form, and supplies every label (the library has no copy of its
-own). Each one goes inside `AuthPanel`, the centred card with the page heading (`level 1`), an
+own). Each one goes inside the `AuthPanel` template (`src/components/templates`), the centred card with the page heading (`level 1`), an
 optional description, header (a logo) and footer; `width="compact"` is the standard width for
 forms with two columns and for the code screens (`CodeVerification`, `TwoFactorSetup`), so every
 screen of the flow but sign-in shares one width.

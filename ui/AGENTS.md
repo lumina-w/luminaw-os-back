@@ -64,17 +64,17 @@ A `package.json` or `pnpm-lock.yaml` change needs `docker compose up --build --r
 
 ## Architecture map
 
-| Folder                                           | What lives there                                                                          |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `src/components/atoms`, `molecules`, `organisms` | React components by atomic layer, with their stories                                      |
-| `src/tokens/tokens.json`                         | Token source; `scripts/generate-tokens.mjs` writes the CSS from it                        |
-| `src/styles/`                                    | `tokens.css` and `typography.css` (generated), `theme.css`, `components.css`, `fonts.css` |
-| `src/icons/`                                     | Icon component and `icon-data.ts` (generated from `src/assets/icons/`)                    |
-| `src/assets/`                                    | Fonts, icon SVGs and brand files shipped as raw files under `dist/`                       |
-| `src/lib/`                                       | Helpers shared by components                                                              |
-| `scripts/`                                       | Token, icon and style build scripts                                                       |
-| `tests/`, `e2e/`                                 | Vitest unit and SSR tests; Playwright and axe accessibility suite                         |
-| `.storybook/`                                    | Storybook configuration                                                                   |
+| Folder                                                        | What lives there                                                                          |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `src/components/atoms`, `molecules`, `organisms`, `templates` | React components by atomic layer, with their stories                                      |
+| `src/tokens/tokens.json`                                      | Token source; `scripts/generate-tokens.mjs` writes the CSS from it                        |
+| `src/styles/`                                                 | `tokens.css` and `typography.css` (generated), `theme.css`, `components.css`, `fonts.css` |
+| `src/icons/`                                                  | Icon component and `icon-data.ts` (generated from `src/assets/icons/`)                    |
+| `src/assets/`                                                 | Fonts, icon SVGs and brand files shipped as raw files under `dist/`                       |
+| `src/lib/`                                                    | Helpers shared by components                                                              |
+| `scripts/`                                                    | Token, icon and style build scripts                                                       |
+| `tests/`, `e2e/`                                              | Vitest unit and SSR tests; Playwright and axe accessibility suite                         |
+| `.storybook/`                                                 | Storybook configuration                                                                   |
 
 Details in [docs/architecture.md](/docs/architecture.md).
 

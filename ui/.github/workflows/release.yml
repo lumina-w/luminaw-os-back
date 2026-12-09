@@ -5,7 +5,9 @@ name: Release
 # and runs semantic-release inside the `dev` stage, so nothing is installed on
 # the runner (container dependencies standard). Every merge into main with a
 # versionable change publishes to npm through trusted publishing (OIDC): no npm
-# token is stored, and the Storybook of the same commit is attached to the release.
+# token is stored, semantic-release pushes the tag as the lumina-w-release App
+# (main admits only the owner and the lumina-w Apps), and the Storybook of the
+# same commit is attached to the release.
 on:
   push:
     branches: [main]
@@ -27,3 +29,5 @@ jobs:
       id-token: write
     with:
       runner-label: ubuntu-latest
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

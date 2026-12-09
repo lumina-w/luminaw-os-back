@@ -6,9 +6,11 @@ Open work in `luminaw-os-front`, as of 2026-12-07. Each item says what is missin
 
 <!-- toc -->
 - [Promotion to production](#promotion-to-production)
+- [Waiting on the owner's review](#waiting-on-the-owners-review)
 - [Offline](#offline)
 - [API errors](#api-errors)
 - [UI rules](#ui-rules)
+- [Brand icons](#brand-icons)
 - [Virtual office and agents](#virtual-office-and-agents)
 - [WhatsApp](#whatsapp)
 - [Notifications](#notifications)
@@ -48,6 +50,10 @@ Open work in `luminaw-os-front`, as of 2026-12-07. Each item says what is missin
 - [ ] Auth card width as a w-ui layout token instead of `calc(--w-layout-panel-narrow * 1.5)`. Waits on: Claude, in w-ui first.
 - [ ] Rules sweep across the app, never touching `LoginPage.tsx` or `PasswordRecovery.tsx`: a placeholder in every input (about 177 `Field`s in 46 files, example text in English and Spanish), infinitive verbs on Spanish buttons (imperative in English), fields in two columns except on mobile, request results only as toasts (remove the error or success `Notice`s in dialogs and forms), passwords with `PasswordInput`. Waits on: the owner says when.
 
+## Brand icons
+
+- [ ] Upgrade `@lumina-w/w-ui` to the first release that carries the Lúmina W brand icons regenerated from the brand master (apple-touch 180, PWA 192 and 512, maskable 512 with the mark inside the safe zone, `favicon.ico` with 16, 32 and 48 px). Waits on: the w-ui release.
+
 ## Virtual office and agents
 
 - [ ] Show the reporting hierarchy (`reports_to`, already in `/api/v1/office/floor/` and `/api/v1/agents/`) in the virtual office and in AI agents. Waits on: Claude.
@@ -67,6 +73,7 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 ### 2. Enforcement layers
 
 - [ ] `package.json` pins `@lumina-w/dev-standards` to `github:lumina-w/engineering-standards#v0.31.0`; Renovate PRs #146 and #147 BLOCKED. Devcontainer installer is current. Fix: update or remove the dependency.
+- [ ] **Local git hooks of the owner's clone are dead links**: `.git/hooks/commit-msg`, `pre-commit`, `pre-merge-commit` and `pre-push` point to `~/Projects/luminaw/dev-standards/hooks/`, a folder that no longer exists, so none of them runs (found 2026-12-09). Reinstall them from the current engineering-standards hooks inside the dev container (`.devcontainer` installer), not by hand on the host. Depends on: Claude, on the owner's machine.
 
 ### 3. Path standard
 

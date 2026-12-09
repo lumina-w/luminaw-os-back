@@ -21,7 +21,7 @@ permissions: {}
 jobs:
   release:
     if: github.repository == 'lumina-w/w-ui'
-    uses: lumina-w/engineering-standards/.github/workflows/shared-release-design-system.yml@v3.0.3
+    uses: lumina-w/engineering-standards/.github/workflows/shared-release-design-system.yml@v3.0.4
     permissions:
       contents: write
       issues: write

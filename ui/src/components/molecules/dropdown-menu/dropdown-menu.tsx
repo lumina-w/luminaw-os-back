@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { IconName } from '@/icons/icon-data';
 import { cn } from '@/lib/cn';

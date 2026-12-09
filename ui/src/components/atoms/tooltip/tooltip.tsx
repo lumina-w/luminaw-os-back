@@ -1,3 +1,5 @@
+'use client';
+
 /* eslint-disable jsx-a11y/no-static-element-interactions, jsx-a11y/no-noninteractive-tabindex -- Tooltip hover and disabled-control focus wrappers. */
 import {
   cloneElement,

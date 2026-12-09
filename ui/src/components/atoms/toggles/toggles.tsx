@@ -1,3 +1,5 @@
+'use client';
+
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 import { Icon } from '@/components/atoms/icon/icon';

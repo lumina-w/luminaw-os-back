@@ -1,3 +1,5 @@
+'use client';
+
 import { useId, useRef, type ChangeEvent } from 'react';
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/atoms/button/button';

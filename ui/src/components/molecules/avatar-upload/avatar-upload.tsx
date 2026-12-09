@@ -1,3 +1,5 @@
+'use client';
+
 import { useRef, type ChangeEvent } from 'react';
 import { cn } from '@/lib/cn';
 import { Avatar, type AvatarProps } from '@/components/atoms/avatar/avatar';

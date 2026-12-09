@@ -1,42 +1,29 @@
 name: Release
 
+# Thin caller. Logic in lumina-w/engineering-standards
+# (shared-release-design-system.yml): it builds the `build` stage of Dockerfile
+# and runs semantic-release inside the `dev` stage, so nothing is installed on
+# the runner (container dependencies standard). Every merge into main with a
+# versionable change publishes to npm through trusted publishing (OIDC): no npm
+# token is stored, and the Storybook of the same commit is attached to the release.
 on:
   push:
     branches: [main]
 
-permissions:
-  contents: write
-  # npm trusted publishing (OIDC): no npm token is stored.
-  id-token: write
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
 
 jobs:
   release:
     if: github.repository == 'lumina-w/w-ui'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v6.1.1
-        with:
-          version: 11.10.0
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-          registry-url: https://registry.npmjs.org
-          scope: '@lumina-w'
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm run format:check
-      - run: pnpm run lint
-      - run: pnpm run typecheck
-      - run: pnpm test
-      - run: pnpm run build
-      - run: pnpm run build-storybook
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm run test:a11y
-      # Versioning standard: each version ships the Storybook of its commit.
-      - run: cd storybook-static && zip -qr "$GITHUB_WORKSPACE/storybook-static.zip" .
-      - run: pnpm exec semantic-release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    uses: lumina-w/engineering-standards/.github/workflows/shared-release-design-system.yml@v2.0.0
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write
+    with:
+      runner-label: ubuntu-latest

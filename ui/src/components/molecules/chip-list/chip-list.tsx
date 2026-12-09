@@ -1,3 +1,5 @@
+'use client';
+
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Chip, FilterChip } from '@/components/atoms/chip/chip';

@@ -109,6 +109,12 @@ export function Save() {
 }
 ```
 
+React Server Components (Next.js App Router): every stateful or interactive component
+(hooks, its own event handlers) is a Client Component and its module starts with
+`'use client'`, so it can be imported straight from a Server Component; the presentational
+ones (`Card`, `Badge`, `Stat` and similar) stay server-renderable. Functions such as
+`onClick` can only be passed from a Client Component.
+
 Theme is set on `<html>` (or any subtree): no attribute is light; `.dark` or
 `data-theme="dark"` is dark; `data-theme="system"` follows `prefers-color-scheme`. All products
 share one palette. Brands only differ in their files: wavival.dev uses `wavival`; the Lúmina W

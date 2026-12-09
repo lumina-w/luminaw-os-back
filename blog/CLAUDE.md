@@ -165,7 +165,7 @@ archivos: vive en uno solo y los demás lo enlazan.
 | Idiomas, rutas traducidas, textos | [`docs/I18N.md`](docs/I18N.md) |
 | `content/posts`, banners, imágenes de posts | [`docs/CONTENT.md`](docs/CONTENT.md) |
 | Tokens, componentes del design system | [`DESIGN.md`](DESIGN.md) |
-| Prioridades, lo hecho o lo pendiente | [`ROADMAP.md`](ROADMAP.md) |
+| Prioridades y lo pendiente | [`docs/roadmap.md`](docs/roadmap.md) |
 | Comandos, estructura, requisitos | [`README.md`](README.md) |
 
 ## Reparto con Codex

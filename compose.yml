@@ -38,10 +38,11 @@ x-app: &app
 
 services:
   # Applies migrations once per `up`, before the api and the worker start, then
-  # makes sure the seeded owner exists (seed is idempotent and only runs here).
+  # makes sure the seeded owner exists (seed is idempotent and only runs here) and
+  # moves each seeded source to its product stack when one is up on os-net.
   migrate:
     <<: *app
-    command: sh -c "python manage.py migrate --noinput && python manage.py seed"
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed && python manage.py connect_local_producers"
     depends_on:
       db:
         condition: service_healthy

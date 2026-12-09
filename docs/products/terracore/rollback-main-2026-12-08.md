@@ -284,7 +284,7 @@ Mismo procedimiento en los dos repos. Cambia solo la carpeta.
 
 ```bash
 # LOCAL
-cd ~/Projects/luminaw/terracore/terracore-back     # o terracore-front
+cd ~/Projects/luminaw/products/terracore/terracore-back     # o terracore-front
 git status --porcelain                              # debe salir vacío
 git fetch --all --prune --tags
 

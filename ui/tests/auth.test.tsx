@@ -74,6 +74,55 @@ describe('SignInForm', () => {
   });
 });
 
+describe('SocialSignIn', () => {
+  it('shows only the chosen providers and reports which one was pressed', async () => {
+    const onProvider = vi.fn();
+    render(
+      <SignInForm
+        labels={copy.signIn}
+        providers={['google', 'linkedin']}
+        socialLabels={copy.social}
+        onProvider={onProvider}
+        onSubmit={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Continue with GitHub' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Continue with LinkedIn' }));
+    expect(onProvider).toHaveBeenCalledWith('linkedin');
+    expect(screen.getByText('or with your email')).toBeInTheDocument();
+  });
+
+  it('locks the providers while the form is busy', async () => {
+    const onProvider = vi.fn();
+    render(
+      <SignUpForm
+        labels={copy.signUp}
+        providers={['google', 'github', 'linkedin']}
+        socialLabels={copy.social}
+        onProvider={onProvider}
+        onSubmit={vi.fn()}
+        pending
+      />,
+    );
+    const google = screen.getByRole('button', { name: 'Continue with Google' });
+    expect(google).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(google);
+    expect(onProvider).not.toHaveBeenCalled();
+  });
+
+  it('renders nothing without providers', () => {
+    render(
+      <SignInForm
+        labels={copy.signIn}
+        socialLabels={copy.social}
+        onProvider={vi.fn()}
+        onSubmit={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText('or with your email')).toBeNull();
+  });
+});
+
 describe('SignUpForm', () => {
   it('unlocks with every field and the consent, then checks length and match', async () => {
     const onSubmit = vi.fn();

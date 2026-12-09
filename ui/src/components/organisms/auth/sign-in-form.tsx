@@ -5,6 +5,11 @@ import { Button } from '@/components/atoms/button/button';
 import { Input, PasswordInput } from '@/components/atoms/form/form';
 import { Field } from '@/components/molecules/field/field';
 import { isEmail } from '@/components/organisms/auth/auth-utils';
+import {
+  SocialSignIn,
+  type SocialProvider,
+  type SocialSignInLabels,
+} from '@/components/organisms/auth/social-sign-in';
 
 export interface SignInFormLabels {
   email: string;
@@ -32,6 +37,11 @@ export interface SignInValues {
 
 export interface SignInFormProps {
   labels: SignInFormLabels;
+  /** Optional identity providers above the form, icon buttons in equal columns. */
+  providers?: readonly SocialProvider[];
+  /** Accessible names and divider text of the providers; required with `providers`. */
+  socialLabels?: SocialSignInLabels;
+  onProvider?: (provider: SocialProvider) => void;
   /** The product reports the outcome in a toast, outside the form. */
   onSubmit: (values: SignInValues) => void;
   pending?: boolean;
@@ -48,6 +58,9 @@ export function SignInForm({
   labels,
   onSubmit,
   pending = false,
+  providers = [],
+  socialLabels,
+  onProvider,
   defaultEmail = '',
   onCreateAccount,
   onForgotPassword,
@@ -69,6 +82,14 @@ export function SignInForm({
 
   return (
     <form className="w-auth-form" noValidate onSubmit={submit}>
+      {onProvider && socialLabels && (
+        <SocialSignIn
+          providers={providers}
+          labels={socialLabels}
+          onProvider={onProvider}
+          busy={pending ? labels.pending : undefined}
+        />
+      )}
       <div className="w-auth-form__fields">
         <Field
           label={labels.email}

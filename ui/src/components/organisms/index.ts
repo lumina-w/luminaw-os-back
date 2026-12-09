@@ -51,3 +51,9 @@ export type {
   RecoveryMethod,
   RecoveryVerification,
 } from '@/components/organisms/auth/password-recovery';
+export { SocialSignIn } from '@/components/organisms/auth/social-sign-in';
+export type {
+  SocialProvider,
+  SocialSignInLabels,
+  SocialSignInProps,
+} from '@/components/organisms/auth/social-sign-in';

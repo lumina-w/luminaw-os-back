@@ -90,6 +90,67 @@ export const SignUp: Story = {
   },
 };
 
+const allProviders = ['google', 'github', 'linkedin'] as const;
+
+/** Sign in with the optional identity providers: one, two or all three, in equal columns. */
+export const SignInWithProviders: Story = {
+  name: 'Sign in with providers',
+  render: ({ language }) => {
+    const copy = authCopy[language];
+    return (
+      <Surfaces>
+        {() => (
+          <AuthPanel
+            header={<Logo brand="lumina-w" src={luminaWIcon} />}
+            title={copy.titles.signIn}
+            description={copy.descriptions.signIn}
+          >
+            <SignInForm
+              labels={copy.signIn}
+              providers={allProviders}
+              socialLabels={copy.social}
+              onProvider={noop}
+              onSubmit={noop}
+              onForgotPassword={noop}
+              onCreateAccount={noop}
+            />
+          </AuthPanel>
+        )}
+      </Surfaces>
+    );
+  },
+};
+
+/** Sign up with the optional identity providers above the form. */
+export const SignUpWithProviders: Story = {
+  name: 'Sign up with providers',
+  render: ({ language }) => {
+    const copy = authCopy[language];
+    return (
+      <Surfaces>
+        {() => (
+          <AuthPanel
+            header={<Logo brand="lumina-w" src={luminaWIcon} />}
+            width="compact"
+            title={copy.titles.signUp}
+            description={copy.descriptions.signUp}
+          >
+            <SignUpForm
+              labels={copy.signUp}
+              terms={copy.terms}
+              providers={allProviders}
+              socialLabels={copy.social}
+              onProvider={noop}
+              onSubmit={noop}
+              onSignIn={noop}
+            />
+          </AuthPanel>
+        )}
+      </Surfaces>
+    );
+  },
+};
+
 /** The second step of a sign-in with an authenticator app. */
 export const TwoFactorCode: Story = {
   render: ({ language }) => {

@@ -674,6 +674,7 @@ screen of the flow but sign-in shares one width.
 | `CodeVerification` | Six-digit code: authenticator or email   | The code; `onResend` after a countdown |
 | `TwoFactorSetup`   | QR code, copyable key and the first code | The code                               |
 | `PasswordRecovery` | Two steps: verify, then a new password   | `onSendCode`, `onVerify`, `onReset`    |
+| `SocialSignIn`     | Google, GitHub or LinkedIn icon buttons  | `onProvider` with the provider         |
 
 Layout:
 
@@ -683,6 +684,10 @@ Layout:
 - Every other button spans the full width, stacked in a fixed order from top to bottom: primary,
   secondary, tertiary. A form never shows two buttons of the same tier side by side; a further
   action takes `ghost` (resend in the recovery) and sits with the control it acts on.
+- `SignInForm` and `SignUpForm` take optional identity providers (`providers`, `socialLabels`,
+  `onProvider`): any of Google, GitHub and LinkedIn, as centred icon buttons above the form, one
+  equal column each at every width, then an "or" divider. They are disabled while the form is
+  pending. The product starts the provider's OAuth flow in `onProvider`.
 - The instruction, QR code and key of `TwoFactorSetup` are centred; the QR image always sits on a
   light surface, so scanners read it in the dark theme.
 

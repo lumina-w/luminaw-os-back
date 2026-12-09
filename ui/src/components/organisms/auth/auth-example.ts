@@ -2,6 +2,7 @@ import type { CodeVerificationLabels } from '@/components/organisms/auth/code-ve
 import type { PasswordRecoveryLabels } from '@/components/organisms/auth/password-recovery';
 import type { SignInFormLabels } from '@/components/organisms/auth/sign-in-form';
 import type { SignUpFormLabels } from '@/components/organisms/auth/sign-up-form';
+import type { SocialSignInLabels } from '@/components/organisms/auth/social-sign-in';
 import type { TwoFactorSetupLabels } from '@/components/organisms/auth/two-factor-setup';
 
 /** Copy of every authentication screen in one language, as a product would pass it. */
@@ -25,6 +26,7 @@ export interface AuthCopy {
   signIn: SignInFormLabels;
   signUp: SignUpFormLabels;
   terms: string;
+  social: SocialSignInLabels;
   twoFactor: CodeVerificationLabels;
   twoFactorSetup: TwoFactorSetupLabels;
   emailCode: CodeVerificationLabels;
@@ -80,6 +82,14 @@ export const authCopy: Record<'en' | 'es', AuthCopy> = {
       passwordTooShort: (min) => `Use at least ${min} characters.`,
       passwordMismatch: 'The passwords do not match.',
       signIn: 'I already have an account',
+    },
+    social: {
+      providers: {
+        google: 'Continue with Google',
+        github: 'Continue with GitHub',
+        linkedin: 'Continue with LinkedIn',
+      },
+      divider: 'or with your email',
     },
     terms: 'I accept the terms of service and the privacy policy.',
     twoFactor: {
@@ -196,6 +206,14 @@ export const authCopy: Record<'en' | 'es', AuthCopy> = {
       passwordTooShort: (min) => `Usa al menos ${min} caracteres.`,
       passwordMismatch: 'Las contraseñas no coinciden.',
       signIn: 'Ya tengo una cuenta',
+    },
+    social: {
+      providers: {
+        google: 'Continuar con Google',
+        github: 'Continuar con GitHub',
+        linkedin: 'Continuar con LinkedIn',
+      },
+      divider: 'o con tu correo',
     },
     terms: 'Acepto los términos del servicio y la política de privacidad.',
     twoFactor: {

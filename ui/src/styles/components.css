@@ -4030,6 +4030,21 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--w-font-code-entry-letter-spacing);
   }
+  /* Identity providers: one equal column each at every width, icons centred, then the divider. */
+  .w-auth-social {
+    display: grid;
+    gap: var(--w-space-4);
+  }
+  .w-auth-social__providers {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--w-space-3);
+  }
+  .w-auth-social__providers .w-icon-button {
+    width: 100%;
+    justify-content: center;
+  }
   /* The instruction, the QR code and its key, centred. */
   .w-auth-scan {
     display: grid;

@@ -5,6 +5,11 @@ import { Button } from '@/components/atoms/button/button';
 import { Checkbox, Input, PasswordInput } from '@/components/atoms/form/form';
 import { Field } from '@/components/molecules/field/field';
 import { isEmail } from '@/components/organisms/auth/auth-utils';
+import {
+  SocialSignIn,
+  type SocialProvider,
+  type SocialSignInLabels,
+} from '@/components/organisms/auth/social-sign-in';
 
 export interface SignUpFormLabels {
   name: string;
@@ -37,6 +42,11 @@ export interface SignUpValues {
 
 export interface SignUpFormProps {
   labels: SignUpFormLabels;
+  /** Optional identity providers above the form, icon buttons in equal columns. */
+  providers?: readonly SocialProvider[];
+  /** Accessible names and divider text of the providers; required with `providers`. */
+  socialLabels?: SocialSignInLabels;
+  onProvider?: (provider: SocialProvider) => void;
   /** The product reports the outcome in a toast, outside the form. */
   onSubmit: (values: SignUpValues) => void;
   /** Shortest password accepted; keep it equal to the auth server's own rule. */
@@ -58,6 +68,9 @@ export function SignUpForm({
   terms,
   pending = false,
   onSignIn,
+  providers = [],
+  socialLabels,
+  onProvider,
 }: SignUpFormProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -87,6 +100,14 @@ export function SignUpForm({
 
   return (
     <form className="w-auth-form" noValidate onSubmit={submit}>
+      {onProvider && socialLabels && (
+        <SocialSignIn
+          providers={providers}
+          labels={socialLabels}
+          onProvider={onProvider}
+          busy={pending ? labels.pending : undefined}
+        />
+      )}
       <div className="w-auth-grid">
         <Field label={labels.name} placeholder={labels.namePlaceholder} required>
           {(control) => (

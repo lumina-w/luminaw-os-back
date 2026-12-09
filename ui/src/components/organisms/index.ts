@@ -61,3 +61,5 @@ export { PageHeader } from '@/components/organisms/page-header/page-header';
 export type { PageHeaderProps } from '@/components/organisms/page-header/page-header';
 export { StatGrid } from '@/components/organisms/stat-grid/stat-grid';
 export type { StatGridItem, StatGridProps } from '@/components/organisms/stat-grid/stat-grid';
+export { FilterToolbar } from '@/components/organisms/filter-toolbar/filter-toolbar';
+export type { FilterToolbarProps } from '@/components/organisms/filter-toolbar/filter-toolbar';

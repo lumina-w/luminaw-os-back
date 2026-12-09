@@ -1,6 +1,6 @@
 # Icons
 
-74 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
+108 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
 wavival.dev already used) except the `logo-platzi` mark. Standalone icons use the primary brand
 blue in every theme; icons inside buttons inherit the button's color.
 
@@ -34,43 +34,49 @@ blue in every theme; icons inside buttons inherit the button's color.
 
 ## Catalog
 
-| Icon                                                                                                                                      | Typical use                                  |
-| ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| `arrow-up`, `arrow-down`, `arrow-left`, `arrow-right`                                                                                     | Back to top, trend, previous, next, CTA      |
-| `arrow-bend-down-right`                                                                                                                   | Reply in a thread                            |
-| `arrow-square-out`                                                                                                                        | Link that opens another site                 |
-| `caret-down`                                                                                                                              | Dropdown and select trigger                  |
-| `caret-left`, `caret-right`                                                                                                               | Previous and next month in `DateInput`       |
-| `x`                                                                                                                                       | Close a dialog, menu or chip                 |
-| `list`                                                                                                                                    | Open the navigation menu                     |
-| `list-bullets`, `squares-four`                                                                                                            | List and grid view toggles                   |
-| `magnifying-glass`                                                                                                                        | Search                                       |
-| `plus`, `check`                                                                                                                           | Add, done                                    |
-| `copy`, `share-network`, `link`                                                                                                           | Copy, share, permalink                       |
-| `pencil-simple`                                                                                                                           | Write or edit                                |
-| `upload-simple`                                                                                                                           | Upload a file or photo                       |
-| `trash`                                                                                                                                   | Delete (with `tone="danger"`)                |
-| `sign-out`                                                                                                                                | Sign out                                     |
-| `gear`                                                                                                                                    | Settings                                     |
-| `house`                                                                                                                                   | Home entry of an app sidebar                 |
-| `translate`, `globe`                                                                                                                      | Language switch, web or SaaS                 |
-| `moon`, `sun`                                                                                                                             | Theme toggle                                 |
-| `bell`                                                                                                                                    | Notifications                                |
-| `envelope`, `mailbox`, `paper-plane-tilt`                                                                                                 | Email address, send email, submit a form     |
-| `chat-circle`                                                                                                                             | Comments, messages                           |
-| `user`, `users`, `user-plus`, `user-check`                                                                                                | Profile, team, follow, following             |
-| `bookmark-simple`, `bookmark-simple-fill`                                                                                                 | Save, saved                                  |
-| `heart`, `heart-fill`                                                                                                                     | Like, liked                                  |
-| `article`, `text-align-left`, `file-text`                                                                                                 | Blog, read more, document or custom work     |
-| `rss`, `hash`                                                                                                                             | Feed, tag                                    |
-| `calendar-blank`, `clock`                                                                                                                 | Date or booking, duration or reading time    |
-| `briefcase`, `calculator`                                                                                                                 | Services, quote                              |
-| `chart-line-up`, `coin`                                                                                                                   | Growth, pricing                              |
-| `shield-check`, `cpu`, `stack`, `compass`                                                                                                 | Security, technology, layers, strategy       |
-| `eye`, `eye-slash`, `wifi-slash`                                                                                                          | Shown, hidden, offline                       |
-| `arrows-clockwise`                                                                                                                        | Sync now, refresh                            |
-| `cloud-check`, `cloud-arrow-up`, `cloud-slash`, `cloud-warning`                                                                           | Synced, pending upload, offline, sync failed |
-| `logo-facebook`, `logo-github`, `logo-google`, `logo-instagram`, `logo-linkedin`, `logo-platzi`, `logo-tiktok`, `logo-whatsapp`, `logo-x` | Third-party marks                            |
+| Icon                                                                                                                                      | Typical use                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `arrow-up`, `arrow-down`, `arrow-left`, `arrow-right`                                                                                     | Back to top, trend, previous, next, CTA                   |
+| `arrow-bend-down-right`                                                                                                                   | Reply in a thread                                         |
+| `arrow-square-out`                                                                                                                        | Link that opens another site                              |
+| `caret-down`                                                                                                                              | Dropdown and select trigger                               |
+| `caret-left`, `caret-right`                                                                                                               | Previous and next month in `DateInput`                    |
+| `x`                                                                                                                                       | Close a dialog, menu or chip                              |
+| `list`                                                                                                                                    | Open the navigation menu                                  |
+| `list-bullets`, `squares-four`                                                                                                            | List and grid view toggles                                |
+| `magnifying-glass`                                                                                                                        | Search                                                    |
+| `plus`, `check`                                                                                                                           | Add, done                                                 |
+| `copy`, `share-network`, `link`                                                                                                           | Copy, share, permalink                                    |
+| `pencil-simple`                                                                                                                           | Write or edit                                             |
+| `upload-simple`                                                                                                                           | Upload a file or photo                                    |
+| `trash`                                                                                                                                   | Delete (with `tone="danger"`)                             |
+| `sign-out`                                                                                                                                | Sign out                                                  |
+| `gear`                                                                                                                                    | Settings                                                  |
+| `house`                                                                                                                                   | Home entry of an app sidebar                              |
+| `translate`, `globe`                                                                                                                      | Language switch, web or SaaS                              |
+| `moon`, `sun`                                                                                                                             | Theme toggle                                              |
+| `bell`                                                                                                                                    | Notifications                                             |
+| `envelope`, `mailbox`, `paper-plane-tilt`                                                                                                 | Email address, send email, submit a form                  |
+| `chat-circle`                                                                                                                             | Comments, messages                                        |
+| `user`, `users`, `user-plus`, `user-check`                                                                                                | Profile, team, follow, following                          |
+| `bookmark-simple`, `bookmark-simple-fill`                                                                                                 | Save, saved                                               |
+| `heart`, `heart-fill`                                                                                                                     | Like, liked                                               |
+| `article`, `text-align-left`, `file-text`                                                                                                 | Blog, read more, document or custom work                  |
+| `rss`, `hash`                                                                                                                             | Feed, tag                                                 |
+| `calendar-blank`, `clock`                                                                                                                 | Date or booking, duration or reading time                 |
+| `briefcase`, `calculator`                                                                                                                 | Services, quote                                           |
+| `chart-line-up`, `coin`                                                                                                                   | Growth, pricing                                           |
+| `shield-check`, `cpu`, `stack`, `compass`                                                                                                 | Security, technology, layers, strategy                    |
+| `eye`, `eye-slash`, `wifi-slash`                                                                                                          | Shown, hidden, offline                                    |
+| `arrows-clockwise`                                                                                                                        | Sync now, refresh                                         |
+| `cloud-check`, `cloud-arrow-up`, `cloud-slash`, `cloud-warning`                                                                           | Synced, pending upload, offline, sync failed              |
+| `dots-three`, `dots-three-vertical`, `caret-up`, `caret-up-down`, `minus`                                                                 | Row menu, more actions, sort, collapse                    |
+| `funnel`, `sliders-horizontal`, `columns`, `table`, `list-checks`, `kanban`                                                               | Filters, settings, column picker, table, checklist, board |
+| `info`, `check-circle`, `warning`, `warning-circle`, `x-circle`                                                                           | Info, success, warning, error, failed state               |
+| `chart-bar`, `currency-dollar`, `target`, `rocket`, `lightning`, `sparkle`, `star`                                                        | Charts, money, goals, launch, speed, AI, rating           |
+| `paperclip`, `quotes`, `image`, `tag`, `download-simple`, `export`, `play`                                                                | Attachment, quote, image, label, download, export, play   |
+| `arrow-counter-clockwise`, `lock`, `phone`, `map-pin`                                                                                     | Undo, locked, call, place                                 |
+| `logo-facebook`, `logo-github`, `logo-google`, `logo-instagram`, `logo-linkedin`, `logo-platzi`, `logo-tiktok`, `logo-whatsapp`, `logo-x` | Third-party marks                                         |
 
 ## Migration from each product
 

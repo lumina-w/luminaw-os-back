@@ -1,6 +1,6 @@
 # Lúmina W internal documentation
 
-Internal company documentation of Lúmina W (business model, commercial, brand, product, roadmap,
+Internal company documentation of Lúmina W (business model, commercial, brand, product,
 status, git flow, dev agent and the map of organization secrets), moved verbatim (Spanish, as
 written) from the public `lumina-w/luminaw-docs` repository on 2026-12-04. `luminaw-docs` now only
 holds public documentation.
@@ -18,4 +18,4 @@ holds public documentation.
   code does not contradict and never changes `[DECISIÓN]` lines, prices or editorial rules.
   `commercial` is bounded (only features per plan, limits, verified URLs and code contradictions
   change); protected docs are never edited, only reported.
-- Product documentation is in `../products/<product>/`.
+- Product documentation is in `/docs/products/<product>/`.

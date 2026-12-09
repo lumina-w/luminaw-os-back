@@ -8,7 +8,7 @@ Cómo devolver producción a una versión estable anterior cuando un release a
 > una persona desde la UI de GitHub. Lo único automático es el deploy que
 > dispara cualquier push a `main` (ver "Qué pasa en el VPS").
 
-> Última actualización: 2026-12-07. Procedimiento verificado el 2026-09-18 contra `origin/main`; referencias (workflows, checks requeridos, `deploy.sh`, host del VPS) re-verificadas el 2026-09-26 contra `origin/dev` (back `a51ef5e`, front `1171c65`) y de nuevo el 2026-12-06 contra `dev` (back `f4e85bc`, front `928c355`). Lo que cambió en `dev` (deploy por digest desde el runner `terracore-vps`, nginx detrás del edge compartido) no está verificado en `stg` ni en `main`: hasta que llegue ahí, `main` puede seguir con el procedimiento anterior.
+> Última actualización: 2026-12-08 (versión de `engineering-standards` actualizada). Procedimiento verificado el 2026-09-18 contra `origin/main`; referencias (workflows, checks requeridos, `deploy.sh`, host del VPS) re-verificadas el 2026-09-26 contra `origin/dev` (back `a51ef5e`, front `1171c65`) y de nuevo el 2026-12-06 contra `dev` (back `f4e85bc`, front `928c355`). Lo que cambió en `dev` (deploy por digest desde el runner `terracore-vps`, nginx detrás del edge compartido) no está verificado en `stg` ni en `main`: hasta que llegue ahí, `main` puede seguir con el procedimiento anterior.
 
 > **Bloqueo posiblemente parcial.** `automerge-dev.yml` arma el
 > auto-merge con el secret `PROMOTE_TOKEN` (según `CLAUDE.md` del back).
@@ -20,8 +20,8 @@ Cómo devolver producción a una versión estable anterior cuando un release a
 > merges" puede no ocurrir solo, y que el merge del PR `revert/* -> dev` lo
 > tendrá que hacer una persona una vez los checks requeridos estén en verde.
 > Los nombres de esos checks cambiaron: varios workflows son llamadores
-> de workflows compartidos (hoy `lumina-w/engineering-standards`, `@v1.14.1` en
-> el back y el front) y el check se reporta como `"<job llamador> /
+> de workflows compartidos (hoy `lumina-w/engineering-standards`, `@v1.15.7` en
+> el back, el front y page) y el check se reporta como `"<job llamador> /
 > <nombre del job>"` (ver "Los PRs y los merges").
 
 ## Resumen
@@ -284,7 +284,7 @@ Mismo procedimiento en los dos repos. Cambia solo la carpeta.
 
 ```bash
 # LOCAL
-cd ~/Projects/luminaw/terracore/terracore-back     # o terracore-front
+cd ~/Projects/luminaw/products/terracore/terracore-back     # o terracore-front
 git status --porcelain                              # debe salir vacío
 git fetch --all --prune --tags
 
@@ -327,7 +327,7 @@ Son tres PRs, en este orden:
    `origin/dev` a la rama `revert/*`, vuelve a hacer push y espera otra ronda
    de CI. `automerge-dev.yml` es hoy un llamador de
    `lumina-w/engineering-standards/.github/workflows/automerge-dev.yml`
-   (`@v1.14.1` en el back y en el front) y arma el merge con
+   (`@v1.15.7` en el back, el front y page) y arma el merge con
    `PROMOTE_TOKEN`: si el secret falta, el job falla y el PR queda abierto (ver
    el bloqueo al inicio del documento).
 2. **`dev -> stg`.** `promote-dev-to-stg.yml` lo abre y mergea solo a las
@@ -352,8 +352,8 @@ verificado** (es configuración de GitHub).
 > `promote-dev-to-stg.yml`, el job de gitleaks de `ci.yml`/`security.yml` y
 > CodeQL pasaron a ser llamadores delgados de workflows compartidos (entonces
 > `lumina-w/agents/.github/workflows/*@v4`; en `dev`, de
-> `lumina-w/engineering-standards/.github/workflows/*`, `@v1.14.1` en el back y
-> en el front).
+> `lumina-w/engineering-standards/.github/workflows/*`, `@v1.15.7` en el back, el front y page
+> en el front y page).
 > El nombre de check que reporta GitHub cambió a `"<job llamador> / <nombre del
 > job>"` (por ejemplo `gitleaks / Secret scan (gitleaks)`). Si branch protection
 > todavía apunta a los nombres viejos, el check requerido nunca se satisface y
@@ -587,4 +587,4 @@ Si la versión cambió, no hagas rollback de código del front: corrige hacia
 adelante.
 
 ---
-*Sincronizado: 2026-12-07 | Commits revisados: terracore-back fcc2e33, terracore-front 6454b79, terracore-page a6d95cc*
+*Sincronizado: 2026-12-08 | Commits revisados: terracore-back ac9157e, terracore-front 413d810, terracore-page 0d20e4b*

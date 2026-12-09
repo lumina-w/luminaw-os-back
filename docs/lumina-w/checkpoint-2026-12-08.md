@@ -1,6 +1,6 @@
 # Lúmina W - Checkpoint
 
-> Última actualización: 2026-12-07
+> Última actualización: 2026-12-08
 > Copia del checkpoint de cada repo fuente, generada por el sync. Si difiere, manda el del repo.
 
 ## blog-w
@@ -149,20 +149,21 @@ Fuente: `.claude/CHECKPOINT.md` en `dev`.
 
 ## Current state
 
-- Branch `chore/adopt-engineering-standards-v1-0-0`, PR into `dev` for issue #148 (adopt engineering-standards v1.0.0).
-- `make lint`, `ruff format . --check`, `makemigrations --check --dry-run` clean; 581 tests passing.
+- Branch `docs/adopt-engineering-standards-v1-7-0`, PR into `dev` for issue #164 (adopt engineering-standards v1.7.0).
+- `ruff check .`, `ruff format . --check`, `makemigrations --check --dry-run` clean; 581 tests passing.
 
 ## What this change did
 
-- Recopied `.claude/shared-git-flow.md` from engineering-standards v1.0.0 (`docs/claude-git-flow.md`, identical in v1.0.1). It now describes the `lumina-w-automerge` App instead of `PROMOTE_TOKEN`.
-- `docs/DEPLOYMENT.md`: dropped `DEV_STANDARDS_DEPLOY_KEY` (unused since 0.27.0, undeclared in 1.0.0) and documented `AUTOMERGE_APP_PRIVATE_KEY`.
+- Added `CONTRIBUTING.md` (the repo had none) from `templates/docs/CONTRIBUTING.md` of engineering-standards v1.7.0. The "Branches and commits" section is copied unchanged; Setup, Making a change, Checks and Review are filled in for this repo (base `dev`, the four `ci.yml` gate checks, no CODEOWNERS yet).
+- The table of contents was written by hand to match the headings; `docs_toc.py --fix` could not be run by the dev agent.
 
 ## Pending
 
-- Adoption steps 1 and 2 (caller secrets) are done in PR #149 (`propagate-release.yml`, refs to v1.0.1), which must merge for the workflows to match the recopied docs. They cannot land apart from the ref bump: v0.36.0 promotion still needs `PROMOTE_TOKEN`.
-- `shared-release-main-only.yml` / `RELEASE_APP_PRIVATE_KEY`: does not apply (flow repo with `dev`).
-- Owner: make sure the `AUTOMERGE_APP_PRIVATE_KEY` secret (and the `AUTOMERGE_APP_CLIENT_ID` variable) reach this repo; then delete `DEV_STANDARDS_DEPLOY_KEY` and `PROMOTE_TOKEN`.
-- Not adopted yet: `update-behind-prs.yml` from v0.36.0 (outside this issue).
+- Run `docs_toc.py CONTRIBUTING.md` once to confirm the table of contents (expected no change).
+- `docs / toc` check from the template is not listed: this repo has no docs TOC workflow yet.
+- Workflow refs to v1.7.0 are upgraded separately in PR #163.
+- Owner: make sure the `AUTOMERGE_APP_PRIVATE_KEY` secret (and the `AUTOMERGE_APP_CLIENT_ID` variable) reach this repo; then delete `DEV_STANDARDS_DEPLOY_KEY` and `PROMOTE_TOKEN` (from #148).
+- Not adopted yet: `update-behind-prs.yml` from v0.36.0.
 - Phase 2 fridge matcher still planned.
 
 ## okroot-front
@@ -172,27 +173,26 @@ Fuente: `.claude/CHECKPOINT.md` en `dev`.
 # Checkpoint
 
 ## Current state
-- Branch `chore/adopt-engineering-standards-v1-0-0`, based on `dev` at 3820fbf (engineering-standards v0.36.0, #140).
+- Branch `docs/adopt-engineering-standards-v1-7-0`, based on `dev` at bf74692 (engineering-standards v1.6.0, #155).
 - UI runs on OKroot design system v2.0 (`docs/DESIGN-SYSTEM.md`).
 - Four gates green locally: typecheck, lint, test (64 files, 337 tests), build.
 
-## What this change did (issue #143)
-- Recopied `.claude/shared-git-flow.md` byte-for-byte from `docs/claude-git-flow.md` of
-  `lumina-w/engineering-standards` v1.0.0 (identical in v1.0.1). It now describes the
-  `lumina-w-automerge` and `lumina-w-release` GitHub Apps instead of `PROMOTE_TOKEN`, and drops the
-  old local "Canonical source" header comment that the canonical file does not carry.
-- Workflow secret changes (adoption steps 1 and 2) are not in this change: PR #144
-  (`ci(ci): use engineering-standards v1.0.1`) already drops `DEV_STANDARDS_DEPLOY_KEY` from
-  `commit-lint.yml` and `pr-title.yml` and replaces `PROMOTE_TOKEN` with `AUTOMERGE_APP_PRIVATE_KEY`
-  in `promote-dev-to-stg.yml`. `automerge-dev.yml` uses `secrets: inherit`, so it needs no edit.
-  `shared-release-main-only.yml` is not used here (flow repo, not main-only).
+## What this change did (issue #159)
+- Added `CONTRIBUTING.md`, created from `templates/docs/CONTRIBUTING.md` of
+  `lumina-w/engineering-standards` because the repo had none. The "Branches and commits" section is
+  copied unchanged; the other sections are filled with this repo's values (base `dev`, the CI check
+  names from `ci.yml`, `pr-title.yml`, `validate-pr-base.yml` and the gitleaks job).
+- The table of contents was written by hand in the exact `docs_toc.py` format: the agent could not run
+  `docs_toc.py --fix` in its sandbox.
+- The template's `docs / toc` check row was left out: this repo has no docs TOC workflow.
+- Workflow ref upgrade to v1.7.0 is handled separately in PR #158.
 
 ## Pending
-- Merge PR #144 (breaking upgrade, waits for owner review); until then the callers still pass the
-  removed secrets to the v0.36.0 workflows, which is fine.
-- Owner: make sure the `AUTOMERGE_APP_PRIVATE_KEY` secret is available to this repo.
+- Run `python3 docs_toc.py CONTRIBUTING.md` (check mode) to confirm the hand-written TOC.
+- If a `docs / toc` check is added to CI later, add it to the table in `CONTRIBUTING.md`.
 - Previous pending items (issue #60): visual check of bottom nav on a real device; confirm with product
   that the nav stays hidden on onboarding and auth screens.
+- Owner: make sure the `AUTOMERGE_APP_PRIVATE_KEY` secret is available to this repo.
 
 ## okroot-page
 

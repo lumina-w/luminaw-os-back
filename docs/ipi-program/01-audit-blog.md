@@ -19,7 +19,7 @@ Phase: read-only integration audit for Lumina OS. Audited ref: `origin/main` of 
 
 | Repo | Ref audited | What it is |
 |---|---|---|
-| `blog-w` (`/home/wavival/Projects/luminaw/luminaw/blog-w`) | `origin/main` @ `255ce99` (2026-11-12, "promote stg to main") | Bilingual (es/en) community blog at `blog.luminaw.co`: accounts, curated posts, comments, likes, saves, follows, newsletter, admin panel. Main focus. |
+| `blog-w` (`/home/wavival/Projects/luminaw/company/blog-w`) | `origin/main` @ `255ce99` (2026-11-12, "promote stg to main") | Bilingual (es/en) community blog at `blog.luminaw.co`: accounts, curated posts, comments, likes, saves, follows, newsletter, admin panel. Main focus. |
 | `luminaw-page` | `origin/main` @ `fe65b98` (2026-12-01) | Astro corporate site `luminaw.co` with one Vercel Function for the contact form and the shared `public.leads` DDL. Context only. |
 | `luminaw-docs` | `origin/main` @ `0b1d554` (2026-12-01) | Organization docs (context, changelog, roadmap, secrets inventory). Context only. |
 

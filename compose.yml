@@ -1,45 +1,80 @@
-# luminaw-os-back in `local` and `dev` (container dependencies and environment
+# luminaw-os-back in `local` and `dev` (environment and container dependencies
 # standards, engineering-standards). Start it with
-#   PYTHON_VERSION=$(cat .python-version) NODE_VERSION=$(cat .nvmrc) \
-#     docker compose --env-file .env.local up --build
-# The api service runs the `dev` stage of Dockerfile: the source is
-# bind-mounted for live reload and the virtualenv stays in /opt/venv inside
-# the image, so a pyproject.toml or uv.lock change needs a rebuild. The
-# database matches the deployed one (PostgreSQL 18). deploy/app/compose.yml
-# stays the way to run the production image.
-name: luminaw-os-back
+#   docker compose --env-file .env.local up --build     # local (work branches)
+#   docker compose --env-file .env.dev up --build       # dev (the dev branch)
+# Every value comes from that env file, which has exactly the variables of
+# .env.example. Ports and hostnames are the registry's (rules/environments.json,
+# product `os`): api.os.localhost:8001, db.os.localhost:55410 and
+# mail.os.localhost:55412, published on loopback only. The api and worker run
+# the `dev` stage of Dockerfile with the source bind-mounted; the virtualenv
+# stays in /opt/venv inside the image, so a pyproject.toml or uv.lock change
+# needs a rebuild. `migrate` applies migrations and runs `seed` before the
+# api and the worker start. Each environment keeps its own database volume, so `local`
+# and `dev` never share data; `docker compose down -v` drops it and
+# `python manage.py seed` refills it. deploy/app/compose.yml runs stg and prod.
+name: os-api
+
+x-app: &app
+  build:
+    context: .
+    target: dev
+    args:
+      PYTHON_VERSION: ${PYTHON_VERSION:?set PYTHON_VERSION in the env file}
+      NODE_VERSION: ${NODE_VERSION:?set NODE_VERSION in the env file}
+  env_file: .env.${APP_ENV:?pass --env-file .env.local or .env.dev}
+  environment:
+    TZ: America/Bogota
+  volumes:
+    - .:/app
+  networks:
+    - product
+  depends_on:
+    db:
+      condition: service_healthy
+    mailpit:
+      condition: service_healthy
+    migrate:
+      condition: service_completed_successfully
 
 services:
-  api:
-    build:
-      context: .
-      target: dev
-      args:
-        PYTHON_VERSION: ${PYTHON_VERSION:?set PYTHON_VERSION from .python-version}
-        NODE_VERSION: ${NODE_VERSION:?set NODE_VERSION from .nvmrc}
-    command: python manage.py runserver 0.0.0.0:8001
-    env_file: .env.local
-    environment:
-      DATABASE_URL: postgresql://luminaw_os:luminaw_os@db:5432/luminaw_os
-    volumes:
-      - .:/app
-    # luminaw-os-front's Compose project joins this network and proxies /api
-    # to the role hostname, which DJANGO_ALLOWED_HOSTS already accepts.
-    networks:
-      default:
-        aliases:
-          - luminaw-os-back.localhost
-    ports:
-      - "127.0.0.1:8001:8001"
+  # Applies migrations once per `up`, before the api and the worker start, then
+  # makes sure the seeded owner exists (seed is idempotent and only runs here) and
+  # moves each seeded source to its product stack when one is up on os-net.
+  migrate:
+    <<: *app
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed && python manage.py connect_local_producers"
     depends_on:
       db:
         condition: service_healthy
+
+  api:
+    <<: *app
+    command: python manage.py runserver 0.0.0.0:8001
+    ports:
+      - "127.0.0.1:8001:8001"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8001/api/v1/health/', headers={'Host': 'localhost'}), timeout=4)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8001/api/v1/health/', headers={'Host': 'api.os.localhost'}), timeout=4)"]
       interval: 15s
       timeout: 5s
       retries: 5
       start_period: 30s
+
+  # The procrastinate job queue worker, as in production (deploy/app/compose.production.yml).
+  worker:
+    <<: *app
+    command: python manage.py procrastinate worker --queues sync,work
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, sys; sys.exit(0 if any(open(f'/proc/{p}/cmdline', 'rb').read().find(b'procrastinate') >= 0 for p in os.listdir('/proc') if p.isdigit() and p != str(os.getpid())) else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   db:
     image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
@@ -47,13 +82,39 @@ services:
       POSTGRES_DB: luminaw_os
       POSTGRES_USER: luminaw_os
       POSTGRES_PASSWORD: luminaw_os
+      TZ: America/Bogota
+      PGTZ: America/Bogota
     volumes:
       - db-data:/var/lib/postgresql
+    networks:
+      - product
+    ports:
+      - "127.0.0.1:55410:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U luminaw_os -d luminaw_os"]
       interval: 5s
       timeout: 5s
       retries: 10
 
+  mailpit:
+    image: axllent/mailpit@sha256:757f22b56c1da03570afdb3d259effe5091018008a81bbedc8158cee7e16fdbc
+    environment:
+      TZ: America/Bogota
+      MP_UI_BIND_ADDR: 0.0.0.0:55412
+    networks:
+      - product
+    ports:
+      - "127.0.0.1:55412:55412"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+networks:
+  product:
+    name: os-net
+
 volumes:
   db-data:
+    name: os-api-${APP_ENV}-db-data

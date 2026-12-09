@@ -2,15 +2,15 @@
   "sources": {
     "terracore-back": {
       "branch": "dev",
-      "sha": "fcc2e336b478cd8ea45956eaa21af33ed803cbf1"
+      "sha": "ac9157e95963ddc93535294c85bf026cdd96dfe9"
     },
     "terracore-front": {
       "branch": "dev",
-      "sha": "6454b7973bcfed05b613aa590d58a7e625899bc3"
+      "sha": "413d810673fa288167cb7c37ceeea650cd1e8273"
     },
     "terracore-page": {
       "branch": "dev",
-      "sha": "a6d95ccf1885664df7735080effa5dbc3716e739"
+      "sha": "0d20e4b4b213e033d1b7200dde02a5c38f7c4a18"
     }
   }
 }

@@ -47,7 +47,8 @@ export function ensureClientDirectives(srcDir, distDir) {
     if (!hasClientDirective(readFileSync(source, 'utf8'))) continue;
     const built = join(distDir, relative(srcDir, source).replace(/\.tsx?$/, '.js'));
     if (!existsSync(built)) {
-      throw new Error(`${relative(process.cwd(), source)} is a client module but ${built} was not built`);
+      const name = relative(process.cwd(), source);
+      throw new Error(`${name} is a client module but ${built} was not built`);
     }
     const code = readFileSync(built, 'utf8');
     if (!hasClientDirective(code)) writeFileSync(built, `'use client';\n${code}`);

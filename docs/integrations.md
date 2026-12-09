@@ -42,6 +42,18 @@ Adding a product needs no new code when it implements contract 1.x: a `ProductSo
 
 Credentials are never stored in a model. The signing key is one per Lúmina OS environment, in the platform secret store (`INTEGRATIONS_SIGNING_KEY`, `INTEGRATIONS_SIGNING_KEY_ID`); each assertion is bound to one product and environment through `aud=<product>:<env>`, so a token for one producer is refused by every other. The panel has no route that calls a producer or edits a destination: sources are edited only in Django admin, by staff accounts with the model's change permission.
 
+### Local product stacks
+
+Local and dev hold fictitious data only, so a source pulls a product stack running on the same machine, never a real one. The seed creates every source as a replica (`os_ui/seed_data/growth.py`) on `https://api.<slug>.example.com`; `python manage.py connect_local_producers`, which the compose `migrate` service runs after `seed`, then checks each source:
+
+| Situation | Result |
+|---|---|
+| `<slug>-api` resolves on `os-net` and is in `INTEGRATIONS_ALLOWED_HOSTS` | The replica rows of that source are deleted, `base_url` and `catalog_base_url` move to `http://<slug>-api:8000/internal/...`, cursors reset and a full reconciliation is requested |
+| Already on its alias | Nothing changes, so synced rows survive every `up` |
+| The alias does not resolve, or is not allowed | The seeded replica stays |
+
+It refuses to run outside `local` and `dev`. Mikairo joins `os-net` with its `docker-compose.os.yml` overlay and fills its own fictitious accounts with `seed_commercial_demo` (mikairo-back `docs/environment.md`, "Local Lúmina OS integration"). The signing key comes from `.env.integration.json`, read only with `DEBUG` (`config/settings.py`), and the product's `INTERNAL_COMMERCIAL_PUBLIC_KEYS` takes the entry `python manage.py integrations_signing_key` prints.
+
 ## Data dictionary
 
 All replica tables are keyed by `source` plus the producer's identifier; email is never an identifier, and accounts of different products are never merged.

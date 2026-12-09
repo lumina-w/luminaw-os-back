@@ -38,7 +38,7 @@ Lúmina W Landing Page: marketing site of the Lúmina W software studio.
 
 <!-- tocstop -->
 
-Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md](./DESIGN.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [docs/ROADMAP.md](./docs/ROADMAP.md)
+Related docs: [CLAUDE.md](./CLAUDE.md) · [AGENTS.md](./AGENTS.md) · [DESIGN.md](./DESIGN.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [docs/roadmap.md](./docs/roadmap.md)
 
 ## Stack
 
@@ -236,7 +236,7 @@ The Cookies policy at `/cookies` documents this exact behavior, update both if y
 
 ## Roadmap / known gaps
 
-Pending work, decisions and known gaps live in [docs/ROADMAP.md](docs/ROADMAP.md).
+Pending work, decisions and known gaps live in [docs/roadmap.md](docs/roadmap.md).
 
 ## Contributing
 

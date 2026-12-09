@@ -17,7 +17,7 @@ sources:
 docs:
   # Carpeta de estos docs dentro de luminaw-os-back.
   dir: docs/products/terracore
-  managed: [context, status, roadmap, data-model, product, changelog, checkpoint, design, rollback-main, commercial]
+  managed: [context, status, data-model, product, changelog, checkpoint, design, rollback-main, commercial]
   # Solo se cambia lo que depende del código (funcionalidades por plan, límites, URLs, contradicciones).
   bounded: [commercial]
   protected: [business-model, brand]

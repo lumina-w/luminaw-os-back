@@ -662,7 +662,9 @@ Organisms for every signed-out screen. They hold the form state and validation o
 calls its auth service in the callbacks, passes `pending` and the step it is on, reports every
 outcome in a toast outside the form, and supplies every label (the library has no copy of its
 own). Each one goes inside `AuthPanel`, the centred card with the page heading (`level 1`), an
-optional description, header (a logo) and footer; `width="compact"` fits forms with two columns.
+optional description, header (a logo) and footer; `width="compact"` is the standard width for
+forms with two columns and for the code screens (`CodeVerification`, `TwoFactorSetup`), so every
+screen of the flow but sign-in shares one width.
 
 | Organism           | Screen                                   | Calls back with                        |
 | ------------------ | ---------------------------------------- | -------------------------------------- |
@@ -695,7 +697,6 @@ Behaviour:
   method select is hidden. The email method sends the code first, then opens the code input. Blocks
   open and close with an eased height and opacity transition (`--w-duration-moderate`,
   `--w-easing-standard`), off under reduced motion.
-- The Storybook story "Complete flow" wires every screen together with fake answers.
 
 ```tsx
 <AuthPanel title={t.signIn} description={t.signInHint}>

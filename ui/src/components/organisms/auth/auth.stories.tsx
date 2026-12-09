@@ -1,7 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState, type ReactNode } from 'react';
-import { Button } from '@/components/atoms/button/button';
-import { Checkbox } from '@/components/atoms/form/form';
+import type { ReactNode } from 'react';
 import { authCopy, exampleQrCode, exampleSecret } from '@/components/organisms/auth/auth-example';
 import { AuthPanel } from '@/components/organisms/auth/auth-panel';
 import { CodeVerification } from '@/components/organisms/auth/code-verification';
@@ -92,7 +90,11 @@ export const TwoFactorCode: Story = {
     return (
       <Surfaces>
         {() => (
-          <AuthPanel title={copy.titles.twoFactor} description={copy.descriptions.twoFactor}>
+          <AuthPanel
+            width="compact"
+            title={copy.titles.twoFactor}
+            description={copy.descriptions.twoFactor}
+          >
             <CodeVerification labels={copy.twoFactor} onSubmit={noop} onAlternative={noop} />
           </AuthPanel>
         )}
@@ -110,6 +112,7 @@ export const TwoFactorSetupStory: Story = {
       <Surfaces>
         {() => (
           <AuthPanel
+            width="compact"
             title={copy.titles.twoFactorSetup}
             description={copy.descriptions.twoFactorSetup}
           >
@@ -133,7 +136,11 @@ export const EmailCode: Story = {
     return (
       <Surfaces>
         {() => (
-          <AuthPanel title={copy.titles.emailCode} description={copy.descriptions.emailCode}>
+          <AuthPanel
+            width="compact"
+            title={copy.titles.emailCode}
+            description={copy.descriptions.emailCode}
+          >
             <CodeVerification
               labels={copy.emailCode}
               onSubmit={noop}
@@ -202,160 +209,4 @@ export const PasswordRecoveryReset: Story = {
       </Surfaces>
     );
   },
-};
-
-type Screen = 'sign-in' | 'two-factor' | 'setup' | 'sign-up' | 'email-code' | 'recovery' | 'done';
-
-/**
- * Every flow wired together with fake answers: any password signs in, any six digits verify.
- * Sign in goes to the authenticator code (or to linking the app when "first sign-in" is on),
- * sign up to the email code, and the recovery through its two steps back to sign in.
- */
-function Flow({ language }: Args) {
-  const copy = authCopy[language];
-  const [screen, setScreen] = useState<Screen>('sign-in');
-  const [firstSignIn, setFirstSignIn] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [recoveryStep, setRecoveryStep] = useState<'verify' | 'reset'>('verify');
-  const [codeSentAt, setCodeSentAt] = useState<number | null>(null);
-
-  function after(next: () => void) {
-    setPending(true);
-    setTimeout(() => {
-      setPending(false);
-      next();
-    }, 700);
-  }
-
-  const panels: Record<Screen, ReactNode> = {
-    'sign-in': (
-      <AuthPanel
-        title={copy.titles.signIn}
-        description={copy.descriptions.signIn}
-        footer={
-          <Checkbox
-            checked={firstSignIn}
-            onChange={(event) => setFirstSignIn(event.target.checked)}
-          >
-            {language === 'es'
-              ? 'Simular el primer inicio de sesión (sin app vinculada)'
-              : 'Simulate the first sign-in (no app linked yet)'}
-          </Checkbox>
-        }
-      >
-        <SignInForm
-          labels={copy.signIn}
-          pending={pending}
-          onSubmit={() => after(() => setScreen(firstSignIn ? 'setup' : 'two-factor'))}
-          onForgotPassword={() => {
-            setRecoveryStep('verify');
-            setCodeSentAt(null);
-            setScreen('recovery');
-          }}
-          onCreateAccount={() => setScreen('sign-up')}
-        />
-      </AuthPanel>
-    ),
-    'two-factor': (
-      <AuthPanel title={copy.titles.twoFactor} description={copy.descriptions.twoFactor}>
-        <CodeVerification
-          labels={copy.twoFactor}
-          pending={pending}
-          onSubmit={() => after(() => setScreen('done'))}
-          onAlternative={() => setScreen('sign-in')}
-        />
-      </AuthPanel>
-    ),
-    setup: (
-      <AuthPanel title={copy.titles.twoFactorSetup} description={copy.descriptions.twoFactorSetup}>
-        <TwoFactorSetup
-          labels={copy.twoFactorSetup}
-          qrCode={exampleQrCode}
-          secret={exampleSecret}
-          pending={pending}
-          onSubmit={() => after(() => setScreen('done'))}
-        />
-      </AuthPanel>
-    ),
-    'sign-up': (
-      <AuthPanel width="compact" title={copy.titles.signUp} description={copy.descriptions.signUp}>
-        <SignUpForm
-          labels={copy.signUp}
-          terms={copy.terms}
-          pending={pending}
-          onSubmit={() =>
-            after(() => {
-              setCodeSentAt(Date.now());
-              setScreen('email-code');
-            })
-          }
-          onSignIn={() => setScreen('sign-in')}
-        />
-      </AuthPanel>
-    ),
-    'email-code': (
-      <AuthPanel title={copy.titles.emailCode} description={copy.descriptions.emailCode}>
-        <CodeVerification
-          labels={copy.emailCode}
-          pending={pending}
-          resendAvailableAt={codeSentAt === null ? null : codeSentAt + 60_000}
-          onResend={() => setCodeSentAt(Date.now())}
-          onSubmit={() => after(() => setScreen('setup'))}
-        />
-      </AuthPanel>
-    ),
-    recovery: (
-      <AuthPanel
-        width="compact"
-        title={copy.titles.recovery}
-        description={copy.descriptions.recovery}
-      >
-        <PasswordRecovery
-          labels={copy.recovery}
-          step={recoveryStep}
-          codeSentAt={codeSentAt}
-          sending={pending && recoveryStep === 'verify' && codeSentAt === null}
-          verifying={pending && recoveryStep === 'verify' && codeSentAt !== null}
-          saving={pending && recoveryStep === 'reset'}
-          onSendCode={() => after(() => setCodeSentAt(Date.now()))}
-          onVerify={() => after(() => setRecoveryStep('reset'))}
-          onReset={() => after(() => setScreen('sign-in'))}
-          onCancel={() => setScreen('sign-in')}
-          onLostAccess={noop}
-        />
-      </AuthPanel>
-    ),
-    done: (
-      <AuthPanel
-        title={language === 'es' ? 'Sesión iniciada' : 'Signed in'}
-        description={
-          language === 'es'
-            ? 'Aquí el producto abre su primera pantalla.'
-            : 'The product opens its first screen here.'
-        }
-      >
-        <div className="w-auth-actions">
-          <Button
-            type="button"
-            variant="secondary"
-            icon="sign-out"
-            onClick={() => setScreen('sign-in')}
-          >
-            {language === 'es' ? 'Volver a empezar' : 'Start again'}
-          </Button>
-        </div>
-      </AuthPanel>
-    ),
-  };
-
-  return (
-    <div className="grid min-h-dvh place-items-center bg-canvas p-6" data-surface="light">
-      {panels[screen]}
-    </div>
-  );
-}
-
-export const CompleteFlow: Story = {
-  name: 'Complete flow',
-  render: (args) => <Flow {...args} />,
 };

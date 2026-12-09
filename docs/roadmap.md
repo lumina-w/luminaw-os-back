@@ -157,9 +157,9 @@ date; agents cannot read secrets or the hosts, so the owner confirms them.
 ### Standards across repositories
 
 - [ ] Run the standards adoption audit (as of 2026-12-07) on the repositories
-  it skipped: `wavival-coding-config`, `.github`, `agents`,
-  `engineering-standards`, `w-ui`, and the personal `wavival/wavival.dev` and
-  `wavival/nullbreach`. Each finding goes to that repository's roadmap
+  it skipped: `.github`, `agents`,
+  `engineering-standards`, `w-ui`, and the personal `wavival/wavival.dev`,
+  `wavival/nullbreach` and `wavival/wavival-coding-config`. Each finding goes to that repository's roadmap
   (`mikairo-ui` already records its own). Waits on: Claude.
 - [ ] Require `ci / gate` in branch protection of every repository that adopts
   `test-image-target`, through repo-sync. Waits on: each adoption.

@@ -13,6 +13,7 @@ The phased plan of the business operating system (governance, virtual office, AI
   - [Constraints](#constraints)
 - [Open work](#open-work)
   - [Promotion to production](#promotion-to-production)
+  - [Waiting on the owner's review](#waiting-on-the-owners-review)
   - [Environments and sample data](#environments-and-sample-data)
   - [Offline sync](#offline-sync)
   - [Notifications](#notifications)
@@ -20,6 +21,10 @@ The phased plan of the business operating system (governance, virtual office, AI
   - [Email sales agent](#email-sales-agent)
   - [Orchestrator and agent hierarchy](#orchestrator-and-agent-hierarchy)
   - [Knowledge (RAG)](#knowledge-rag)
+- [Organization and owner](#organization-and-owner)
+  - [GitHub organization](#github-organization)
+  - [Standards across repositories](#standards-across-repositories)
+  - [Hosts and runners](#hosts-and-runners)
 - [Engineering standards adoption (audit 2026-12-07)](#engineering-standards-adoption-audit-2026-12-07)
   - [2. Enforcement layers](#2-enforcement-layers)
   - [3. Path standard](#3-path-standard)
@@ -121,6 +126,64 @@ Phases in [rag-roadmap.md](/docs/rag-roadmap.md); phases 0 and 1 merged in `dev`
 - [ ] Load them in production and run the baseline: `python manage.py load_eval_cases <csv>` and `python manage.py evaluate_knowledge --full`. Waits on: the questions and production deploy.
 - [ ] Classify the entries the sync does not label (`?unclassified=true`, alert `knowledge-unclassified`). Waits on: the owner.
 - [ ] Phases 2 to 6 (live data tools, router, verified answers, hybrid search with Voyage `voyage-4`, operation). Waits on: Claude, after the baseline.
+
+## Organization and owner
+
+Work that belongs to no single repository: organization settings and secrets,
+hosts and runners, and the owner's own tasks. Product work lives in each
+product repository's `docs/roadmap.md` (documentation standard, The docs
+folder). Items marked "not verified since" come from the session notes of that
+date; agents cannot read secrets or the hosts, so the owner confirms them.
+
+### GitHub organization
+
+- [ ] Delete the old organization secrets `PROMOTE_TOKEN`,
+  `DEV_STANDARDS_DEPLOY_KEY` and `BRANCH_PROTECTION_TOKEN`; no caller uses
+  them since engineering-standards v1.0.1. Waits on: the owner. Not verified
+  since 2026-12-07.
+- [ ] Delete the private keys of the old runner listener GitHub Apps, unused
+  since the build runners moved to the runner standard. Waits on: the owner.
+- [ ] Delete the owner's removed SSH key on `github.com/settings/keys` and sign
+  GitHub out of tools that are no longer used (GitKraken, VS Code, Claude
+  Desktop). Waits on: the owner. Not verified since 2026-12-06.
+- [ ] Decide whether to rewrite the git history of the public `*-docs`
+  repositories, which still hold internal documentation in old commits.
+  Waits on: the owner.
+- [ ] Make the repositories private (all public since 2026-12-04; this one
+  holds internal documentation). Before each switch its `ubuntu-latest` jobs move to
+  the build runners; engineering-standards goes last (its own roadmap).
+  Waits on: the owner.
+
+### Standards across repositories
+
+- [ ] Run the standards adoption audit (as of 2026-12-07) on the repositories
+  it skipped: `wavival-coding-config`, `.github`, `agents`,
+  `engineering-standards`, `w-ui`, and the personal `wavival/wavival.dev` and
+  `wavival/nullbreach`. Each finding goes to that repository's roadmap
+  (`mikairo-ui` already records its own). Waits on: Claude.
+- [ ] Require `ci / gate` in branch protection of every repository that adopts
+  `test-image-target`, through repo-sync. Waits on: each adoption.
+- [ ] Container dependencies standard, phase 2 (uv, hardened image, Trivy,
+  `.devcontainer`) in the backends, fronts and sites: review the state repo
+  by repo and record what is missing in each roadmap. Waits on: Claude.
+- [ ] Personal repositories `wavival/wavival.dev` and `wavival/nullbreach`:
+  CodeQL through `shared-codeql`, the Renovate App on the personal account,
+  and `@lumina-w/w-ui` from the public npm registry. Waits on: the owner for
+  the App; Claude for the rest.
+
+### Hosts and runners
+
+- [ ] The build host has 2 vCPU and 7 GB; the runner standard recommends 8 vCPU
+  and 32 GB. Parallel jobs queue or get cancelled. Waits on: the owner.
+- [ ] Production VPS: delete the leftover OS staging volume
+  `luminaw-os-staging_postgres_data` and `/opt/luminaw-os/staging` (Lúmina
+  OS has no staging), and OKroot's plaintext deploy-time dumps in
+  `/opt/backups/okroot` (encrypted backups go to R2). Waits on: the owner. Not
+  verified since 2026-12-05.
+- [ ] Cloudflare: SSL mode, WAF and rate limits of every zone were never
+  checked (no API access for agents). Waits on: the owner.
+- [ ] n8n on the build host: run a real Slack slash command end to end through
+  the Cloudflare Tunnel and Access setup. Waits on: the owner.
 
 ## Engineering standards adoption (audit 2026-12-07)
 

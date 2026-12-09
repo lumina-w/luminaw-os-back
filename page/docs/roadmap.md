@@ -1,8 +1,6 @@
-# Roadmap: Lúmina W landing
+# Roadmap
 
-> Last updated: 2026-11-08
-
-What is pending. Items marked "decision" need the owner (product or legal) before any code changes.
+Pending work on this repository. Each item says what is missing and who it depends on; a closed item is deleted (its history stays in git and the pull requests).
 
 ## Contents
 
@@ -30,6 +28,8 @@ What is pending. Items marked "decision" need the owner (product or legal) befor
 
 ## Copy against code
 
+Items marked "decision" need the owner (product or legal) before any code changes.
+
 - [ ] Decision: the contact step says "Recibes confirmación inmediata por correo" (es) and "immediate confirmation by email" (en), but the form only posts the lead to Lúmina W OS and nothing in this repo sends the lead an email. Either have Lúmina W OS send the confirmation, or change the copy in `src/i18n/es.ts` and `src/i18n/en.ts`.
 - [ ] Decision: the SaaS process promises support "8x5, 12x6 o 24x7. SLA explícito" and "disponibilidad garantizada con SLA explícito", while the Terms say the provider does not guarantee 24/7 availability and that SaaS has its own terms, which are not in this repository.
 - [ ] Decision: product status. TerraCore and OKroot are `live` in the dictionaries with the label "Preventa activa", the Fork says TerraCore "ya existe. Úsalo desde hoy", and the FAQ says "estamos en preventa". Pick one wording per product.
@@ -47,15 +47,16 @@ What is pending. Items marked "decision" need the owner (product or legal) befor
 
 ## Contact flow
 
-- [ ] The form always fails on stg and preview deployments (the lead endpoint and Turnstile are set only in production builds, so it shows the generic error). Show a clearer message there, or point stg at a non-production Lúmina W OS.
+- [ ] Production variables: load `PUBLIC_LEAD_API_URL`, `PUBLIC_LEAD_SITE_ORIGIN`, `PUBLIC_TURNSTILE_SITE_KEY` and `PUBLIC_TURNSTILE_SCRIPT_URL` in the Vercel production environment and allow the site origin in the Lúmina W OS lead endpoint; without them the form stays disabled in production (`Contact.astro`). Not verified whether this is done. Depends on: the owner.
+- [ ] Decision: whether repeated leads (same email) are stored. Since #42 this is decided by Lúmina W OS, not by this repository.
 - [ ] `en/contact.astro` and `contacto.astro` hardcode the page title and description; move them into the dictionaries.
-- [ ] Update `supabase/leads.sql` to match the live `public.leads` schema. On 2026-11-08 the migration `wavival_quote_leads` (source: wavival.dev, `supabase/migrations/20261108120000_wavival_quote_leads.sql`) was applied to the shared Supabase project `db-luminaw-terracore-okroot-pages`, so the copy in this repo no longer describes the real table. What changed:
+- [ ] Decide whether to rewrite or delete `supabase/leads.sql`: since #42 no code in this repository uses it. If kept, update it to match the live `public.leads` schema. On 2026-11-08 the migration `wavival_quote_leads` (source: wavival.dev, `supabase/migrations/20261108120000_wavival_quote_leads.sql`) was applied to the shared Supabase project `db-luminaw-terracore-okroot-pages`, so the copy in this repo no longer describes the real table. What changed:
   - `leads_product_check` now accepts `'terracore'`, `'okroot'`, `'luminaw'` and `'wavival'`.
   - The `leads_product_email_key` constraint (UNIQUE on `product, email`) was replaced by the partial unique index `leads_product_email_unique_idx` on `(product, email) where product <> 'wavival'`. Nothing changes for this product: a repeated email still returns 409 from the Postgres error code `23505`.
   - New columns: `services text[]`, `country text` (check: ISO-2 code), `geo_country text`, `budget_range text`, `currency text` (check: `COP` or `USD`), `how_found text`, `preferred_channel text`, `timeline text`, `status text not null default 'new'` (check: `new`, `contacted`, `qualified`, `proposal`, `won`, `lost`), `contacted_at timestamptz`, `notes text`.
   - New indexes: `leads_product_created_at_idx` and `leads_product_status_idx`.
   - RLS stays enabled with no policies, and the grants to `anon` and `authenticated` stay revoked.
-  - Pending: rewrite `supabase/leads.sql` so it reflects the real schema. The file is byte-identical in terracore-page, okroot-page and luminaw-page, so update the three copies in the same task. No change to the form or API code.
+  - The file is byte-identical in terracore-page, okroot-page and luminaw-page, so rewrite or delete the three copies in the same task. No change to the form code.
 
 ## Tooling
 
@@ -108,6 +109,7 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 ### 8. AI agents
 
 - [ ] Adoption issue #129: 8 sections pending, no agent PR in flight.
+- [ ] Dev agent fix mode: `claude.yml` does not listen to `workflow_run`, so the agent never reacts to a failed `CI` run even though the repository has one.
 
 ### 10. Environment and API reference
 
@@ -118,7 +120,7 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 - [ ] `LICENSE` missing (README line 260 links `./LICENSE`, broken).
 - [ ] TOC out of date in `SECURITY.md`, missing in `.claude/CHECKPOINT.md`.
 - [ ] `README.md` title and description OK, but sections differ from the template: no badges, Overview, Environments, Getting started, Documentation; extra Troubleshooting/Roadmap/Contact.
-- [ ] No `shared-docs-check.yml` caller; `docs_check.py` 8 errors (5 from `.agents/`, LICENSE, broken link, `lint` script in `docs/ROADMAP.md`).
+- [ ] No `shared-docs-check.yml` caller; `docs_check.py` 8 errors (5 from `.agents/`, LICENSE, broken link, `lint` script in `docs/roadmap.md`).
 
 ### Security testing
 
@@ -126,4 +128,4 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 
 ### React design system
 
-- [ ] No `@lumina-w/w-ui` dependency or import; own `src/styles/global.css` (4238 lines). Fix: build the page from w-ui.
+- [ ] No `@lumina-w/w-ui` dependency or import; own `src/styles/global.css` (4238 lines). Fix: build the page from w-ui, installed from the public npm registry (`registry.npmjs.org`, w-ui 3.x), not from GitHub Packages, so no `.npmrc` scope or `NPM_PACKAGES_TOKEN` is needed.

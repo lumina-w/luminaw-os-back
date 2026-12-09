@@ -22,7 +22,7 @@
     no MCP servers, skills or hooks of its own).
   - `README.md` links the commands in `AGENTS.md`, has Contributing and
     Security sections, and a `## Contents` table between toc markers.
-  - `AGENTS.md`, `README.md`, `DESIGN.md` and `docs/ROADMAP.md` carry
+  - `AGENTS.md`, `README.md`, `DESIGN.md` and `docs/roadmap.md` carry
     `<!-- toc -->` tables written by hand following `docs_toc.py` rules.
 
 ## What this change did (issue #129, adopt engineering-standards)
@@ -34,7 +34,7 @@
 - README: commands moved out (link to `AGENTS.md#commands`), Contributing and
   Security lines added, stale "`api/` functions" hosting claim fixed, git flow
   link points to `.claude/shared-git-flow.md`.
-- Added tables of contents to `DESIGN.md` and `docs/ROADMAP.md`.
+- Added tables of contents to `DESIGN.md` and `docs/roadmap.md`.
 
 ## Pending
 

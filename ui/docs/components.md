@@ -659,28 +659,42 @@ it off (`shortcut={false}`) on any extra instance.
 ## Authentication
 
 Organisms for every signed-out screen. They hold the form state and validation only: the product
-calls its auth service in the callbacks, passes `pending`, `error` and the step it is on, and
-supplies every label (the library has no copy of its own). Each one goes inside `AuthPanel`, the
-centred card with the page heading (`level 1`), an optional description, header (a logo) and
-footer; `width="compact"` fits forms with two columns.
+calls its auth service in the callbacks, passes `pending` and the step it is on, reports every
+outcome in a toast outside the form, and supplies every label (the library has no copy of its
+own). Each one goes inside `AuthPanel`, the centred card with the page heading (`level 1`), an
+optional description, header (a logo) and footer; `width="compact"` fits forms with two columns.
 
 | Organism           | Screen                                   | Calls back with                        |
 | ------------------ | ---------------------------------------- | -------------------------------------- |
-| `SignInForm`       | Email and password                       | `{ email, password }`                  |
+| `SignInForm`       | Email and password, one column           | `{ email, password }`                  |
 | `SignUpForm`       | Name, email, password twice, consent     | `{ name, email, password }`            |
 | `CodeVerification` | Six-digit code: authenticator or email   | The code; `onResend` after a countdown |
 | `TwoFactorSetup`   | QR code, copyable key and the first code | The code                               |
 | `PasswordRecovery` | Two steps: verify, then a new password   | `onSendCode`, `onVerify`, `onReset`    |
 
-- Errors from the service go in `error`, shown as a danger `Notice` at the top of the form. Field
-  errors appear once the person tries to submit.
-- Passwords need `minPasswordLength` characters (12 by default) and both entries must match.
-- Code inputs keep digits only and submit exactly six.
+Layout:
+
+- Fields sit in two columns above the small breakpoint (640px) and one below it (`SignUpForm`,
+  `PasswordRecovery`); `SignInForm` keeps one column.
+- A code input and its submit button share a row, two columns, one below the breakpoint.
+- Every other button spans the full width, stacked in a fixed order from top to bottom: primary,
+  secondary, tertiary. A form never shows two buttons of the same tier side by side; a further
+  action takes `ghost` (resend in the recovery) and sits with the control it acts on.
+- The instruction, QR code and key of `TwoFactorSetup` are centred; the QR image always sits on a
+  light surface, so scanners read it in the dark theme.
+
+Behaviour:
+
+- The submit button stays disabled until every required field is filled (and the consent is
+  ticked, and a code holds six digits); its `disabledReason` is the `fillRequired` label.
+- Format errors (email, password length and match) show under their field after a submit.
+- Code inputs keep digits only.
 - A resend countdown takes an epoch time (`resendAvailableAt`, `codeSentAt`); while it runs the
   resend button is disabled and its label is the remaining time.
 - `PasswordRecovery` offers the methods in `methods` (email code, authenticator app). With one, the
-  method select is hidden. The email method sends the code first, then opens the code input.
-- The QR image always sits on a light surface, so scanners read it in the dark theme.
+  method select is hidden. The email method sends the code first, then opens the code input. Blocks
+  open and close with an eased height and opacity transition (`--w-duration-moderate`,
+  `--w-easing-standard`), off under reduced motion.
 - The Storybook story "Complete flow" wires every screen together with fake answers.
 
 ```tsx
@@ -688,8 +702,7 @@ footer; `width="compact"` fits forms with two columns.
   <SignInForm
     labels={t.signInForm}
     pending={pending}
-    error={error}
-    onSubmit={({ email, password }) => signIn(email, password)}
+    onSubmit={({ email, password }) => signIn(email, password).catch(() => toast(t.wrongPair))}
     onForgotPassword={() => router.push('/recover')}
   />
 </AuthPanel>

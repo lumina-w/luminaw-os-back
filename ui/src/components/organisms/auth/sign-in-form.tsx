@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/atoms/button/button';
 import { Input, PasswordInput } from '@/components/atoms/form/form';
 import { Field } from '@/components/molecules/field/field';
-import { Notice } from '@/components/molecules/notice/notice';
 import { isEmail } from '@/components/organisms/auth/auth-utils';
 
 export interface SignInFormLabels {
@@ -17,13 +16,13 @@ export interface SignInFormLabels {
   submit: string;
   /** Names the state while signing in ("Signing in"). */
   pending: string;
-  /** Under an empty field. */
-  required: string;
+  /** Why submit waits: a required field is still empty ("Fill in every required field"). */
+  fillRequired: string;
   invalidEmail: string;
-  /** Link to the password recovery flow; shown with `onForgotPassword`. */
-  forgotPassword?: string;
-  /** Link to the sign-up flow; shown with `onCreateAccount`. */
+  /** Secondary button to the sign-up flow; shown with `onCreateAccount`. */
   createAccount?: string;
+  /** Tertiary button to the password recovery flow; shown with `onForgotPassword`. */
+  forgotPassword?: string;
 }
 
 export interface SignInValues {
@@ -33,48 +32,43 @@ export interface SignInValues {
 
 export interface SignInFormProps {
   labels: SignInFormLabels;
+  /** The product reports the outcome in a toast, outside the form. */
   onSubmit: (values: SignInValues) => void;
   pending?: boolean;
-  /** Outcome of the last attempt. Leave it empty when the product reports it in a toast. */
-  error?: ReactNode;
   defaultEmail?: string;
-  onForgotPassword?: () => void;
   onCreateAccount?: () => void;
+  onForgotPassword?: () => void;
 }
 
-/** Email and password in one column; a wrong pair never says which of the two failed. */
+/**
+ * Email and password in one column, then the buttons stacked at full width: sign in (primary),
+ * create an account (secondary) and forgot password (tertiary).
+ */
 export function SignInForm({
   labels,
   onSubmit,
   pending = false,
-  error,
   defaultEmail = '',
-  onForgotPassword,
   onCreateAccount,
+  onForgotPassword,
 }: SignInFormProps) {
   const [email, setEmail] = useState(defaultEmail);
   const [password, setPassword] = useState('');
   const [checked, setChecked] = useState(false);
 
-  const emailError = !checked
-    ? undefined
-    : !email.trim()
-      ? labels.required
-      : !isEmail(email)
-        ? labels.invalidEmail
-        : undefined;
-  const passwordError = checked && !password ? labels.required : undefined;
+  const filled = Boolean(email.trim() && password);
+  const emailError = checked && !isEmail(email) ? labels.invalidEmail : undefined;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!filled || pending) return;
     setChecked(true);
-    if (pending || !isEmail(email) || !password) return;
+    if (!isEmail(email)) return;
     onSubmit({ email: email.trim(), password });
   }
 
   return (
     <form className="w-auth-form" noValidate onSubmit={submit}>
-      {error && <Notice tone="danger">{error}</Notice>}
       <div className="w-auth-form__fields">
         <Field
           label={labels.email}
@@ -94,12 +88,7 @@ export function SignInForm({
             />
           )}
         </Field>
-        <Field
-          label={labels.password}
-          placeholder={labels.passwordPlaceholder}
-          error={passwordError}
-          required
-        >
+        <Field label={labels.password} placeholder={labels.passwordPlaceholder} required>
           {(control) => (
             <PasswordInput
               {...control}
@@ -113,25 +102,27 @@ export function SignInForm({
         </Field>
       </div>
       <div className="w-auth-actions">
-        <Button type="submit" icon="arrow-right" loading={pending} loadingLabel={labels.pending}>
+        <Button
+          type="submit"
+          icon="arrow-right"
+          loading={pending}
+          loadingLabel={labels.pending}
+          disabled={!filled}
+          disabledReason={labels.fillRequired}
+        >
           {labels.submit}
         </Button>
+        {onCreateAccount && labels.createAccount && (
+          <Button type="button" variant="secondary" icon="user-plus" onClick={onCreateAccount}>
+            {labels.createAccount}
+          </Button>
+        )}
+        {onForgotPassword && labels.forgotPassword && (
+          <Button type="button" variant="tertiary" onClick={onForgotPassword}>
+            {labels.forgotPassword}
+          </Button>
+        )}
       </div>
-      {((onForgotPassword && labels.forgotPassword) ||
-        (onCreateAccount && labels.createAccount)) && (
-        <div className="w-auth-links">
-          {onForgotPassword && labels.forgotPassword && (
-            <Button type="button" variant="tertiary" onClick={onForgotPassword}>
-              {labels.forgotPassword}
-            </Button>
-          )}
-          {onCreateAccount && labels.createAccount && (
-            <Button type="button" variant="tertiary" onClick={onCreateAccount}>
-              {labels.createAccount}
-            </Button>
-          )}
-        </div>
-      )}
     </form>
   );
 }

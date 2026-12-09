@@ -65,32 +65,6 @@ export const SignIn: Story = {
   },
 };
 
-/** The outcome of a failed attempt, for products that report it in the form. */
-export const SignInError: Story = {
-  render: ({ language }) => {
-    const copy = authCopy[language];
-    return (
-      <Surfaces>
-        {() => (
-          <AuthPanel title={copy.titles.signIn} description={copy.descriptions.signIn}>
-            <SignInForm
-              labels={copy.signIn}
-              onSubmit={noop}
-              defaultEmail="ana@example.com"
-              error={
-                language === 'es'
-                  ? 'El correo o la contraseña no son correctos.'
-                  : 'The email or the password is not right.'
-              }
-              onForgotPassword={noop}
-            />
-          </AuthPanel>
-        )}
-      </Surfaces>
-    );
-  },
-};
-
 /** Name, email, password typed twice and the consent checkbox. */
 export const SignUp: Story = {
   render: ({ language }) => {

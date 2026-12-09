@@ -1,11 +1,10 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/atoms/button/button';
 import { Input, PasswordInput } from '@/components/atoms/form/form';
 import { Select } from '@/components/atoms/select/select';
 import { Field } from '@/components/molecules/field/field';
-import { Notice } from '@/components/molecules/notice/notice';
 import { Stepper } from '@/components/molecules/stepper/stepper';
 import { clock, codeDigits, isCode, isEmail } from '@/components/organisms/auth/auth-utils';
 import { Reveal } from '@/components/organisms/auth/reveal';
@@ -45,15 +44,15 @@ export interface PasswordRecoveryLabels {
   revealPassword: string;
   save: string;
   saving: string;
-  required: string;
+  /** Why a button waits: a required field is still empty. */
+  fillRequired: string;
   invalidEmail: string;
-  invalidCode: string;
   passwordTooShort: (minLength: number) => string;
   passwordMismatch: string;
-  /** Back to sign in; shown with `onCancel`. */
-  cancel?: string;
-  /** For whoever lost the email or the app; shown with `onLostAccess`. */
+  /** Secondary button for whoever lost the email or the app; shown with `onLostAccess`. */
   lostAccess?: string;
+  /** Tertiary button back to sign in; shown with `onCancel`. */
+  cancel?: string;
 }
 
 export interface RecoveryVerification {
@@ -76,18 +75,19 @@ export interface PasswordRecoveryProps {
   sending?: boolean;
   verifying?: boolean;
   saving?: boolean;
-  error?: ReactNode;
+  /** The product reports every outcome in a toast, outside the form. */
   onSendCode: (email: string) => void;
   onVerify: (verification: RecoveryVerification) => void;
   onReset: (password: string) => void;
-  onCancel?: () => void;
   onLostAccess?: () => void;
+  onCancel?: () => void;
 }
 
 /**
- * Two steps in one card, shown by a Stepper. Step one: the email, the method and its code (an
- * email code is sent first, then the code input opens and resend waits `resendSeconds`). Step
- * two, once the product verified the code: the new password, typed twice.
+ * Two steps in one card, shown by a Stepper. Step one: the email and the method side by side,
+ * then the code with its verify button (an email code is sent first and resend waits
+ * `resendSeconds`). Step two, once the product verified the code: the new password, typed
+ * twice. Blocks open and close with an eased height and opacity transition.
  */
 export function PasswordRecovery({
   labels,
@@ -99,12 +99,11 @@ export function PasswordRecovery({
   sending = false,
   verifying = false,
   saving = false,
-  error,
   onSendCode,
   onVerify,
   onReset,
-  onCancel,
   onLostAccess,
+  onCancel,
 }: PasswordRecoveryProps) {
   const [email, setEmail] = useState('');
   const [chosen, setChosen] = useState<RecoveryMethod | ''>(
@@ -113,7 +112,7 @@ export function PasswordRecovery({
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [checkedVerify, setCheckedVerify] = useState(false);
+  const [checkedEmail, setCheckedEmail] = useState(false);
   const [checkedReset, setCheckedReset] = useState(false);
   const secondsLeft = useSecondsUntil(
     codeSentAt === null ? null : codeSentAt + resendSeconds * 1000,
@@ -123,28 +122,20 @@ export function PasswordRecovery({
   const codeSent = chosen === 'email' && codeSentAt !== null;
   const showCode = chosen === 'authenticator' || codeSent;
   const current = step === 'reset' ? 2 : 1;
-
-  const verifyErrors = {
-    email: !email.trim() ? labels.required : !validEmail ? labels.invalidEmail : undefined,
-    method: !chosen ? labels.required : undefined,
-    code: showCode && !isCode(code) ? labels.invalidCode : undefined,
-  };
+  const emailError = checkedEmail && !validEmail ? labels.invalidEmail : undefined;
+  const canSend = Boolean(email.trim() && chosen);
+  const canVerify = Boolean(email.trim() && chosen && isCode(code));
+  const resetFilled = Boolean(password && confirm);
   const resetErrors = {
-    password: !password
-      ? labels.required
-      : password.length < minPasswordLength
-        ? labels.passwordTooShort(minPasswordLength)
-        : undefined,
-    confirm: !confirm
-      ? labels.required
-      : confirm !== password
-        ? labels.passwordMismatch
-        : undefined,
+    password:
+      password.length < minPasswordLength ? labels.passwordTooShort(minPasswordLength) : undefined,
+    confirm: confirm !== password ? labels.passwordMismatch : undefined,
   };
 
   function sendCode() {
-    setCheckedVerify(true);
-    if (sending || !validEmail) return;
+    if (!canSend || sending) return;
+    setCheckedEmail(true);
+    if (!validEmail) return;
     setCode('');
     onSendCode(email.trim());
   }
@@ -152,22 +143,26 @@ export function PasswordRecovery({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (step === 'verify') {
-      setCheckedVerify(true);
       if (!showCode) {
-        if (chosen === 'email') sendCode();
+        sendCode();
         return;
       }
-      if (verifying || Object.values(verifyErrors).some(Boolean) || !chosen) return;
+      if (!canVerify || verifying || !chosen) return;
+      setCheckedEmail(true);
+      if (!validEmail) return;
       onVerify({ email: email.trim(), method: chosen, code });
       return;
     }
+    if (!resetFilled || saving) return;
     setCheckedReset(true);
-    if (saving || Object.values(resetErrors).some(Boolean)) return;
+    if (Object.values(resetErrors).some(Boolean)) return;
     onReset(password);
   }
 
   const resendLabel = secondsLeft > 0 ? labels.resendIn(clock(secondsLeft)) : labels.resendCode;
   const methodLock = validEmail ? {} : { disabled: true, disabledReason: labels.emailFirst };
+  const lostAccess = onLostAccess && labels.lostAccess && step === 'verify';
+  const cancel = onCancel && labels.cancel;
 
   return (
     <form className="w-auth-form" noValidate onSubmit={submit}>
@@ -176,15 +171,15 @@ export function PasswordRecovery({
         steps={[{ label: labels.stepVerify }, { label: labels.stepPassword }]}
         progressLabel={labels.progress(current, 2)}
       />
-      {error && <Notice tone="danger">{error}</Notice>}
 
       <Reveal open={step === 'verify'}>
         <div className="w-auth-form__fields">
-          <div className="w-auth-columns">
+          <div className="w-auth-grid">
             <Field
+              className={methods.length > 1 ? undefined : 'w-auth-grid__wide'}
               label={labels.email}
               placeholder={labels.emailPlaceholder}
-              error={checkedVerify ? verifyErrors.email : undefined}
+              error={emailError}
               required
             >
               {(control) => (
@@ -203,11 +198,7 @@ export function PasswordRecovery({
               )}
             </Field>
             {methods.length > 1 && (
-              <Field
-                label={labels.method}
-                error={checkedVerify ? verifyErrors.method : undefined}
-                required
-              >
+              <Field label={labels.method} required>
                 {(control) => (
                   <Select
                     {...control}
@@ -230,10 +221,11 @@ export function PasswordRecovery({
             <div className="w-auth-actions">
               <Button
                 type="button"
-                variant="secondary"
                 icon="paper-plane-tilt"
                 loading={sending}
                 loadingLabel={labels.sendingCode}
+                disabled={!canSend}
+                disabledReason={labels.fillRequired}
                 onClick={sendCode}
               >
                 {labels.sendCode}
@@ -241,46 +233,52 @@ export function PasswordRecovery({
             </div>
           </Reveal>
           <Reveal open={showCode}>
-            <div className="w-auth-columns w-auth-columns--end">
-              <Field
-                label={chosen === 'authenticator' ? labels.appCode : labels.emailCode}
-                placeholder={labels.codePlaceholder}
-                error={checkedVerify && showCode ? verifyErrors.code : undefined}
-                required
-              >
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="code"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    className="w-auth-code"
-                    value={code}
-                    onChange={(event) => setCode(codeDigits(event.target.value))}
-                  />
-                )}
-              </Field>
-              <div className="w-auth-actions">
-                {codeSent && (
+            <div className="w-auth-form__fields">
+              <div className="w-auth-inline">
+                <Field
+                  label={chosen === 'authenticator' ? labels.appCode : labels.emailCode}
+                  placeholder={labels.codePlaceholder}
+                  required
+                >
+                  {(control) => (
+                    <Input
+                      {...control}
+                      name="code"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      className="w-auth-code"
+                      value={code}
+                      onChange={(event) => setCode(codeDigits(event.target.value))}
+                    />
+                  )}
+                </Field>
+                <Button
+                  type="submit"
+                  icon="shield-check"
+                  loading={verifying}
+                  loadingLabel={labels.verifying}
+                  disabled={!canVerify}
+                  disabledReason={labels.fillRequired}
+                >
+                  {labels.verify}
+                </Button>
+              </div>
+              {codeSent && (
+                <div className="w-auth-actions">
                   <Button
                     type="button"
-                    variant="tertiary"
+                    variant="ghost"
+                    icon="arrows-clockwise"
+                    loading={sending}
+                    loadingLabel={labels.sendingCode}
                     disabled={secondsLeft > 0}
                     disabledReason={resendLabel}
                     onClick={sendCode}
                   >
                     {resendLabel}
                   </Button>
-                )}
-                <Button
-                  type="submit"
-                  icon="shield-check"
-                  loading={verifying}
-                  loadingLabel={labels.verifying}
-                >
-                  {labels.verify}
-                </Button>
-              </div>
+                </div>
+              )}
             </div>
           </Reveal>
         </div>
@@ -288,7 +286,7 @@ export function PasswordRecovery({
 
       <Reveal open={step === 'reset'}>
         <div className="w-auth-form__fields">
-          <div className="w-auth-columns">
+          <div className="w-auth-grid">
             <Field
               label={labels.newPassword}
               placeholder={labels.newPasswordPlaceholder}
@@ -326,24 +324,30 @@ export function PasswordRecovery({
             </Field>
           </div>
           <div className="w-auth-actions">
-            <Button type="submit" icon="check" loading={saving} loadingLabel={labels.saving}>
+            <Button
+              type="submit"
+              icon="check"
+              loading={saving}
+              loadingLabel={labels.saving}
+              disabled={!resetFilled}
+              disabledReason={labels.fillRequired}
+            >
               {labels.save}
             </Button>
           </div>
         </div>
       </Reveal>
 
-      {((onCancel && labels.cancel) ||
-        (onLostAccess && labels.lostAccess && step === 'verify')) && (
-        <div className="w-auth-links">
-          {onCancel && labels.cancel && (
-            <Button type="button" variant="tertiary" onClick={onCancel}>
-              {labels.cancel}
+      {(lostAccess || cancel) && (
+        <div className="w-auth-actions">
+          {lostAccess && (
+            <Button type="button" variant="secondary" icon="user" onClick={onLostAccess}>
+              {labels.lostAccess}
             </Button>
           )}
-          {onLostAccess && labels.lostAccess && step === 'verify' && (
-            <Button type="button" variant="tertiary" onClick={onLostAccess}>
-              {labels.lostAccess}
+          {cancel && (
+            <Button type="button" variant="tertiary" onClick={onCancel}>
+              {labels.cancel}
             </Button>
           )}
         </div>

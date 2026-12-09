@@ -29,18 +29,23 @@ describe('AuthPanel', () => {
   });
 });
 
+const submitLocked = (name: string) =>
+  expect(screen.getByRole('button', { name })).toHaveAttribute('aria-disabled', 'true');
+
 describe('SignInForm', () => {
-  it('reports missing and invalid fields without submitting', async () => {
+  it('keeps sign in locked until both fields are filled, then checks the email', async () => {
     const onSubmit = vi.fn();
     render(<SignInForm labels={copy.signIn} onSubmit={onSubmit} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(screen.getAllByText('Fill in this field.')).toHaveLength(2);
+    submitLocked('Sign in');
     await userEvent.type(screen.getByLabelText(/^Email/), 'not-an-email');
+    submitLocked('Sign in');
+    await userEvent.type(screen.getByLabelText(/^Password/), 'secret-value');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(screen.getByText('Write a valid email.')).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it('submits the email and password and offers the other flows', async () => {
+  it('submits and stacks primary, secondary and tertiary in that order', async () => {
     const onSubmit = vi.fn();
     const onForgotPassword = vi.fn();
     const onCreateAccount = vi.fn();
@@ -52,41 +57,42 @@ describe('SignInForm', () => {
         onCreateAccount={onCreateAccount}
       />,
     );
+    const order = screen.getAllByRole('button').map((button) => button.className);
+    expect(order.filter((name) => name.includes('w-button--'))).toEqual([
+      expect.stringContaining('w-button--primary'),
+      expect.stringContaining('w-button--secondary'),
+      expect.stringContaining('w-button--tertiary'),
+    ]);
     await userEvent.type(screen.getByLabelText(/^Email/), ' ana@example.com ');
     await userEvent.type(screen.getByLabelText(/^Password/), 'secret-value');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(onSubmit).toHaveBeenCalledWith({ email: 'ana@example.com', password: 'secret-value' });
-    await userEvent.click(screen.getByRole('button', { name: 'Forgot your password?' }));
     await userEvent.click(screen.getByRole('button', { name: 'Create an account' }));
-    expect(onForgotPassword).toHaveBeenCalledOnce();
+    await userEvent.click(screen.getByRole('button', { name: 'Forgot your password?' }));
     expect(onCreateAccount).toHaveBeenCalledOnce();
-  });
-
-  it('shows the error it is given', () => {
-    render(<SignInForm labels={copy.signIn} onSubmit={vi.fn()} error="Wrong credentials." />);
-    expect(screen.getByText('Wrong credentials.')).toBeInTheDocument();
+    expect(onForgotPassword).toHaveBeenCalledOnce();
   });
 });
 
 describe('SignUpForm', () => {
-  it('checks length, match and consent before submitting', async () => {
+  it('unlocks with every field and the consent, then checks length and match', async () => {
     const onSubmit = vi.fn();
     render(<SignUpForm labels={copy.signUp} terms={copy.terms} onSubmit={onSubmit} />);
     await userEvent.type(screen.getByLabelText(/^Full name/), 'Ana Restrepo');
     await userEvent.type(screen.getByLabelText(/^Email/), 'ana@example.com');
     await userEvent.type(screen.getByLabelText(/^Password/), 'short');
     await userEvent.type(screen.getByLabelText(/^Repeat the password/), 'other');
+    submitLocked('Create account');
+    await userEvent.click(screen.getByRole('checkbox'));
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
     expect(screen.getByText('Use at least 12 characters.')).toBeInTheDocument();
     expect(screen.getByText('The passwords do not match.')).toBeInTheDocument();
-    expect(screen.getByText('Accept the terms to continue.')).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
 
     await userEvent.clear(screen.getByLabelText(/^Password/));
     await userEvent.type(screen.getByLabelText(/^Password/), 'a-long-password');
     await userEvent.clear(screen.getByLabelText(/^Repeat the password/));
     await userEvent.type(screen.getByLabelText(/^Repeat the password/), 'a-long-password');
-    await userEvent.click(screen.getByRole('checkbox'));
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
     expect(onSubmit).toHaveBeenCalledWith({
       name: 'Ana Restrepo',
@@ -97,14 +103,13 @@ describe('SignUpForm', () => {
 });
 
 describe('CodeVerification', () => {
-  it('keeps only digits and submits six of them', async () => {
+  it('keeps only digits and unlocks with six of them', async () => {
     const onSubmit = vi.fn();
     render(<CodeVerification labels={copy.twoFactor} onSubmit={onSubmit} />);
     const input = screen.getByLabelText(/^Code from your authenticator app/);
     await userEvent.type(input, '12a3');
     expect(input).toHaveValue('123');
-    await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
-    expect(screen.getByText('Write the six digits of the code.')).toBeInTheDocument();
+    submitLocked('Verify');
     await userEvent.type(input, '4567');
     expect(input).toHaveValue('123456');
     await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
@@ -175,6 +180,7 @@ describe('PasswordRecovery', () => {
     );
     expect(screen.getByRole('progressbar', { name: 'Step 1 of 2' })).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(/^Email/), 'ana@example.com');
+    submitLocked('Verify');
     await userEvent.type(screen.getByLabelText(/^Code from the app/), '654321');
     await userEvent.click(screen.getByRole('button', { name: 'Verify' }));
     expect(onVerify).toHaveBeenCalledWith({
@@ -218,6 +224,7 @@ describe('PasswordRecovery', () => {
       />,
     );
     expect(screen.getByRole('progressbar', { name: 'Step 2 of 2' })).toBeInTheDocument();
+    submitLocked(copy.recovery.save);
     await userEvent.type(screen.getByLabelText(/^New password/), 'a-long-password');
     await userEvent.type(screen.getByLabelText(/^Repeat the password/), 'a-long-passwore');
     await userEvent.click(screen.getByRole('button', { name: copy.recovery.save }));

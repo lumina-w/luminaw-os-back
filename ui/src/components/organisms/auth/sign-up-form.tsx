@@ -2,9 +2,8 @@
 
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '@/components/atoms/button/button';
-import { Checkbox, ErrorText, Input, PasswordInput } from '@/components/atoms/form/form';
+import { Checkbox, Input, PasswordInput } from '@/components/atoms/form/form';
 import { Field } from '@/components/molecules/field/field';
-import { Notice } from '@/components/molecules/notice/notice';
 import { isEmail } from '@/components/organisms/auth/auth-utils';
 
 export interface SignUpFormLabels {
@@ -21,13 +20,12 @@ export interface SignUpFormLabels {
   revealPassword: string;
   submit: string;
   pending: string;
-  required: string;
+  /** Why submit waits: a required field is empty or the terms are unticked. */
+  fillRequired: string;
   invalidEmail: string;
   passwordTooShort: (minLength: number) => string;
   passwordMismatch: string;
-  /** Under the terms checkbox when it is left unticked. */
-  termsRequired: string;
-  /** Link back to sign in; shown with `onSignIn`. */
+  /** Tertiary button back to sign in; shown with `onSignIn`. */
   signIn?: string;
 }
 
@@ -39,24 +37,26 @@ export interface SignUpValues {
 
 export interface SignUpFormProps {
   labels: SignUpFormLabels;
+  /** The product reports the outcome in a toast, outside the form. */
   onSubmit: (values: SignUpValues) => void;
   /** Shortest password accepted; keep it equal to the auth server's own rule. */
   minPasswordLength?: number;
   /** Text of a required consent checkbox, with its links ("I accept the terms"). */
   terms?: ReactNode;
   pending?: boolean;
-  error?: ReactNode;
   onSignIn?: () => void;
 }
 
-/** Name, email and a password typed twice, plus the consent the product asks for. */
+/**
+ * Name and email, then the password typed twice, in two columns (one below the small
+ * breakpoint), the consent the product asks for, and the buttons stacked at full width.
+ */
 export function SignUpForm({
   labels,
   onSubmit,
   minPasswordLength = 12,
   terms,
   pending = false,
-  error,
   onSignIn,
 }: SignUpFormProps) {
   const [name, setName] = useState('');
@@ -66,40 +66,29 @@ export function SignUpForm({
   const [accepted, setAccepted] = useState(false);
   const [checked, setChecked] = useState(false);
 
+  const filled = Boolean(
+    name.trim() && email.trim() && password && confirm && (!terms || accepted),
+  );
   const errors = {
-    name: !name.trim() ? labels.required : undefined,
-    email: !email.trim() ? labels.required : !isEmail(email) ? labels.invalidEmail : undefined,
-    password: !password
-      ? labels.required
-      : password.length < minPasswordLength
-        ? labels.passwordTooShort(minPasswordLength)
-        : undefined,
-    confirm: !confirm
-      ? labels.required
-      : confirm !== password
-        ? labels.passwordMismatch
-        : undefined,
-    terms: terms && !accepted ? labels.termsRequired : undefined,
+    email: !isEmail(email) ? labels.invalidEmail : undefined,
+    password:
+      password.length < minPasswordLength ? labels.passwordTooShort(minPasswordLength) : undefined,
+    confirm: confirm !== password ? labels.passwordMismatch : undefined,
   };
   const shown = (key: keyof typeof errors) => (checked ? errors[key] : undefined);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!filled || pending) return;
     setChecked(true);
-    if (pending || Object.values(errors).some(Boolean)) return;
+    if (Object.values(errors).some(Boolean)) return;
     onSubmit({ name: name.trim(), email: email.trim(), password });
   }
 
   return (
     <form className="w-auth-form" noValidate onSubmit={submit}>
-      {error && <Notice tone="danger">{error}</Notice>}
-      <div className="w-auth-form__fields">
-        <Field
-          label={labels.name}
-          placeholder={labels.namePlaceholder}
-          error={shown('name')}
-          required
-        >
+      <div className="w-auth-grid">
+        <Field label={labels.name} placeholder={labels.namePlaceholder} required>
           {(control) => (
             <Input
               {...control}
@@ -129,70 +118,70 @@ export function SignUpForm({
             />
           )}
         </Field>
-        <div className="w-auth-columns">
-          <Field
-            label={labels.password}
-            placeholder={labels.passwordPlaceholder}
-            helper={labels.passwordHelper(minPasswordLength)}
-            error={shown('password')}
-            required
-          >
-            {(control) => (
-              <PasswordInput
-                {...control}
-                name="new-password"
-                autoComplete="new-password"
-                revealLabel={labels.revealPassword}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            )}
-          </Field>
-          <Field
-            label={labels.confirmPassword}
-            placeholder={labels.confirmPasswordPlaceholder}
-            error={shown('confirm')}
-            required
-          >
-            {(control) => (
-              <PasswordInput
-                {...control}
-                name="confirm-password"
-                autoComplete="new-password"
-                revealLabel={labels.revealPassword}
-                value={confirm}
-                onChange={(event) => setConfirm(event.target.value)}
-              />
-            )}
-          </Field>
-        </div>
+        <Field
+          label={labels.password}
+          placeholder={labels.passwordPlaceholder}
+          helper={labels.passwordHelper(minPasswordLength)}
+          error={shown('password')}
+          required
+        >
+          {(control) => (
+            <PasswordInput
+              {...control}
+              name="new-password"
+              autoComplete="new-password"
+              revealLabel={labels.revealPassword}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          )}
+        </Field>
+        <Field
+          label={labels.confirmPassword}
+          placeholder={labels.confirmPasswordPlaceholder}
+          error={shown('confirm')}
+          required
+        >
+          {(control) => (
+            <PasswordInput
+              {...control}
+              name="confirm-password"
+              autoComplete="new-password"
+              revealLabel={labels.revealPassword}
+              value={confirm}
+              onChange={(event) => setConfirm(event.target.value)}
+            />
+          )}
+        </Field>
         {terms && (
-          <div className="w-auth-form__consent">
+          <div className="w-auth-grid__wide">
             <Checkbox
               name="terms"
               checked={accepted}
-              invalid={Boolean(shown('terms'))}
-              aria-describedby={shown('terms') ? 'w-sign-up-terms-error' : undefined}
               onChange={(event) => setAccepted(event.target.checked)}
             >
               {terms}
             </Checkbox>
-            {shown('terms') && <ErrorText id="w-sign-up-terms-error">{shown('terms')}</ErrorText>}
           </div>
         )}
       </div>
       <div className="w-auth-actions">
-        <Button type="submit" icon="user-plus" loading={pending} loadingLabel={labels.pending}>
+        <Button
+          type="submit"
+          icon="user-plus"
+          loading={pending}
+          loadingLabel={labels.pending}
+          disabled={!filled}
+          disabledReason={labels.fillRequired}
+        >
           {labels.submit}
         </Button>
-      </div>
-      {onSignIn && labels.signIn && (
-        <div className="w-auth-links">
+        {onSignIn && labels.signIn && (
           <Button type="button" variant="tertiary" onClick={onSignIn}>
             {labels.signIn}
           </Button>
-        </div>
-      )}
+        )}
+      </div>
     </form>
   );
 }

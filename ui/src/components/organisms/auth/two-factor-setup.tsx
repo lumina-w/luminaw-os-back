@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/atoms/button/button';
 import { Code } from '@/components/atoms/code/code';
 import { Text } from '@/components/atoms/text/text';
@@ -29,21 +29,13 @@ export interface TwoFactorSetupProps {
   secret: string;
   onSubmit: (code: string) => void;
   pending?: boolean;
-  error?: ReactNode;
 }
 
 /**
- * Links an authenticator app: the QR code, its key as text with a copy button, then the first
- * code the app shows, which confirms the link.
+ * Links an authenticator app: the instruction, the QR code and its key as text with a copy
+ * button, all centred, then the first code the app shows, which confirms the link.
  */
-export function TwoFactorSetup({
-  labels,
-  qrCode,
-  secret,
-  onSubmit,
-  pending,
-  error,
-}: TwoFactorSetupProps) {
+export function TwoFactorSetup({ labels, qrCode, secret, onSubmit, pending }: TwoFactorSetupProps) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -57,29 +49,31 @@ export function TwoFactorSetup({
 
   return (
     <div className="w-auth-form">
-      <Text>{labels.scan}</Text>
-      <img
-        className="w-auth-qr"
-        data-surface="light"
-        src={qrCode}
-        alt={labels.qrAlt}
-        width={192}
-        height={192}
-      />
-      <div className="w-auth-secret">
-        <Text tone="secondary">{labels.manualEntry}</Text>
-        <Code className="w-auth-secret__key">{secret}</Code>
-        <Button
-          type="button"
-          variant="ghost"
-          size="compact"
-          icon={copied ? 'check' : 'copy'}
-          onClick={() => void copy()}
-        >
-          {copied ? labels.copied : labels.copySecret}
-        </Button>
+      <div className="w-auth-scan">
+        <Text>{labels.scan}</Text>
+        <img
+          className="w-auth-qr"
+          data-surface="light"
+          src={qrCode}
+          alt={labels.qrAlt}
+          width={192}
+          height={192}
+        />
+        <div className="w-auth-secret">
+          <Text tone="secondary">{labels.manualEntry}</Text>
+          <Code className="w-auth-secret__key">{secret}</Code>
+          <Button
+            type="button"
+            variant="ghost"
+            size="compact"
+            icon={copied ? 'check' : 'copy'}
+            onClick={() => void copy()}
+          >
+            {copied ? labels.copied : labels.copySecret}
+          </Button>
+        </div>
       </div>
-      <CodeVerification labels={labels} onSubmit={onSubmit} pending={pending} error={error} />
+      <CodeVerification labels={labels} onSubmit={onSubmit} pending={pending} />
     </div>
   );
 }

@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   commitlint:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-commitlint.yml@v3.0.3
+    uses: lumina-w/engineering-standards/.github/workflows/shared-commitlint.yml@v3.0.4
     with:
       config-file: .commitlintrc.json
       dev-standards-ref: v1.13.0

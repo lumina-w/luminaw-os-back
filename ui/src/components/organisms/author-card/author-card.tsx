@@ -8,8 +8,8 @@ import { cn } from '@/lib/cn';
 export interface AuthorCardProps {
   name: string;
   src?: string;
-  /** Role or title ("Backend developer"). */
-  role?: ReactNode;
+  /** Role or job title ("Backend developer"). */
+  headline?: ReactNode;
   bio?: ReactNode;
   /** Profile page; links the name. */
   href?: string;
@@ -27,7 +27,7 @@ export interface AuthorCardProps {
 export function AuthorCard({
   name,
   src,
-  role,
+  headline,
   bio,
   href,
   links,
@@ -54,9 +54,9 @@ export function AuthorCard({
         <Heading level={2} variant="heading-sm">
           {href != null ? <TextLink href={href}>{name}</TextLink> : name}
         </Heading>
-        {role != null ? (
+        {headline != null ? (
           <Text as="div" variant="body-sm" tone="secondary">
-            {role}
+            {headline}
           </Text>
         ) : undefined}
         {bio != null ? <Text as="div">{bio}</Text> : undefined}

@@ -137,3 +137,9 @@ export { Composer } from '@/components/molecules/composer/composer';
 export type { ComposerProps } from '@/components/molecules/composer/composer';
 export { ApprovalItem } from '@/components/molecules/approval-item/approval-item';
 export type { ApprovalItemProps } from '@/components/molecules/approval-item/approval-item';
+export { ShareActions, shareHref } from '@/components/molecules/share-actions/share-actions';
+export type {
+  ShareActionsProps,
+  ShareNetwork,
+  ShareTarget,
+} from '@/components/molecules/share-actions/share-actions';

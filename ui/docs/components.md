@@ -56,9 +56,16 @@ light and a dark surface side by side, with the same guidance.
 - [Project brief and bento](#project-brief-and-bento)
 - [Marquee](#marquee)
 - [Cookie consent](#cookie-consent)
+- [Responsive tabs and data state](#responsive-tabs-and-data-state)
+- [Action bar, money and tag input](#action-bar-money-and-tag-input)
+- [Composer and approval item](#composer-and-approval-item)
+- [Share actions](#share-actions)
 - [Navbar](#navbar)
 - [Module search](#module-search)
 - [Authentication](#authentication)
+- [Data and workflow](#data-and-workflow)
+- [Publishing](#publishing)
+- [Marketing sites](#marketing-sites)
 - [Templates](#templates)
 
 <!-- tocstop -->
@@ -582,6 +589,40 @@ reopens the product's settings elsewhere. The consuming product owns consent sto
 
 Everything still pending is in [roadmap.md](/docs/roadmap.md).
 
+## Responsive tabs and data state
+
+- `ResponsiveTabs`: the same `items` as `Tabs`; from `md` (768px) the tab list shows, below it a
+  `Select` with the same options takes its place. Use it for module tabs bound to the URL.
+- `DataState`: switches between `loading` (a `Spinner` with `loadingLabel`, or the `loading`
+  node), `error` (a danger `Notice`), `empty` (an `EmptyState`) and `ready` (its children). Every
+  screen that fetches uses it instead of its own conditionals.
+
+## Action bar, money and tag input
+
+- `ActionBar`: the moves of a record. The first action is primary, the next ones secondary;
+  past `visible` (3) they go into a `DropdownMenu` named `moreLabel`. Each action carries its
+  icon, `tone`, `loading` and `disabledReason`.
+- `Money` and `formatMoney`: an amount in its currency (COP, CLP and JPY without decimals), with
+  an optional `equivalent` in another currency and signed tones for income and expense.
+  `convertMoney` applies a rate.
+- `MoneyInput`: types an amount in the locale format, formats on blur, offers a currency
+  `Select` or a fixed code, and shows the `conversion` with its rate ("COP 4.120 per USD").
+- `TagInput`: Enter or comma adds a tag, Backspace removes the last, duplicates are ignored;
+  `max` with `limitText` locks the field at the limit; `suggestions` fill a datalist.
+
+## Composer and approval item
+
+- `Composer`: a message field with a send icon button. Enter sends, Shift+Enter starts a new
+  line; `emptyReason` explains why sending waits, `pending` blocks it.
+- `ApprovalItem`: a pending request in a `Card` with approve (`check`) and reject (secondary
+  danger `x`) buttons, `deciding` while the answer travels and the decided `status` afterwards.
+
+## Share actions
+
+`ShareActions` puts icon buttons for `x`, `linkedin`, `facebook`, `whatsapp` and `email` (each
+with its accessible name), a copy-link button that names the copied state, and the system share
+sheet where the browser offers one (`nativeLabel`). `shareHref` builds the address alone.
+
 # Organisms
 
 ## Navbar
@@ -719,6 +760,65 @@ Behaviour:
   />
 </AuthPanel>
 ```
+
+## Data and workflow
+
+| Organism           | What it shows                                                                                     | Below `sm` (640px)                           |
+| ------------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `FilterToolbar`    | `role="toolbar"` with `search`, `filters`, `view`, `actions`, `summary` and a clear button        | slots wrap                                   |
+| `DataTable`        | typed `columns`, sortable headers (`aria-sort`), selection, row actions, `empty`, `footer`        | rows stack; each cell keeps its label        |
+| `RecordList`       | records with title, link, description, media, badges, meta and actions; `rows` or `cards`         | one column                                   |
+| `DetailDialog`     | a `Dialog` with status, labelled fields, free content and actions                                 | full width                                   |
+| `SchemaForm`       | a `Form` built from field specs: text, email, number, select, checkbox, date, money, tags         | one column                                   |
+| `StageBoard`       | kanban columns with drag and drop and a move menu per card for keyboard and touch                 | columns scroll sideways with snap            |
+| `Timeline`         | events with time, actor, icon and a tone per marker                                               | unchanged                                    |
+| `Conversation`     | a `role="log"` of messages, own ones at the end, with typing state and a `Composer`               | unchanged                                    |
+| `NotificationList` | notifications with unread and urgent marks read to screen readers, opened through `onOpen`        | unchanged                                    |
+| Charts             | `LineChart`, `BarChart` (stacked, negatives), `Sparkline`, `CohortGrid`, colours `chart-1` to `5` | axes keep their labels; a data table is read |
+
+Charts draw in SVG from the `--w-color-chart-*` tokens, which reach 3:1 against the surface in
+both themes, and always carry a hidden table with the same figures.
+
+## Publishing
+
+| Organism          | What it shows                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `ArticleHeader`   | category, `h1`, standfirst, `Byline`, `Meta`, actions and cover                                                                 |
+| `FeaturedPost`    | the lead story: a large visual (image or `art`) beside eyebrow, title, standfirst and author; the whole card links              |
+| `TableOfContents` | links to the headings, the one in view marked with `aria-current`, following the scroll unless `activeId` is given              |
+| `ReadingProgress` | a `ProgressBar` fixed to the top that fills as the article (`targetId`) or the page is read                                     |
+| `AuthorCard`      | portrait, name, `headline`, bio, social links and an action                                                                     |
+| `RelatedPosts`    | two or three posts with image, title and facts; renders nothing when empty                                                      |
+| `Comments`        | a `Composer` for a new comment (or `signedOut`), nested threads that indent up to `maxDepth`, a reply field per comment         |
+| `Prose`           | long-form typography from tokens: headings, lists, quotes, code, tables that scroll inside their box, images, rules             |
+| `MarkdownEditor`  | write and preview tabs, a toolbar (headings, bold, italic, link, lists, quote, code); `renderPreview` uses the product's parser |
+| `Newsletter`      | title, pitch, one email field checked before `onSubmit`, and the success or error outcome; `band` or `card`                     |
+| `ContactBand`     | the closing call to action: title, a line, one or two buttons and contact details; `inverse` sets it on the dark surface        |
+| `Invitation`      | who invited, to what and with which role, then the accept form; an expired, used or unknown link shows `unavailable`            |
+
+`Prose` takes React elements only. A product that renders user markdown sanitizes it before
+turning it into elements; w-ui never injects HTML strings.
+
+## Marketing sites
+
+| Organism         | What it shows                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Hero`           | the promise as `h1`, a lead, actions and proof; with `media` it splits in two columns from `lg`                           |
+| `FeatureGrid`    | items with icon, title, copy, points, meta and action, in 2, 3 or 4 columns; `cards` or `plain`; tones for pains or gains |
+| `Pricing`        | plans side by side with price, inclusions and action; the `highlighted` one carries a border and its badge                |
+| `ProductFeature` | one capability: copy and checked points beside a visual; `reverse` alternates                                             |
+| `CaseStudy`      | header, cover, `ProjectBrief`, results as `Stat`s and numbered sections with a sticky index from `lg`                     |
+| `ProjectGrid`    | projects as linked image cards with meta and tags; `featuredFirst` spans the first one                                    |
+| `FaqSection`     | an `Accordion` of questions with an optional aside; `faqJsonLd` returns the schema.org data                               |
+| `Statement`      | a large sentence with its development: manifesto, agitation; `inverse` and `center`                                       |
+| `ProcessSteps`   | numbered steps with duration and copy, in a row from `lg`                                                                 |
+| `Agenda`         | follow-ups grouped by day, each with time, tone, status badge, meta and actions                                           |
+| `ProcessGuide`   | a process as a checklist with the progress on top and instructions per step in a `Disclosure`                             |
+
+A landing page is these organisms in the order the product chooses: `Hero`, `FeatureGrid` with
+`tone="danger"` for the problem, `Statement` for the agitation or the manifesto, `ProductFeature`
+for the solution, `ProcessSteps`, `FeatureGrid` for why us, `Pricing`, `FaqSection` and
+`ContactBand`.
 
 ## Templates
 

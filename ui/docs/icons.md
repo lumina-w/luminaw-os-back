@@ -1,6 +1,6 @@
 # Icons
 
-108 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
+124 icons in `src/assets/icons/`, all from [Phosphor](https://phosphoricons.com) (MIT, the set
 wavival.dev already used) except the `logo-platzi` mark. Standalone icons use the primary brand
 blue in every theme; icons inside buttons inherit the button's color.
 
@@ -74,6 +74,10 @@ blue in every theme; icons inside buttons inherit the button's color.
 | `funnel`, `sliders-horizontal`, `columns`, `table`, `list-checks`, `kanban`                                                               | Filters, settings, column picker, table, checklist, board |
 | `info`, `check-circle`, `warning`, `warning-circle`, `x-circle`                                                                           | Info, success, warning, error, failed state               |
 | `chart-bar`, `currency-dollar`, `target`, `rocket`, `lightning`, `sparkle`, `star`                                                        | Charts, money, goals, launch, speed, AI, rating           |
+| `text-h-two`, `text-h-three`, `text-b`, `text-italic`, `list-numbers`, `code`                                                             | Markdown editor toolbar                                   |
+| `arrow-bend-up-left`                                                                                                                      | Reply to a comment                                        |
+| `newspaper`, `book-open`, `megaphone`                                                                                                     | Blog, guides, announcements                               |
+| `handshake`, `lightbulb`, `puzzle-piece`, `question`, `flag`, `path`                                                                      | Partnership, idea, integration, FAQ, milestone, process   |
 | `paperclip`, `quotes`, `image`, `tag`, `download-simple`, `export`, `play`                                                                | Attachment, quote, image, label, download, export, play   |
 | `arrow-counter-clockwise`, `lock`, `phone`, `map-pin`                                                                                     | Undo, locked, call, place                                 |
 | `logo-facebook`, `logo-github`, `logo-google`, `logo-instagram`, `logo-linkedin`, `logo-platzi`, `logo-tiktok`, `logo-whatsapp`, `logo-x` | Third-party marks                                         |

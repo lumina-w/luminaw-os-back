@@ -47,7 +47,7 @@ export function FeaturedPost({
       {visual != null ? <div className="w-featured-post__visual">{visual}</div> : undefined}
       <div className="w-featured-post__body">
         {eyebrow != null ? <Eyebrow>{eyebrow}</Eyebrow> : undefined}
-        <Heading level={level} variant="display-sm">
+        <Heading level={level} variant="heading-xl">
           <a className="w-featured-post__link" href={href}>
             {title}
           </a>

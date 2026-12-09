@@ -10,12 +10,6 @@ leave this file and get their section in [components.md](/docs/components.md).
 
 - [Molecules](#molecules)
 - [Templates and sections](#templates-and-sections)
-  - [Phase 1: app screens](#phase-1-app-screens)
-  - [Phase 2: data](#phase-2-data)
-  - [Phase 3: workflow and charts](#phase-3-workflow-and-charts)
-  - [Phase 4: publishing](#phase-4-publishing)
-  - [Phase 5: marketing sites](#phase-5-marketing-sites)
-- [Foundations](#foundations)
 - [Adoption](#adoption)
 
 <!-- tocstop -->
@@ -28,82 +22,13 @@ accessibility verification and review against the products that will use them ar
 ## Templates and sections
 
 From a full review of Blog W, Lúmina W OS front and the Wavival OS plan (2026-12-09), plus the
-earlier inventory of wavival.dev and Lúmina W page. Every piece takes its copy through props,
-reads only semantic tokens, renders on light and dark surfaces and works from 320px up. Each
-phase ships as its own release.
-
-Already built: the `AppShell`, `ModulePage`, `DashboardPage`, `ListDetailPage`, `ArticlePage`,
-`ListingPage`, `ProfilePage` and `LegalPage` templates, with `PageHeader` (which covers the
-page hero variants), `StatGrid` and `SectionCard` ([components](/docs/components.md#templates)).
-`CookieConsent` already existed. The tables below hold only what is still pending.
-
-### Phase 1: app screens
-
-The frame every back-office screen sits in. Needed first by Wavival OS and already written
-locally, four times or more, in Lúmina W OS.
-
-| Piece            | Kind     | Seen in                                                             |
-| ---------------- | -------- | ------------------------------------------------------------------- |
-| `ResponsiveTabs` | Molecule | OS `ResponsiveTabs`: tabs from `md`, a select below                 |
-| `DataState`      | Molecule | OS: loading, error and empty switch, 34 copies; Blog W `.empty`     |
-| Filter toolbar   | Organism | OS product, project and status pickers; Blog W sort and view toggle |
-
-### Phase 2: data
-
-| Piece                   | Kind     | Seen in                                                                                                                                                                   |
-| ----------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DataTable`             | Organism | Wavival OS prospects, creators, transactions; OS audit log; Blog W admin users; Blog W markdown tables. Sort, row actions, selection, pagination, stacked rows below `sm` |
-| `RecordList`            | Organism | OS `RecordCards` (59 uses); Blog W `.panel` + `.item` lists                                                                                                               |
-| `DetailDialog`          | Organism | OS task, run, incident and sync detail                                                                                                                                    |
-| `SchemaForm`            | Organism | OS `RecordForm` from field specs                                                                                                                                          |
-| `ActionBar`             | Molecule | OS `Moves` (27 uses, plus copies in Finance and Sales cycle), `AgentButton`                                                                                               |
-| `MoneyInput`, `Money`   | Molecule | Wavival OS USD and COP with the rate of the day; OS finance                                                                                                               |
-| `TagInput` with a limit | Molecule | Wavival OS subniches (three at most)                                                                                                                                      |
-
-### Phase 3: workflow and charts
-
-| Piece                 | Kind     | Seen in                                                                                                                        |
-| --------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `StageBoard` (kanban) | Organism | OS commercial pipeline and sprint board; Wavival OS CRM stages and launches                                                    |
-| `Timeline`            | Organism | OS incidents, audit, activity, run history; Wavival OS follow-ups                                                              |
-| `Conversation`        | Organism | OS office chat, ticket conversation, knowledge questions                                                                       |
-| `ApprovalItem`        | Molecule | OS approvals, editorial queue, expenses, proposals, deploys                                                                    |
-| `NotificationList`    | Organism | OS notifications; Blog W `.notif`                                                                                              |
-| Charts                | Organism | OS cash flow, trends, retention cohorts, velocity; Wavival OS money. Line, bar, sparkline and cohort grid, colours from tokens |
-
-### Phase 4: publishing
-
-| Piece                                      | Kind     | Seen in                                         |
-| ------------------------------------------ | -------- | ----------------------------------------------- |
-| `FeaturedPost`, `ArticleHeader`            | Organism | Blog W home and article                         |
-| `TableOfContents`, `ReadingProgress`       | Organism | Blog W article; wavival.dev `CaseToc`           |
-| `AuthorCard`, share actions, related posts | Organism | Blog W article                                  |
-| `Comments`                                 | Organism | Blog W nested threads                           |
-| `Prose`                                    | Organism | Blog W `MarkdownBody` (typography and tables)   |
-| `MarkdownEditor`                           | Organism | Blog W `PostEditor`                             |
-| `Newsletter`, contact band                 | Organism | Blog W `Newsletter`; wavival.dev, Lúmina W page |
-| Invitation acceptance                      | Organism | Blog W `auth/invite`; OS `/invite/:token`       |
-
-### Phase 5: marketing sites
-
-| Piece                    | Seen in                                                                           |
-| ------------------------ | --------------------------------------------------------------------------------- |
-| Hero                     | wavival.dev `Hero`; Lúmina W page `Hero`                                          |
-| Services and pricing     | wavival.dev `ServicesCatalog`, `ServicesDetail`; Lúmina W page `ProductsPage`     |
-| Product feature          | Blog W `products`                                                                 |
-| Case study and its index | wavival.dev `CaseStudy`, `CaseSection`, `TechnicalDetail`                         |
-| Project listings         | wavival.dev `FeaturedProjects`, `ProjectsIndex`                                   |
-| FAQ section              | Lúmina W page `FAQ`                                                               |
-| Landing sections         | Lúmina W page `Problem`, `Agitation`, `Solution`, `Process`, `WhyUs`, `Manifesto` |
-| Agenda and guide         | OS `follow-up-agenda`, `process-guide`                                            |
+earlier inventory of wavival.dev and Lúmina W page. Every phase is built: app screens, data,
+workflow and charts, publishing and marketing sites
+([components](/docs/components.md#data-and-workflow)). Pending: review against each product as
+it adopts them.
 
 Stays in each product: Blog W `CoverArt` (its generative covers), the OS 3D office and the OS
 attention inbox, which compose w-ui pieces around product data.
-
-## Foundations
-
-- Icons the pending pieces need (for example a "more" glyph for row menus), named after
-  Phosphor as in [icons.md](/docs/icons.md).
 
 ## Adoption
 

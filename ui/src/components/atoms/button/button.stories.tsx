@@ -102,15 +102,15 @@ export const Tertiary: Story = {
 export const Danger: Story = {
   render: () => (
     <Modes>
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap-reverse items-center gap-4">
         <>
-          <A.Button icon="trash" tone="danger">
+          <A.Button icon="trash" tone="danger" variant="ghost" size="compact">
             Delete
           </A.Button>
           <A.Button icon="trash" tone="danger" variant="secondary" size="md">
             Delete
           </A.Button>
-          <A.Button icon="trash" tone="danger" variant="ghost" size="compact">
+          <A.Button icon="trash" tone="danger">
             Delete
           </A.Button>
           <A.Button icon="trash" tone="danger" disabled disabledReason="Other records still use it">

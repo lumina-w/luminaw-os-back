@@ -89,12 +89,15 @@ Details in [docs/architecture.md](/docs/architecture.md).
   ([icons](/docs/icons.md)). New icons go to `src/assets/icons/` as 24px SVGs with
   `currentColor` fills.
 - Buttons: every tier carries an icon before the label, except `tertiary`, which
-  never has one. Labels start with their verb (infinitive in Spanish, imperative in
-  English). State labels name the state on display. Rules in [components](/docs/components.md).
+  never has one. Side by side they sit by variant from right to left (primary on the right,
+  then secondary, ghost, tertiary); stacked, the primary goes on top. Labels start with
+  their verb (infinitive in Spanish, imperative in English). State labels name the state on display. Rules in [components](/docs/components.md).
 - Disabled controls and options require a meaningful `disabledReason`, shown in a tooltip.
 - Selects, checkboxes, radios and menus are always styled by w-ui, fade and slide
   when they open and close; selected or important elements use the action blue.
 - Brand files stay out of the JS bundle and ship as files under `dist/brands/`.
+- One component per folder, with its own stories file titled `<Layer>/<Component>`;
+  never a folder or story file per category (marketing, publishing).
 - Atomic layers: `atoms` -> `molecules` -> `organisms` -> `templates`; no business
   logic, routers, i18n or browser globals during render.
 - React Server Components: a component module that calls a React hook or creates its own

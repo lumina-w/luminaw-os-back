@@ -63,18 +63,6 @@ export function ApprovalItem({
         <div className="w-approval-item__actions">
           <Button
             type="button"
-            icon="check"
-            size="compact"
-            onClick={onApprove}
-            loading={deciding === 'approve'}
-            loadingLabel={decidingLabel}
-            disabled={deciding === 'reject'}
-            disabledReason={decidingLabel ?? ''}
-          >
-            {approveLabel}
-          </Button>
-          <Button
-            type="button"
             variant="secondary"
             tone="danger"
             icon="x"
@@ -86,6 +74,18 @@ export function ApprovalItem({
             disabledReason={decidingLabel ?? ''}
           >
             {rejectLabel}
+          </Button>
+          <Button
+            type="button"
+            icon="check"
+            size="compact"
+            onClick={onApprove}
+            loading={deciding === 'approve'}
+            loadingLabel={decidingLabel}
+            disabled={deciding === 'reject'}
+            disabledReason={decidingLabel ?? ''}
+          >
+            {approveLabel}
           </Button>
         </div>
       )}

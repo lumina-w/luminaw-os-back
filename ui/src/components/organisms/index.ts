@@ -161,8 +161,8 @@ export type {
   NewsletterLabels,
   NewsletterProps,
 } from '@/components/organisms/newsletter/newsletter';
-export { ContactBand } from '@/components/organisms/newsletter/contact-band';
-export type { ContactBandProps } from '@/components/organisms/newsletter/contact-band';
+export { ContactBand } from '@/components/organisms/contact-band/contact-band';
+export type { ContactBandProps } from '@/components/organisms/contact-band/contact-band';
 export { Invitation } from '@/components/organisms/invitation/invitation';
 export type {
   InvitationFact,
@@ -193,10 +193,13 @@ export type {
 } from '@/components/organisms/project-grid/project-grid';
 export { FaqSection, faqJsonLd } from '@/components/organisms/faq-section/faq-section';
 export type { FaqItem, FaqSectionProps } from '@/components/organisms/faq-section/faq-section';
-export { Statement } from '@/components/organisms/landing/statement';
-export type { StatementProps } from '@/components/organisms/landing/statement';
-export { ProcessSteps } from '@/components/organisms/landing/process-steps';
-export type { ProcessStep, ProcessStepsProps } from '@/components/organisms/landing/process-steps';
+export { Statement } from '@/components/organisms/statement/statement';
+export type { StatementProps } from '@/components/organisms/statement/statement';
+export { ProcessSteps } from '@/components/organisms/process-steps/process-steps';
+export type {
+  ProcessStep,
+  ProcessStepsProps,
+} from '@/components/organisms/process-steps/process-steps';
 export { Agenda } from '@/components/organisms/agenda/agenda';
 export type {
   AgendaDay,

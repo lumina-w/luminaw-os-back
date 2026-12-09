@@ -1,12 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import wavivalLogo from '@/assets/brands/wavival/logo.webp';
 import { Text } from '@/components/atoms/text/text';
-import { IconButton } from '@/components/atoms/button/button';
-import { Input } from '@/components/atoms/form/form';
 import { TextLink } from '@/components/atoms/text-link/text-link';
-import { Field } from '@/components/molecules/field/field';
 import { SocialLinks } from '@/components/molecules/social-links/social-links';
 import { Footer, type FooterProps } from '@/components/organisms/footer/footer';
+import { Newsletter } from '@/components/organisms/newsletter/newsletter';
 
 const meta = { title: 'Organisms/Footer', component: Footer } satisfies Meta<typeof Footer>;
 export default meta;
@@ -65,17 +63,18 @@ const example: FooterProps = {
     </>
   ),
   newsletter: (
-    <form className="grid gap-3" onSubmit={(event) => event.preventDefault()}>
-      <Text as="p" variant="heading-sm">
-        Get updates by email
-      </Text>
-      <Field label="Email" required>
-        {(control) => (
-          <Input {...control} type="email" autoComplete="email" placeholder="you@example.com" />
-        )}
-      </Field>
-      <IconButton type="submit" icon="paper-plane-tilt" label="Subscribe" />
-    </form>
+    <Newsletter
+      labels={{
+        title: 'Get updates by email',
+        email: 'Email',
+        placeholder: 'you@example.com',
+        submit: 'Subscribe',
+        pending: 'Subscribing',
+        success: 'Check your inbox to confirm.',
+        invalidEmail: 'Enter a valid email.',
+      }}
+      onSubmit={() => undefined}
+    />
   ),
   wordmark: 'acme',
   bottom: (

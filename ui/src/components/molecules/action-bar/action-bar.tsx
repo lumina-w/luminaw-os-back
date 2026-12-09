@@ -30,7 +30,8 @@ export interface ActionBarProps {
 
 /**
  * The moves a record allows, as buttons: the first is primary, the next secondary, and past
- * `visible` they collapse into a menu. Wraps on small screens.
+ * `visible` they collapse into a menu. Buttons sit by variant, the primary on the right and the
+ * menu on the left. Wraps on small screens.
  */
 export function ActionBar({
   label,
@@ -48,42 +49,13 @@ export function ActionBar({
       aria-label={label}
       className={cn('w-action-bar', `w-action-bar--${align}`, className)}
     >
-      {shown.map(({ id, label: text, icon, onSelect, href, tone, ...state }, index) => {
-        const variant = index === 0 ? 'primary' : 'secondary';
-        return href ? (
-          <Button
-            key={id}
-            href={href}
-            icon={icon}
-            variant={variant}
-            tone={tone}
-            size="compact"
-            {...state}
-          >
-            {text}
-          </Button>
-        ) : (
-          <Button
-            key={id}
-            type="button"
-            icon={icon}
-            variant={variant}
-            tone={tone}
-            size="compact"
-            onClick={onSelect}
-            {...state}
-          >
-            {text}
-          </Button>
-        );
-      })}
       {rest.length > 0 && (
         <DropdownMenu
           label={moreLabel}
           icon="dots-three"
           iconOnly
           variant="ghost"
-          align="end"
+          align="start"
           items={rest.map(
             ({ label: text, icon, onSelect, href, tone, disabled, disabledReason }) =>
               disabled
@@ -100,6 +72,40 @@ export function ActionBar({
           )}
         />
       )}
+      {/* Lowest first, so the primary ends on the right. */}
+      {shown
+        .map((action, index) => ({ action, index }))
+        .reverse()
+        .map(({ action, index }) => {
+          const { id, label: text, icon, onSelect, href, tone, ...state } = action;
+          const variant = index === 0 ? 'primary' : 'secondary';
+          return href ? (
+            <Button
+              key={id}
+              href={href}
+              icon={icon}
+              variant={variant}
+              tone={tone}
+              size="compact"
+              {...state}
+            >
+              {text}
+            </Button>
+          ) : (
+            <Button
+              key={id}
+              type="button"
+              icon={icon}
+              variant={variant}
+              tone={tone}
+              size="compact"
+              onClick={onSelect}
+              {...state}
+            >
+              {text}
+            </Button>
+          );
+        })}
     </div>
   );
 }

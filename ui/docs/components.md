@@ -127,6 +127,12 @@ keep naming the state on display ("Guardando", "Saved").
 - A destructive action is always confirmed: the trigger opens a `ConfirmDialog` with
   `tone="danger"`, which names what will be lost.
 
+Order: buttons side by side always sit by variant from right to left: `primary` on the right,
+then `secondary`, `ghost` and `tertiary` on the left. Write them in that visual order, lowest
+first, so the source follows the screen. Stacked in a column, the `primary` goes on top: groups
+that stack on phones (`Hero`, `ContactBand`) reverse the column for it. Components that build
+their own buttons (`ActionBar`, `ApprovalItem`, `Dialog`, `CookieConsent`) already place them.
+
 States: hover, focus (ring), `disabled`, `loading` (`aria-busy`, `loadingLabel` with the state
 in progress). Loading replaces the icon with a spinner; tertiary instead animates its underline
 from left to right and never displays an icon. With `href` the button renders a link; external
@@ -603,7 +609,8 @@ Everything still pending is in [roadmap.md](/docs/roadmap.md).
 ## Action bar, money and tag input
 
 - `ActionBar`: the moves of a record. The first action is primary, the next ones secondary;
-  past `visible` (3) they go into a `DropdownMenu` named `moreLabel`. Each action carries its
+  past `visible` (3) they go into a `DropdownMenu` named `moreLabel`. The primary sits on the
+  right and the menu on the left. Each action carries its
   icon, `tone`, `loading` and `disabledReason`.
 - `Money` and `formatMoney`: an amount in its currency (COP, CLP and JPY without decimals), with
   an optional `equivalent` in another currency and signed tones for income and expense.
@@ -784,20 +791,20 @@ both themes, and always carry a hidden table with the same figures.
 
 ## Publishing
 
-| Organism          | What it shows                                                                                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `ArticleHeader`   | category, `h1`, standfirst, `Byline`, `Meta`, actions and cover                                                                 |
-| `FeaturedPost`    | the lead story: a large visual (image or `art`) beside eyebrow, title, standfirst and author; the whole card links              |
-| `TableOfContents` | links to the headings, the one in view marked with `aria-current`, following the scroll unless `activeId` is given              |
-| `ReadingProgress` | a `ProgressBar` fixed to the top that fills as the article (`targetId`) or the page is read                                     |
-| `AuthorCard`      | portrait, name, `headline`, bio, social links and an action                                                                     |
-| `RelatedPosts`    | two or three posts with image, title and facts; renders nothing when empty                                                      |
-| `Comments`        | a `Composer` for a new comment (or `signedOut`), nested threads that indent up to `maxDepth`, a reply field per comment         |
-| `Prose`           | long-form typography from tokens: headings, lists, quotes, code, tables that scroll inside their box, images, rules             |
-| `MarkdownEditor`  | write and preview tabs, a toolbar (headings, bold, italic, link, lists, quote, code); `renderPreview` uses the product's parser |
-| `Newsletter`      | title, pitch, one email field checked before `onSubmit`, and the success or error outcome; `band` or `card`                     |
-| `ContactBand`     | the closing call to action: title, a line, one or two buttons and contact details; `inverse` sets it on the dark surface        |
-| `Invitation`      | who invited, to what and with which role, then the accept form; an expired, used or unknown link shows `unavailable`            |
+| Organism          | What it shows                                                                                                                    |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `ArticleHeader`   | category, `h1`, standfirst, `Byline`, `Meta`, actions and cover                                                                  |
+| `FeaturedPost`    | the lead story: a large visual (image or `art`) beside eyebrow, title, standfirst and author; the whole card links               |
+| `TableOfContents` | links to the headings, the one in view marked with `aria-current`, following the scroll unless `activeId` is given               |
+| `ReadingProgress` | a `ProgressBar` fixed to the top that fills as the article (`targetId`) or the page is read                                      |
+| `AuthorCard`      | portrait, name, `headline`, bio, social links and an action                                                                      |
+| `RelatedPosts`    | two or three posts with image, title and facts; renders nothing when empty                                                       |
+| `Comments`        | a `Composer` for a new comment (or `signedOut`), nested threads that indent up to `maxDepth`, a reply field per comment          |
+| `Prose`           | long-form typography from tokens: headings, lists, quotes, code, tables that scroll inside their box, images, rules              |
+| `MarkdownEditor`  | write and preview tabs, a toolbar (headings, bold, italic, link, lists, quote, code); `renderPreview` uses the product's parser  |
+| `Newsletter`      | title, pitch, one email field checked before `onSubmit`, and the success or error outcome; one design that follows its own width |
+| `ContactBand`     | the closing call to action: title, a line, one or two buttons and contact details; `inverse` sets it on the dark surface         |
+| `Invitation`      | who invited, to what and with which role, then the accept form; an expired, used or unknown link shows `unavailable`             |
 
 `Prose` takes React elements only. A product that renders user markdown sanitizes it before
 turning it into elements; w-ui never injects HTML strings.
@@ -817,6 +824,9 @@ turning it into elements; w-ui never injects HTML strings.
 | `ProcessSteps`   | numbered steps with duration and copy, in a row from `lg`                                                                 |
 | `Agenda`         | follow-ups grouped by day, each with time, tone, status badge, meta and actions                                           |
 | `ProcessGuide`   | a process as a checklist with the progress on top and instructions per step in a `Disclosure`                             |
+
+Images in `Hero`, `ProductFeature`, `CaseStudy` and `ProjectGrid` show whole (`object-fit:
+contain`), never cropped, on the frame's subtle background.
 
 A landing page is these organisms in the order the product chooses: `Hero`, `FeatureGrid` with
 `tone="danger"` for the problem, `Statement` for the agitation or the manifesto, `ProductFeature`

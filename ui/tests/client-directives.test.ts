@@ -27,7 +27,7 @@ const TYPE_NAME = /\btype\s+\w+/g;
 
 /** A module must be a Client Component when it calls a React hook or creates an event handler. */
 function needsClient(source: string) {
-  for (const [, names] of source.matchAll(REACT_IMPORT)) {
+  for (const [, names = ''] of source.matchAll(REACT_IMPORT)) {
     if (HOOK.test(names.replace(TYPE_NAME, ''))) return true;
   }
   return INLINE_HANDLER.test(source);

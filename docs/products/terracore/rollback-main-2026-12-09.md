@@ -8,7 +8,7 @@ Cómo devolver producción a una versión estable anterior cuando un release a
 > una persona desde la UI de GitHub. Lo único automático es el deploy que
 > dispara cualquier push a `main` (ver "Qué pasa en el VPS").
 
-> Última actualización: 2026-12-08 (versión de `engineering-standards` actualizada). Procedimiento verificado el 2026-09-18 contra `origin/main`; referencias (workflows, checks requeridos, `deploy.sh`, host del VPS) re-verificadas el 2026-09-26 contra `origin/dev` (back `a51ef5e`, front `1171c65`) y de nuevo el 2026-12-06 contra `dev` (back `f4e85bc`, front `928c355`). Lo que cambió en `dev` (deploy por digest desde el runner `terracore-vps`, nginx detrás del edge compartido) no está verificado en `stg` ni en `main`: hasta que llegue ahí, `main` puede seguir con el procedimiento anterior.
+> Última actualización: 2026-12-09
 
 > **Bloqueo posiblemente parcial.** `automerge-dev.yml` arma el
 > auto-merge con el secret `PROMOTE_TOKEN` (según `CLAUDE.md` del back).
@@ -482,7 +482,7 @@ git diff --name-only --diff-filter=A "$STABLE" origin/main -- 'backend/**/migrat
 
 > **Ojo con "con default".** Django no deja el default en la base: una columna
 > nueva `NOT NULL` con `default=` en el modelo queda sin default en Postgres
-> (salvo `db_default`, que estas migraciones no usan), así que el código viejo
+> (salvo `db_default`, que casi ninguna usa: `core` `0016_tenant_updated_at` lo usa en `Tenant.updated_at`), así que el código viejo
 > falla al insertar filas en esa tabla. Las migraciones de `dev` que aún no
 > constan en `main` (ver `data-model`) agregan muchas así: entre otras
 > `accounts` `0028_user_created_at` y `0029_user_notes`; `animals` `0013`,
@@ -495,6 +495,14 @@ git diff --name-only --diff-filter=A "$STABLE" origin/main -- 'backend/**/migrat
 > deja de poder crear animales, cultivos, insumos, lotes, eventos de salud,
 > compras, pérdidas, herramientas o notificaciones hasta deshacerlas o
 > corregir hacia adelante.
+>
+> **Migraciones del 2026-12-09 (API comercial y catálogo).** `billing` `0005`
+> cambia `Payment.tenant` de CASCADE a PROTECT en el código (no cambia la
+> columna) y agrega `currency` con default `COP`; `billing` `0006`,
+> `commercial` `0001` y `catalog` `0001` crean tablas nuevas; `core` `0017`
+> agrega dos columnas nullable. Son aditivas y el código viejo las tolera. El
+> `RunPython` de `core` `0016` (iguala `updated_at` a `created_at`) tiene
+> reversa `noop`.
 >
 > **Rellenos que deshacer no devuelve.** Todas tienen reversa, pero varias
 > con `RunPython.noop`: deshacerlas quita el esquema y no restaura los datos que
@@ -587,4 +595,4 @@ Si la versión cambió, no hagas rollback de código del front: corrige hacia
 adelante.
 
 ---
-*Sincronizado: 2026-12-08 | Commits revisados: terracore-back ac9157e, terracore-front 413d810, terracore-page 0d20e4b*
+*Sincronizado: 2026-12-09 | Commits revisados: terracore-back cca3bb1, terracore-front e47590a, terracore-page f72a3b3*

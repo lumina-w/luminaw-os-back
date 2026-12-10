@@ -171,8 +171,8 @@ importers:
         version: 3.4.19
     devDependencies:
       '@lumina-w/dev-standards':
-        specifier: github:lumina-w/engineering-standards#v0.31.0
-        version: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/7b67b2b477c099fc7aef008942347980ea3b2a2c
+        specifier: github:lumina-w/engineering-standards#v0.36.0
+        version: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/879ca5e076c0663522fbf7827795dfd5f2c61432
 
 packages:
 
@@ -205,9 +205,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@lumina-w/dev-standards@https://codeload.github.com/lumina-w/engineering-standards/tar.gz/7b67b2b477c099fc7aef008942347980ea3b2a2c':
-    resolution: {gitHosted: true, integrity: sha512-P++ZbvOx4DXFGggf9y2PIPEIrRkMJvxDQ86htu0IbRR4bWWw2Gzmz0pJc4STYGmzMfqaX95K9B4dPhpdT10OCg==, tarball: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/7b67b2b477c099fc7aef008942347980ea3b2a2c}
-    version: 0.31.0
+  '@lumina-w/dev-standards@https://codeload.github.com/lumina-w/engineering-standards/tar.gz/879ca5e076c0663522fbf7827795dfd5f2c61432':
+    resolution: {gitHosted: true, integrity: sha512-9DUPOIwrmCfWbhYjUyGTH+qF+o8rpHK+PVOIMfqNkJ0MF3u8BF88GESeDCNWM0nc3DIk3oSV3yFOF7cLc7IdBg==, tarball: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/879ca5e076c0663522fbf7827795dfd5f2c61432}
+    version: 0.36.0
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -533,7 +533,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@lumina-w/dev-standards@https://codeload.github.com/lumina-w/engineering-standards/tar.gz/7b67b2b477c099fc7aef008942347980ea3b2a2c':
+  '@lumina-w/dev-standards@https://codeload.github.com/lumina-w/engineering-standards/tar.gz/879ca5e076c0663522fbf7827795dfd5f2c61432':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
 

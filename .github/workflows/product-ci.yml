@@ -22,7 +22,7 @@ jobs:
           echo "PYTHON_VERSION=$(cat .python-version)" >> "$GITHUB_ENV"
           echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
       - name: Build the dev image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           build-args: |
@@ -58,7 +58,7 @@ jobs:
       # The runtime stage holds the Tailwind build (assets stage) and
       # collectstatic, so building it proves the CSS and the image CD publishes.
       - name: Build the runtime image (CSS build included)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           build-args: |

@@ -1,28 +1,24 @@
-# Reporte de sync: OKroot (2026-12-08, incremental)
+# Reporte de sync 2026-12-09 (incremental)
 
 ## Docs
-- Actualizados: context, status, roadmap (renombrados a `-2026-12-08`).
-- Sin tocar: commercial, product, data-model, design, protegidos, changelog y checkpoint.
+- Actualizados: `context` (subida de `engineering-standards` a `v1.15.8`), `status` (HEADs nuevos, resumen del periodo).
+- Sin cambios: el resto (fuera del alcance).
 
-## Desincronizaciones corregidas
+## Desincronizaciones
 | Doc | Qué decía | Qué dice el repo | Acción |
 |---|---|---|---|
-| context | Django 5.1, DRF 3.15 | Django 5.2.20, DRF 3.18.2 (`pyproject.toml`) | Corregido |
-| context | engineering-standards hasta v0.29.2 | v1.15.6 en commitlint y gitleaks | Corregido |
-| status | HEADs bebc428, d8e6a7d, 1027c04 | 75a90a1, e314375, 30b0d8d | Actualizado |
-
-## Novedades agregadas
-- Volcados previos a migrar cifrados con age (`22c9d59`); límite de carga de 8 MB para el escáner (`b1ea21b`).
+| context | engineering-standards `v1.15.6` | workflows de los tres repos en `v1.15.8` | Actualizado |
+| status | HEAD back 75a90a1, front e314375, page 30b0d8d | 3f4d4ae, 9b8b656, 52b2a2e | Actualizado; conteos de commits pasan a No verificado |
 
 ## Inconsistencias en los repos (solo reportar)
-- `CLAUDE.md` de back y front dice estándar `v0.16.1`, el de page `v1.11.1`, mientras los workflows usan `v1.15.6`.
-- `dev-standards-ref` de commitlint sigue en `v0.6.0` en back y front.
+- `okroot-back/docs/roadmap.md` cita un `roadmap-2026-12-08.md` de OKroot en `luminaw-os-back` como origen de pendientes; ese archivo no está en la carpeta de docs actual.
+- El roadmap del back recuerda que `CLAUDE.md` tiene 181 em-dashes y que el estándar de agentes sigue desfasado (ya en hallazgo #25 de `status`).
 
-## Dudas
-- Ninguna. Ningún cambio del diff afecta commercial, product ni docs protegidos.
+## Dudas para la usuaria
+- Los repos ahora llevan sus pendientes en `docs/roadmap.md` (en inglés). ¿Debe `context` o `status` referenciarlos?
 
 ## Generado por script
 
 - Modo: incremental
-- Docs asignados a Claude: context, status, roadmap
-- Docs generados por script: docs/products/okroot/changelog-2026-12-08.md, docs/products/okroot/checkpoint-2026-12-08.md
+- Docs asignados a Claude: context, status
+- Docs generados por script: docs/products/okroot/changelog-2026-12-09.md

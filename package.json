@@ -10,5 +10,5 @@
   "dependencies": {
     "tailwindcss": "^3.4.17"
   },
-  "packageManager": "pnpm@12.5.1"
+  "packageManager": "pnpm@12.27.0"
 }

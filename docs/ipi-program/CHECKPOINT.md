@@ -1,6 +1,6 @@
 # Checkpoint: Lumina OS commercial integration
 
-Read this first when resuming. Last updated: 02-12-2026, Phase 5 closed in code (see "Session of 02-12-2026" below).
+Read this first when resuming. Last updated: 09-12-2026, Phase 6 accepted locally (see "Phase 6" below).
 
 ## State
 
@@ -12,6 +12,15 @@ Read this first when resuming. Last updated: 02-12-2026, Phase 5 closed in code 
 - Owner decisions of 01-12-2026: every recommendation in `10-pending-decisions.md` approved; all three products are in production; **the pilot is Mikairo**, covering `accounts`, `events` and `activity` only.
 - Implementation of the Mikairo pilot is authorized and in progress.
 - Owner (02-12-2026): Lúmina OS runs on the VPS, not Railway, and is the repo that versions the shared edge on ports 80/443; TerraCore, Mikairo and OKroot sit behind it (like OKroot). See "Session of 02-12-2026".
+
+## Phase 6 (09-12-2026, accepted locally; production runs pending)
+
+- Authorized by the owner on 09-12-2026, local first. Report: `24-phase-6-validation-report.md`.
+- 6.2 erasure, 6.3 key rotation, 6.4 DAST (unauthenticated and authenticated through a signing proxy) and 6.5 staleness alert passed on the local stacks. No open high finding.
+- Findings: R-1 refused `kid` not logged (fixed: mikairo-back #138, terracore-back #427); R-2 re-enable the source after a rotation (runbook step); D-1 and D-2 headers to set on the production edge.
+- Pending in production: 6.1 (7 days of sync) and the production runs of 6.2, 6.3 and 6.5, all after Phase 3.
+- Same day: Mikairo declares plans, subscriptions and payments (mikairo-back #135, merged); TerraCore 7.1 and 7.2 in terracore-back #427; OKRoot 7.5 started without billing.
+- Next: Phase 7.3 (OS billing ingestion and TRM), then 8.
 
 ## Phase 5 (02-12-2026, done in code; stopped before Phase 6)
 

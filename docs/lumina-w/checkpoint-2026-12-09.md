@@ -1,6 +1,6 @@
 # Lúmina W - Checkpoint
 
-> Última actualización: 2026-12-08
+> Última actualización: 2026-12-09
 > Copia del checkpoint de cada repo fuente, generada por el sync. Si difiere, manda el del repo.
 
 ## blog-w
@@ -58,7 +58,7 @@ Fuente: `.claude/CHECKPOINT.md` en `dev`.
     no MCP servers, skills or hooks of its own).
   - `README.md` links the commands in `AGENTS.md`, has Contributing and
     Security sections, and a `## Contents` table between toc markers.
-  - `AGENTS.md`, `README.md`, `DESIGN.md` and `docs/ROADMAP.md` carry
+  - `AGENTS.md`, `README.md`, `DESIGN.md` and `docs/roadmap.md` carry
     `<!-- toc -->` tables written by hand following `docs_toc.py` rules.
 
 ## What this change did (issue #129, adopt engineering-standards)
@@ -70,7 +70,7 @@ Fuente: `.claude/CHECKPOINT.md` en `dev`.
 - README: commands moved out (link to `AGENTS.md#commands`), Contributing and
   Security lines added, stale "`api/` functions" hosting claim fixed, git flow
   link points to `.claude/shared-git-flow.md`.
-- Added tables of contents to `DESIGN.md` and `docs/ROADMAP.md`.
+- Added tables of contents to `DESIGN.md` and `docs/roadmap.md`.
 
 ## Pending
 
@@ -109,7 +109,7 @@ Pending:
 - `.github/dependabot.yml` is not deleted: the agent run could not delete files. The v1.11.x upgrade PR from `propagate-release.yml` deletes it; until then Dependabot and Renovate may open the same updates.
 - v1.9.0 step 2: `docs_check.py --enforce` was not run (outside the commands allowed to the agent) and this repo has no `shared-docs-check.yml` caller, so there is no `enforce: true` to set. Adding that caller is a separate task.
 - `make -C backend test`, `make -C backend check` and `makemigrations --check` could not run in the agent environment (no `SECRET_KEY`); the change touches no Python.
-- Still open from the previous checkpoint: no `AGENTS.md` (the Spanish `agents.md` would clash on case-insensitive filesystems) and `CLAUDE.md` does not import `@AGENTS.md`, which needs an owner decision. Also per docs/ROADMAP.md: Meta setup for WhatsApp by the owner, differing Excel header formats between front and back, and size/row caps duplicated by hand.
+- Still open from the previous checkpoint: no `AGENTS.md` (the Spanish `agents.md` would clash on case-insensitive filesystems) and `CLAUDE.md` does not import `@AGENTS.md`, which needs an owner decision. Also per docs/roadmap.md: Meta setup for WhatsApp by the owner, differing Excel header formats between front and back, and size/row caps duplicated by hand.
 
 ## terracore-front
 

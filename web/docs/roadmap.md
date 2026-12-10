@@ -1,6 +1,6 @@
 # Roadmap
 
-Open work in `luminaw-os-front`, as of 2026-12-07. Each item says what is missing and who it waits on. Backend work lives in the same path of `luminaw-os-back` (`docs/roadmap.md`). Remove an item when it closes; the history stays in git and the pull requests.
+Open work in `luminaw-os-front`, as of 2026-12-09. Each item says what is missing and who it waits on. Backend work lives in the same path of `luminaw-os-back` (`docs/roadmap.md`). Remove an item when it closes; the history stays in git and the pull requests.
 
 ## Contents
 
@@ -27,7 +27,7 @@ Open work in `luminaw-os-front`, as of 2026-12-07. Each item says what is missin
 
 ## Promotion to production
 
-- [ ] #157 (`dev -> stg`), then the `stg -> main` pull request. Waits on: CI and the owner, who merges `stg -> main` by hand.
+- [ ] Production deploy of `main` (after #187): the image passed Trivy and is in GHCR, but the `Deploy to the VPS` job of run 48430934944 stays queued on `lumina-os-vps`, so production still serves the previous image. The runner group setup is tracked in the `luminaw-os-back` roadmap ("Hosts and runners"). Waits on: the owner.
 
 ## Waiting on the owner's review
 

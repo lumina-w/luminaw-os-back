@@ -68,12 +68,11 @@ Design: pulled transactional outbox plus reconciliation, as fixed by the Lúmina
 
 ## Open work
 
-What is still open in `luminaw-os-back`, as of 2026-12-08. Each item says what is missing and who it waits on. Front work lives in the same path of `luminaw-os-front` (`docs/roadmap.md`). Remove an item when it closes; the history stays in git and the pull requests.
+What is still open in `luminaw-os-back`, as of 2026-12-09. Each item says what is missing and who it waits on. Front work lives in the same path of `luminaw-os-front` (`docs/roadmap.md`). Remove an item when it closes; the history stays in git and the pull requests.
 
 ### Promotion to production
 
-- [ ] `stg -> main` pull request (`dev -> stg` #175 merged on 2026-12-07). Waits on: the owner merges it by hand.
-- [ ] After the deploy, in the production web container: `python manage.py migrate` and `python manage.py seed_office_agents --align-autonomy` (orchestrator, reporting lines and roadmap autonomy levels). Waits on: the owner (SSH to the VPS).
+- [ ] Production was deployed on 2026-12-09 (migrations run on container start, `entrypoint.sh`). Still to run once in the production web container: `python manage.py seed_office_agents --align-autonomy` (orchestrator, reporting lines and roadmap autonomy levels). Waits on: the owner (SSH to the VPS).
 - [ ] Confirm which agents production has today (the owner sees 3). Waits on: the owner.
 
 ### Waiting on the owner's review
@@ -175,11 +174,27 @@ date; agents cannot read secrets or the hosts, so the owner confirms them.
 
 - [ ] The build host has 2 vCPU and 7 GB; the runner standard recommends 8 vCPU
   and 32 GB. Parallel jobs queue or get cancelled. Waits on: the owner.
-- [ ] Production VPS: delete the leftover OS staging volume
-  `luminaw-os-staging_postgres_data` and `/opt/luminaw-os/staging` (Lúmina
-  OS has no staging), and OKroot's plaintext deploy-time dumps in
+- [ ] Production VPS: decide whether Lúmina OS keeps a staging stack. `cd.yml`
+  still deploys every push to `stg` into `/opt/luminaw-os/staging` (last green
+  deploy 2026-12-09), so deleting that checkout and the
+  `luminaw-os-staging_postgres_data` volume also needs the `stg` deploy job
+  removed. Separately, delete OKroot's plaintext deploy-time dumps in
   `/opt/backups/okroot` (encrypted backups go to R2). Waits on: the owner. Not
   verified since 2026-12-05.
+- [ ] Find what removed the read-only deploy key `luminaw-os-vps-read` from
+  this repository between 22:56 and 23:00 UTC on 2026-12-09 (the production
+  deploy failed at `git fetch` with `Permission denied (publickey)`); the owner
+  re-added it. Both VPS checkouts fetch through it (`~deploy/.ssh/config` host
+  `github-luminaw-os`, key `~deploy/.ssh/luminaw_os_deploy`), so a cleanup of
+  deploy keys breaks every deploy. Waits on: the owner.
+- [ ] The `luminaw-os-front` production deploy job stays queued on
+  `lumina-os-vps`: its `cd.yml` reached `main` for the first time on
+  2026-12-09 and run 48430934944 waits for a runner even after the owner added
+  the workflow to the `lumina-os-deploy` runner group. Check that the group's
+  repository access includes `luminaw-os-front` and that the allowed workflow
+  is `lumina-w/luminaw-os-front/.github/workflows/cd.yml@refs/heads/main`, then
+  re-run it. Until then production serves the previous front image. Waits on:
+  the owner.
 - [ ] Cloudflare: SSL mode, WAF and rate limits of every zone were never
   checked (no API access for agents). Waits on: the owner.
 - [ ] n8n on the build host: run a real Slack slash command end to end through

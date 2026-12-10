@@ -36,5 +36,6 @@ Evidence labels used throughout: `[VERIFIED]`, `[INFERRED]`, `[PENDING]`, `[PROP
 | 21 | Phase 5 compliance report | `21-phase-5-compliance-report.md` |
 | 22 | Mikairo privacy notice amendment, draft for legal review | `22-mikairo-privacy-notice-proposal.md` |
 | 23 | Lúmina OS move from Railway to the VPS | `23-lumina-os-vps-move-plan.md` |
+| 24 | Phase 6 validation report (local drills, findings, production runs left) | `24-phase-6-validation-report.md` |
 
 Formalized in `lumina-w/dev-standards` (branch `docs/ipi-phase-2-formalization`, standard 1.2.0): `standard.md`, `commercial-model.md`, `data-governance.md`, `threat-model.md`, ADR-014, ADR-015, amendments to ADR-011 and ADR-013, `compliance-checklist.md`. Contract unchanged at 1.0.2.

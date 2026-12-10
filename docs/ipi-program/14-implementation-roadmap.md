@@ -86,6 +86,7 @@ and every VPS change are owner steps.
 - **Acceptance:** standard 18 integration criteria; no open high finding.
 - **Risks:** drift from definitions (fix in a standard PATCH or MINOR).
 - **Rollback:** disable the source; findings fixed on `dev`.
+- **Status (09-12-2026):** 6.2, 6.3, 6.4 and 6.5 passed on the local stacks; 6.3 raised R-1 (access log without the refused `kid`, fixed in mikairo-back #138 and terracore-back #427) and R-2 (re-enable the source after a rotation, runbook step); DAST raised D-1 to D-3, all low. 6.1 and the production runs wait for Phase 3 in production. Report: `24-phase-6-validation-report.md`.
 
 ## Phase 7. Remaining products
 
@@ -104,6 +105,11 @@ and every VPS change are owner steps.
 - **Acceptance:** standard 18 per product; OKRoot local payments match Stripe test mode over a full subscribe, renew, fail, cancel and refund cycle.
 - **Risks:** Stripe retry storm when non-2xx is enabled (ship handler fixes first); Wompi flow regressions.
 - **Deploy and rollback:** additive migrations first; flags per product; disable the source.
+- **Status (09-12-2026):**
+  - 7.1 and 7.2: done in terracore-back #427 (Wompi event store, agreed Enterprise price, erasure that keeps payments, MRR from `commercial-model.md`, trial dates from the tenant, internal commercial and catalog APIs). Left: DR-26 conformance mapping, the `luminaw-os-terracore` network in production, the owner's Enterprise prices.
+  - 7.3: not started. Mikairo already serves `plans`, `subscriptions` and `payments` (empty until it charges), so the OS shows zero revenue for it once 7.3 lands.
+  - 7.5: started 09-12-2026 without billing (accounts, events, activity, profile, catalog); billing waits for 7.4 and the OKRoot price decision (DR-14).
+  - 7.4, 7.6, 7.7: not started.
 
 ## Phase 8. Commercial dashboard and indicators
 
@@ -145,7 +151,7 @@ and every VPS change are owner steps.
 3. Profile stored in the database and edited from Lúmina OS through the internal catalog API, instead of `PRODUCT_PROFILE_*` environment variables that need a redeploy.
 4. Commercial state per account: `last_active_on` (day), derived `activated`, `active`, `dormant` (30 days without use), `churned`; weekly retention cohorts and the signup to activation funnel.
 5. Prospects: the waitlist is a Google Form today and never reaches mikairo-back. Decide whether prospects live in mikairo-back (consented endpoint, counts exposed to Lúmina OS) or in the Lúmina OS leads module.
-6. Plans, subscriptions and payments stay `capability_not_supported` until Mikairo charges.
+6. Decided 09-12-2026 (owner): Mikairo declares plans, subscriptions and payments now; subscriptions and payments answer empty pages until it charges, so the OS shows zero instead of "no data" (mikairo-back #135).
 
 ### Loose findings
 

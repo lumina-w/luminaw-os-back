@@ -1,17 +1,17 @@
 {
   "terracore-back": {
     "branch": "dev",
-    "sha": "ac9157e95963ddc93535294c85bf026cdd96dfe9",
-    "previous_sha": "fcc2e336b478cd8ea45956eaa21af33ed803cbf1"
+    "sha": "cca3bb1111984b17f7742731b100895dcaa1982a",
+    "previous_sha": "ac9157e95963ddc93535294c85bf026cdd96dfe9"
   },
   "terracore-front": {
     "branch": "dev",
-    "sha": "413d810673fa288167cb7c37ceeea650cd1e8273",
-    "previous_sha": "6454b7973bcfed05b613aa590d58a7e625899bc3"
+    "sha": "6f28babf178b00bc4dd5eab5d1f0e7535e743210",
+    "previous_sha": "413d810673fa288167cb7c37ceeea650cd1e8273"
   },
   "terracore-page": {
     "branch": "dev",
-    "sha": "0d20e4b4b213e033d1b7200dde02a5c38f7c4a18",
-    "previous_sha": "a6d95ccf1885664df7735080effa5dbc3716e739"
+    "sha": "f72a3b351d84c1d1034efe0a5b84efd0f608d6d8",
+    "previous_sha": "0d20e4b4b213e033d1b7200dde02a5c38f7c4a18"
   }
 }

@@ -20,4 +20,4 @@ docs:
   managed: [context, status, data-model, product, changelog, checkpoint, design, commercial]
   # Solo se cambia lo que depende del código (funcionalidades por plan, límites, URLs, contradicciones).
   bounded: [commercial]
-  protected: [business-model, decisions, brand]
+  protected: [business-model, decisions, brand, audit]

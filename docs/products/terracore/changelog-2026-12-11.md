@@ -1,9 +1,62 @@
 # TerraCore - Changelog
 
-> Última actualización: 2026-12-08
+> Última actualización: 2026-12-11
 > Reemplaza a `changelog-2026-09-29.md`.
 > Fuente: `git log origin/dev` de cada repo. El job diario agrega arriba una entrada por día con cambios.
 > Esta primera versión cubre desde 2026-08-04 (último doc previo) hasta 2026-09-29; las entradas del 2026-10-04, 2026-10-06, 2026-10-09, 2026-10-19, 2026-11-09, 2026-11-12 y 2026-11-13 se agregaron a mano. Fecha = fecha del commit en `dev`.
+
+## 2026-12-11
+
+| Repo | PR | Cambio |
+|---|---|---|
+| terracore-back | - | fix(security): log the kid a refused internal assertion claims |
+| terracore-back | - | fix(api): commit the vendored catalog contract |
+| terracore-back | - | feat(billing): add agreed prices, wompi event store, erasure and mrr |
+| terracore-back | - | feat(api): serve the product catalog and commercial profile |
+| terracore-back | - | feat(api): serve the internal commercial api for lumina os |
+| terracore-back | - | docs(docs): keep the repository roadmap in docs/roadmap.md |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | 1 actualizaciones de dependencias |
+| terracore-front | - | docs(docs): add the owner's ui review of module tables to the roadmap |
+| terracore-front | - | docs(docs): keep the repository roadmap in docs/roadmap.md |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | 6 actualizaciones de dependencias |
+| terracore-page | - | docs(docs): keep the repository roadmap in docs/roadmap.md |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
 
 ## 2026-12-08
 

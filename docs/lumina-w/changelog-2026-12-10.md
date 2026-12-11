@@ -1,7 +1,345 @@
 # Lúmina W - Changelog
 
-> Última actualización: 2026-12-08
+> Última actualización: 2026-12-10
 > Generado por el sync desde `git log` de la rama de cada repo fuente.
+
+## 2026-12-10
+
+| Repo | PR | Cambio |
+|---|---|---|
+| blog-w | - | docs(docs): move the roadmap to docs/roadmap.md in english |
+| blog-w | - | ci(ci): use engineering-standards v1.15.8 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.8 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.8 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.8 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.8 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.8 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.8 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.8 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.8 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.8 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.8 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.8 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.8 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.7 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.7 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.7 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.7 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.7 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.7 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.7 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.7 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.7 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.7 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.7 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.7 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.7 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.6 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.6 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.6 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.6 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.6 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.6 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.6 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.6 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.6 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.6 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.6 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.6 |
+| blog-w | - | ci(ci): use engineering-standards v1.15.6 |
+| luminaw-page | - | docs(docs): move the roadmap to docs/roadmap.md and add pending items |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.8 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.8 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.8 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.8 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.8 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.8 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.8 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.8 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.8 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.8 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.8 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.8 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.7 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.7 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.7 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.7 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.7 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.7 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.7 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.7 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.7 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.7 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.7 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.7 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.6 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.6 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.6 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.6 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.6 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.6 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.6 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.6 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.6 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.6 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.6 |
+| luminaw-page | - | ci(ci): use engineering-standards v1.15.6 |
+| luminaw-page | - | 1 actualizaciones de dependencias |
+| terracore-back | - | fix(security): log the kid a refused internal assertion claims |
+| terracore-back | - | fix(api): commit the vendored catalog contract |
+| terracore-back | - | feat(billing): add agreed prices, wompi event store, erasure and mrr |
+| terracore-back | - | feat(api): serve the product catalog and commercial profile |
+| terracore-back | - | feat(api): serve the internal commercial api for lumina os |
+| terracore-back | - | docs(docs): keep the repository roadmap in docs/roadmap.md |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-back | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-back | - | 1 actualizaciones de dependencias |
+| terracore-front | - | docs(docs): add the owner's ui review of module tables to the roadmap |
+| terracore-front | - | docs(docs): keep the repository roadmap in docs/roadmap.md |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-front | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-front | - | 8 actualizaciones de dependencias |
+| terracore-page | - | docs(docs): keep the repository roadmap in docs/roadmap.md |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.8 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.7 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.6 |
+| terracore-page | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-back | - | docs(docs): add the repository roadmap in docs/roadmap.md |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-front | - | docs(docs): add the repository roadmap in docs/roadmap.md |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-front | - | 11 actualizaciones de dependencias |
+| okroot-page | - | docs(docs): add the repository roadmap in docs/roadmap.md |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.6 |
+| okroot-page | - | 1 actualizaciones de dependencias |
+| agents | - | chore(release): v6.0.0 |
+| agents | - | fix(ci)!: push dev agent changes as the luminaw-agents app |
+| agents | - | ci(ci): use engineering-standards v1.15.8 |
+| agents | - | ci(ci): use engineering-standards v1.15.8 |
+| agents | - | ci(ci): use engineering-standards v1.15.8 |
+| agents | - | ci(ci): use engineering-standards v1.15.8 |
+| agents | - | ci(ci): use engineering-standards v1.15.8 |
+| agents | - | ci(ci): use engineering-standards v1.15.8 |
+| agents | - | docs(docs): move the roadmap to docs/roadmap.md |
+| agents | - | ci(ci): use engineering-standards v1.15.7 |
+| agents | - | ci(ci): use engineering-standards v1.15.7 |
+| agents | - | ci(ci): use engineering-standards v1.15.7 |
+| agents | - | ci(ci): use engineering-standards v1.15.7 |
+| agents | - | ci(ci): use engineering-standards v1.15.7 |
+| agents | - | ci(ci): use engineering-standards v1.15.7 |
+| agents | - | chore(release): v5.0.7 |
+| agents | - | fix(ci): add the commitlint config the standards checks need |
+| agents | - | fix(ci): let the claude review run after an automerge branch update |
+| agents | - | ci(ci): use engineering-standards v1.15.6 |
+| agents | - | ci(ci): use engineering-standards v1.15.6 |
+| agents | - | ci(ci): use engineering-standards v1.15.6 |
+| agents | - | ci(ci): use engineering-standards v1.15.6 |
+| agents | - | ci(ci): use engineering-standards v1.15.6 |
+| agents | - | ci(ci): use engineering-standards v1.15.6 |
+| agents | - | ci(ci): use engineering-standards v1.15.6 |
+| agents | - | 2 actualizaciones de dependencias |
 
 ## 2026-12-08
 

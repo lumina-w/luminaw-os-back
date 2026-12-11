@@ -1,28 +1,24 @@
-# Reporte de sync: OKroot (2026-12-08, incremental)
+# Reporte docs-sync OKroot (incremental, 2026-12-10)
 
 ## Docs
-- Actualizados: context, status, roadmap (renombrados a `-2026-12-08`).
-- Sin tocar: commercial, product, data-model, design, protegidos, changelog y checkpoint.
+- `context`: actualizado (renombrado a `context-2026-12-10.md`): `engineering-standards` `v1.15.8` en commitlint, gitleaks y Renovate; los tres repos ya tienen `renovate.json`; mención de `docs/roadmap.md`.
+- `status`: actualizado (renombrado a `status-2026-12-10.md`): HEADs, conteos de commits, trabajo reciente y pie.
 
-## Desincronizaciones corregidas
+## Desincronizaciones
 | Doc | Qué decía | Qué dice el repo | Acción |
 |---|---|---|---|
-| context | Django 5.1, DRF 3.15 | Django 5.2.20, DRF 3.18.2 (`pyproject.toml`) | Corregido |
-| context | engineering-standards hasta v0.29.2 | v1.15.6 en commitlint y gitleaks | Corregido |
-| status | HEADs bebc428, d8e6a7d, 1027c04 | 75a90a1, e314375, 30b0d8d | Actualizado |
+| context | Front y page sin config de Renovate | Los tres repos tienen `renovate.json` en `v1.15.8` | Corregido |
+| context | Workflows compartidos en `v1.15.6` | `v1.15.8` | Corregido |
 
-## Novedades agregadas
-- Volcados previos a migrar cifrados con age (`22c9d59`); límite de carga de 8 MB para el escáner (`b1ea21b`).
-
-## Inconsistencias en los repos (solo reportar)
-- `CLAUDE.md` de back y front dice estándar `v0.16.1`, el de page `v1.11.1`, mientras los workflows usan `v1.15.6`.
-- `dev-standards-ref` de commitlint sigue en `v0.6.0` en back y front.
+## Inconsistencias en los repos
+- Los roadmaps de back, front y page citan `engineering-standards` v1.14.1 como base de auditoría mientras los workflows usan v1.15.8 (informativo).
+- Los hallazgos #1, #2, #20 y #23 del `status` siguen abiertos y ahora también figuran en los `docs/roadmap.md`.
 
 ## Dudas
-- Ninguna. Ningún cambio del diff afecta commercial, product ni docs protegidos.
+- Ninguna. Sin cambios de código de aplicación en este incremento; `stg` y `main` siguen sin verificarse.
 
 ## Generado por script
 
 - Modo: incremental
-- Docs asignados a Claude: context, status, roadmap
-- Docs generados por script: docs/products/okroot/changelog-2026-12-08.md, docs/products/okroot/checkpoint-2026-12-08.md
+- Docs asignados a Claude: context, status
+- Docs generados por script: docs/products/okroot/changelog-2026-12-10.md

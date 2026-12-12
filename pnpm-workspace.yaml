@@ -5,6 +5,7 @@ packages:
   - web
   - ui
   - page
+  - blog
 
 minimumReleaseAge: 1440
 
@@ -14,6 +15,12 @@ minimumReleaseAge: 1440
 allowBuilds:
   lefthook: false
   esbuild: true
+  # blog: Prisma generates its client on install (postinstall).
+  prisma: true
+  '@prisma/client': true
+  '@prisma/engines': true
+  # Analytics ping of a transitive dependency; nothing needs it.
+  '@scarf/scarf': false
 
 peerDependencyRules:
   allowedVersions:

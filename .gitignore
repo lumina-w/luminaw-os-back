@@ -20,3 +20,4 @@ deploy/.deployed-digest.*
 # Workspace (pnpm, Turborepo) and local data
 .turbo/
 .backups/
+.next/

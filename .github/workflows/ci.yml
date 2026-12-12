@@ -46,6 +46,7 @@ jobs:
       web: ${{ steps.filter.outputs.web == 'true' || steps.filter.outputs.root == 'true' }}
       ui: ${{ steps.filter.outputs.ui == 'true' || steps.filter.outputs.root == 'true' }}
       page: ${{ steps.filter.outputs.page == 'true' || steps.filter.outputs.root == 'true' }}
+      blog: ${{ steps.filter.outputs.blog == 'true' || steps.filter.outputs.root == 'true' }}
     steps:
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
@@ -64,6 +65,9 @@ jobs:
               - 'ui/**'
             page:
               - 'page/**'
+              - 'ui/**'
+            blog:
+              - 'blog/**'
               - 'ui/**'
             root:
               - 'package.json'
@@ -217,6 +221,22 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec turbo run lint format:check typecheck test build --filter=page
 
+  blog:
+    name: blog
+    needs: changes
+    if: needs.changes.outputs.blog == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec turbo run lint format:check typecheck test build --filter=blog
+
   workspace:
     name: workspace
     runs-on: ubuntu-latest
@@ -234,7 +254,7 @@ jobs:
   gate:
     name: gate
     if: always()
-    needs: [gitleaks, changes, api, deploy, web, ui, page, workspace]
+    needs: [gitleaks, changes, api, deploy, web, ui, page, blog, workspace]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

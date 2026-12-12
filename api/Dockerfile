@@ -1,5 +1,7 @@
 # syntax=docker/dockerfile:1
-# luminaw-os-back image.
+# luminaw api image. Built with the repository root as context
+# (docker build --file api/Dockerfile .); api/Dockerfile.dockerignore keeps
+# every other component out of it.
 # Stages (container dependencies standard, engineering-standards):
 #   assets   Tailwind CSS build from pnpm-lock.yaml (production dependencies only)
 #   deps     Python dependencies from uv.lock, nothing else
@@ -24,14 +26,14 @@ ARG NODE_VERSION
 RUN node -e 'const [v, want] = [process.versions.node, process.argv[1]]; if (v !== want && !v.startsWith(want + ".")) { console.error(`node image is ${v}, .nvmrc is ${want}`); process.exit(1) }' "${NODE_VERSION:?NODE_VERSION build argument is required}"
 ENV COREPACK_HOME=/opt/corepack
 WORKDIR /app
-COPY package.json pnpm-lock.yaml ./
+COPY api/package.json api/pnpm-lock.yaml ./
 # --prod leaves out the dev dependencies (@lumina-w/dev-standards: git hooks
 # for clones, never needed in an image).
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     corepack enable && pnpm install --frozen-lockfile --prod
-COPY os_ui/static/os_ui/css ./os_ui/static/os_ui/css
-COPY os_ui/templates ./os_ui/templates
-COPY tailwind.config.js ./
+COPY api/os_ui/static/os_ui/css ./os_ui/static/os_ui/css
+COPY api/os_ui/templates ./os_ui/templates
+COPY api/tailwind.config.js ./
 RUN pnpm run css:build
 
 FROM python:${PYTHON_VERSION}-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS deps
@@ -42,7 +44,7 @@ ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy
 WORKDIR /build
-COPY pyproject.toml uv.lock .python-version ./
+COPY api/pyproject.toml api/uv.lock api/.python-version ./
 RUN --mount=from=uv,source=/uv,target=/bin/uv \
     --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-project
@@ -62,11 +64,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 # Compose and CI bind-mount the checkout over this copy; it only makes the
 # image usable on its own. The virtualenv stays in /opt/venv, outside the mount.
-COPY . .
+COPY api/ .
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8001"]
 
 FROM deps AS build
-COPY . .
+COPY api/ .
 COPY --from=assets /app/os_ui/static/os_ui/css/app.css ./os_ui/static/os_ui/css/app.css
 # collectstatic needs no secret or database, so only this build step runs as `local`.
 RUN APP_ENV=local /opt/venv/bin/python manage.py collectstatic --noinput \

@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   # Container dependencies standard: nothing Python installs on the runner.
-  # The checks run in the `dev` stage of Dockerfile, built from the shared
+  # The checks run in the `dev` stage of api/Dockerfile, built from the shared
   # BuildKit cache, so only a lockfile change reinstalls dependencies.
   verify:
     name: Django checks, tests and CSS build
@@ -19,12 +19,13 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - name: Read the language versions
         run: |
-          echo "PYTHON_VERSION=$(cat .python-version)" >> "$GITHUB_ENV"
+          echo "PYTHON_VERSION=$(cat api/.python-version)" >> "$GITHUB_ENV"
           echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
       - name: Build the dev image
         uses: docker/build-push-action@v6
         with:
           context: .
+          file: api/Dockerfile
           build-args: |
             PYTHON_VERSION=${{ env.PYTHON_VERSION }}
             NODE_VERSION=${{ env.NODE_VERSION }}
@@ -37,7 +38,7 @@ jobs:
       - name: Django checks and tests in the dev image
         run: |
           docker run --rm -e APP_ENV=local \
-            -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
+            -v "$GITHUB_WORKSPACE/api:/workspace" -w /workspace \
             --entrypoint bash "os-back-dev:${{ github.sha }}" -euo pipefail -c '
             python manage.py check
             python manage.py makemigrations --check --dry-run
@@ -61,6 +62,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
+          file: api/Dockerfile
           build-args: |
             PYTHON_VERSION=${{ env.PYTHON_VERSION }}
             NODE_VERSION=${{ env.NODE_VERSION }}

@@ -27,5 +27,6 @@ jobs:
     uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-python.yml@v1.15.8
     with:
       runner-label: ubuntu-latest
-      python-version-file: .python-version
+      working-directory: api
+      python-version-file: api/.python-version
       uv-lock: true

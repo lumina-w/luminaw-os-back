@@ -1,0 +1,14 @@
+# Read by BuildKit for api/Dockerfile, whose context is the repository root:
+# only the api folder reaches the image.
+*
+!api/
+api/.env*
+!api/.env.example
+api/.venv
+api/**/__pycache__
+api/**/*.py[cod]
+api/db.sqlite3
+api/node_modules
+api/staticfiles
+api/.coverage
+api/htmlcov

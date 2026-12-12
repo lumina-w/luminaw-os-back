@@ -28,10 +28,10 @@ commit, with the same recipe applied to the delta.
 ## What changed per component
 
 - `ui/`: package renamed `@lumina-w/w-ui` to `@luminaw/ui`, version `3.10.0`,
-  `private`; semantic-release and the npm publish are gone. Each `ui-vX.Y.Z`
-  tag runs `.github/workflows/release-ui.yml`, which attaches
-  `luminaw-ui-X.Y.Z.tgz` to the GitHub release for wavival-os and
-  wavival.dev. Storybook is `pnpm --filter @luminaw/ui run dev`.
+  `private`; semantic-release and the npm publish are gone. `.github/workflows/release.yml`
+  releases every component with `<name>-vX.Y.Z` tags; each `ui` release
+  attaches `luminaw-ui-X.Y.Z.tgz` (for wavival-os and wavival.dev) and the
+  Storybook. Storybook is `pnpm --filter @luminaw/ui run dev`.
 - `web/`: consumes `@luminaw/ui` as `workspace:^3.10.0` (it was on w-ui
   `3.9.0` from GitHub Packages, so the `npm_token` build secret is gone). Its
   image builds from the root context (`web/Dockerfile`,
@@ -78,7 +78,8 @@ lands on `main`: `api-v<api/pyproject.toml version>`, `web-v<web version>`,
    `luminaw-web`.
 6. Vercel: point the page, docs and blog projects at this repository, with
    root directories `page`, `docs` and `blog`.
-7. Push the baseline tags, then the first `ui-v3.10.0` release.
+7. Push the baseline tags on the merge commit in `main` so the release
+   flow counts from them.
 8. Close the open PRs of the source repositories (re-opening what is still
    wanted here), archive them, and `npm deprecate @lumina-w/w-ui` pointing at
    the release tarball.

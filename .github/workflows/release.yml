@@ -1,0 +1,86 @@
+# Releases each component that changed, on the dev -> stg -> main flow: a
+# pre-release on stg, the final version on main, with tags <name>-vX.Y.Z
+# (monorepo standard). A manual run is always a dry run. docs/ has no package
+# yet, so it joins the list once its site exists.
+
+name: Release
+
+on:
+  push:
+    branches: [stg, main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  release:
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: lumina-w/engineering-standards/.github/workflows/shared-release-flow.yml@v3.1.1
+    with:
+      runner-label: ubuntu-latest
+      dry-run: ${{ github.event_name == 'workflow_dispatch' }}
+      components: >-
+        [
+          {"name": "api", "paths": ["api/"], "version-file": "api/pyproject.toml", "changelog": "api/CHANGELOG.md", "images": ["ghcr.io/lumina-w/luminaw-api"]},
+          {"name": "web", "paths": ["web/"], "version-file": "web/package.json", "changelog": "web/CHANGELOG.md", "images": ["ghcr.io/lumina-w/luminaw-web"]},
+          {"name": "ui", "paths": ["ui/"], "version-file": "ui/package.json", "changelog": "ui/CHANGELOG.md"},
+          {"name": "page", "paths": ["page/"], "version-file": "page/package.json", "changelog": "page/CHANGELOG.md"},
+          {"name": "blog", "paths": ["blog/"], "version-file": "blog/package.json", "changelog": "blog/CHANGELOG.md"}
+        ]
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+  # The version tags go on the digests CD built; nothing is rebuilt.
+  images:
+    needs: release
+    if: needs.release.outputs.image-tags != '[]'
+    strategy:
+      matrix:
+        include: ${{ fromJSON(needs.release.outputs.image-tags) }}
+    permissions:
+      contents: read
+      packages: write
+    uses: lumina-w/engineering-standards/.github/workflows/shared-release-image-tags.yml@v3.1.1
+    with:
+      runner-label: ubuntu-latest
+      tag: ${{ matrix.tag }}
+      images: ${{ matrix.images }}
+
+  # @luminaw/ui is never published to a registry: each ui release carries
+  # the pnpm pack tarball that wavival-os and wavival.dev install
+  #   pnpm add https://github.com/lumina-w/luminaw-os-back/releases/download/ui-vX.Y.Z/luminaw-ui-X.Y.Z.tgz
+  # and the Storybook built from the same commit.
+  ui-assets:
+    needs: release
+    if: contains(format(' {0} ', needs.release.outputs.tag), ' ui-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @luminaw/ui
+      - run: pnpm --filter @luminaw/ui run build && pnpm --filter @luminaw/ui run storybook:build
+      - name: Attach the tarball and the Storybook to the ui release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAGS: ${{ needs.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          for tag in $TAGS; do
+            case "$tag" in ui-v*) ;; *) continue ;; esac
+            version="${tag#ui-v}"
+            (cd ui && pnpm pack --out "luminaw-ui-$version.tgz")
+            tar -czf "storybook-$tag.tar.gz" -C ui storybook-static
+            gh release upload "$tag" "ui/luminaw-ui-$version.tgz" "storybook-$tag.tar.gz"
+          done

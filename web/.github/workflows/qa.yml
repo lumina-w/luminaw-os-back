@@ -1,0 +1,32 @@
+name: QA agent
+
+# Thin caller. The QA agent lives once in lumina-w/agents (qa-agent.yml); here only
+# what is specific to this repo, taken from its CLAUDE.md and CI. It runs when an issue
+# gets the testing-qa-ready label (by a person, or by the Lumina OS virtual office after
+# a developer's pull request is merged) and validates what is already on dev.
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  qa:
+    if: github.event.label.name == 'testing-qa-ready'
+    uses: lumina-w/agents/.github/workflows/qa-agent.yml@v5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+      packages: read
+      id-token: write
+      actions: read
+    secrets: inherit
+    with:
+      toolchain: pnpm
+      node_version: "24"
+      install_command: pnpm install --frozen-lockfile
+      verify_commands: |
+        pnpm run format:check
+        pnpm run lint
+        pnpm run typecheck
+        pnpm run test
+        pnpm run build

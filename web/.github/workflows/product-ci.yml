@@ -1,0 +1,68 @@
+name: Product CI
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  # Container dependencies standard: nothing Node installs on the runner. The
+  # checks run in the `dev` stage of Dockerfile, built from the shared BuildKit
+  # cache, so only a lockfile change reinstalls dependencies.
+  checks:
+    name: Format, lint, typecheck, test, and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      # The token reads @lumina-w/w-ui from GitHub Packages during the build
+      # only; it is a build secret, never a layer.
+      - name: Build the dev image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          secrets: npm_token=${{ secrets.GITHUB_TOKEN }}
+          target: dev
+          load: true
+          push: false
+          tags: os-front-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-dev
+          cache-to: type=gha,mode=max,scope=ci-dev
+      - name: Checks in the dev image
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules \
+            "os-front-dev:${{ github.sha }}" sh -euc '
+            pnpm run format:check
+            pnpm run lint
+            pnpm run typecheck
+            pnpm run test
+            pnpm run build
+          '
+      - name: Build the runtime image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          secrets: npm_token=${{ secrets.GITHUB_TOKEN }}
+          target: runtime
+          push: false
+          cache-from: |
+            type=gha,scope=ci-dev
+            type=gha,scope=cd-runtime
+
+  gate:
+    name: gate
+    needs: [checks]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Require all quality checks
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+        run: test "$CHECKS_RESULT" = success

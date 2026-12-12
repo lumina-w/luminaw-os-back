@@ -1,0 +1,111 @@
+name: CD
+
+# Push to main: build, scan and push the SPA image to GHCR, then deploy it by
+# digest on the VPS from the lumina-os-vps runner. Lúmina OS has no staging,
+# so stg deploys nothing. The deploy entry point and the front's Compose
+# project live in lumina-w/luminaw-os-back (deploy/runner, deploy/front;
+# docs/operations.md there); the shared edge routes os.luminaw.co to this
+# image and /api/, /admin/ and /static/ to Django.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    name: Build, scan and push image to GHCR
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The token reads @lumina-w/w-ui from GitHub Packages during the build
+      # only; it is a build secret, never a layer.
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          secrets: npm_token=${{ secrets.GITHUB_TOKEN }}
+          cache-from: type=gha,scope=cd-runtime
+          cache-to: type=gha,mode=max,scope=cd-runtime
+          load: true
+          push: false
+          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ github.sha }}
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ github.sha }}
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+
+      - name: Push image
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          secrets: npm_token=${{ secrets.GITHUB_TOKEN }}
+          cache-from: type=gha,scope=cd-runtime
+          cache-to: type=gha,mode=max,scope=cd-runtime
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ github.sha }}
+
+      - name: Report the digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::the push returned no sha256 digest"; exit 1; }
+          {
+            echo "### Image pushed"
+            echo "- \`ghcr.io/${{ github.repository }}@$DIGEST\`"
+            echo "- Rollback: \`deploy/scripts/deploy-front.sh <older digest>\` in the luminaw-os-back production checkout on the VPS"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy to the VPS
+    needs: image
+    if: github.ref == 'refs/heads/main'
+    # Persistent runner on the VPS, group lumina-os-deploy, which admits only
+    # allowlisted workflows on stg and main (docs/runner-standard.md in
+    # lumina-w/engineering-standards). It never runs for a pull request.
+    runs-on: [lumina-os-vps]
+    timeout-minutes: 10
+    env:
+      DIGEST: ${{ needs.image.outputs.digest }}
+    steps:
+      # The runner user has no Docker access: it may only run the deploy entry
+      # point as deploy (luminaw-os-back deploy/runner/sudoers).
+      - name: Deploy on the VPS
+        run: sudo -n -u deploy /usr/local/sbin/luminaw-os-deploy front "$DIGEST"

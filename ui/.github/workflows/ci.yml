@@ -1,0 +1,35 @@
+name: CI
+
+# Thin caller. Logic in lumina-w/engineering-standards (shared-ci-design-system.yml,
+# shared-docs-check.yml); the path check is in paths.yml. Every check runs inside the
+# `dev` stage of Dockerfile (container dependencies standard).
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  quality:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-ci-design-system.yml@v3.1.1
+    permissions:
+      contents: read
+    with:
+      runner-label: ubuntu-latest
+      test-image-target: dev
+
+  docs:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-docs-check.yml@v3.1.1
+    permissions:
+      contents: read
+    with:
+      runner-label: ubuntu-latest
+      enforce: true
+      # The agent standard copy is verbatim; its links resolve in engineering-standards.
+      exclude: '^\.agents/'

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>lumina-w/engineering-standards//configs/renovate/default.json#v3.1.1"],
+  "ignoreUnstable": true,
+  "ignoreTests": false,
+  "automerge": false,
+  "packageRules": [
+    {
+      "description": "semantic-release 26 requires Node 26; w-ui runs on Node 24 (.nvmrc). Lift this when .nvmrc moves to 26.",
+      "matchPackageNames": ["semantic-release"],
+      "allowedVersions": "<26"
+    }
+  ]
+}

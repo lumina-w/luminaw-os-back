@@ -1,0 +1,16 @@
+{
+  "name": "luminaw-ui",
+  "dockerComposeFile": ["compose.yml"],
+  "service": "ui",
+  "workspaceFolder": "/app",
+  "shutdownAction": "stopCompose",
+  "containerEnv": {
+    "STANDARDS_REF": "v1.13.0"
+  },
+  "postCreateCommand": "bash .devcontainer/install-standards.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  }
+}

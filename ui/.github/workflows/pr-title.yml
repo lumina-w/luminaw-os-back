@@ -1,0 +1,16 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-pr-title.yml@v3.1.1
+    with:
+      config-file: .commitlintrc.json
+      dev-standards-ref: v1.13.0
+      node-version: '24'

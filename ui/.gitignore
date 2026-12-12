@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+storybook-static/
+playwright-report/
+test-results/
+*.tgz
+.lumina/
+*.tsbuildinfo
+.env*
+!.env.example
+storybook-static.zip
+.agents/worktrees/

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ConfirmDialog, Notice, Text } from '@lumina-w/w-ui';
+import { ConfirmDialog, Notice, Text } from '@luminaw/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ApiError, apiRequest } from '@/lib/api';
 import { isPendingApproval } from '@/lib/approvals';

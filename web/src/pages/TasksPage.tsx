@@ -12,7 +12,7 @@ import {
   Select,
   StatusBadge,
   Text,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { LoadingPage } from '@/components/layout/LoadingPage';
 import {
   TaskFields,

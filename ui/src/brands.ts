@@ -1,7 +1,7 @@
 /**
  * Brands with their own mark.
  * Files are published as package subpaths, not bundled into JavaScript:
- * `@lumina-w/w-ui/brands/<brand>/<file>`.
+ * `@luminaw/ui/brands/<brand>/<file>`.
  */
 export const brands = ['wavival', 'lumina-w'] as const;
 export type BrandName = (typeof brands)[number];

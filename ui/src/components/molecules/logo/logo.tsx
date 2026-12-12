@@ -7,7 +7,7 @@ export type LogoSize = 'sm' | 'md';
 export interface LogoProps {
   brand: BrandName;
   /**
-   * URL of the brand mark, usually `@lumina-w/w-ui/brands/<brand>/icon-192.png`; files are
+   * URL of the brand mark, usually `@luminaw/ui/brands/<brand>/icon-192.png`; files are
    * not bundled into JavaScript.
    */
   src: string;

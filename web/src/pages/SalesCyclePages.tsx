@@ -12,7 +12,7 @@ import {
   StatusBadge,
   Text,
   type StatusTone,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { LoadingPage } from '@/components/layout/LoadingPage';
 import { RecordCards, RecordForm, type FieldSpec } from '@/components/platform/RecordCards';
 import { useAuth } from '@/contexts/AuthContext';

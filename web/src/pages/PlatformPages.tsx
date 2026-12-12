@@ -14,7 +14,7 @@ import {
   Text,
   TextLink,
   type StatusTone,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { LoadingPage } from '@/components/layout/LoadingPage';
 import { RecordCards, type FieldSpec } from '@/components/platform/RecordCards';
 import { useAuth } from '@/contexts/AuthContext';

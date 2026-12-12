@@ -15,7 +15,7 @@ import {
   Select,
   Text,
   TextLink,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ApiError, apiRequest } from '@/lib/api';
 import { ResponsiveTabs } from '@/components/layout/ResponsiveTabs';

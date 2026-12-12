@@ -9,7 +9,7 @@ import {
   Stepper,
   Text,
   Textarea,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 import { ApiError, apiRequest } from '@/lib/api';

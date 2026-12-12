@@ -13,7 +13,7 @@ import {
   Notice,
   StatusBadge,
   Text,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { DEFAULT_SECTIONS, GrantsFields } from '@/components/people/GrantsFields';
 import { LoadingPage } from '@/components/layout/LoadingPage';
 import { useLanguage } from '@/contexts/LanguageContext';

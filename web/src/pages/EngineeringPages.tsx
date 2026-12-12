@@ -12,7 +12,7 @@ import {
   Text,
   TextLink,
   type StatusTone,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { LoadingPage } from '@/components/layout/LoadingPage';
 import { RecordCards } from '@/components/platform/RecordCards';
 import {

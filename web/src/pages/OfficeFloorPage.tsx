@@ -12,7 +12,7 @@ import {
   Text,
   TextLink,
   Textarea,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { LoadingPage } from '@/components/layout/LoadingPage';
 import { OfficeScene } from '@/components/office/OfficeScene';
 import { SceneBoundary } from '@/components/office/SceneBoundary';

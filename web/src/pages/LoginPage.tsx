@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Field, Input, PasswordInput, Text } from '@lumina-w/w-ui';
+import { Button, Field, Input, PasswordInput, Text } from '@luminaw/ui';
 import { Actions, PasswordResetForm } from '@/components/auth/PasswordRecovery';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { LoadingPage } from '@/components/layout/LoadingPage';

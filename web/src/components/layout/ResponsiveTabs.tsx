@@ -1,4 +1,4 @@
-import { Select, Tabs, type TabItem } from '@lumina-w/w-ui';
+import { Select, Tabs, type TabItem } from '@luminaw/ui';
 import { useState } from 'react';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 

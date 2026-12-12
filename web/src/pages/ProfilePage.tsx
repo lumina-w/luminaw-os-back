@@ -13,7 +13,7 @@ import {
   Pagination,
   Tabs,
   Text,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { ProfileEditDialog } from '@/components/profile/ProfileEditDialog';
 import {
   ageOn,

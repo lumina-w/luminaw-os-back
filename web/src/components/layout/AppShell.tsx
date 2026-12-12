@@ -10,8 +10,8 @@ import {
   internalNavigation,
   type SidebarGroup,
   type SidebarItem,
-} from '@lumina-w/w-ui';
-import brandMark from '@lumina-w/w-ui/brands/lumina-w/icon-192.png';
+} from '@luminaw/ui';
+import brandMark from '@luminaw/ui/brands/lumina-w/icon-192.png';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';

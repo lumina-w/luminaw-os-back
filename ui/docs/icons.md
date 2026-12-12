@@ -154,7 +154,7 @@ are not migrated. `ui/done.svg` and `ui/send-form-white.svg` were kept as `check
 | Sign out        | `sign-out`    |
 
 Django templates use the raw files: `{% static 'w-ui/icons/<name>.svg' %}` after copying
-`node_modules/@lumina-w/w-ui/dist/icons/` into `static/w-ui/icons/`, or inline them.
+`node_modules/@luminaw/ui/dist/icons/` into `static/w-ui/icons/`, or inline them.
 
 ## Adding an icon
 

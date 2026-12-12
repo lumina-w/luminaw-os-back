@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Button, Dialog, Field, Input, Notice, Text, Textarea } from '@lumina-w/w-ui';
+import { Button, Dialog, Field, Input, Notice, Text, Textarea } from '@luminaw/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ApiError, apiRequest } from '@/lib/api';
 import { isPendingApproval } from '@/lib/approvals';

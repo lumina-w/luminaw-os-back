@@ -1,4 +1,4 @@
-import { Field, Input } from '@lumina-w/w-ui';
+import { Field, Input } from '@luminaw/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ApiError } from '@/lib/api';
 import { otpDigits } from '@/lib/otp';

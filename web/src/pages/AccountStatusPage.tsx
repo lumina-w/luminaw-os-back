@@ -1,4 +1,4 @@
-import { Button, Text } from '@lumina-w/w-ui';
+import { Button, Text } from '@luminaw/ui';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Notice, type IconName, type StatusTone } from '@lumina-w/w-ui';
+import { Button, Notice, type IconName, type StatusTone } from '@luminaw/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { apiRequest } from '@/lib/api';
 import { isPending } from '@/lib/outbox';

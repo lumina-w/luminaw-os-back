@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { Theme } from '@lumina-w/w-ui';
+import type { Theme } from '@luminaw/ui';
 
 interface ThemeContextValue {
   theme: Theme;

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Lúmina W OS Frontend (`lumina-w/luminaw-os-front`): React 19 + TypeScript + Vite + Tailwind CSS v4 + `@lumina-w/w-ui` SPA consuming `/api/v1/` from `lumina-w/luminaw-os-back`.
+Lúmina W OS Frontend (`lumina-w/luminaw-os-front`): React 19 + TypeScript + Vite + Tailwind CSS v4 + `@luminaw/ui` SPA consuming `/api/v1/` from `lumina-w/luminaw-os-back`.
 
 ## Lúmina W agent standard
 
@@ -14,7 +14,7 @@ this file is specific to this repo and wins where they overlap.
 ## Commands
 
 ```bash
-# Environment standard: docker compose --env-file .env.local up --build (project os-app on the os-net network of luminaw-os-back; NPM_TOKEN exported for @lumina-w/w-ui)
+# Environment standard: docker compose --env-file .env.local up --build (project os-app on the os-net network of luminaw-os-back; NPM_TOKEN exported for @luminaw/ui)
 # Run inside the dev image: docker compose --env-file .env.local run --rm web <command>; APP_ENV must be local|dev|stg|prod
 pnpm dev # http://app.os.localhost:5173 (proxies /api to VITE_API_TARGET, http://api:8001, keeping the Host)
 pnpm typecheck
@@ -44,7 +44,7 @@ pnpm build
 
 - Code, commits, PRs, and docs in English. UI supports English and Spanish (`src/i18n/translations.ts`).
 - Path standard (engineering-standards): code imports through the `@/` alias of `src/` (`tsconfig.json` paths, `resolve.alias` in `vite.config.ts`), never a relative specifier; ESLint `no-restricted-imports` rejects one. A line that cannot comply carries `allow-parent-path` with its reason.
-- `@lumina-w/w-ui` is the sole source of truth for components, styles, tokens, variables, icons, fonts, and brand assets. Never create local substitutes, visual overrides, or hardcoded design values. Add missing design primitives upstream in WUI. The app owns layout composition, routes, and translations.
+- `@luminaw/ui` is the sole source of truth for components, styles, tokens, variables, icons, fonts, and brand assets. Never create local substitutes, visual overrides, or hardcoded design values. Add missing design primitives upstream in WUI. The app owns layout composition, routes, and translations.
 - Never push directly to `dev`, `stg`, or `main`; open PRs against `dev`.
 - Every new feature works offline by default: reads are kept on the device and writes queue through `apiRequest`. When adding one:
   - A route that carries a secret (password, token, credential, authenticator code) goes in `isOnlineOnly` (`src/lib/outbox.ts`), and a sign-in style call uses `requestNow`, so the secret never reaches the queue or the device copy.

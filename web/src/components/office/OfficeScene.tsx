@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { Text } from '@lumina-w/w-ui';
+import { Text } from '@luminaw/ui';
 import type { AgentMessage, FloorAgent } from '@/types/api';
 
 /**

@@ -364,7 +364,7 @@ in `src/components/molecules/` and in Storybook under Molecules.
 ## Logo
 
 Mark plus wordmark for headers and footers. Pass the mark URL
-(`@lumina-w/w-ui/brands/<brand>/icon-192.png`); `product` adds "Blog" or "OS" after a divider.
+(`@luminaw/ui/brands/<brand>/icon-192.png`); `product` adds "Blog" or "OS" after a divider.
 
 ## Meta
 

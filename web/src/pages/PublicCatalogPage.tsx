@@ -12,7 +12,7 @@ import {
   Text,
   TextLink,
   internalNavigation,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { apiRequest } from '@/lib/api';
 import type { PublicCatalogOverview } from '@/types/api';

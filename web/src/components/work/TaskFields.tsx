@@ -1,4 +1,4 @@
-import { Field, Input, Select, Textarea } from '@lumina-w/w-ui';
+import { Field, Input, Select, Textarea } from '@luminaw/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { Product, WorkCatalog } from '@/types/api';
 

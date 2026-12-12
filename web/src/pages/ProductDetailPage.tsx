@@ -17,7 +17,7 @@ import {
   Text,
   TextLink,
   type TabItem,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { DeleteRecordDialog } from '@/components/records/DeleteRecordDialog';
 import { EditLinkDialog } from '@/components/records/EditLinkDialog';
 import { ResponsiveTabs } from '@/components/layout/ResponsiveTabs';

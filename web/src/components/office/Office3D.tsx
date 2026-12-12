@@ -10,7 +10,7 @@ import {
 } from '@react-three/drei';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import * as THREE from 'three';
-import { FilterChip, StatusDot, Text } from '@lumina-w/w-ui';
+import { FilterChip, StatusDot, Text } from '@luminaw/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { AgentMessage, FloorAgent } from '@/types/api';
 import {

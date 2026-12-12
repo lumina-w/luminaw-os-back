@@ -9,9 +9,9 @@
 # The first form checks out the commit in the environment's checkout and runs
 # deploy/scripts/deploy-app.sh there. It refuses a commit that is not on the
 # environment's branch, so the runner can only deploy what reached stg or main.
-# The second form, called by the CD of lumina-w/luminaw-os-front on main,
+# The second form, called by the deploy web job of this repo's CD on main,
 # runs deploy/scripts/deploy-front.sh from the production checkout as it
-# stands: the front image carries no code of this repo.
+# stands: the web image carries no deploy code.
 #
 # Installed by root (deploy/docs/operations.md, "Deploy runner"). LUMINAW_OS_ROOT is
 # for tests only; sudo resets the environment, so it cannot be set from a job.

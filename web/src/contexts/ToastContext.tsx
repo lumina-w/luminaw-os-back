@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
-import { ToastRegion, useToasts, type ToastTone } from '@lumina-w/w-ui';
+import { ToastRegion, useToasts, type ToastTone } from '@luminaw/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ToastContextValue {

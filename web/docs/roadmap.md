@@ -38,7 +38,7 @@ Open work in `luminaw-os-front`, as of 2026-12-09. Each item says what is missin
 
 - [ ] #104: about 35 screens do not refresh after a sync, and records created offline ignore list filters. Labelled for the dev agent.
 - [ ] Real device test: install the app, work offline, reconnect and check the sync against the deployed backend. Waits on: a deploy and the owner.
-- [ ] Toasts above dialogs, menus and tooltips: w-ui #59. When it is released, upgrade `@lumina-w/w-ui`. Waits on: w-ui CI.
+- [ ] Toasts above dialogs, menus and tooltips: w-ui #59. When it is released, upgrade `@luminaw/ui`. Waits on: w-ui CI.
 
 ## API errors
 
@@ -52,7 +52,7 @@ Open work in `luminaw-os-front`, as of 2026-12-09. Each item says what is missin
 
 ## Brand icons
 
-- [ ] Upgrade `@lumina-w/w-ui` to the first release that carries the Lúmina W brand icons regenerated from the brand master (apple-touch 180, PWA 192 and 512, maskable 512 with the mark inside the safe zone, `favicon.ico` with 16, 32 and 48 px). Waits on: the w-ui release.
+- [ ] Upgrade `@luminaw/ui` to the first release that carries the Lúmina W brand icons regenerated from the brand master (apple-touch 180, PWA 192 and 512, maskable 512 with the mark inside the safe zone, `favicon.ico` with 16, 32 and 48 px). Waits on: the w-ui release.
 
 ## Virtual office and agents
 

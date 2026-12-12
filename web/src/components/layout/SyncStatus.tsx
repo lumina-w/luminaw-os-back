@@ -1,13 +1,4 @@
-import {
-  Button,
-  Dialog,
-  Icon,
-  IconButton,
-  List,
-  Text,
-  Tooltip,
-  type IconName,
-} from '@lumina-w/w-ui';
+import { Button, Dialog, Icon, IconButton, List, Text, Tooltip, type IconName } from '@luminaw/ui';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';

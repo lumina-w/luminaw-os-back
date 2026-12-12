@@ -14,7 +14,7 @@ import {
   Select,
   StatusBadge,
   Text,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { LoadingPage } from '@/components/layout/LoadingPage';
 import { RunDetailDialog } from '@/components/work/RunDetailDialog';
 import { TaskDetailDialog } from '@/components/work/TaskDetailDialog';

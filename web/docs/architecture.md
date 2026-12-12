@@ -27,7 +27,7 @@ Each folder under `src/` owns one concern; `CLAUDE.md` describes each screen.
 | Contexts | `src/contexts/` | Session, theme, language and toasts |
 | Navigation | `src/navigation.tsx` | Module map that generates the routes and the sidebar |
 | Layout | `src/components/layout/` | App shell, module tabs, sync and connection notices |
-| Screens | `src/pages/`, `src/components/` | Each module's pages, built from `@lumina-w/w-ui` |
+| Screens | `src/pages/`, `src/components/` | Each module's pages, built from `@luminaw/ui` |
 | Translations | `src/i18n/` | English and Spanish copy |
 
 ## Data flow
@@ -60,7 +60,7 @@ The app calls nothing but its own API.
 | Service | Used for | Configured by |
 |---|---|---|
 | `luminaw-os-back` | Every read and write, under `/api/v1/` | Same origin in production; `VITE_API_TARGET` for the Vite proxy in local development |
-| GitHub Packages | Installing `@lumina-w/w-ui` at build time | `NPM_TOKEN` build secret |
+| GitHub Packages | Installing `@luminaw/ui` at build time | `NPM_TOKEN` build secret |
 
 ## Data and storage
 

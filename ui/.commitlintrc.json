@@ -1,3 +1,0 @@
-{
-  "extends": ["@lumina-w/dev-standards/commitlint"]
-}

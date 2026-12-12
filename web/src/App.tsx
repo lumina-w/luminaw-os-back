@@ -1,4 +1,4 @@
-import { pageLoaderTiming } from '@lumina-w/w-ui';
+import { pageLoaderTiming } from '@luminaw/ui';
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';

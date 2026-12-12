@@ -5,21 +5,21 @@ import { describe, expect, it } from 'vitest';
 const read = (file: string) => readFileSync(resolve(__dirname, '..', file), 'utf8');
 
 const pkg = JSON.parse(read('package.json')) as {
+  name: string;
+  private: boolean;
   license: string;
   files: string[];
-  publishConfig: { registry: string; access: string };
+  publishConfig?: unknown;
 };
 
-describe('package publish config', () => {
-  // @semantic-release/npm only attempts npm trusted publishing (OIDC) when the
-  // registry equals "https://registry.npmjs.org/" exactly; without the trailing
-  // slash it falls back to an NPM_TOKEN this repo does not have.
-  it('targets the public npm registry in the exact form OIDC publishing needs', () => {
-    expect(pkg.publishConfig.registry).toBe('https://registry.npmjs.org/');
-  });
-
-  it('publishes as a public package', () => {
-    expect(pkg.publishConfig.access).toBe('public');
+describe('package config', () => {
+  // The monorepo standard: the library is consumed inside the repository as
+  // workspace:^X.Y.Z and never published to a registry; outside consumers
+  // install the tarball attached to each ui-vX.Y.Z release.
+  it('is the private workspace package @luminaw/ui', () => {
+    expect(pkg.name).toBe('@luminaw/ui');
+    expect(pkg.private).toBe(true);
+    expect(pkg.publishConfig).toBeUndefined();
   });
 
   it('licenses the code under Apache-2.0 and ships the NOTICE that reserves the brand assets', () => {

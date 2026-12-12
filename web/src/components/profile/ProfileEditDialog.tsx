@@ -12,7 +12,7 @@ import {
   Select,
   Tabs,
   Text,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';

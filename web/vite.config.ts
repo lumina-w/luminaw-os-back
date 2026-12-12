@@ -13,12 +13,12 @@ const require = createRequire(import.meta.url);
 const brandIcons = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 function brandFile(name: string): Buffer {
-  return readFileSync(require.resolve(`@lumina-w/w-ui/brands/lumina-w/${name}`));
+  return readFileSync(require.resolve(`@luminaw/ui/brands/lumina-w/${name}`));
 }
 
 function canvasColour(): string {
   const tokens = JSON.parse(
-    readFileSync(require.resolve('@lumina-w/w-ui/tokens.json'), 'utf8'),
+    readFileSync(require.resolve('@luminaw/ui/tokens.json'), 'utf8'),
   ) as { palette: Record<string, string>; color: { light: Record<string, string> } };
   const reference = tokens.color.light['bg-canvas'].replace(/^\{palette\.|\}$/g, '');
   return tokens.palette[reference];

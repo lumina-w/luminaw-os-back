@@ -11,7 +11,7 @@ import {
   Text,
   TextLink,
   type TabItem,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import type { Locale, Translations } from '@/i18n/translations';
 import type {
   CatalogPlan,

@@ -5,7 +5,7 @@ export type PageLoaderTone = 'brand' | 'canvas';
 export interface PageLoaderProps {
   /** Shown while true; it fades out when it turns false. */
   active: boolean;
-  /** Brand mark URL (`@lumina-w/w-ui/brands/<brand>/icon-192.png`). */
+  /** Brand mark URL (`@luminaw/ui/brands/<brand>/icon-192.png`). */
   mark: string;
   /** @deprecated The loader now always follows the current theme. */
   tone?: PageLoaderTone;

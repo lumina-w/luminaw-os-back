@@ -1,12 +1,8 @@
 {
-  "name": "luminaw-os-front",
+  "name": "web",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "packageManager": "pnpm@12.5.1",
-  "engines": {
-    "node": ">=24 <25"
-  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -16,10 +12,11 @@
     "format": "prettier --write src/",
     "format:check": "prettier --check src/",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "clean": "rm -rf dist coverage"
   },
   "dependencies": {
-    "@lumina-w/w-ui": "3.9.0",
+    "@luminaw/ui": "workspace:^3.10.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "react": "^19.2.0",
@@ -29,7 +26,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@lumina-w/dev-standards": "github:lumina-w/engineering-standards#v0.31.0",
     "@tailwindcss/vite": "^4.1.0",
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "^16.3.0",

@@ -1,4 +1,4 @@
-import { Card, EmptyState, StatusBadge, Tabs, TextLink, type TabItem } from '@lumina-w/w-ui';
+import { Card, EmptyState, StatusBadge, Tabs, TextLink, type TabItem } from '@luminaw/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';

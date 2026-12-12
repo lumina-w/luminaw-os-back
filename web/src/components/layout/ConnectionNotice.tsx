@@ -1,4 +1,4 @@
-import { Button, Notice } from '@lumina-w/w-ui';
+import { Button, Notice } from '@luminaw/ui';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';

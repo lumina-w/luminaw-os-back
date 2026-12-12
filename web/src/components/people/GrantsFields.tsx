@@ -1,4 +1,4 @@
-import { Checkbox, Field, Select, Text } from '@lumina-w/w-ui';
+import { Checkbox, Field, Select, Text } from '@luminaw/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { Grants, InvitableRole, Product, Section } from '@/types/api';
 

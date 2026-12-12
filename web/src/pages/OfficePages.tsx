@@ -12,7 +12,7 @@ import {
   StatusBadge,
   StatusDot,
   Text,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { LoadingPage } from '@/components/layout/LoadingPage';
 import { RunDetailDialog } from '@/components/work/RunDetailDialog';
 import { useLanguage } from '@/contexts/LanguageContext';

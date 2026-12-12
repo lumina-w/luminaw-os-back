@@ -16,7 +16,7 @@ import {
   StatusBadge,
   Text,
   Textarea,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { DeleteRecordDialog } from '@/components/records/DeleteRecordDialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';

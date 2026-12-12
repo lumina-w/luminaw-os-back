@@ -14,7 +14,7 @@ import {
   StatusBadge,
   Text,
   Textarea,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { AgentSpecFields, emptySpec, specOf } from '@/components/agents/AgentSpecFields';
 import { DEFAULT_SECTIONS, GrantsFields } from '@/components/people/GrantsFields';
 import { LoadingPage } from '@/components/layout/LoadingPage';

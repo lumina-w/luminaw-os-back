@@ -1,6 +1,6 @@
 # Architecture: w-ui
 
-`@lumina-w/w-ui` is a build-time library: it has no server and no runtime state of its own.
+`@luminaw/ui` is a build-time library: it has no server and no runtime state of its own.
 It turns one token source and a set of React components into an npm package that every
 Lúmina W surface installs. Its constraints are a stable public API (semantic versioning from
 the commit messages), WCAG 2.2 AA in light and dark themes, and server-side rendering without

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Badge, Card, Field, Heading, Notice, Select, Text } from '@lumina-w/w-ui';
+import { Badge, Card, Field, Heading, Notice, Select, Text } from '@luminaw/ui';
 import { LoadingPage } from '@/components/layout/LoadingPage';
 import { RecordCards } from '@/components/platform/RecordCards';
 import { useAuth } from '@/contexts/AuthContext';

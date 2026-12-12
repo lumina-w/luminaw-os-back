@@ -1,5 +1,5 @@
 import { AttentionPanel } from '@/components/attention/AttentionPanel';
-import type { IconName } from '@lumina-w/w-ui';
+import type { IconName } from '@luminaw/ui';
 import type { ReactNode } from 'react';
 import { matchPath } from 'react-router-dom';
 import { AgentsPage } from '@/pages/AgentsPage';

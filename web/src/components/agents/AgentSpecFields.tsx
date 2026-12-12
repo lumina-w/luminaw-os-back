@@ -1,4 +1,4 @@
-import { Checkbox, Field, Input, Select, Text, Textarea } from '@lumina-w/w-ui';
+import { Checkbox, Field, Input, Select, Text, Textarea } from '@luminaw/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { AgentRuntime, AgentSpec, WorkCatalog } from '@/types/api';
 

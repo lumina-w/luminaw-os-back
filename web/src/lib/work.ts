@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { StatusTone } from '@lumina-w/w-ui';
+import type { StatusTone } from '@luminaw/ui';
 import { ApiError, apiRequest } from '@/lib/api';
 import type { ObjectiveStatus, Product, RunStatus, TaskStatus, WorkCatalog } from '@/types/api';
 

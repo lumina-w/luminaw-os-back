@@ -13,7 +13,7 @@ import {
   Text,
   TextLink,
   Textarea,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { apiRequest } from '@/lib/api';

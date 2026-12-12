@@ -12,7 +12,7 @@ import {
   Text,
   TextLink,
   Textarea,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { RecordCards } from '@/components/platform/RecordCards';
 import { Moves, useDates, useProductChoices } from '@/components/platform/shared';
 import { useAuth } from '@/contexts/AuthContext';

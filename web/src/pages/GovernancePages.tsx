@@ -8,7 +8,7 @@ import {
   Row,
   StatusBadge,
   Text,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { LoadingPage } from '@/components/layout/LoadingPage';
 import { useDates } from '@/components/platform/shared';
 import { useLanguage } from '@/contexts/LanguageContext';

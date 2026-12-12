@@ -12,7 +12,7 @@ import {
   Text,
   TextLink,
   Textarea,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { apiRequest } from '@/lib/api';
 import { RUN_TONES, apiMessage } from '@/lib/work';

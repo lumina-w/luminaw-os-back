@@ -9,7 +9,7 @@ name: luminaw-os-production-front
 
 services:
   front:
-    image: ghcr.io/lumina-w/luminaw-os-front@${FRONT_IMAGE_DIGEST:?set FRONT_IMAGE_DIGEST}
+    image: ${WEB_IMAGE_REPOSITORY:-ghcr.io/lumina-w/luminaw-web}@${FRONT_IMAGE_DIGEST:?set FRONT_IMAGE_DIGEST}
     restart: unless-stopped
     read_only: true
     tmpfs:

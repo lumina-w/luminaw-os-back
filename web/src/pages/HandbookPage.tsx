@@ -13,7 +13,7 @@ import {
   Text,
   Textarea,
   internalNavigation,
-} from '@lumina-w/w-ui';
+} from '@luminaw/ui';
 import { useNavigate, useParams } from 'react-router-dom';
 import { LoadingPage } from '@/components/layout/LoadingPage';
 import { DeleteRecordDialog } from '@/components/records/DeleteRecordDialog';

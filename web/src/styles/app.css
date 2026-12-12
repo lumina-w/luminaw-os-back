@@ -1,10 +1,10 @@
 @layer theme, base, components, wui, utilities;
 
 @import 'tailwindcss';
-@import '@lumina-w/w-ui/fonts.css';
-@import '@lumina-w/w-ui/tokens.css' layer(base);
-@import '@lumina-w/w-ui/theme.css';
-@import '@lumina-w/w-ui/styles.css' layer(wui);
+@import '@luminaw/ui/fonts.css';
+@import '@luminaw/ui/tokens.css' layer(base);
+@import '@luminaw/ui/theme.css';
+@import '@luminaw/ui/styles.css' layer(wui);
 
 .mfa-code-form__row {
   display: flex;

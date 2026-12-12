@@ -43,6 +43,8 @@ jobs:
     outputs:
       api: ${{ steps.filter.outputs.api == 'true' || steps.filter.outputs.root == 'true' }}
       deploy: ${{ steps.filter.outputs.deploy == 'true' || steps.filter.outputs.root == 'true' }}
+      web: ${{ steps.filter.outputs.web == 'true' || steps.filter.outputs.root == 'true' }}
+      ui: ${{ steps.filter.outputs.ui == 'true' || steps.filter.outputs.root == 'true' }}
     steps:
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
@@ -54,6 +56,11 @@ jobs:
               - '.nvmrc'
             deploy:
               - 'deploy/**'
+            web:
+              - 'web/**'
+              - 'ui/**'
+            ui:
+              - 'ui/**'
             root:
               - 'package.json'
               - 'pnpm-lock.yaml'
@@ -131,7 +138,7 @@ jobs:
             NODE_VERSION=${{ env.NODE_VERSION }}
           target: runtime
           push: false
-          cache-from: type=gha,scope=cd-runtime
+          cache-from: type=gha,scope=cd-api
 
   deploy:
     name: deploy
@@ -146,6 +153,49 @@ jobs:
           for f in deploy/scripts/*.sh deploy/tests/*.sh deploy/runner/luminaw-os-deploy; do bash -n "$f"; done
           bash deploy/tests/backup-db.test.sh
           bash deploy/tests/luminaw-os-deploy.test.sh
+
+  web:
+    name: web
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec turbo run lint format:check typecheck test build --filter=web
+      - uses: docker/setup-buildx-action@v3
+      - run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the runtime image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: web/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: runtime
+          push: false
+          cache-from: type=gha,scope=cd-web
+
+  ui:
+    name: ui
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec turbo run lint format:check typecheck test build storybook:build --filter=@luminaw/ui
 
   workspace:
     name: workspace
@@ -164,7 +214,7 @@ jobs:
   gate:
     name: gate
     if: always()
-    needs: [gitleaks, changes, api, deploy, workspace]
+    needs: [gitleaks, changes, api, deploy, web, ui, workspace]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

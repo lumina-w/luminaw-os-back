@@ -1,6 +1,7 @@
 # TerraCore - Data Model
 
-> Última actualización: 2026-12-06
+> Última actualización: 2026-12-12
+> Sync incremental del 2026-12-12 (back `bbd7d7d`): se agregan `Tenant.updated_at`, `custom_price_cents` y `erased_at`, `billing.WompiEvent`, `Payment.currency` con `tenant` en `PROTECT`, y las apps `catalog` y `commercial` con sus migraciones. Fuente: `backend/*/models.py` y migraciones.
 > Fuente: `backend/*/models.py`, las migraciones y `sync/services.py` en `dev` de terracore-back (`f4e85bc`); orden de push del front en `src/lib/sync.ts` de terracore-front (`928c355`). Los modelos de Django son la fuente de verdad del schema; este doc es la vista liviana.
 > Auditoría completa del 2026-12-06: lo que el 2026-11-17 estaba solo en la rama `feature/app-improvements` (marcado "en la rama" o "sin commit") ya está en `dev` del back (`848091f`, `c117868` #295), y se suman `AuditEvent`, `ToolMaintenance`, ventas de insumos y herramientas, la edad del animal, la ficha única de Personal por cuenta y las notas de usuario y de pérdida. Solo se leyó la rama `dev`: qué de esto está en `stg` o `main` es **No verificado**.
 
@@ -16,7 +17,7 @@
 
 | App | Entidad | Propósito | Relaciones y reglas clave |
 |---|---|---|---|
-| core | `Tenant` | Empresa cliente | `plan` (valores en `context`, Arquitectura; default semilla; qué planes se pueden activar lo decide `SELLABLE_PLANS`, ver `context`), `operation_type` (ganadera/agricola/mixta, default mixta), `billing_status` (trial/active/past_due/cancelled), `trial_ends_at`, `next_billing_date`, `referral_code`, `cancellation_requested_at`, `cancellation_effective_at`, `name_is_provisional` (verdadero mientras `name` es el "Mi finca" provisional de una cuenta creada con Google; se apaga al guardar un nombre real). Restricción `tenant_trial_has_end_date` (un tenant en `trial` debe tener `trial_ends_at`) |
+| core | `Tenant` | Empresa cliente | `plan` (valores en `context`, Arquitectura; default semilla; qué planes se pueden activar lo decide `SELLABLE_PLANS`, ver `context`), `operation_type` (ganadera/agricola/mixta, default mixta), `billing_status` (trial/active/past_due/cancelled), `trial_ends_at`, `next_billing_date`, `referral_code`, `cancellation_requested_at`, `cancellation_effective_at`, `name_is_provisional` (verdadero mientras `name` es el "Mi finca" provisional de una cuenta creada con Google; se apaga al guardar un nombre real), `updated_at` (`auto_now`, `db_default=Now()`, indexado; Lúmina OS pagina las cuentas por él y `commercial` lo sube cuando cambia un campo de cobro guardado con `save(update_fields=...)`), `custom_price_cents` (precio acordado por periodo en centavos de COP para un plan con precio a la medida, Enterprise; vacío: precio de lista) y `erased_at` (no editable; cuándo se borraron los datos del cliente: la fila queda sin datos personales solo para que sus pagos sigan atados a un id opaco). Restricción `tenant_trial_has_end_date` (un tenant en `trial` debe tener `trial_ends_at`) |
 | core | `ReferralCode` | Código de referido | Independiente, PK autoincremental (no UUID); `Tenant.referral_code` (texto) lo referencia |
 | core | `Company` | Datos legales (razón social, NIT) | FK a Tenant; único `(nit, tenant)` |
 | core | `AuditEvent` | Rastro de acciones sensibles, solo de agregar | Tabla `audit_events`; FK nullable a Tenant y User (SET_NULL, el rastro sobrevive al borrado); `user_email`, `action` (máx. 40), `model_name`, `object_id`, `ip_address`, `detail` (JSON), `created_at`; índice `(tenant, -created_at)`. El queryset rechaza `update()` y `delete()` y `save()` rechaza editar una fila existente; ninguna API la escribe ni la borra. Lo escribe `core/audit.py::log_action`. Migración `0015` |
@@ -50,7 +51,13 @@
 | finance | `Payment` | Cobro o pago de una venta, un gasto o una compra | Tabla `finance_payments` (no confundir con `billing.Payment`); `direction` cobro/pago; `method` efectivo (default)/transferencia/otro; exactamente uno de `sale`, `expense` o `purchase` (`payment_exactly_one_parent`); `facility` sale de lo que salda |
 | billing | `LicenseCode` | Código de activación de plan | `code` único, `plan`, `used_by`; solo se canjea un código de un plan de `SELLABLE_PLANS` (ver `context`) |
 | billing | `PaymentMethod` | Tarjeta guardada | 1:1 con Tenant; `last_four`, `card_brand`; `wompi_payment_source_id` (la fuente de pago de Wompi con la que se cobra; una fila anterior sin ella no se cobra y la app pide ingresar la tarjeta de nuevo); `wompi_token` queda como registro del token usado al guardar y no se vuelve a enviar |
-| billing | `Payment` | Cobro | `wompi_reference` único; `status`; `period_start`/`period_end` |
+| billing | `Payment` | Cobro | `wompi_reference` único; `status`; `period_start`/`period_end`; `currency` (3 letras, default `COP`); `tenant` es `PROTECT` (un pago es un hecho comercial que sobrevive al tenant; antes `CASCADE`) |
+| billing | `WompiEvent` | Evento firmado de Wompi recibido, una vez | Tabla `wompi_events`; `event`, `transaction_id`, `status`, `reference`, `amount_in_cents`, `currency`, `environment`, `event_timestamp`, `payment` (SET_NULL), `outcome` (applied, duplicate, mismatch, unknown_payment, ignored), `detail`, `received_at`; único `(transaction_id, status, event_timestamp)`; no guarda el payload |
+| catalog | `ProductProfile`, `ProductTechnicalProfile` | Identidad del producto y su mapa técnico (un registro cada uno, `singleton_key`) | Textos ES/EN en JSON; el perfil técnico guarda `surfaces`, `repositories`, `stack`, `clients` y `links` en JSON; los edita Lúmina OS |
+| catalog | `CatalogFeature`, `CatalogPlan`, `CatalogPlanPrice`, `CatalogPlanFeature`, `CatalogFaq` | Funcionalidades, planes con precios por moneda e intervalo y límites, vínculo plan-funcionalidad (la funcionalidad es `PROTECT`) y preguntas frecuentes | Código único por registro; textos ES/EN en JSON; el catálogo es el texto publicitario: cambiar un precio ahí no cambia lo que cobra billing (`PLAN_AMOUNTS_CENTS`) |
+| catalog | `CatalogIdempotencyRecord`, `CatalogChangeLog` | Respuestas guardadas por `Idempotency-Key` y registro de cada cambio del catálogo | `CatalogChangeLog`: actor, recurso, acción (create, update, delete) y `request_id` |
+| commercial | `CommercialEvent` | Outbox de eventos de cuenta, suscripción y pago para Lúmina OS | Tabla `commercial_events`; `sequence` único y sin huecos, `type`, `account_id`, `subject_id`, `occurred_at`, `data`; escrito por señales de `Tenant` y `Payment` en la misma transacción; se guarda 180 días (`docs/API.md`) |
+| commercial | `CommercialTombstone`, `ActivityDaily`, `InternalAccessLog` | Cuentas borradas (id opaco y fechas), conteos diarios de actividad sin id de usuario y registro de cada petición interna (nunca el token) | Tablas `commercial_tombstones`, `commercial_activity_daily` (PK `date`) y `commercial_internal_access_log` |
 | exports | `ExportRequest` | Solicitud de exportación CSV con aprobación | `module`, `row_count`, `status`, `approved_at` |
 | notifications | `NotificationPreference` | Preferencias de WhatsApp y Web Push de una persona | Activación explícita, apagada por defecto, por categoría y ligada al teléfono autorizado (formato `+<indicativo> <número>`; el servidor se niega a activarla sin un teléfono válido). Se lee y escribe en `/api/v1/notifications/preferences/`. Campos: `whatsapp_enabled`, `whatsapp_categories`, `whatsapp_consent_at`, `whatsapp_consent_phone`, `webpush_enabled` y `webpush_categories`; categorías stock, vaccines, animal_health, finance, billing y verification |
 | notifications | `WebPushSubscription` | Suscripción Web Push de un dispositivo | FK a Tenant y User; `endpoint` (único), `p256dh`, `auth`, `user_agent`, `created_at`, `updated_at`; índice `(user, -created_at)`. Migración `0010` |
@@ -80,6 +87,15 @@ Todas en `terracore-back/backend/<app>/migrations/`. Hay que aplicarlas al promo
 | finance | `0008_statement_facility` (2026-11-13) | Añade `FinancialStatement.facility` (nullable, sin relleno: toda fila existente sigue siendo consolidada) y reemplaza la unicidad por período por las dos restricciones parciales. La reversa falla si ya hay filas por sede: antes hay que borrarlas (`DELETE FROM financial_statements WHERE facility_id IS NOT NULL`; son derivadas y se regeneran al listar) |
 | accounts | `0024_user_session_version` (2026-11-13) | Añade `User.session_version` (entero, default `0`) |
 | accounts | `0025_user_terms_acceptance` (2026-11-13) | Añade `User.terms_accepted_at` (nullable) y `User.terms_versions` (JSON, default `{}`). Sin relleno: una cuenta anterior queda sin constancia y la app se la pide al entrar |
+
+### Migraciones del 2026-12-09 (en `dev`, back #427 y anteriores)
+
+| App | Migraciones | Qué hacen |
+|---|---|---|
+| billing | `0005_payment_currency_alter_payment_tenant`, `0006_wompi_event` | `Payment.currency` (default `COP`) y `Payment.tenant` a `PROTECT`; tabla `wompi_events` |
+| core | `0016_tenant_updated_at`, `0017_tenant_custom_price_and_erasure` | `Tenant.updated_at` con `db_default` y **relleno** (`updated_at = created_at` en los tenants existentes, reversa `noop`); `custom_price_cents` y `erased_at` (ambos nullable) |
+| catalog | `0001_initial_catalog` | Crea las tablas del catálogo |
+| commercial | `0001_initial` | Crea las tablas de `commercial` |
 
 ### Migraciones de la antigua rama `feature/app-improvements` y posteriores (en `dev` desde `848091f` y `c117868`)
 
@@ -111,4 +127,4 @@ La landing (`terracore-page`) ya no guarda leads: el formulario de contacto, la 
 - `AuditEvent` es el único modelo que el código protege contra edición y borrado; los demás registros de cambios (`Notification`, `StockMovement`) se pueden borrar o revertir por sus reglas.
 
 ---
-*Sincronizado: 2026-12-06 | Commits revisados: terracore-back f4e85bc, terracore-front 928c355, terracore-page a7d5a71*
+*Sincronizado: 2026-12-12 | Commits revisados: terracore-back bbd7d7d, terracore-front 27fff86, terracore-page f72a3b3*

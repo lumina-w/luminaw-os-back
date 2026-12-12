@@ -17,7 +17,7 @@ DEPLOY = "github:lumina-w/okroot-back/docs/deploy.md"
 
 class ClassificationTests(KnowledgeBase):
     def test_sync_tags_entries_from_their_source(self):
-        KnowledgeDocument.objects.create(repository="lumina-w/luminaw-os-back", path="api/docs/lumina-w/commercial/pricing.md", kind="docs", sha="3", title="Pricing", content="Plans are billed monthly.")
+        KnowledgeDocument.objects.create(repository="lumina-w/luminaw-os-back", path="docs/lumina-w/commercial/pricing.md", kind="docs", sha="3", title="Pricing", content="Plans are billed monthly.")
         services.sync()
         tags = {entry.ref: (entry.departments, entry.company_wide) for entry in Entry.objects.all()}
         self.assertEqual(tags[DEPLOY], (["engineering"], False))

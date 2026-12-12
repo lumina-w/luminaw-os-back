@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Lint & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  # gitleaks-action lists the PR's commits to scan only the diff, which needs
+  # pull-requests: read. GITLEAKS_LICENSE has to exist in both the Actions
+  # and the Dependabot secret stores (see shared-gitleaks.yml).
+  gitleaks:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v1.15.8
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      runner-label: ubuntu-latest
+    secrets:
+      GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  ci:
+    needs: [build]
+    if: always()
+    uses: ./.github/workflows/product-ci.yml
+    with:
+      build-result: ${{ needs.build.result }}

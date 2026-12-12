@@ -1,0 +1,251 @@
+datasource db {
+  provider  = "postgresql"
+  // Conexión pooled (pgbouncer, puerto 6543 en Supabase): la usa la app en
+  // runtime, apta para serverless.
+  url       = env("DATABASE_URL")
+  // Conexión directa (puerto 5432): la necesitan las migraciones, pgbouncer
+  // en modo transacción no soporta los prepared statements que usa
+  // `prisma migrate`.
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  username      String    @unique
+  name          String
+  avatar        String?
+  // Línea corta bajo el nombre en la byline y la tarjeta de autor
+  // (ej. "Fundadora · Lúmina W").
+  headline      String?
+  bio           String?
+  links         Json? // {website, linkedin, github, x}
+  emailVerified DateTime?
+
+  // Login con email y contraseña (bcrypt). Null si la cuenta solo entra por
+  // OAuth (Google, GitHub, LinkedIn).
+  passwordHash     String?
+  // Bloqueo temporal tras varios intentos fallidos de contraseña.
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime?
+
+  // Suspensión desde /admin: la cuenta no puede entrar ni actuar (getCurrentUser
+  // devuelve null), pero su contenido no se toca. `suspendedReason` es interno.
+  suspendedAt     DateTime?
+  suspendedReason String?
+  // Versión de sesión. El JWT guarda la vigente al iniciar sesión (`sv`); subir
+  // este número (cambio o restablecimiento de contraseña) invalida todos los
+  // tokens emitidos antes.
+  sessionVersion  Int       @default(0)
+  // Idioma de la cuenta ('es' o 'en'): correos y notificaciones salen en él.
+  locale          String    @default("es")
+
+  // Campos del flujo de invitación anterior, sin uso: el token vive en
+  // `Invitation`.
+  inviteToken   String?   @unique
+  inviteExpires DateTime?
+
+  accounts      Account[]
+  sessions      Session[]
+  posts         Post[]
+  comments      Comment[]
+  favorites     Favorite[]
+  likes         Like[]
+  followers     Follow[]       @relation("following")
+  following     Follow[]       @relation("follower")
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+// Invitaciones creadas por el admin desde /admin. La invitación solo precarga
+// el email en el registro (y lo da por verificado, porque el link llegó a ese
+// correo); no da permisos extra: los posts de una cuenta invitada también
+// pasan por aprobación. `token` guarda el hash SHA-256, nunca el token plano.
+model Invitation {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  token     String   @unique
+  used      Boolean  @default(false)
+  userId    String? // se completa cuando se acepta la invitación
+  createdBy String // id del usuario que la generó (admin)
+  createdAt DateTime @default(now())
+  expiresAt DateTime // +7 días por defecto
+}
+
+model Post {
+  id                   String     @id @default(cuid())
+  slug                 String
+  title                String
+  description          String
+  body                 String // Markdown
+  cover                String? // URL de imagen; sin portada se usa el arte geométrico del diseño
+  // Banner de la versión en el otro idioma (si el banner lleva texto). Sin él, la traducción usa `cover`.
+  coverTranslated      String?
+  // La portada lleva texto: entonces es obligatorio el banner del otro idioma al enviar o publicar.
+  coverHasText         Boolean    @default(false)
+  category             String // ver CATEGORIES en src/lib/categories.ts
+  tags                 String[]   @default([])
+  // draft: solo lo ve el autor. pending: esperando aprobación del admin.
+  // published: público. rejected: devuelto al autor con `reviewNote`.
+  status               String     @default("draft")
+  featured             Boolean    @default(false)
+  reviewNote           String?
+  submittedAt          DateTime?
+  reviewedAt           DateTime?
+  // Envío del post a la lista de Brevo desde /admin: cuándo y qué campaña.
+  newsletterSentAt     DateTime?
+  newsletterCampaignId Int?
+  // Idioma del contenido ('es' o 'en'). El slug es único por idioma.
+  lang                 String     @default("es")
+  // Una versión traducida apunta al post original. Likes, guardados y
+  // comentarios viven siempre en el original (ver src/lib/translations.ts).
+  translationOfId      String?
+  translationOf        Post?      @relation("translations", fields: [translationOfId], references: [id], onDelete: Cascade)
+  translations         Post[]     @relation("translations")
+  author               User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId             String
+  comments             Comment[]
+  favorites            Favorite[]
+  likes                Like[]
+  createdAt            DateTime   @default(now())
+  publishedAt          DateTime?
+  updatedAt            DateTime   @updatedAt
+
+  @@unique([lang, slug])
+  @@unique([translationOfId, lang])
+  @@index([authorId])
+  @@index([status])
+  @@index([publishedAt])
+  @@index([translationOfId])
+}
+
+model Comment {
+  id               String    @id @default(cuid())
+  body             String
+  post             Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId           String
+  author           User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId         String
+  parent           Comment?  @relation("replies", fields: [parentId], references: [id], onDelete: Cascade)
+  parentId         String?
+  replies          Comment[] @relation("replies")
+  // published: visible para todos. pending: retenido por la moderación
+  // automática (src/lib/moderation.ts), lo ven solo su autora y la admin hasta
+  // que se aprueba. rejected: descartado, se conserva como registro.
+  status           String    @default("published")
+  moderationReason String?
+  moderatedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([postId])
+  @@index([parentId])
+  @@index([status])
+}
+
+// Favorito = "Guardar" (icono de marcador en el diseño).
+model Favorite {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId    String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+}
+
+// Like = "Me gusta" (icono de corazón en el diseño).
+model Like {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId    String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+  @@index([postId])
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  follower    User     @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followerId  String
+  following   User     @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+  followingId String
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  // reply, follow, favorite, like, post_pending, post_approved, post_rejected,
+  // comment_pending, comment_approved, comment_rejected
+  type        String
+  referenceId String // id del comentario/follow/favorito/like/post
+  // Texto y destino ya resueltos al crear la notificación, para listarlas
+  // sin volver a consultar cada referencia.
+  message     String?
+  link        String?
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Account {
+  id     String @id @default(cuid())
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id     String  @id @default(cuid())
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String?
+
+  sessionToken String   @unique
+  expires      DateTime
+}
+
+// Tokens de verificación de correo y de restablecimiento de contraseña.
+// `identifier` es "verify:<email>" o "reset:<email>"; `token` guarda el hash
+// SHA-256 del token que viaja en el link.
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// Contadores de la limitación de frecuencia (src/lib/rate-limit.ts). Una fila
+// por `key` (acción + usuario, correo o IP) con su ventana vigente.
+model RateLimit {
+  key       String   @id
+  count     Int      @default(0)
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+}

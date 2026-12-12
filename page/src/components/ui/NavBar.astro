@@ -1,0 +1,195 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import {
+  useTranslations,
+  localizePath,
+  alternatePath,
+  anchorSlugs,
+} from '@/i18n/utils';
+
+const BASE = import.meta.env.BASE_URL;
+const loc = Astro.currentLocale;
+const curLang = loc === 'en' ? 'en' : 'es';
+const toLang = curLang === 'en' ? 'es' : 'en';
+const dict = useTranslations(loc);
+const t = dict.nav;
+const L = dict.layout;
+const pm = t.productMenu;
+const lp = (p: string) => localizePath(p, loc);
+const altURL = alternatePath(Astro.url.pathname, loc);
+---
+
+<header id="nav" class="nav">
+  <div class="nav__inner container">
+    <a class="nav__brand" href={lp('/')} aria-label={t.brandAria}>
+      <img
+        src={`${BASE}brand/logo.webp`}
+        alt=""
+        width="26"
+        height="26"
+        decoding="async"
+      />
+      <span class="nav__wordmark">Lúmina W</span>
+    </a>
+    <nav class="nav__links" aria-label={t.primaryAria}>
+      <a class="nav__link" href={lp('/#services')}>{t.services}</a>
+      <a class="nav__link" href={lp('/#process')}>{t.process}</a>
+
+      <div class="nav__group" data-nav-group>
+        <button
+          type="button"
+          class="nav__link nav__group-btn"
+          aria-expanded="false"
+          aria-controls="nav-product-menu"
+        >
+          {t.product}
+          <svg
+            class="nav__chev"
+            width="10"
+            height="10"
+            viewBox="0 0 12 12"
+            fill="none"
+            aria-hidden="true"
+            ><path
+              d="M3 4.5 6 7.5l3-3"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"></path></svg
+          >
+        </button>
+        <div class="nav__dropdown" id="nav-product-menu">
+          <a
+            class="nav__dropdown-link nav__dropdown-link--all"
+            href={lp(pm.allHref)}
+          >
+            {pm.allLabel}
+          </a>
+          {
+            pm.items.map((it) => (
+              <a
+                class="nav__dropdown-link"
+                href={it.external ? it.href : lp(it.href)}
+                target={it.external ? '_blank' : undefined}
+                rel={it.external ? 'noopener noreferrer' : undefined}
+              >
+                <span
+                  class={`nav__dot nav__dot--${it.status}`}
+                  aria-hidden="true"
+                />
+                {it.label}
+                {it.badge && (
+                  <span class={`nav__badge nav__badge--${it.status}`}>
+                    {it.badge}
+                  </span>
+                )}
+                {it.external && <span class="sr-only">{t.opensNewTab}</span>}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <a class="nav__link" href={lp('/#us')}>{t.us}</a>
+    </nav>
+    <div class="nav__cta">
+      <a
+        class="nav__lang"
+        href={altURL}
+        data-lang-switch
+        hreflang={loc === 'en' ? 'es' : 'en'}
+        aria-label={`${L.langSwitchLabel}: ${L.langSwitchTo}`}
+        title={L.langSwitchTo}
+      >
+        {L.langSwitchLabel}
+      </a>
+      <a
+        class="btn-primary"
+        href={lp('/contacto')}
+        style="padding:8px 14px;font-size:13.5px"
+      >
+        {t.cta}
+      </a>
+      <button
+        id="nav-burger"
+        class="nav__burger"
+        aria-label={t.openMenu}
+        aria-expanded="false"
+        aria-controls="nav-mobile"
+      >
+        <Icon name="menu" size={22} stroke={1.75} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="nav-mobile" class="nav__mobile" aria-hidden="true" inert>
+  <a class="nav__mobile-link" href={lp('/#services')}>{t.services}</a>
+  <a class="nav__mobile-link" href={lp('/#process')}>{t.process}</a>
+
+  <div class="nav__mobile-group">
+    <p class="nav__mobile-label">{t.product}</p>
+    <a class="nav__mobile-sublink" href={lp(pm.allHref)}>{pm.allLabel}</a>
+    {
+      pm.items.map((it) => (
+        <a
+          class="nav__mobile-sublink"
+          href={it.external ? it.href : lp(it.href)}
+          target={it.external ? '_blank' : undefined}
+          rel={it.external ? 'noopener noreferrer' : undefined}
+        >
+          <span class={`nav__dot nav__dot--${it.status}`} aria-hidden="true" />
+          {it.label}
+          {it.badge && (
+            <span class={`nav__badge nav__badge--${it.status}`}>
+              {it.badge}
+            </span>
+          )}
+          {it.external && <span class="sr-only">{t.opensNewTab}</span>}
+        </a>
+      ))
+    }
+  </div>
+
+  <a class="nav__mobile-link" href={lp('/#us')}>{t.us}</a>
+  <a class="nav__mobile-link" href={lp('/contacto')}>{t.contact}</a>
+  <a
+    class="nav__mobile-link nav__mobile-lang"
+    href={altURL}
+    data-lang-switch
+    hreflang={loc === 'en' ? 'es' : 'en'}
+  >
+    {L.langSwitchTo}
+  </a>
+</div>
+
+{
+  /* Carry the current section anchor across the language switch, re-slugging it
+    to the target locale (es '#proceso' <-> en '#process'). The hash is
+    client-only, so the server-rendered altURL can't include it. */
+}
+<script
+  define:vars={{
+    fromMap: anchorSlugs[curLang],
+    toMap: anchorSlugs[toLang],
+  }}
+>
+  const fromKeys = Object.entries(fromMap);
+  function syncLangAnchor() {
+    const slug = location.hash.slice(1);
+    let targetSlug = '';
+    if (slug) {
+      const entry = fromKeys.find(([, s]) => s === slug);
+      if (entry) targetSlug = toMap[entry[0]] || '';
+    }
+    document.querySelectorAll('[data-lang-switch]').forEach((a) => {
+      const base = (a.getAttribute('href') || '').split('#')[0] || '/';
+      a.setAttribute(
+        'href',
+        targetSlug ? (base === '/' ? '/#' : base + '#') + targetSlug : base
+      );
+    });
+  }
+  syncLangAnchor();
+  window.addEventListener('hashchange', syncLangAnchor);
+</script>

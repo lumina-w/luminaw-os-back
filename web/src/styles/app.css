@@ -1,0 +1,18 @@
+@layer theme, base, components, wui, utilities;
+
+@import 'tailwindcss';
+@import '@luminaw/ui/fonts.css';
+@import '@luminaw/ui/tokens.css' layer(base);
+@import '@luminaw/ui/theme.css';
+@import '@luminaw/ui/styles.css' layer(wui);
+
+.mfa-code-form__row {
+  display: flex;
+  align-items: center;
+  gap: var(--w-space-3);
+}
+
+.mfa-code-form__row > .w-input {
+  flex: 1 1 0;
+  min-width: 0;
+}

@@ -16,7 +16,7 @@ services:
   # queue: the `work.tick` every minute (schedules, event triggers, due tasks)
   # and each automated task attempt.
   sync:
-    image: ghcr.io/lumina-w/luminaw-os-back@${IMAGE_DIGEST:?set IMAGE_DIGEST}
+    image: ${API_IMAGE_REPOSITORY:-ghcr.io/lumina-w/luminaw-api}@${IMAGE_DIGEST:?set IMAGE_DIGEST}
     init: true
     env_file: ${LUMINAW_OS_ENV_FILE:?set LUMINAW_OS_ENV_FILE}
     environment:

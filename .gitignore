@@ -16,3 +16,8 @@ deploy/.deployed-digest.*
 .claude/hooks/guard_protected_commit.sh
 .claude/hooks/guard_branch_scoped_git.sh
 .claude/hooks/guard_merge_confirmation.sh
+
+# Workspace (pnpm, Turborepo) and local data
+.turbo/
+.backups/
+.next/

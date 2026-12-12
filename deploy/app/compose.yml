@@ -1,5 +1,5 @@
 # Lúmina OS application stack, one Compose project per environment
-# (docs/operations.md). The shared edge (deploy/edge) owns ports 80 and 443 and
+# (deploy/docs/operations.md). The shared edge (deploy/edge) owns ports 80 and 443 and
 # reaches `web` over the external network luminaw-os-edge (172.30.40.0/24,
 # created once by root); nothing here publishes a host port. Production adds
 # compose.production.yml: the integration sync and the private product networks
@@ -8,7 +8,7 @@
 name: ${COMPOSE_PROJECT_NAME:?set COMPOSE_PROJECT_NAME (luminaw-os-production or luminaw-os-staging)}
 
 x-app: &app
-  image: ghcr.io/lumina-w/luminaw-os-back@${IMAGE_DIGEST:?set IMAGE_DIGEST}
+  image: ${API_IMAGE_REPOSITORY:-ghcr.io/lumina-w/luminaw-api}@${IMAGE_DIGEST:?set IMAGE_DIGEST}
   init: true
   env_file: ${LUMINAW_OS_ENV_FILE:?set LUMINAW_OS_ENV_FILE}
   environment:

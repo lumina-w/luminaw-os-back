@@ -1,0 +1,47 @@
+# Components join as they are imported into this repository (page, docs,
+# blog), each one in the commit that folds its folder in.
+packages:
+  - api
+  - web
+  - ui
+  - page
+  - blog
+
+minimumReleaseAge: 1440
+
+# lefthook's postinstall would install the git hooks on every install, CI
+# included; `pnpm run setup` installs them on purpose through setup.sh.
+# esbuild's postinstall verifies its platform binary (Vite, Storybook).
+allowBuilds:
+  lefthook: false
+  esbuild: true
+  # blog: Prisma generates its client on install (postinstall).
+  prisma: true
+  '@prisma/client': true
+  '@prisma/engines': true
+  # Analytics ping of a transitive dependency; nothing needs it.
+  '@scarf/scarf': false
+
+peerDependencyRules:
+  allowedVersions:
+    'eslint-plugin-jsx-a11y>eslint': '10'
+
+# Security floors carried over from ui (w-ui) for transitive dependencies.
+overrides:
+  'minimatch>brace-expansion': '>=5.0.9'
+  'fast-uri@<3.1.5': '>=3.1.5'
+  'undici@<7.29.0': '>=7.29.0'
+  'cross-spawn@<7.1.2': '>=7.1.2 <8.0.0'
+  'ws@<8.23.0': '>=8.23.0'
+
+# @testing-library/jest-dom/vitest imports `vitest` without declaring it, so
+# it resolved the copy pnpm hoists into its virtual store: ui's vitest 5,
+# whose `expect` is not the one web's vitest 3 runs, and web's matchers went
+# missing. As a peer it takes each consumer's own vitest.
+packageExtensions:
+  '@testing-library/jest-dom@6':
+    peerDependencies:
+      vitest: '*'
+  '@testing-library/jest-dom@7':
+    peerDependencies:
+      vitest: '*'

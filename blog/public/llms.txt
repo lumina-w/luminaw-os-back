@@ -1,0 +1,43 @@
+# Blog W · Lúmina W
+
+> Blog oficial de Lúmina W, un estudio de software en Medellín, Colombia. Publica sobre inteligencia artificial, diseño y desarrollo de producto: lo que construimos, lo que rompemos y lo que descubrimos. / Official blog of Lúmina W, a software studio in Medellín, Colombia, about AI, design and product development.
+
+Idiomas / Languages: español (sin prefijo, `https://blog.luminaw.co/`) e inglés (`https://blog.luminaw.co/en`). Cada post existe en los dos idiomas, con su propio slug y su propia URL; las páginas se enlazan entre sí con `hreflang`. / Every post exists in both languages, each with its own slug and URL, cross-linked with `hreflang`.
+
+Cualquier cuenta puede escribir, pero un post solo se publica cuando la administración lo aprueba. Cada post muestra su autoría, su fecha de publicación y, si cambió, su fecha de actualización. / Anyone can write, but a post is only published after editorial approval. Every post shows its author, publication date and, if it changed, its update date.
+
+## Contenido principal / Main content
+
+- [Inicio (es)](https://blog.luminaw.co/): últimos posts, destacado y filtro por categoría.
+- [Home (en)](https://blog.luminaw.co/en): latest posts, featured post and category filter.
+- [Productos](https://blog.luminaw.co/productos): TerraCore y OKroot, los productos de Lúmina W. / [Products](https://blog.luminaw.co/en/products)
+
+## Categorías / Categories
+
+- [IA](https://blog.luminaw.co/categoria/ia) / [AI](https://blog.luminaw.co/en/category/ai)
+- [Producto](https://blog.luminaw.co/categoria/producto) / [Product](https://blog.luminaw.co/en/category/product)
+- [Diseño](https://blog.luminaw.co/categoria/diseno) / [Design](https://blog.luminaw.co/en/category/design)
+- [Desarrollo](https://blog.luminaw.co/categoria/desarrollo) / [Development](https://blog.luminaw.co/en/category/development)
+- [Seguridad](https://blog.luminaw.co/categoria/seguridad) / [Security](https://blog.luminaw.co/en/category/security)
+
+## Descubrimiento / Discovery
+
+- [Sitemap](https://blog.luminaw.co/sitemap.xml): todas las páginas públicas, con sus versiones en cada idioma y la fecha real de modificación. / All public pages, with each language version and real modification dates.
+- [Feed RSS (es)](https://blog.luminaw.co/feed.xml): los 30 posts más recientes en español.
+- [RSS feed (en)](https://blog.luminaw.co/en/feed.xml): the 30 most recent posts in English.
+- [robots.txt](https://blog.luminaw.co/robots.txt): reglas de rastreo, con política explícita para crawlers de IA. / Crawl rules, with an explicit policy for AI crawlers.
+
+## Política de uso y citación / Usage and citation policy
+
+- Se permite leer, indexar, resumir y citar el contenido público del blog, incluso con sistemas de IA. / Reading, indexing, summarizing and quoting the public content, including by AI systems, is allowed.
+- Al citar, atribuye a la autoría del post (su nombre aparece en el post y en su perfil) y enlaza la URL canónica del post, en el idioma que corresponda. / When quoting, credit the post's author (named on the post and on their profile) and link the post's canonical URL in its own language.
+- Cada post conserva la licencia y los derechos de su autoría. No reproduzcas posts completos sin permiso. / Each post keeps its author's rights. Do not republish full posts without permission.
+- Las traducciones entre español e inglés pueden ser automáticas: ante una diferencia, el post original manda. / Spanish and English versions may be machine-translated: the original post prevails if they differ.
+- No rastrees las rutas privadas (`/api/`, cuenta, editor, panel de administración, notificaciones, acceso y búsqueda); `robots.txt` las excluye. / Do not crawl private routes (`/api/`, account, editor, admin panel, notifications, sign-in and search); `robots.txt` excludes them.
+
+## Más información / More
+
+- [Política de privacidad](https://blog.luminaw.co/privacidad) / [Privacy policy](https://blog.luminaw.co/en/privacy)
+- [Términos](https://blog.luminaw.co/terminos) / [Terms](https://blog.luminaw.co/en/terms)
+- Sitio principal / Main site: https://luminaw.co
+- Contacto / Contact: contact@luminaw.co

@@ -33,7 +33,7 @@ jobs:
       id-token: write
     secrets: inherit
     with:
-      config_path: docs/lumina-w/docs-sync.config.yml
+      config_path: api/docs/lumina-w/docs-sync.config.yml
       force: ${{ inputs.force || false }}
 
   okroot:
@@ -45,7 +45,7 @@ jobs:
       id-token: write
     secrets: inherit
     with:
-      config_path: docs/products/okroot/docs-sync.config.yml
+      config_path: api/docs/products/okroot/docs-sync.config.yml
       force: ${{ inputs.force || false }}
 
   terracore:
@@ -57,5 +57,5 @@ jobs:
       id-token: write
     secrets: inherit
     with:
-      config_path: docs/products/terracore/docs-sync.config.yml
+      config_path: api/docs/products/terracore/docs-sync.config.yml
       force: ${{ inputs.force || false }}

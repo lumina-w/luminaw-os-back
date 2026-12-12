@@ -3,7 +3,7 @@
 # daily database backups and the audit retention purge (365 days, LW-STD-IPI
 # IPI-LOS-09) of both environments. Idempotent: replaces only the
 # lines tagged `# luminaw-os`. Certificate renewal is the host certbot's job
-# (docs/operations.md, "Edge certificates").
+# (deploy/docs/operations.md, "Edge certificates").
 set -euo pipefail
 
 DEPLOY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -1,7 +1,12 @@
+# CI for the luminaw monorepo (monorepo standard). `changes` decides which
+# components a pull request touches; each component job runs only for its
+# folder (every job when a root file changes). Branch protection requires only
+# `gate`, so a skipped component never blocks a merge and a failed or
+# cancelled one always does. Components join this file in the commit that
+# imports their folder.
+
 name: CI
 
-# Thin caller. Logic in lumina-w/engineering-standards (shared-gitleaks.yml) and local
-# product-ci.yml exposing ci / gate.
 on:
   pull_request:
     branches: [main, stg, dev]
@@ -11,12 +16,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   gitleaks:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v1.15.8
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v3.1.1
     # gitleaks-action lists the PR's commits to scan only the diff, which
     # needs pull-requests: read. GITLEAKS_LICENSE has to exist in both the
     # Actions and the Dependabot secret stores (see shared-gitleaks.yml).
@@ -28,5 +33,236 @@ jobs:
     secrets:
       GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
 
-  ci:
-    uses: ./.github/workflows/product-ci.yml
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      api: ${{ steps.filter.outputs.api == 'true' || steps.filter.outputs.root == 'true' }}
+      deploy: ${{ steps.filter.outputs.deploy == 'true' || steps.filter.outputs.root == 'true' }}
+      web: ${{ steps.filter.outputs.web == 'true' || steps.filter.outputs.root == 'true' }}
+      ui: ${{ steps.filter.outputs.ui == 'true' || steps.filter.outputs.root == 'true' }}
+      page: ${{ steps.filter.outputs.page == 'true' || steps.filter.outputs.root == 'true' }}
+      blog: ${{ steps.filter.outputs.blog == 'true' || steps.filter.outputs.root == 'true' }}
+    steps:
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            api:
+              - 'api/**'
+              - 'compose.yml'
+              - '.nvmrc'
+            deploy:
+              - 'deploy/**'
+            web:
+              - 'web/**'
+              - 'ui/**'
+            ui:
+              - 'ui/**'
+            page:
+              - 'page/**'
+              - 'ui/**'
+            blog:
+              - 'blog/**'
+              - 'ui/**'
+            root:
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+              - 'lefthook.yml'
+              - '.commitlintrc.json'
+              - 'scripts/**'
+              - '.github/workflows/ci.yml'
+
+  # Container dependencies standard: nothing Python installs on the runner.
+  # The checks run in the `dev` stage of api/Dockerfile, built from the shared
+  # BuildKit cache, so only a lockfile change reinstalls dependencies.
+  api:
+    name: api
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Read the language versions
+        run: |
+          echo "PYTHON_VERSION=$(cat api/.python-version)" >> "$GITHUB_ENV"
+          echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: api/Dockerfile
+          build-args: |
+            PYTHON_VERSION=${{ env.PYTHON_VERSION }}
+            NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: os-back-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-dev
+          cache-to: type=gha,mode=max,scope=ci-dev
+      - name: Django checks and tests in the dev image
+        run: |
+          docker run --rm -e APP_ENV=local \
+            -v "$GITHUB_WORKSPACE/api:/workspace" -w /workspace \
+            --entrypoint bash "os-back-dev:${{ github.sha }}" -euo pipefail -c '
+            python manage.py check
+            python manage.py makemigrations --check --dry-run
+            python manage.py test -v 2
+            APP_ENV=prod \
+            DJANGO_ALLOWED_HOSTS=os.example.test \
+            DJANGO_TRUST_X_FORWARDED_PROTO=true \
+            DJANGO_SECURE_SSL_REDIRECT=true \
+            DJANGO_SECURE_HSTS_SECONDS=31536000 \
+            DATABASE_URL=postgresql://ci@127.0.0.1:5432/ci \
+            DJANGO_SECRET_KEY="$(python -c "import secrets; print(secrets.token_urlsafe(50))")" \
+              python manage.py check --deploy --fail-level WARNING
+          '
+      - name: OpenAPI contract is current
+        run: |
+          docker run --rm -e APP_ENV=local \
+            -v "$GITHUB_WORKSPACE/api:/workspace" -w /workspace \
+            --entrypoint bash "os-back-dev:${{ github.sha }}" -euo pipefail -c '
+            python manage.py spectacular --validate --file /tmp/openapi.yaml
+            diff -u openapi.yaml /tmp/openapi.yaml
+          '
+      # The runtime stage holds the Tailwind build (assets stage) and
+      # collectstatic, so building it proves the CSS and the image CD publishes.
+      - name: Build the runtime image (CSS build included)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: api/Dockerfile
+          build-args: |
+            PYTHON_VERSION=${{ env.PYTHON_VERSION }}
+            NODE_VERSION=${{ env.NODE_VERSION }}
+          target: runtime
+          push: false
+          cache-from: type=gha,scope=cd-api
+
+  deploy:
+    name: deploy
+    needs: changes
+    if: needs.changes.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy scripts (syntax and encrypted backup)
+        run: |
+          for f in deploy/scripts/*.sh deploy/tests/*.sh deploy/runner/luminaw-os-deploy; do bash -n "$f"; done
+          bash deploy/tests/backup-db.test.sh
+          bash deploy/tests/luminaw-os-deploy.test.sh
+
+  web:
+    name: web
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec turbo run lint format:check typecheck test build --filter=web
+      - uses: docker/setup-buildx-action@v3
+      - run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the runtime image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: web/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: runtime
+          push: false
+          cache-from: type=gha,scope=cd-web
+
+  ui:
+    name: ui
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec turbo run lint format:check typecheck test build storybook:build --filter=@luminaw/ui
+
+  page:
+    name: page
+    needs: changes
+    if: needs.changes.outputs.page == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec turbo run lint format:check typecheck test build --filter=page
+
+  blog:
+    name: blog
+    needs: changes
+    if: needs.changes.outputs.blog == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec turbo run lint format:check typecheck test build --filter=blog
+
+  workspace:
+    name: workspace
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run help
+
+  gate:
+    name: gate
+    if: always()
+    needs: [gitleaks, changes, api, deploy, web, ui, page, blog, workspace]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail when a needed job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          exit 1
+      - run: echo "Every needed job passed or was skipped."

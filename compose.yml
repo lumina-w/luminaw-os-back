@@ -1,4 +1,4 @@
-# luminaw-os-back in `local` and `dev` (environment and container dependencies
+# The luminaw api in `local` and `dev` (environment and container dependencies
 # standards, engineering-standards). Start it with
 #   docker compose --env-file .env.local up --build     # local (work branches)
 #   docker compose --env-file .env.dev up --build       # dev (the dev branch)
@@ -6,8 +6,8 @@
 # .env.example. Ports and hostnames are the registry's (rules/environments.json,
 # product `os`): api.os.localhost:8001, db.os.localhost:55410 and
 # mail.os.localhost:55412, published on loopback only. The api and worker run
-# the `dev` stage of Dockerfile with the source bind-mounted; the virtualenv
-# stays in /opt/venv inside the image, so a pyproject.toml or uv.lock change
+# the `dev` stage of api/Dockerfile with api/ bind-mounted; the virtualenv
+# stays in /opt/venv inside the image, so an api/pyproject.toml or api/uv.lock change
 # needs a rebuild. `migrate` applies migrations and runs `seed` before the
 # api and the worker start. Each environment keeps its own database volume, so `local`
 # and `dev` never share data; `docker compose down -v` drops it and
@@ -17,6 +17,7 @@ name: os-api
 x-app: &app
   build:
     context: .
+    dockerfile: api/Dockerfile
     target: dev
     args:
       PYTHON_VERSION: ${PYTHON_VERSION:?set PYTHON_VERSION in the env file}
@@ -25,7 +26,9 @@ x-app: &app
   environment:
     TZ: America/Bogota
   volumes:
-    - .:/app
+    - ./api:/app
+    # The whole checkout, for the dev container's git hooks (.devcontainer).
+    - .:/workspace
   networks:
     - product
   depends_on:

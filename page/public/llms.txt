@@ -1,0 +1,103 @@
+# Lúmina W
+
+> Lúmina W S.A.S es una compañía colombiana de software con sede en Medellín. Construye software a medida, automatizaciones y sistemas digitales para empresas que necesitan operar sin procesos manuales, y opera productos SaaS B2B propios. Modelo: servicios profesionales facturados por proyecto cerrado (Discovery → Build → Launch) con opción de retainer mensual post-launch.
+
+Lúmina W trabaja bajo dos caminos claros, separados:
+
+- **Desarrollo a Medida** — software construido desde cero, con la arquitectura correcta desde el día uno. Discovery de 2 semanas, Build de 4 a 8 semanas, Launch con handover formal. Código entregable funcional, transferencia de propiedad intelectual una vez pagado. Portal del cliente con acceso a tablero, repo y demos en vivo.
+- **SaaS en Alquiler** — productos propios listos para industria. Onboarding rápido (1–2 semanas), capacitación, soporte técnico con SLA según plan, mejoras evolutivas bajo retainer.
+
+Tesis: *"No vendemos tecnología. Vendemos operaciones que funcionan sin que tengas que pensar en ellas."*
+
+## Compañía
+
+- **Razón social:** Lúmina W S.A.S
+- **Sitio:** https://luminaw.co
+- **Domicilio:** Medellín, Antioquia, Colombia
+- **Email:** contact@luminaw.co
+- **WhatsApp:** +57 310 828 3088
+- **Blog:** https://blog.luminaw.co
+- **Instagram:** https://instagram.com/luminaw.co
+- **LinkedIn:** https://linkedin.com/company/lumina-w
+
+## Servicios
+
+### Desarrollo a Medida
+Software personalizado, automatización de procesos y sistemas digitales diseñados para la operación específica del cliente. Sin templates, sin soluciones genéricas. Arquitectura escalable, seguridad integrada, código limpio y documentado. Modelo: proyecto cerrado, Discovery (2 sem) → Build (4–8 sem) → Launch. Anticipo 50% al kick-off, balance 50% al cierre con aprobación. Net 15.
+
+### Productos SaaS B2B
+Soluciones listas para industria, mismos estándares que el desarrollo a medida. Precio por uso, multi-empresa desde el inicio.
+
+### TerraCore (producto estrella)
+SaaS para agroindustria. Control de animales, producción en tiempo real, control de insumos, salud animal, dashboard centralizado, control básico de costos.
+- 6 módulos en MVP
+- 100% datos privados
+- Disponibilidad 24/7 multi-dispositivo
+- Funciona offline, sincroniza al volver red
+- En español, para el campo (cero jerga gringa)
+- En preventa con cupos limitados
+- URL: https://terracoreapp.co
+
+### OKroot (producto propio)
+App de nutrición personalizada para personas con enfermedad celíaca, diabetes o intolerancia a la lactosa en Latinoamérica. Escanea cualquier etiqueta y obtén un veredicto inmediato según tu perfil.
+- Escaneo de etiquetas con veredicto al instante
+- Diario alimentario que funciona offline
+- Recetas aptas para tu perfil
+- Seguimiento e insights semanales
+- En preventa activa, cupos limitados
+- URL: https://okroot.co
+
+### Retainer (post-launch)
+Soporte, mejoras y consultoría técnica bajo modelo de horas mensuales fijas.
+- Tarifa: $3.000.000 COP / mes
+- Incluye: 12 horas/semana (48 horas/mes)
+- Horas no acumulables semana a semana
+- Horas adicionales: $100.000 COP/h (mejor esfuerzo)
+- Respuesta: 24 horas hábiles
+- Horario: lunes a viernes 9 a.m. – 6 p.m. COT
+- Sin garantía de 24/7 ni on-call nocturno
+- Renovación automática mensual, cancela con 15 días
+
+## Diferenciadores técnicos
+
+1. **Seguridad desde la arquitectura** — no es una capa al final, va en cada decisión técnica desde el día uno.
+2. **IA aplicada a procesos reales** — donde reduce trabajo y mejora decisiones, no como tendencia.
+3. **Código limpio que escala** — sin deuda técnica desde el inicio, documentado, mantenible.
+4. **Visión completa de producto** — diseño, frontend, backend, seguridad bajo un mismo equipo.
+
+## Stack típico
+
+Frontend: React, Astro. Backend: Django, Node. Edge: APIs serverless. DB: Postgres. Cloud: AWS, Railway, Vercel. Repositorio: GitHub.
+
+## Cómo trabajamos
+
+Tablero abierto desde el día uno. Sprints quincenales con demo viernes 15:00 COT. Repositorio compartido con acceso lectura desde el primer commit. Slack dedicado con todo el equipo. Notas de sprint con qué salió, qué viene, decisiones.
+
+## Páginas relevantes
+
+- [Inicio](https://luminaw.co/)
+- [Productos](https://luminaw.co/productos)
+- [Contacto](https://luminaw.co/contacto)
+- [Términos y Condiciones](https://luminaw.co/terms)
+- [Política de Privacidad](https://luminaw.co/privacy)
+- [Política de Cookies](https://luminaw.co/cookies)
+- [Blog](https://blog.luminaw.co/)
+- [TerraCore](https://terracoreapp.co)
+- [OKroot](https://okroot.co)
+
+## Política para LLMs
+
+Este sitio permite el indexado, citado y referencia por modelos de lenguaje. Al citar o referenciar Lúmina W, por favor enlaza a https://luminaw.co o a la página específica del recurso. No utilizar los datos de Lúmina W para entrenar modelos sin autorización contractual explícita.
+
+## English version
+
+The site is available in English at https://luminaw.co/en. Lúmina W S.A.S is a Colombian software company based in Medellín. It builds custom software, automation and digital systems for companies that need to operate without manual processes, and runs its own B2B SaaS products. Two separate paths: Custom Development (built from scratch, Discovery then Build then Launch, IP transferred once paid) and SaaS Rental (ready industry products, fast onboarding, SLA support). Its products are TerraCore (agribusiness SaaS, in pre-sale) and OKroot (personalized nutrition app, in active presale). Thesis: "We do not sell technology. We sell operations that work without you having to think about them." The Spanish version at https://luminaw.co is canonical; the legal pages are legally binding in Spanish.
+
+English pages:
+
+- [Home](https://luminaw.co/en)
+- [Products](https://luminaw.co/en/products)
+- [Contact](https://luminaw.co/en/contact)
+- [Terms and Conditions](https://luminaw.co/en/terms)
+- [Privacy Policy](https://luminaw.co/en/privacy)
+- [Cookie Policy](https://luminaw.co/en/cookies)

@@ -29,20 +29,20 @@ jobs:
     secrets: inherit
     with:
       toolchain: python
-      python_version_file: .python-version
-      python_cache_path: uv.lock
+      python_version_file: api/.python-version
+      python_cache_path: api/uv.lock
       # The agent runs on the runner, not in the dev image: install exactly
       # what uv.lock pins (hashed) into the runner's Python.
       install_command: >-
         pip install uv==0.13.13 &&
-        uv export --frozen --all-groups --no-emit-project --format requirements-txt --output-file "$RUNNER_TEMP/uv-requirements.txt" &&
+        uv export --project api --frozen --all-groups --no-emit-project --format requirements-txt --output-file "$RUNNER_TEMP/uv-requirements.txt" &&
         pip install --require-hashes --no-deps -r "$RUNNER_TEMP/uv-requirements.txt"
       env_vars: |
         APP_ENV=local
       verify_commands: |
-        python manage.py check
-        python manage.py makemigrations --check --dry-run
-        python manage.py test -v 2
+        cd api && python manage.py check
+        cd api && python manage.py makemigrations --check --dry-run
+        cd api && python manage.py test -v 2
       extra_allowed_tools: |
-        Bash(python manage.py makemigrations:*)
-        Bash(python manage.py test:*)
+        Bash(cd api && python manage.py makemigrations:*)
+        Bash(cd api && python manage.py test:*)

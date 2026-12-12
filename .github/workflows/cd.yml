@@ -1,7 +1,14 @@
 name: CD
 
-# Push to stg or main: build, scan and push the image to GHCR, then deploy it
-# by digest on the VPS from the lumina-os-vps runner (docs/operations.md).
+# Push to stg or main (monorepo standard): build, scan and push only the
+# images whose folders changed, then deploy each new digest on the VPS from
+# the lumina-os-vps runner (deploy/docs/operations.md). A component that did
+# not change keeps its running digest.
+#   api  ghcr.io/lumina-w/luminaw-api, stg and main
+#   web  ghcr.io/lumina-w/luminaw-web, main only (Lúmina OS has no web staging)
+# The images under the old names (luminaw-os-back, luminaw-os-front) stay in
+# GHCR for rollback: API_IMAGE_REPOSITORY and WEB_IMAGE_REPOSITORY in the VPS
+# environment point the compose files back at them.
 # The edge (deploy/edge) is never deployed from here: it serves every product,
 # so a person runs deploy/scripts/deploy-edge.sh.
 
@@ -13,20 +20,54 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: cd-${{ github.ref_name }}
-  cancel-in-progress: false
-
 jobs:
-  image:
-    name: Build, scan and push image to GHCR
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      api: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.api == 'true' }}
+      web: ${{ github.ref_name == 'main' && (github.event_name == 'workflow_dispatch' || steps.filter.outputs.web == 'true') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            api:
+              - 'api/**'
+              - 'deploy/app/**'
+              - 'deploy/scripts/deploy-app.sh'
+              - '.nvmrc'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+            web:
+              - 'web/**'
+              - 'ui/**'
+              - 'deploy/front/**'
+              - 'deploy/scripts/deploy-front.sh'
+              - '.nvmrc'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+
+  image-api:
+    name: image api
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    concurrency:
+      group: cd-image-api-${{ github.ref_name }}
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: write
     outputs:
       digest: ${{ steps.push.outputs.digest }}
+    env:
+      IMAGE: ghcr.io/lumina-w/luminaw-api
     steps:
       - uses: actions/checkout@v4
 
@@ -35,7 +76,7 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - name: Read the language versions
         run: |
-          echo "PYTHON_VERSION=$(cat .python-version)" >> "$GITHUB_ENV"
+          echo "PYTHON_VERSION=$(cat api/.python-version)" >> "$GITHUB_ENV"
           echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
 
       - uses: docker/login-action@v3
@@ -48,66 +89,159 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
+          file: api/Dockerfile
           build-args: |
             PYTHON_VERSION=${{ env.PYTHON_VERSION }}
             NODE_VERSION=${{ env.NODE_VERSION }}
           target: runtime
-          cache-from: type=gha,scope=cd-runtime
-          cache-to: type=gha,mode=max,scope=cd-runtime
+          cache-from: type=gha,scope=cd-api
+          cache-to: type=gha,mode=max,scope=cd-api
           load: true
           push: false
-          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ github.sha }}
+          tags: ${{ env.IMAGE }}:${{ github.ref_name }}-${{ github.sha }}
 
       - name: Scan image with Trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ github.sha }}
+          image-ref: ${{ env.IMAGE }}:${{ github.ref_name }}-${{ github.sha }}
           scanners: vuln
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
           format: table
+          trivyignores: .trivyignore
 
       - name: Push image
         id: push
         uses: docker/build-push-action@v6
         with:
           context: .
+          file: api/Dockerfile
           build-args: |
             PYTHON_VERSION=${{ env.PYTHON_VERSION }}
             NODE_VERSION=${{ env.NODE_VERSION }}
           target: runtime
-          cache-from: type=gha,scope=cd-runtime
-          cache-to: type=gha,mode=max,scope=cd-runtime
+          cache-from: type=gha,scope=cd-api
+          cache-to: type=gha,mode=max,scope=cd-api
           push: true
-          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ github.sha }}
+          tags: ${{ env.IMAGE }}:${{ github.ref_name }}-${{ github.sha }}
 
       - name: Report the digest
         env:
           DIGEST: ${{ steps.push.outputs.digest }}
+          COMPONENT: api
         run: |
           set -euo pipefail
           [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::the push returned no sha256 digest"; exit 1; }
           {
-            echo "### Image pushed"
-            echo "- \`ghcr.io/${{ github.repository }}@$DIGEST\`"
-            echo "- Rollback: \`deploy/scripts/deploy-app.sh <env> <older digest>\` on the VPS"
+            echo "### $COMPONENT image pushed"
+            echo "- \`$IMAGE@$DIGEST\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  deploy:
-    name: Deploy to the VPS
-    needs: image
+  image-web:
+    name: image web
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: cd-image-web-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    env:
+      IMAGE: ghcr.io/lumina-w/luminaw-web
+    steps:
+      - uses: actions/checkout@v4
+
+      # BuildKit with the GitHub Actions cache: a push that leaves the lockfiles
+      # alone reuses the dependency layers instead of reinstalling them.
+      - uses: docker/setup-buildx-action@v3
+      - name: Read the language versions
+        run: |
+          echo "PYTHON_VERSION=$(cat api/.python-version)" >> "$GITHUB_ENV"
+          echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: web/Dockerfile
+          build-args: |
+            PYTHON_VERSION=${{ env.PYTHON_VERSION }}
+            NODE_VERSION=${{ env.NODE_VERSION }}
+          target: runtime
+          cache-from: type=gha,scope=cd-web
+          cache-to: type=gha,mode=max,scope=cd-web
+          load: true
+          push: false
+          tags: ${{ env.IMAGE }}:${{ github.ref_name }}-${{ github.sha }}
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ github.ref_name }}-${{ github.sha }}
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+          trivyignores: .trivyignore
+
+      - name: Push image
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: web/Dockerfile
+          build-args: |
+            PYTHON_VERSION=${{ env.PYTHON_VERSION }}
+            NODE_VERSION=${{ env.NODE_VERSION }}
+          target: runtime
+          cache-from: type=gha,scope=cd-web
+          cache-to: type=gha,mode=max,scope=cd-web
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.ref_name }}-${{ github.sha }}
+
+      - name: Report the digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+          COMPONENT: web
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::the push returned no sha256 digest"; exit 1; }
+          {
+            echo "### $COMPONENT image pushed"
+            echo "- \`$IMAGE@$DIGEST\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-api:
+    name: deploy api
+    needs: [changes, image-api]
+    if: needs.changes.outputs.api == 'true'
     # Persistent runner on the VPS, group lumina-os-deploy, which only admits
     # this workflow on stg and main (docs/runner-standard.md in
     # lumina-w/engineering-standards). It never runs for a pull request.
     runs-on: [lumina-os-vps]
     timeout-minutes: 15
+    concurrency:
+      group: cd-deploy-api-${{ github.ref_name }}
+      cancel-in-progress: false
     # The suffix comes from the branch as a literal, so a missing _PROD value
     # stays empty instead of falling back to staging.
     env:
       ENVIRONMENT: ${{ github.ref_name == 'main' && 'prod' || 'stg' }}
       ENABLED: ${{ github.ref_name == 'main' && vars.DEPLOY_ENABLED_PROD || vars.DEPLOY_ENABLED_STG }}
-      DIGEST: ${{ needs.image.outputs.digest }}
+      DIGEST: ${{ needs.image-api.outputs.digest }}
       DEPLOY_SHA: ${{ github.sha }}
     steps:
       - name: Skip until the VPS is ready
@@ -120,3 +254,23 @@ jobs:
       - name: Deploy on the VPS
         if: env.ENABLED == 'true'
         run: sudo -n -u deploy /usr/local/sbin/luminaw-os-deploy "$ENVIRONMENT" "$DEPLOY_SHA" "$DIGEST"
+
+  deploy-web:
+    name: deploy web
+    needs: [changes, image-web]
+    if: needs.changes.outputs.web == 'true'
+    runs-on: [lumina-os-vps]
+    timeout-minutes: 15
+    concurrency:
+      group: cd-deploy-web-main
+      cancel-in-progress: false
+    env:
+      ENABLED: ${{ vars.DEPLOY_ENABLED_PROD }}
+      DIGEST: ${{ needs.image-web.outputs.digest }}
+    steps:
+      - name: Skip until the VPS is ready
+        if: env.ENABLED != 'true'
+        run: echo "::notice::DEPLOY_ENABLED_PROD is not true; image pushed, nothing deployed."
+      - name: Deploy on the VPS
+        if: env.ENABLED == 'true'
+        run: sudo -n -u deploy /usr/local/sbin/luminaw-os-deploy front "$DIGEST"

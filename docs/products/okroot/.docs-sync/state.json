@@ -2,15 +2,15 @@
   "sources": {
     "okroot-back": {
       "branch": "dev",
-      "sha": "75a90a1ecfb966e10834481b54daec79255ab993"
+      "sha": "da72a6877a3775f9b69ad672167997a73dffa38b"
     },
     "okroot-front": {
       "branch": "dev",
-      "sha": "e31437504feaa514aa7307e732254d91d6aacd4e"
+      "sha": "daf3dd28caa53285b8b7fe5408a3f18fa7147ef1"
     },
     "okroot-page": {
       "branch": "dev",
-      "sha": "30b0d8d12d5f6d12fbd8a0410c3481f57aaffcdb"
+      "sha": "59a72555e121e5a337dae80a7d822eacdd5999ce"
     }
   }
 }

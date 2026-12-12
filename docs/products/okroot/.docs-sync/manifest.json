@@ -1,17 +1,17 @@
 {
   "okroot-back": {
     "branch": "dev",
-    "sha": "75a90a1ecfb966e10834481b54daec79255ab993",
-    "previous_sha": "bebc428e8b3fd90e508ba8abd81daf6afc652bad"
+    "sha": "da72a6877a3775f9b69ad672167997a73dffa38b",
+    "previous_sha": "75a90a1ecfb966e10834481b54daec79255ab993"
   },
   "okroot-front": {
     "branch": "dev",
-    "sha": "e31437504feaa514aa7307e732254d91d6aacd4e",
-    "previous_sha": "d8e6a7d30e498684c20e3e9ebf39f8406b7fae83"
+    "sha": "daf3dd28caa53285b8b7fe5408a3f18fa7147ef1",
+    "previous_sha": "e31437504feaa514aa7307e732254d91d6aacd4e"
   },
   "okroot-page": {
     "branch": "dev",
-    "sha": "30b0d8d12d5f6d12fbd8a0410c3481f57aaffcdb",
-    "previous_sha": "1027c04f68dd8e1fb0249f0ed8806e8ac92fbefc"
+    "sha": "59a72555e121e5a337dae80a7d822eacdd5999ce",
+    "previous_sha": "30b0d8d12d5f6d12fbd8a0410c3481f57aaffcdb"
   }
 }

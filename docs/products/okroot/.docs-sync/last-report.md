@@ -1,28 +1,29 @@
-# Reporte de sync: OKroot (2026-12-08, incremental)
+# Reporte de sync (2026-12-11, incremental)
 
 ## Docs
-- Actualizados: context, status, roadmap (renombrados a `-2026-12-08`).
-- Sin tocar: commercial, product, data-model, design, protegidos, changelog y checkpoint.
+- Actualizados: `context`, `status`.
+- Sin cambios: el resto (fuera del alcance de esta corrida).
 
-## Desincronizaciones corregidas
+## Cambios aplicados
+- Workflows compartidos a `engineering-standards` `v1.15.8` (context).
+- Nuevo `docs/roadmap.md` en los tres repos (context, status).
+- Back: parche de libc6/libc-bin en el `Dockerfile` por CVE-2026-136270 (`bfc2d05`) (context, status).
+- HEADs y conteos de commits de status.
+
+## Desincronizaciones
 | Doc | Qué decía | Qué dice el repo | Acción |
 |---|---|---|---|
-| context | Django 5.1, DRF 3.15 | Django 5.2.20, DRF 3.18.2 (`pyproject.toml`) | Corregido |
-| context | engineering-standards hasta v0.29.2 | v1.15.6 en commitlint y gitleaks | Corregido |
-| status | HEADs bebc428, d8e6a7d, 1027c04 | 75a90a1, e314375, 30b0d8d | Actualizado |
-
-## Novedades agregadas
-- Volcados previos a migrar cifrados con age (`22c9d59`); límite de carga de 8 MB para el escáner (`b1ea21b`).
+| context, status | Workflows en `v1.15.6` | `v1.15.8` en los tres repos | Corregido |
 
 ## Inconsistencias en los repos (solo reportar)
-- `CLAUDE.md` de back y front dice estándar `v0.16.1`, el de page `v1.11.1`, mientras los workflows usan `v1.15.6`.
-- `dev-standards-ref` de commitlint sigue en `v0.6.0` en back y front.
+- `okroot-back/CLAUDE.md` y `AGENTS.md` citan estándar de agentes `v0.16.1` mientras los workflows usan `v1.15.8` (hallazgo #25, sigue abierto).
+- El roadmap de back remite a hallazgos de status (#1, #2, #20) que siguen abiertos.
 
 ## Dudas
-- Ninguna. Ningún cambio del diff afecta commercial, product ni docs protegidos.
+- Ninguna.
 
 ## Generado por script
 
 - Modo: incremental
-- Docs asignados a Claude: context, status, roadmap
-- Docs generados por script: docs/products/okroot/changelog-2026-12-08.md, docs/products/okroot/checkpoint-2026-12-08.md
+- Docs asignados a Claude: context, status
+- Docs generados por script: docs/products/okroot/changelog-2026-12-11.md

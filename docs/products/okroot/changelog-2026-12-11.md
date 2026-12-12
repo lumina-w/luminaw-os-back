@@ -1,7 +1,84 @@
 # OKroot - Changelog
 
-> Última actualización: 2026-12-08
+> Última actualización: 2026-12-11
 > Generado por el sync desde `git log` de la rama de cada repo fuente.
+
+## 2026-12-11
+
+| Repo | PR | Cambio |
+|---|---|---|
+| okroot-back | - | fix(security): upgrade libc in the runtime image for cve-2026-136270 |
+| okroot-back | - | docs(docs): add the repository roadmap in docs/roadmap.md |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-back | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | docs(docs): add the repository roadmap in docs/roadmap.md |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-front | - | 13 actualizaciones de dependencias |
+| okroot-page | - | docs(docs): add the repository roadmap in docs/roadmap.md |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.8 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | ci(ci): use engineering-standards v1.15.7 |
+| okroot-page | - | 1 actualizaciones de dependencias |
 
 ## 2026-12-08
 

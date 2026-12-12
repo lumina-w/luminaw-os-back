@@ -1,26 +1,30 @@
-# Reporte docs-sync (incremental, 2026-12-08)
+# Reporte de sync (incremental, 2026-12-11)
 
 ## Docs actualizados
-- `git-flow`: renombrado a `git-flow-2026-12-08.md`; versiones de los callers a `engineering-standards` (`v1.15.4` / `v1.15.5`; `agents` en `v1.14.0`).
+- `status`: actividad del sync (catálogo e API comercial de terracore-back, `engineering-standards` `v1.15.8`, roadmaps movidos a `docs/roadmap.md`); el pendiente del catálogo central pasa a "en avance".
+- `dev-agent`: `agents` `v5.0.6`, `v5.0.7`, `v6.0.0` (token de la App `luminaw-agents`) y `v6.1.0` (`docs_path`).
+- `git-flow`: callers de flujo en `v1.15.8`, releases de `agents`.
 
 ## Sin cambios
-context, status, roadmap, product, design, secrets-organizacion, dev-agent, commercial: los commits del periodo son bumps de `engineering-standards` y de dependencias, más cambios menores de docs y CI que no afectan a esos docs.
+`context`, `product`, `secrets-organizacion`, `commercial`: ningún cambio del sync los afecta de forma verificable.
 
 ## Desincronizaciones
 | Doc | Qué decía | Qué dice el repo | Acción |
 |---|---|---|---|
-| git-flow | Callers en `v1.12.0` / `v1.13.0` | `v1.15.4` / `v1.15.5` (`agents`: `v1.14.0`) | Actualizado |
+| `status` | Catálogo central "planeado, sin fecha" | terracore-back ya sirve `/internal/catalog/v1/` y `/internal/commercial/v1/` | Actualizado |
+| `status` | Referencias a `docs/ROADMAP.md` | Todos los repos usan `docs/roadmap.md` | Nota añadida en la actividad |
+| `dev-agent` | Vigente `v5` | `agents` publicó `v6.1.0` | Actualizado; callers siguen en `v5` |
 
-## Inconsistencias en los repos
-- Los 8 repos de código no están todos en la misma versión (`v1.15.4` vs `v1.15.5`); probablemente transitorio por el rollout.
+## Inconsistencias en los repos (solo reportar)
+- `agents` v6 exige `AGENTS_APP_PRIVATE_KEY` y `AGENTS_APP_CLIENT_ID`; los callers siguen en `@v5`.
+- `okroot-front` y `okroot-page`: no se verificó su avance del catálogo central.
 
-## Dudas
-- Ninguna.
-
-*Sincronizado: 2026-12-08*
+## Dudas para la usuaria
+- Existen ya el secreto y la variable de la App `luminaw-agents` en la organización? Sin eso no se puede migrar a `agents@v6`.
+- `secrets-organizacion` no menciona `AGENTS_APP_PRIVATE_KEY`; no lo edité por no poder verificar el secreto en la organización.
 
 ## Generado por script
 
 - Modo: incremental
-- Docs asignados a Claude: context, status, roadmap, product, design, git-flow, secrets-organizacion, dev-agent, commercial
-- Docs generados por script: docs/lumina-w/changelog-2026-12-08.md, docs/lumina-w/checkpoint-2026-12-08.md
+- Docs asignados a Claude: context, status, product, git-flow, secrets-organizacion, dev-agent, commercial
+- Docs generados por script: docs/lumina-w/changelog-2026-12-11.md, docs/lumina-w/checkpoint-2026-12-11.md

@@ -1,0 +1,11 @@
+# Components join as they are imported into this repository (web, ui, page,
+# docs, blog), each one in the commit that brings its folder.
+packages:
+  - api
+
+minimumReleaseAge: 1440
+
+# lefthook's postinstall would install the git hooks on every install, CI
+# included; `pnpm run setup` installs them on purpose through setup.sh.
+allowBuilds:
+  lefthook: false

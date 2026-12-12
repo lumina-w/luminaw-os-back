@@ -3,7 +3,7 @@
 # (docker build --file api/Dockerfile .); api/Dockerfile.dockerignore keeps
 # every other component out of it.
 # Stages (container dependencies standard, engineering-standards):
-#   assets   Tailwind CSS build from pnpm-lock.yaml (production dependencies only)
+#   assets   Tailwind CSS build from the root pnpm-lock.yaml (api production dependencies only)
 #   deps     Python dependencies from uv.lock, nothing else
 #   dev      deps plus uv and the source; local, CI checks and tests
 #   build    deps plus the source, the built CSS and collected static files
@@ -26,15 +26,16 @@ ARG NODE_VERSION
 RUN node -e 'const [v, want] = [process.versions.node, process.argv[1]]; if (v !== want && !v.startsWith(want + ".")) { console.error(`node image is ${v}, .nvmrc is ${want}`); process.exit(1) }' "${NODE_VERSION:?NODE_VERSION build argument is required}"
 ENV COREPACK_HOME=/opt/corepack
 WORKDIR /app
-COPY api/package.json api/pnpm-lock.yaml ./
-# --prod leaves out the dev dependencies (@lumina-w/dev-standards: git hooks
-# for clones, never needed in an image).
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY api/package.json ./api/
+# --prod leaves out the dev dependencies (the root git hooks and Turborepo,
+# never needed in an image); --filter installs only what the api needs.
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
-    corepack enable && pnpm install --frozen-lockfile --prod
-COPY api/os_ui/static/os_ui/css ./os_ui/static/os_ui/css
-COPY api/os_ui/templates ./os_ui/templates
-COPY api/tailwind.config.js ./
-RUN pnpm run css:build
+    corepack enable && pnpm install --frozen-lockfile --prod --filter api
+COPY api/os_ui/static/os_ui/css ./api/os_ui/static/os_ui/css
+COPY api/os_ui/templates ./api/os_ui/templates
+COPY api/tailwind.config.js ./api/
+RUN pnpm --filter api run css:build
 
 FROM python:${PYTHON_VERSION}-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 AS deps
 ARG PYTHON_VERSION
@@ -69,7 +70,7 @@ CMD ["python", "manage.py", "runserver", "0.0.0.0:8001"]
 
 FROM deps AS build
 COPY api/ .
-COPY --from=assets /app/os_ui/static/os_ui/css/app.css ./os_ui/static/os_ui/css/app.css
+COPY --from=assets /app/api/os_ui/static/os_ui/css/app.css ./os_ui/static/os_ui/css/app.css
 # collectstatic needs no secret or database, so only this build step runs as `local`.
 RUN APP_ENV=local /opt/venv/bin/python manage.py collectstatic --noinput \
     && chmod +x entrypoint.sh

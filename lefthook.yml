@@ -1,0 +1,6 @@
+# Components join as they are imported; each JavaScript component runs its
+# own pinned Prettier. The api has no Python formatter yet.
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}

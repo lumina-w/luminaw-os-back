@@ -12,3 +12,7 @@ api/node_modules
 api/staticfiles
 api/.coverage
 api/htmlcov
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+api/docs

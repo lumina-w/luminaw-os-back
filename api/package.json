@@ -1,14 +1,43 @@
 {
+  "name": "api",
+  "version": "0.0.0",
   "private": true,
+  "description": "Wrapper so the workspace scripts reach the Django api, plus the Tailwind build of its panel. Python scripts run in the api container (scripts/api-container.sh); the api version lives in pyproject.toml.",
   "scripts": {
     "css:build": "tailwindcss -i ./os_ui/static/os_ui/css/input.css -o ./os_ui/static/os_ui/css/app.css --minify",
-    "css:watch": "tailwindcss -i ./os_ui/static/os_ui/css/input.css -o ./os_ui/static/os_ui/css/app.css --watch"
-  },
-  "devDependencies": {
-    "@lumina-w/dev-standards": "github:lumina-w/engineering-standards#v0.31.0"
+    "css:watch": "tailwindcss -i ./os_ui/static/os_ui/css/input.css -o ./os_ui/static/os_ui/css/app.css --watch",
+    "setup": "cd \"$(git rev-parse --show-toplevel)\" && docker compose --env-file .env.local build api",
+    "dev": "cd \"$(git rev-parse --show-toplevel)\" && docker compose --env-file .env.local up --build api",
+    "clean": "rm -rf .pytest_cache htmlcov coverage.xml .coverage staticfiles",
+    "build": "echo 'api build: not applicable (the image is built by docker:build)'",
+    "test": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" -- env DATABASE_URL= python manage.py test",
+    "test:unit": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" -- env DATABASE_URL= python manage.py test",
+    "test:integration": "echo 'api test:integration: not applicable (no test is marked as integration yet)'",
+    "test:e2e": "echo 'api test:e2e: not applicable'",
+    "test:watch": "echo 'api test:watch: not applicable'",
+    "test:coverage": "echo 'api test:coverage: not applicable (coverage is not a dependency yet)'",
+    "lint": "echo 'api lint: not applicable (no Python linter is a dependency yet)'",
+    "lint:fix": "echo 'api lint:fix: not applicable'",
+    "format": "echo 'api format: not applicable (no Python formatter is a dependency yet)'",
+    "format:check": "echo 'api format:check: not applicable'",
+    "typecheck": "echo 'api typecheck: not applicable (mypy is not a dependency)'",
+    "storybook:build": "echo 'api storybook:build: not applicable'",
+    "audit": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" -- sh -c 'uv export --frozen --all-groups --no-emit-project --format requirements-txt | uvx --from pip-audit==2.9.0 pip-audit --strict --disable-pip --requirement /dev/stdin'",
+    "db:migrate": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --db -- python manage.py migrate",
+    "db:makemigrations": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --db --write -- python manage.py makemigrations",
+    "db:check": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" -- env DATABASE_URL= python manage.py makemigrations --check --dry-run",
+    "db:seed": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --db -- python manage.py seed",
+    "db:reset": "node \"$(git rev-parse --show-toplevel)/scripts/guard-local.mjs\" \"empty the local database and seed it again\" && bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --db -- sh -c 'python manage.py flush --no-input && python manage.py migrate && python manage.py seed'",
+    "manage": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --db --tty -- python manage.py",
+    "shell": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --db --tty -- python manage.py shell",
+    "openapi": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --write -- python manage.py spectacular --validate --file openapi.yaml",
+    "openapi:check": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --write -- sh -c 'python manage.py spectacular --validate --file .openapi.check.yaml && diff -u openapi.yaml .openapi.check.yaml; status=$?; rm -f .openapi.check.yaml; exit $status'",
+    "deps:add": "echo 'Add the dependency to api/pyproject.toml, then run pnpm --filter api run deps:lock'",
+    "deps:remove": "echo 'Remove the dependency from api/pyproject.toml, then run pnpm --filter api run deps:lock'",
+    "deps:upgrade": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --write -- uv lock --upgrade-package",
+    "deps:lock": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --write -- uv lock"
   },
   "dependencies": {
     "tailwindcss": "^3.4.17"
-  },
-  "packageManager": "pnpm@11.10.0"
+  }
 }

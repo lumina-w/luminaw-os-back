@@ -1,0 +1,22 @@
+---
+const BASE = import.meta.env.BASE_URL;
+---
+
+<div id="loader" class="loader" aria-hidden="true">
+  <div class="loader__inner">
+    <img
+      class="loader__logo"
+      src={`${BASE}brand/logo.webp`}
+      alt=""
+      width="48"
+      height="48"
+    />
+    <div class="loader__bar">
+      <div id="loader-bar" class="loader__bar-fill"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '@/scripts/loader.ts';
+</script>

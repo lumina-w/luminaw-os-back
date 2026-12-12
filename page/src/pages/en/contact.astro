@@ -1,0 +1,90 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { useTranslations } from '@/i18n/utils';
+
+const t = useTranslations(Astro.currentLocale).contact;
+---
+
+<Layout
+  title="Contact | Lúmina W"
+  description="Contact Lúmina W: WhatsApp, email, or book a free 30-minute call."
+>
+  <section class="section surface-dark contact-page">
+    <div class="animate-on-scroll container">
+      <header class="contact-page__hero">
+        <p class="contact-page__kicker">Let's talk</p>
+        <h1 class="contact-page__title">
+          Your operation deserves software that sustains it.
+        </h1>
+        <p class="contact-page__lead">
+          Have a project in mind? Choose how you want to start. We build custom
+          software and SaaS products with built-in security and applied AI from
+          day one.
+        </p>
+      </header>
+
+      <div class="contact-page__grid">
+        <article class="contact-page__card">
+          <div class="contact-page__icon">
+            <Icon name="mail" size={28} stroke={1.75} />
+          </div>
+          <h2 class="contact-page__card-title">{t.emailLabel}</h2>
+          <p class="contact-page__card-desc">
+            Tell us about your project in detail. We reply within 24 business
+            hours.
+          </p>
+          <a class="contact-page__card-link" href="mailto:contact@luminaw.co">
+            Write us
+          </a>
+        </article>
+
+        <article class="contact-page__card">
+          <div class="contact-page__icon">
+            <Icon name="whatsapp" size={28} stroke={2} />
+          </div>
+          <h2 class="contact-page__card-title">{t.whatsappLabel}</h2>
+          <p class="contact-page__card-desc">
+            For quick questions or to get started right away.
+          </p>
+          <a
+            class="contact-page__card-link"
+            href="https://wa.me/573108283088"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Chat
+          </a>
+        </article>
+
+        <article class="contact-page__card">
+          <div class="contact-page__icon">
+            <Icon name="calendar" size={28} stroke={1.75} />
+          </div>
+          <h2 class="contact-page__card-title">30-min call</h2>
+          <p class="contact-page__card-desc">
+            No commitment. Book in your time zone; we coordinate from COT
+            (UTC-5).
+          </p>
+          <a class="contact-page__card-link" href="#calendly">Book</a>
+        </article>
+      </div>
+
+      <section id="calendly" class="contact-page__calendly">
+        <h2 class="contact-page__calendly-title">Book a discovery call</h2>
+        <ol class="contact-page__steps">
+          <li>Pick a time that works for you.</li>
+          <li>We talk 30 min about your idea.</li>
+          <li>We send you a clear proposal.</li>
+        </ol>
+        <div class="calendly-wrapper">
+          <iframe
+            src="https://calendly.com/contact-luminaw/30min"
+            title="Calendly - Book your call with Lúmina W"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </section>
+    </div>
+  </section>
+</Layout>

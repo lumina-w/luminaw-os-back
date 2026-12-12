@@ -1,0 +1,470 @@
+---
+import Layout from '@/layouts/Layout.astro';
+
+const updated = '23 de septiembre de 2026';
+const sections = [
+  'Identificación del Responsable',
+  'Datos que Recopilamos',
+  'Finalidades del Tratamiento',
+  'Bases Jurídicas',
+  'Conservación de los Datos',
+  'Compartición y Encargados',
+  'Derechos del Titular',
+  'Medidas de Seguridad',
+  'Transferencias Internacionales',
+  'Contacto y Reclamaciones',
+];
+---
+
+<Layout
+  title="Política de Privacidad | Lúmina W"
+  description="Política de Privacidad de Lúmina W S.A.S, tratamiento de datos personales conforme a la Ley 1581 de 2012."
+>
+  <article class="legal">
+    <header class="legal__head">
+      <p class="legal__kicker">Legal</p>
+      <h1>Política de Privacidad</h1>
+      <div class="legal__meta">
+        <span><strong>Última actualización:</strong> {updated}</span>
+        <span><strong>Versión:</strong> 1.0</span>
+      </div>
+    </header>
+
+    <p class="legal__intro">
+      Esta Política describe cómo
+      <strong>Lúmina W S.A.S</strong> trata los datos personales recopilados a través
+      del sitio <em>luminaw.co</em>, sus formularios y canales de comunicación.
+      El tratamiento se realiza conforme a la
+      <strong>Ley 1581 de 2012</strong> (Régimen General de Protección de Datos Personales),
+      el <strong>Decreto 1377 de 2013</strong> y demás normas aplicables.
+    </p>
+
+    <div class="legal__body">
+      <nav class="legal__toc" aria-label="Tabla de contenidos">
+        <h2>Contenido</h2>
+        <ol>
+          {
+            sections.map((s, i) => (
+              <li>
+                <a href={`#sec-${String(i + 1).padStart(2, '0')}`}>{s}</a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <div class="legal__content">
+        <section id="sec-01" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">01</span>
+            <h2>Identificación del Responsable</h2>
+          </header>
+          <p>
+            <strong>Lúmina W S.A.S</strong>, identificada en Colombia, es la
+            Responsable del Tratamiento de los datos personales recopilados a
+            través de sus canales digitales y comerciales.
+          </p>
+          <ul>
+            <li><strong>Sitio web:</strong> luminaw.co</li>
+            <li>
+              <strong>Correo de contacto:</strong>
+              <a href="mailto:contact@luminaw.co">contact@luminaw.co</a>
+            </li>
+            <li>
+              <strong>Domicilio:</strong> Medellín, Antioquia, Colombia.
+            </li>
+            <li><strong>WhatsApp:</strong> +57 310 828 3088</li>
+          </ul>
+        </section>
+
+        <section id="sec-02" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">02</span>
+            <h2>Datos que Recopilamos</h2>
+          </header>
+          <p>
+            Recopilamos únicamente los datos necesarios para los fines
+            descritos.
+          </p>
+          <h3>Datos de contacto y comerciales</h3>
+          <ul>
+            <li>Nombre, empresa, cargo, correo electrónico y teléfono.</li>
+            <li>Mensaje o necesidad descrita en el formulario.</li>
+            <li>
+              Información intercambiada durante la conversación comercial
+              (propuestas, llamadas, correos).
+            </li>
+          </ul>
+          <h3>Datos contractuales y de facturación</h3>
+          <ul>
+            <li>NIT o documento de identidad, dirección, datos tributarios.</li>
+            <li>Información de facturación electrónica.</li>
+          </ul>
+          <h3>Datos técnicos y de navegación</h3>
+          <ul>
+            <li>
+              Dirección IP, tipo de navegador, sistema operativo, páginas vistas
+              y tiempo de permanencia.
+            </li>
+            <li>
+              Información provista por cookies analíticas (ver
+              <a href="/cookies">Política de Cookies</a>).
+            </li>
+          </ul>
+          <div class="legal__callout">
+            <p>
+              <strong>No recopilamos datos sensibles</strong> a través del sitio (salud,
+              biométricos, orientación política, religión). Si el contexto de un Proyecto
+              requiere su tratamiento, se firma previamente un Anexo de Seguridad
+              específico.
+            </p>
+          </div>
+          <h3>Datos Sensibles en Proyectos</h3>
+          <p>
+            Cuando la ejecución de un Proyecto requiere el tratamiento de datos
+            sensibles,tales como datos de
+            <strong
+              >salud animal, biométricos, financieros, de menores de edad o
+              categorías especiales</strong
+            > bajo la Ley 1581 de 2012— Lúmina W solicita la suscripción previa de
+            un
+            <strong>Anexo de Seguridad y Tratamiento</strong> que detalla medidas
+            técnicas, organizativas y contractuales adicionales para proteger esa
+            información.
+          </p>
+        </section>
+
+        <section id="sec-03" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">03</span>
+            <h2>Finalidades del Tratamiento</h2>
+          </header>
+          <p>Los datos personales se tratan para las siguientes finalidades:</p>
+          <ul>
+            <li>
+              <strong>Atender consultas comerciales</strong> recibidas por formulario,
+              correo, WhatsApp u otros canales.
+            </li>
+            <li>
+              <strong>Elaborar propuestas y cotizaciones</strong> conforme al alcance
+              solicitado.
+            </li>
+            <li>
+              <strong>Ejecutar y administrar contratos</strong> de servicios profesionales
+              y de productos SaaS de Lúmina W.
+            </li>
+            <li>
+              <strong
+                >Cumplir obligaciones legales, contables y tributarias</strong
+              >
+              (facturación electrónica, reportes fiscales, conservación documental).
+            </li>
+            <li>
+              <strong>Enviar comunicaciones operacionales</strong> relacionadas con
+              proyectos o servicios activos (avisos, actualizaciones, soporte).
+            </li>
+            <li>
+              <strong>Medir y mejorar el sitio web</strong> mediante analítica agregada
+              y anonimizada.
+            </li>
+            <li>
+              <strong>Enviar comunicaciones comerciales</strong> únicamente cuando
+              el titular ha autorizado expresamente recibirlas.
+            </li>
+            <li>
+              <strong>Prestar servicios de Retainer</strong> de soporte técnico, evolución
+              de plataforma y mantenimiento correctivo bajo modelo de horas mensuales
+              fijas.
+            </li>
+          </ul>
+          <p>
+            <strong>No vendemos, alquilamos ni cedemos</strong> datos personales a
+            terceros con fines de marketing.
+          </p>
+        </section>
+
+        <section id="sec-04" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">04</span>
+            <h2>Bases Jurídicas</h2>
+          </header>
+          <p>
+            El tratamiento de datos personales por Lúmina W se ampara en las
+            siguientes bases jurídicas:
+          </p>
+          <ul>
+            <li>
+              <strong>Consentimiento</strong> del titular, otorgado al enviar el formulario
+              de contacto, suscribirse a comunicaciones o aceptar la política de cookies.
+            </li>
+            <li>
+              <strong>Ejecución contractual</strong>, cuando el tratamiento es
+              necesario para la prestación del Servicio contratado o las
+              tratativas previas.
+            </li>
+            <li>
+              <strong>Cumplimiento de obligaciones legales</strong>, en materia
+              tributaria, contable, laboral y comercial.
+            </li>
+            <li>
+              <strong>Interés legítimo</strong> de Lúmina W para asegurar la operación,
+              seguridad y mejora del sitio y de los servicios, ponderado siempre frente
+              a los derechos del titular.
+            </li>
+          </ul>
+        </section>
+
+        <section id="sec-05" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">05</span>
+            <h2>Conservación de los Datos</h2>
+          </header>
+          <p>
+            Los datos personales se conservan únicamente por el tiempo necesario
+            para cumplir las finalidades para las que fueron recopilados y para
+            atender obligaciones legales:
+          </p>
+          <h3>Prospectos y consultas no convertidas</h3>
+          <p>
+            Hasta <strong>24 meses</strong> tras el último contacto, salvo solicitud
+            de supresión anterior.
+          </p>
+          <h3>Datos de Proyectos</h3>
+          <p>
+            Código, documentación, arquitectura y configuraciones:
+            <strong>90 días posteriores al cierre del Proyecto</strong> para permitir
+            descarga y transición. Vencido el plazo, se eliminan de los sistemas productivos
+            de Lúmina W.
+          </p>
+          <h3>Datos Personales y de Facturación</h3>
+          <p>
+            Nombre, email, NIT, facturas y documentos contractuales: durante
+            toda la relación contractual y hasta <strong>10 años después</strong
+            >, conforme a las obligaciones de conservación contable, tributaria
+            y comercial vigentes en Colombia.
+          </p>
+          <h3>Datos de Retainer</h3>
+          <p>
+            Histórico de cambios, mejoras y soporte: durante la vigencia del
+            Retainer y hasta <strong>2 años después</strong> de su terminación.
+          </p>
+          <h3>Datos de navegación</h3>
+          <p>
+            Agregados y anonimizados, conservados según las herramientas
+            analíticas configuradas (ver
+            <a href="/cookies">Política de Cookies</a>).
+          </p>
+          <h3>Comunicaciones de marketing</h3>
+          <p>Hasta que el titular revoque su consentimiento.</p>
+          <p>
+            Vencidos los plazos, los datos se eliminan, anonimizan o archivan
+            según corresponda y conforme a los estándares de seguridad vigentes.
+          </p>
+        </section>
+
+        <section id="sec-06" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">06</span>
+            <h2>Compartición y Encargados</h2>
+          </header>
+          <p>
+            Lúmina W puede compartir datos personales con
+            <strong>Encargados del Tratamiento</strong> que prestan servicios bajo
+            contrato, exclusivamente para los fines descritos. Estos incluyen:
+          </p>
+          <ul>
+            <li>
+              <strong>Proveedores de infraestructura cloud</strong> (AWS, Google Cloud,
+              Cloudflare u homólogos).
+            </li>
+            <li>
+              <strong>Plataformas de email transaccional y comercial</strong>
+              configuradas para el envío de mensajes.
+            </li>
+            <li>
+              <strong>Herramientas de analítica</strong> (Google Analytics u otra
+              herramienta privacy-friendly).
+            </li>
+            <li>
+              <strong>Base de datos del formulario</strong> (Supabase, donde se almacenan
+              los envíos del formulario de contacto del sitio).
+            </li>
+            <li>
+              <strong>Contadores y asesores legales</strong> en el cumplimiento de
+              obligaciones regulatorias.
+            </li>
+          </ul>
+          <p>
+            Cada Encargado actúa bajo instrucciones documentadas de Lúmina W y
+            se compromete contractualmente a observar los estándares de
+            seguridad y confidencialidad equivalentes.
+          </p>
+        </section>
+
+        <section id="sec-07" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">07</span>
+            <h2>Derechos del Titular</h2>
+          </header>
+          <p>
+            Conforme a la Ley 1581 de 2012, el titular de los datos tiene
+            derecho a:
+          </p>
+          <ul>
+            <li>
+              <strong>Conocer</strong> los datos personales que Lúmina W trata.
+            </li>
+            <li>
+              <strong>Actualizar y rectificar</strong> datos parciales, inexactos,
+              incompletos o desactualizados.
+            </li>
+            <li>
+              <strong>Solicitar prueba</strong> de la autorización otorgada para el
+              tratamiento.
+            </li>
+            <li>
+              <strong>Ser informado</strong> sobre el uso dado a sus datos personales.
+            </li>
+            <li>
+              <strong>Presentar consultas y reclamos</strong> ante Lúmina W o ante
+              la Superintendencia de Industria y Comercio (SIC).
+            </li>
+            <li>
+              <strong>Revocar la autorización</strong> y/o solicitar la supresión
+              de los datos, cuando no exista deber legal o contractual de conservarlos.
+            </li>
+            <li>
+              <strong>Acceder gratuitamente</strong> a sus datos personales.
+            </li>
+          </ul>
+          <h3>Cómo ejercer los derechos</h3>
+          <p>
+            Las solicitudes se canalizan al correo
+            <a href="mailto:contact@luminaw.co">contact@luminaw.co</a>,
+            indicando nombre, documento de identidad, descripción de la
+            solicitud y datos de contacto. Lúmina W responderá dentro de los
+            plazos legales:
+          </p>
+          <ul>
+            <li>Consultas: hasta diez (10) días hábiles.</li>
+            <li>
+              Reclamos: hasta quince (15) días hábiles, prorrogables por ocho
+              (8) más cuando se justifique.
+            </li>
+          </ul>
+        </section>
+
+        <section id="sec-08" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">08</span>
+            <h2>Medidas de Seguridad</h2>
+          </header>
+          <p>
+            Lúmina W aplica medidas técnicas, humanas y administrativas
+            razonables y proporcionales para proteger los datos personales
+            contra pérdida, acceso no autorizado, alteración o uso indebido.
+            Estas medidas incluyen, entre otras:
+          </p>
+          <ul>
+            <li>
+              <strong>Cifrado en tránsito</strong> (TLS/HTTPS) en sitio, formularios
+              y APIs.
+            </li>
+            <li>
+              <strong>Cifrado en reposo</strong> en los almacenes que lo soportan.
+            </li>
+            <li>
+              <strong>Control de accesos por rol</strong> y autenticación multifactor
+              para sistemas internos.
+            </li>
+            <li>
+              <strong>Bitácoras de actividad</strong> y revisiones periódicas de seguridad.
+            </li>
+            <li>
+              <strong>Capacitación</strong> al equipo sobre buenas prácticas de privacidad
+              y seguridad.
+            </li>
+            <li>
+              <strong>Procedimientos de respuesta a incidentes</strong> con notificación
+              al titular y a la SIC cuando corresponda.
+            </li>
+          </ul>
+        </section>
+
+        <section id="sec-09" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">09</span>
+            <h2>Transferencias Internacionales</h2>
+          </header>
+          <p>
+            Los datos personales se alojan en infraestructura ubicada en
+            <strong>Estados Unidos</strong>, a través de proveedores
+            especializados como <strong>Railway, Vercel, AWS</strong> u otros servicios
+            cloud designados en cada Proyecto. El Cliente puede solicitar ubicación
+            geográfica específica según sus requisitos de cumplimiento normativo.
+          </p>
+          <p>
+            Lúmina W exige que todo Encargado del Tratamiento ubicado fuera de
+            Colombia ofrezca niveles de protección adecuados conforme a la
+            normativa colombiana, mediante cláusulas contractuales estándar o
+            certificación equivalente (ej:
+            <strong>SOC 2, ISO 27001</strong>, estándares de AWS/Google Cloud).
+          </p>
+          <p>
+            El titular reconoce y autoriza estas transferencias al aceptar la
+            presente Política. Si lo solicita, Lúmina W proveerá información
+            específica sobre los países de destino, las garantías aplicadas y
+            los proveedores utilizados.
+          </p>
+        </section>
+
+        <section id="sec-10" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">10</span>
+            <h2>Contacto y Reclamaciones</h2>
+          </header>
+          <p>
+            Para preguntas, consultas, reclamos, ejercicio de derechos o
+            solicitudes relacionadas con esta Política, el titular puede
+            dirigirse a:
+          </p>
+          <ul>
+            <li>
+              <strong>Correo:</strong>
+              <a href="mailto:contact@luminaw.co">contact@luminaw.co</a>
+            </li>
+            <li><strong>WhatsApp:</strong> +57 310 828 3088</li>
+          </ul>
+          <p>
+            Si el titular considera que sus derechos no han sido atendidos
+            satisfactoriamente, puede presentar reclamación ante la
+            <strong>Superintendencia de Industria y Comercio (SIC)</strong> en ejercicio
+            de sus competencias de protección de datos personales.
+          </p>
+          <h3>Cambios a esta Política</h3>
+          <p>
+            Lúmina W podrá actualizar esta Política para reflejar cambios
+            normativos o ajustes en sus procesos. Las modificaciones
+            sustanciales se comunicarán a través del sitio web y, cuando
+            corresponda, mediante notificación directa a los titulares
+            afectados.
+          </p>
+        </section>
+
+        <footer class="legal__foot">
+          <p><strong>Última actualización:</strong> {updated}</p>
+          <p>
+            <strong>Contacto:</strong>
+            <a href="mailto:contact@luminaw.co">contact@luminaw.co</a>
+            , Lúmina W S.A.S, Colombia.
+          </p>
+          <div class="legal__foot-links">
+            <a href="/terms">Términos y Condiciones</a>
+            <a href="/cookies">Política de Cookies</a>
+            <a href="/">Volver al inicio</a>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </article>
+</Layout>

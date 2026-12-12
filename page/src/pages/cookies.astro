@@ -1,0 +1,290 @@
+---
+import Layout from '@/layouts/Layout.astro';
+
+const updated = '18 de mayo de 2026';
+const sections = [
+  'Qué son las Cookies',
+  'Cookies Técnicas',
+  'Cookies Analíticas',
+  'No Usamos Publicidad',
+  'Tabla de Cookies',
+  'Cómo Gestionarlas',
+  'Base Jurídica y Consentimiento',
+  'Contacto',
+];
+---
+
+<Layout
+  title="Política de Cookies | Lúmina W"
+  description="Política de Cookies de Lúmina W S.A.S, cookies técnicas, analíticas, cómo gestionarlas y desactivarlas."
+>
+  <article class="legal">
+    <header class="legal__head">
+      <p class="legal__kicker">Legal</p>
+      <h1>Política de Cookies</h1>
+      <div class="legal__meta">
+        <span><strong>Última actualización:</strong> {updated}</span>
+        <span><strong>Versión:</strong> 1.0</span>
+      </div>
+    </header>
+
+    <p class="legal__intro">
+      Esta Política explica cómo
+      <strong>Lúmina W S.A.S</strong> utiliza cookies y tecnologías similares en el
+      sitio <em>luminaw.co</em>, con qué propósito, durante cuánto tiempo y cómo
+      puedes desactivarlas. Forma parte integral de la
+      <a href="/privacy">Política de Privacidad</a>.
+    </p>
+
+    <div class="legal__body">
+      <nav class="legal__toc" aria-label="Tabla de contenidos">
+        <h2>Contenido</h2>
+        <ol>
+          {
+            sections.map((s, i) => (
+              <li>
+                <a href={`#sec-${String(i + 1).padStart(2, '0')}`}>{s}</a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <div class="legal__content">
+        <section id="sec-01" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">01</span>
+            <h2>Qué son las Cookies</h2>
+          </header>
+          <p>
+            Las <strong>cookies</strong> son pequeños archivos de texto que un sitio
+            web guarda en tu navegador o dispositivo cuando lo visitas. Permiten recordar
+            información entre páginas o entre visitas, mantener tu sesión, recordar
+            preferencias o medir cómo se usa el sitio para mejorarlo.
+          </p>
+          <p>
+            Existen distintos tipos según su origen (<strong>propias</strong> o <strong
+              >de terceros</strong
+            >), su duración (<strong>de sesión</strong> o <strong
+              >persistentes</strong
+            >) y su finalidad (<strong>técnicas</strong>, <strong
+              >analíticas</strong
+            >,
+            <strong>publicitarias</strong>, etc.).
+          </p>
+        </section>
+
+        <section id="sec-02" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">02</span>
+            <h2>Cookies Técnicas</h2>
+          </header>
+          <p>
+            Son <strong>estrictamente necesarias</strong> para el funcionamiento del
+            sitio. No requieren consentimiento previo conforme al artículo 22 de la
+            normativa aplicable y a la doctrina vigente de la SIC.
+          </p>
+          <p>Usamos cookies técnicas para:</p>
+          <ul>
+            <li>
+              <strong>Mantener la sesión</strong> del usuario durante la navegación.
+            </li>
+            <li>
+              <strong>Recordar la decisión</strong> sobre el banner de cookies (aceptado
+              o rechazado) para no preguntarlo en cada visita.
+            </li>
+            <li>
+              <strong>Protección frente a CSRF</strong> y otras amenazas en formularios.
+            </li>
+          </ul>
+        </section>
+
+        <section id="sec-03" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">03</span>
+            <h2>Cookies Analíticas</h2>
+          </header>
+          <p>
+            Nos ayudan a entender cómo se usa el sitio en forma
+            <strong>agregada y anónima</strong> (páginas más visitadas, tiempo de
+            permanencia, fuentes de tráfico), para tomar decisiones de diseño, contenido
+            y rendimiento.
+          </p>
+          <p>
+            Cuando empleamos <strong>Google Analytics</strong>, lo hacemos con
+            configuraciones que reducen al mínimo el dato personal recolectado:
+            anonimización de IP, desactivación de uso compartido con otros
+            productos, retención de datos limitada.
+          </p>
+          <div class="legal__callout">
+            <p>
+              Las cookies analíticas se activan únicamente
+              <strong>con tu consentimiento expreso</strong>, otorgado a través
+              del banner de cookies. Puedes rechazarlas sin que ello afecte el
+              funcionamiento del sitio.
+            </p>
+          </div>
+        </section>
+
+        <section id="sec-04" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">04</span>
+            <h2>No Usamos Publicidad</h2>
+          </header>
+          <p>
+            Lúmina W <strong
+              >no utiliza cookies de publicidad, retargeting, perfilado
+              comercial ni fingerprinting</strong
+            > en este sitio. Tampoco compartimos datos de navegación con redes publicitarias.
+          </p>
+          <p>
+            Si en el futuro adoptamos alguna herramienta de marketing que
+            requiera cookies adicionales, actualizaremos esta Política y
+            solicitaremos consentimiento expreso antes de activarlas.
+          </p>
+        </section>
+
+        <section id="sec-05" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">05</span>
+            <h2>Tabla de Cookies</h2>
+          </header>
+          <p>
+            El siguiente listado describe las cookies que pueden encontrarse en
+            el sitio, su origen, finalidad y duración aproximada. El listado
+            puede variar en función de las herramientas activas.
+          </p>
+          <dl class="legal__defs">
+            <div class="legal__def">
+              <dt class="legal__def-term">cookie-consent</dt>
+              <dd class="legal__def-desc">
+                Propia · técnica · persistente (12 meses). Recuerda la decisión
+                del usuario sobre el banner de cookies.
+              </dd>
+            </div>
+            <div class="legal__def">
+              <dt class="legal__def-term">_ga</dt>
+              <dd class="legal__def-desc">
+                Google Analytics · analítica · persistente (24 meses). Distingue
+                a los usuarios.
+              </dd>
+            </div>
+            <div class="legal__def">
+              <dt class="legal__def-term">_ga_*</dt>
+              <dd class="legal__def-desc">
+                Google Analytics 4 · analítica · persistente (24 meses).
+                Persiste estado de sesión.
+              </dd>
+            </div>
+            <div class="legal__def">
+              <dt class="legal__def-term">_gid</dt>
+              <dd class="legal__def-desc">
+                Google Analytics · analítica · de sesión (24 horas). Identifica
+                al usuario en la visita actual.
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section id="sec-06" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">06</span>
+            <h2>Cómo Gestionarlas</h2>
+          </header>
+          <h3>Desde el sitio</h3>
+          <p>
+            Puedes aceptar o rechazar las cookies analíticas a través del banner
+            que aparece la primera vez que visitas el sitio. La decisión queda
+            registrada en la cookie técnica
+            <code>cookie-consent</code> durante 12 meses; puedes cambiarla en cualquier
+            momento eliminando esa cookie en tu navegador.
+          </p>
+          <h3>Desde el navegador</h3>
+          <p>Cada navegador permite consultar, bloquear o eliminar cookies:</p>
+          <ul>
+            <li>
+              <strong>Chrome:</strong> Configuración → Privacidad y seguridad → Cookies
+              y otros datos de sitios.
+            </li>
+            <li>
+              <strong>Firefox:</strong> Ajustes → Privacidad &amp; Seguridad → Cookies
+              y datos del sitio.
+            </li>
+            <li>
+              <strong>Safari:</strong> Preferencias → Privacidad → Gestionar datos
+              de sitios web.
+            </li>
+            <li>
+              <strong>Edge:</strong> Configuración → Cookies y permisos del sitio.
+            </li>
+          </ul>
+          <h3>Opt-out de Google Analytics</h3>
+          <p>
+            Puedes instalar el complemento de inhabilitación oficial de Google
+            Analytics:
+            <a
+              href="https://tools.google.com/dlpage/gaoptout"
+              target="_blank"
+              rel="noopener noreferrer">tools.google.com/dlpage/gaoptout</a
+            >.
+          </p>
+          <p>
+            <strong>Importante:</strong> bloquear cookies técnicas puede impedir el
+            funcionamiento correcto de algunas partes del sitio.
+          </p>
+        </section>
+
+        <section id="sec-07" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">07</span>
+            <h2>Base Jurídica y Consentimiento</h2>
+          </header>
+          <p>
+            El uso de cookies técnicas se ampara en el
+            <strong>interés legítimo</strong> de Lúmina W y en la necesidad de prestar
+            el servicio solicitado por el usuario al ingresar al sitio.
+          </p>
+          <p>
+            El uso de cookies analíticas se realiza únicamente con el
+            <strong>consentimiento expreso del usuario</strong>, conforme a la
+            Ley 1581 de 2012 y al Decreto 1377 de 2013. El consentimiento es
+            revocable en cualquier momento sin afectar la licitud del
+            tratamiento previo.
+          </p>
+        </section>
+
+        <section id="sec-08" class="legal__section">
+          <header class="legal__section-head">
+            <span class="legal__num" aria-hidden="true">08</span>
+            <h2>Contacto</h2>
+          </header>
+          <p>
+            Para preguntas sobre el uso de cookies en este sitio o el ejercicio
+            de derechos relacionados con datos personales:
+            <a href="mailto:contact@luminaw.co">contact@luminaw.co</a>.
+          </p>
+          <h3>Cambios a esta Política</h3>
+          <p>
+            Esta Política puede actualizarse para reflejar nuevas herramientas o
+            cambios normativos. Los cambios sustanciales se notificarán a través
+            del sitio.
+          </p>
+        </section>
+
+        <footer class="legal__foot">
+          <p><strong>Última actualización:</strong> {updated}</p>
+          <p>
+            <strong>Contacto:</strong>
+            <a href="mailto:contact@luminaw.co">contact@luminaw.co</a>
+            , Lúmina W S.A.S, Colombia.
+          </p>
+          <div class="legal__foot-links">
+            <a href="/terms">Términos y Condiciones</a>
+            <a href="/privacy">Política de Privacidad</a>
+            <a href="/">Volver al inicio</a>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </article>
+</Layout>

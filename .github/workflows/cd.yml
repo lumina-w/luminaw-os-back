@@ -1,7 +1,7 @@
 name: CD
 
 # Push to stg or main: build, scan and push the image to GHCR, then deploy it
-# by digest on the VPS from the lumina-os-vps runner (docs/operations.md).
+# by digest on the VPS from the lumina-os-vps runner (deploy/docs/operations.md).
 # The edge (deploy/edge) is never deployed from here: it serves every product,
 # so a person runs deploy/scripts/deploy-edge.sh.
 

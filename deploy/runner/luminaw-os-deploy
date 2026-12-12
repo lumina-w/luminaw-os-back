@@ -13,7 +13,7 @@
 # runs deploy/scripts/deploy-front.sh from the production checkout as it
 # stands: the front image carries no code of this repo.
 #
-# Installed by root (docs/operations.md, "Deploy runner"). LUMINAW_OS_ROOT is
+# Installed by root (deploy/docs/operations.md, "Deploy runner"). LUMINAW_OS_ROOT is
 # for tests only; sudo resets the environment, so it cannot be set from a job.
 set -euo pipefail
 

@@ -1,4 +1,4 @@
-"""Phase 0 of the RAG roadmap (docs/rag-roadmap.md): run the reference set against the knowledge agent and measure
+"""Phase 0 of the RAG roadmap (api/docs/rag-roadmap.md): run the reference set against the knowledge agent and measure
 it, so every later phase is judged against a baseline instead of an impression."""
 
 import re

@@ -1,4 +1,4 @@
-"""Invitations, enrolment and user administration (docs/roles-and-permissions.md, Invitations and user administration)."""
+"""Invitations, enrolment and user administration (api/docs/roles-and-permissions.md, Invitations and user administration)."""
 
 from django.conf import settings
 from django.contrib.auth import get_user_model, login

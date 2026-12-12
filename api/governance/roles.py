@@ -2,7 +2,7 @@ from django.db import models
 
 
 class OSRole(models.TextChoices):
-    """Business roles from docs/roles-and-permissions.md. The user's group carries the role."""
+    """Business roles from api/docs/roles-and-permissions.md. The user's group carries the role."""
 
     OWNER = "owner", "Owner"
     DEVELOPMENT = "development", "Development"

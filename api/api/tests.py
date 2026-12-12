@@ -288,7 +288,7 @@ class InternalAPITests(APITestCaseBase):
 
 
 class GovernanceScopeTests(APITestCaseBase):
-    """Collaborators see only their products and sections (docs/roles-and-permissions.md)."""
+    """Collaborators see only their products and sections (api/docs/roles-and-permissions.md)."""
 
     def setUp(self):
         super().setUp()
@@ -379,7 +379,7 @@ class APIReferenceTests(APITestCaseBase):
 
 
 class ApprovalFlowTests(APITestCaseBase):
-    """Development and Commercial writes wait for the owner (docs/roles-and-permissions.md, Change approval)."""
+    """Development and Commercial writes wait for the owner (api/docs/roles-and-permissions.md, Change approval)."""
 
     def setUp(self):
         super().setUp()
@@ -468,7 +468,7 @@ class ApprovalFlowTests(APITestCaseBase):
 
 
 class InvitationFlowTests(APITestCaseBase):
-    """Invite, enrol, wait for the owner, and the owner's account controls (docs/roles-and-permissions.md)."""
+    """Invite, enrol, wait for the owner, and the owner's account controls (api/docs/roles-and-permissions.md)."""
 
     strong_password = "Correct-Horse-" + "Battery-42"
 

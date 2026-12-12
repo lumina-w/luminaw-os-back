@@ -1,4 +1,4 @@
 # /etc/sudoers.d/luminaw-os-deploy (root:root, 0440). Install with
-# visudo -cf before copying (docs/operations.md, "Deploy runner").
+# visudo -cf before copying (deploy/docs/operations.md, "Deploy runner").
 # The lumina-os-vps runner may run the deploy entry point as deploy, nothing else.
 lumina-os-runner ALL=(deploy) NOPASSWD: /usr/local/sbin/luminaw-os-deploy

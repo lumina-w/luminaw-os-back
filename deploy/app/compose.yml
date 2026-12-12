@@ -1,5 +1,5 @@
 # Lúmina OS application stack, one Compose project per environment
-# (docs/operations.md). The shared edge (deploy/edge) owns ports 80 and 443 and
+# (deploy/docs/operations.md). The shared edge (deploy/edge) owns ports 80 and 443 and
 # reaches `web` over the external network luminaw-os-edge (172.30.40.0/24,
 # created once by root); nothing here publishes a host port. Production adds
 # compose.production.yml: the integration sync and the private product networks
